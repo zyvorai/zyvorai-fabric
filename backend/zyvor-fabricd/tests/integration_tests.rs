@@ -1519,15 +1519,29 @@ async fn test_secrets_lifecycle() {
 
 // ─── Snapshot endpoints ─────────────────────────────────────────────────────
 
+async fn create_vm_named(app: &axum::Router, name: &str) {
+    let req = Request::builder()
+        .method("POST")
+        .uri("/api/vms")
+        .header("content-type", "application/json")
+        .body(Body::from(
+            json!({"name": name, "image": "test.qcow2", "cpus": 1, "memory": 512}).to_string(),
+        ))
+        .unwrap();
+    let response = app.clone().oneshot(req).await.unwrap();
+    assert_eq!(response.status(), StatusCode::CREATED);
+}
+
 #[tokio::test]
 async fn test_list_snapshots_empty() {
     let app = common::create_test_app().await;
+    create_vm_named(&app, "snap-list-vm").await;
     let req = Request::builder()
         .method("GET")
-        .uri("/api/vms/some-vm/snapshots")
+        .uri("/api/vms/snap-list-vm/snapshots")
         .body(Body::empty())
         .unwrap();
-    let response = app.oneshot(req).await.unwrap();
+    let response = app.clone().oneshot(req).await.unwrap();
     assert_eq!(response.status(), StatusCode::OK);
 
     let body = axum::body::to_bytes(response.into_body(), usize::MAX)
@@ -1540,12 +1554,13 @@ async fn test_list_snapshots_empty() {
 #[tokio::test]
 async fn test_snapshot_tree_empty() {
     let app = common::create_test_app().await;
+    create_vm_named(&app, "snap-tree-vm").await;
     let req = Request::builder()
         .method("GET")
-        .uri("/api/vms/some-vm/snapshots/tree")
+        .uri("/api/vms/snap-tree-vm/snapshots/tree")
         .body(Body::empty())
         .unwrap();
-    let response = app.oneshot(req).await.unwrap();
+    let response = app.clone().oneshot(req).await.unwrap();
     assert_eq!(response.status(), StatusCode::OK);
 
     let body = axum::body::to_bytes(response.into_body(), usize::MAX)

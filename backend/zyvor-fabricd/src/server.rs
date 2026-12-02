@@ -5208,7 +5208,14 @@ mod spa_routing_tests {
         ] {
             assert!(is_api_path(p), "{p}");
         }
-        for p in ["/", "/app/network", "/apple", "/api-docs", "/network", "/login"] {
+        for p in [
+            "/",
+            "/app/network",
+            "/apple",
+            "/api-docs",
+            "/network",
+            "/login",
+        ] {
             assert!(!is_api_path(p), "{p}");
         }
     }

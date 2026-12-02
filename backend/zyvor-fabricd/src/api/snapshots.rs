@@ -696,13 +696,13 @@ pub async fn set_snapshot_tags(
     if let Err((status, msg)) = crate::validation::validate_vm_name(&vm_name) {
         return crate::api_error::json_error(status, msg).into_response();
     }
-    if let Err(resp) = crate::routes::require_vm(&state, &vm_name) {
-        return resp;
-    }
     let tags = match normalize_tags(&req.tags) {
         Ok(t) => t,
         Err(e) => return crate::api_error::json_error(StatusCode::BAD_REQUEST, e).into_response(),
     };
+    if let Err(resp) = crate::routes::require_vm(&state, &vm_name) {
+        return resp;
+    }
     let _lock = state.vm_lock(&vm_name).lock_owned().await;
     let store_key = format!("snapshots_{}", vm_name);
     let mut snap = match state.store.get_entity::<VMSnapshot>(&store_key, &id) {
