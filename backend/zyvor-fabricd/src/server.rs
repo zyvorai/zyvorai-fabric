@@ -1,4 +1,3 @@
-
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
@@ -132,7 +131,10 @@ impl Server {
             crate::config::check_jwt_secret(&config.auth.jwt_secret, allow_insecure)
                 .map_err(|e| anyhow::anyhow!(e))?;
             if allow_insecure {
-                tracing::warn!("{} set: placeholder JWT secrets are allowed (development only)", crate::config::ALLOW_INSECURE_JWT_ENV);
+                tracing::warn!(
+                    "{} set: placeholder JWT secrets are allowed (development only)",
+                    crate::config::ALLOW_INSECURE_JWT_ENV
+                );
             }
             let db = security::db::UserDb::new(&config.auth.db_path)?;
             db.seed_admin(&config.auth.default_admin_password)?;
@@ -3097,11 +3099,11 @@ const NON_SPA_PATHS: [&str; 4] = ["/openapi.json", "/swagger.json", "/healthz", 
 fn is_api_path(path: &str) -> bool {
     NON_SPA_PATHS.contains(&path)
         || API_PREFIXES.iter().any(|p| {
-        path == *p
-            || path
-                .strip_prefix(p)
-                .is_some_and(|rest| rest.starts_with('/'))
-    })
+            path == *p
+                || path
+                    .strip_prefix(p)
+                    .is_some_and(|rest| rest.starts_with('/'))
+        })
 }
 
 /// Rewrite bare error responses on API paths into the JSON error shape:
@@ -3142,7 +3144,9 @@ async fn json_error_bodies(
         return resp;
     }
     let (parts, body) = resp.into_parts();
-    let bytes = axum::body::to_bytes(body, 16 * 1024).await.unwrap_or_default();
+    let bytes = axum::body::to_bytes(body, 16 * 1024)
+        .await
+        .unwrap_or_default();
     let detail = String::from_utf8_lossy(&bytes).trim().to_string();
     let msg = if !detail.is_empty() {
         detail

@@ -21,7 +21,9 @@ async fn call(req: Request<Body>) -> (StatusCode, Option<String>, String) {
         .get("content-type")
         .and_then(|v| v.to_str().ok())
         .map(str::to_string);
-    let body = axum::body::to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+    let body = axum::body::to_bytes(resp.into_body(), usize::MAX)
+        .await
+        .unwrap();
     (status, ct, String::from_utf8_lossy(&body).to_string())
 }
 
@@ -37,7 +39,10 @@ async fn malformed_login_json_is_json_error() {
     assert!(status.is_client_error(), "{status}");
     assert!(ct.unwrap_or_default().starts_with("application/json"));
     let v: serde_json::Value = serde_json::from_str(&body).expect("json body");
-    assert!(v.get("error").is_some() || v.get("error_code").is_some(), "{body}");
+    assert!(
+        v.get("error").is_some() || v.get("error_code").is_some(),
+        "{body}"
+    );
 }
 
 #[tokio::test]
