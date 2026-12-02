@@ -9,11 +9,15 @@ const FABRIC = ZYVOR_FABRIC_HELP.name
 
 export function ModalWrapper({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={onClose}>
-      <div className="bg-[var(--zf-canvas)] rounded-xl border border-[var(--zf-hairline)] w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
+      onClick={onClose}
+      onKeyDown={(e) => { if (e.key === 'Escape') onClose() }}
+    >
+      <div role="dialog" aria-modal="true" aria-label={title} className="bg-[var(--zf-canvas)] rounded-xl border border-[var(--zf-hairline)] w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between p-6 border-b border-[var(--zf-hairline)]">
           <h3 className="text-lg font-semibold">{title}</h3>
-          <button onClick={onClose} className="p-1 hover:bg-white/[0.03] rounded" aria-label="Close" title="Close"><X className="w-5 h-5" /></button>
+          <button autoFocus onClick={onClose} className="p-1 hover:bg-white/[0.03] rounded" aria-label="Close" title="Close"><X className="w-5 h-5" /></button>
         </div>
         <div className="p-6">{children}</div>
       </div>

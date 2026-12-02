@@ -35,13 +35,16 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
       }
 
       return (
-        <div className="flex flex-col items-center justify-center min-h-[400px] p-8">
+        <div role="alert" className="flex flex-col items-center justify-center min-h-[400px] p-8">
           <div className="p-3 rounded-xl bg-red-500/10 mb-4">
             <AlertTriangle className="w-8 h-8 text-[var(--zf-danger-text)]" />
           </div>
           <h2 className="text-lg font-semibold text-[var(--zf-ink)] mb-1">Something went wrong</h2>
           <p className="text-sm text-[var(--zf-muted)] mb-6 text-center max-w-md">
             {this.state.error?.message || 'An unexpected error occurred.'}
+          </p>
+          <p className="text-xs text-[var(--zf-muted)] mb-4 text-center max-w-md">
+            Reloading usually fixes this. If it comes back, sign out and in again, or check the browser console and daemon logs.
           </p>
           <button
             onClick={() => window.location.reload()}

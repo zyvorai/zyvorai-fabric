@@ -131,6 +131,9 @@ export default function ServiceMap() {
             const outLinks = links.filter(l => l.from === node.name).length
             return (
               <div key={node.name} onClick={() => setSelectedNode(isSelected ? null : node.name)}
+                role="button" tabIndex={0} aria-pressed={isSelected}
+                aria-label={`${node.name}, ${node.type}, ${node.status}`}
+                onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setSelectedNode(isSelected ? null : node.name) } }}
                 className={`bg-[var(--zf-surface)] rounded-xl border p-4 cursor-pointer transition-all hover:scale-[1.01] ${isSelected ? 'border-[var(--zf-ink)] ring-1 ring-black/[0.06]' : isConnected ? 'border-[var(--zf-hairline)]' : 'border-[var(--zf-hairline)] opacity-40'}`}>
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">

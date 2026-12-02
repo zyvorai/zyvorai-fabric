@@ -162,6 +162,9 @@ export default function NotificationCenter() {
             const cfg = typeConfig[n.type]
             return (
               <div key={n.id} onClick={() => markAsRead(n.id)}
+                role="button" tabIndex={0}
+                aria-label={`${cfg.label}: ${n.message}${n.read ? '' : ' (unread, activate to mark as read)'}`}
+                onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); markAsRead(n.id) } }}
                 className={`${cfg.bg} border ${cfg.border} rounded-xl px-4 py-3 flex items-start gap-3 cursor-pointer transition-opacity ${n.read ? 'opacity-60' : 'opacity-100'}`}>
                 <span className={`text-lg mt-0.5 ${typeTextColor[n.type]}`}>{cfg.icon}</span>
                 <div className="flex-1 min-w-0">
@@ -174,7 +177,7 @@ export default function NotificationCenter() {
                   <p className="text-xs text-[var(--zf-muted)] mt-1">{formatTimeAgo(n.timestamp)}</p>
                 </div>
                 <button onClick={(e) => { e.stopPropagation(); dismiss(n.id) }}
-                  className="text-[var(--zf-muted)] hover:text-[var(--zf-muted)] transition-colors p-1" title="Dismiss">
+                  className="text-[var(--zf-muted)] hover:text-[var(--zf-muted)] transition-colors p-1" title="Dismiss" aria-label="Dismiss notification">
                   <X className="w-4 h-4" />
                 </button>
               </div>
