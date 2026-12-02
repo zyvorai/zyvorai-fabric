@@ -92,8 +92,14 @@ pub struct Subject<'a> {
     pub broker_destinations: Option<&'a [String]>,
 }
 
+/// A changeset policy is a handful of path globs and limits; anything bigger than this is not a policy.
+pub const MAX_POLICY_BYTES: usize = 64 * 1024;
+
 impl ChangesetPolicy {
     pub fn parse(text: &str) -> Result<Self, String> {
+        if text.len() > MAX_POLICY_BYTES {
+            return Err(format!("policy exceeds {MAX_POLICY_BYTES} bytes"));
+        }
         let p: Self =
             serde_json::from_str(text).map_err(|e| format!("policy is not valid: {e}"))?;
         if p.id.trim().is_empty() {
@@ -284,6 +290,20 @@ mod tests {
     fn policy() -> ChangesetPolicy {
         ChangesetPolicy::parse(r#"{"id":"notes","paths":["/work"],"max_bytes":100}"#).unwrap()
     }
+    #[test]
+    fn parse_rejects_oversized_and_deeply_nested_bodies() {
+        let big = format!(
+            r#"{{"id":"n","paths":["/work"],"deny_globs":["{}"]}}"#,
+            "a".repeat(MAX_POLICY_BYTES)
+        );
+        let err = ChangesetPolicy::parse(&big).unwrap_err();
+        assert!(err.contains("exceeds"), "{err}");
+        let deep = format!("{}1{}", "[".repeat(5000), "]".repeat(5000));
+        assert!(ChangesetPolicy::parse(&deep).is_err());
+        let unknown = r#"{"id":"n","paths":["/work"],"extra":1}"#;
+        assert!(ChangesetPolicy::parse(unknown).is_err());
+    }
+
     #[test]
     fn ttl_becomes_an_expiry_and_lapses() {
         let p = ChangesetPolicy::parse(r#"{"id":"n","paths":["/work"],"ttl_minutes":30}"#).unwrap();

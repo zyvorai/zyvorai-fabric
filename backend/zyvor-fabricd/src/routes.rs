@@ -1632,6 +1632,19 @@ async fn provision_vm_disk(state: &AppState, vm: &VM) -> Result<(), String> {
     Ok(())
 }
 
+/// Cloud-config `user_data` is a short document (cloud providers cap it at 16-64 KiB); refuse to feed anything
+/// bigger into the YAML parser. serde_yaml additionally enforces its own nesting limit, so deeply nested input
+/// fails to parse rather than exhausting the stack.
+const MAX_USER_DATA_BYTES: usize = 256 * 1024;
+
+/// Best-effort parse of cloud-config YAML: `None` when it is oversized or not valid YAML.
+fn parse_user_data_yaml(user_data: &str) -> Option<serde_yaml::Value> {
+    if user_data.len() > MAX_USER_DATA_BYTES {
+        return None;
+    }
+    serde_yaml::from_str::<serde_yaml::Value>(user_data).ok()
+}
+
 /// Pulls `ssh_authorized_keys` out of arbitrary cloud-config YAML -- either
 /// top-level (`ssh_authorized_keys: [...]`) or nested under `users[]`
 /// (the more common shape, matching CloudInitTab.tsx's default template).
@@ -1639,7 +1652,7 @@ async fn provision_vm_disk(state: &AppState, vm: &VM) -> Result<(), String> {
 /// erroring the whole request, since user_data is free-text the user edits
 /// directly and may be mid-edit or intentionally minimal.
 fn extract_ssh_keys_from_user_data(user_data: &str) -> Vec<String> {
-    let Ok(doc) = serde_yaml::from_str::<serde_yaml::Value>(user_data) else {
+    let Some(doc) = parse_user_data_yaml(user_data) else {
         return Vec::new();
     };
     let mut keys = Vec::new();
@@ -1665,7 +1678,7 @@ fn extract_ssh_keys_from_user_data(user_data: &str) -> Vec<String> {
 /// cloud-config YAML. Best-effort, same reasoning as
 /// `extract_ssh_keys_from_user_data`.
 fn extract_packages_from_user_data(user_data: &str) -> Vec<String> {
-    let Ok(doc) = serde_yaml::from_str::<serde_yaml::Value>(user_data) else {
+    let Some(doc) = parse_user_data_yaml(user_data) else {
         return Vec::new();
     };
     doc.get("packages")
@@ -1684,7 +1697,7 @@ fn extract_packages_from_user_data(user_data: &str) -> Vec<String> {
 /// FluxVM's own `CloudInitSpec.runcmd` is a flat `Vec<String>` of shell
 /// commands, not argv arrays.
 fn extract_runcmd_from_user_data(user_data: &str) -> Vec<String> {
-    let Ok(doc) = serde_yaml::from_str::<serde_yaml::Value>(user_data) else {
+    let Some(doc) = parse_user_data_yaml(user_data) else {
         return Vec::new();
     };
     let Some(seq) = doc.get("runcmd").and_then(|v| v.as_sequence()) else {
@@ -1711,7 +1724,7 @@ fn extract_runcmd_from_user_data(user_data: &str) -> Vec<String> {
 /// `content`) out of arbitrary cloud-config YAML. Entries missing either
 /// field are skipped rather than erroring the whole request.
 fn extract_write_files_from_user_data(user_data: &str) -> Vec<vm_model::CloudInitFile> {
-    let Ok(doc) = serde_yaml::from_str::<serde_yaml::Value>(user_data) else {
+    let Some(doc) = parse_user_data_yaml(user_data) else {
         return Vec::new();
     };
     let Some(seq) = doc.get("write_files").and_then(|v| v.as_sequence()) else {
@@ -1793,5 +1806,49 @@ pub async fn configure_cloud_init(
         )
             .into_response(),
         Err(e) => json_error(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+    }
+}
+
+#[cfg(test)]
+mod user_data_tests {
+    use super::*;
+
+    #[test]
+    fn extracts_fields_from_ordinary_cloud_config() {
+        let yaml = "packages: [curl]\nruncmd:\n  - echo hi\n  - [bash, -lc, ls]\n";
+        assert_eq!(extract_packages_from_user_data(yaml), vec!["curl"]);
+        assert_eq!(
+            extract_runcmd_from_user_data(yaml),
+            vec!["echo hi".to_string(), "bash -lc ls".to_string()]
+        );
+    }
+
+    #[test]
+    fn oversized_user_data_is_ignored_not_parsed() {
+        let padding = "x".repeat(MAX_USER_DATA_BYTES);
+        let yaml = format!("packages: [curl]\n# {padding}\n");
+        assert!(parse_user_data_yaml(&yaml).is_none());
+        assert!(extract_packages_from_user_data(&yaml).is_empty());
+        assert!(extract_ssh_keys_from_user_data(&yaml).is_empty());
+        assert!(extract_runcmd_from_user_data(&yaml).is_empty());
+        assert!(extract_write_files_from_user_data(&yaml).is_empty());
+    }
+
+    #[test]
+    fn deeply_nested_user_data_is_rejected_without_overflowing_the_stack() {
+        let deep = format!("{}1{}", "[".repeat(20_000), "]".repeat(20_000));
+        assert!(parse_user_data_yaml(&deep).is_none());
+    }
+
+    #[test]
+    fn alias_expansion_bomb_is_rejected() {
+        let mut yaml = String::from("a0: &a0 [x, x, x, x, x, x, x, x, x, x]\n");
+        for i in 1..12 {
+            let prev = format!("*a{}", i - 1);
+            let items = vec![prev; 10].join(", ");
+            yaml.push_str(&format!("a{i}: &a{i} [{items}]\n"));
+        }
+        // serde_yaml 0.9 refuses the expansion ("repetition limit exceeded") instead of materialising it.
+        assert!(parse_user_data_yaml(&yaml).is_none());
     }
 }

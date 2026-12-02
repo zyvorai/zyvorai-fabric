@@ -63,8 +63,16 @@ pub struct McpServer {
     pub max_calls_per_minute: Option<u32>,
 }
 
+/// An MCP server registration is a URL plus a few lists; larger bodies are refused before parsing.
+pub const MAX_SERVER_BYTES: usize = 64 * 1024;
+
 impl McpServer {
     pub fn parse(name: &str, text: &str) -> Result<Self, String> {
+        if text.len() > MAX_SERVER_BYTES {
+            return Err(format!(
+                "server definition exceeds {MAX_SERVER_BYTES} bytes"
+            ));
+        }
         if name.is_empty()
             || name.len() > MAX_NAME
             || !name
@@ -341,6 +349,18 @@ mod tests {
             r#"{"url":"https://mcp.example/rpc","tools":["read_file","list_dir"],"max_calls_per_minute":2}"#,
         )
         .unwrap()
+    }
+
+    #[test]
+    fn parse_rejects_oversized_and_deeply_nested_bodies() {
+        let big = format!(
+            r#"{{"url":"https://a.example","tools":["{}"]}}"#,
+            "t".repeat(MAX_SERVER_BYTES)
+        );
+        let err = McpServer::parse("a", &big).unwrap_err();
+        assert!(err.contains("exceeds"), "{err}");
+        let deep = format!("{}1{}", "[".repeat(5000), "]".repeat(5000));
+        assert!(McpServer::parse("a", &deep).is_err());
     }
 
     #[test]
