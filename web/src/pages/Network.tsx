@@ -463,7 +463,7 @@ export default function Network() {
       </div>
 
       {loading ? (
-        <div className="text-center text-[var(--zf-muted)] py-12">Loading...</div>
+        <div role="status" aria-live="polite" className="text-center text-[var(--zf-muted)] py-12">Loading networks…</div>
       ) : (
         <>
           {activeTab === 'bridges' && (

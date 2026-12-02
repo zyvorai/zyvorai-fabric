@@ -27,3 +27,10 @@ describe('formatUserError', () => {
     expect(formatUserError(new Error('not found'))).toBe('not found')
   })
 })
+
+describe('formatUserError fallback', () => {
+  it('tells the user what to try next when no message is available', () => {
+    expect(formatUserError(new Error(''))).toMatch(/Try again/)
+    expect(formatUserError('')).toMatch(/daemon logs/)
+  })
+})

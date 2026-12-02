@@ -104,7 +104,7 @@ export default function DiskImages() {
             <tbody>
               {filtered.map(img => (
                 <tr key={img.path} onClick={() => toggleSelect(img.path)} className={`border-b border-[var(--zf-hairline)]/60 cursor-pointer transition-colors ${selected.has(img.path) ? 'bg-[var(--zf-link)]/10' : 'hover:bg-black/[0.04]'}`}>
-                  <td className="px-4 py-3"><input type="checkbox" checked={selected.has(img.path)} onChange={() => toggleSelect(img.path)} className="rounded border-[var(--zf-hairline)]" /></td>
+                  <td className="px-4 py-3"><input type="checkbox" checked={selected.has(img.path)} onChange={() => toggleSelect(img.path)} aria-label={`Select ${img.name}`} className="rounded border-[var(--zf-hairline)]" /></td>
                   <td className="px-4 py-3 text-[var(--zf-ink)] font-medium">{img.name}</td>
                   <td className="px-4 py-3"><span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${formatBadge}`}>{img.format}</span></td>
                   <td className="px-4 py-3 text-[var(--zf-ink)] font-mono text-xs">{formatBytes(img.size_bytes)}</td>

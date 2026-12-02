@@ -430,7 +430,7 @@ export default function NetworkSecurity() {
       </div>
 
       {loading ? (
-        <div className="text-center text-[var(--zf-muted)] py-12">Loading...</div>
+        <div role="status" aria-live="polite" className="text-center text-[var(--zf-muted)] py-12">Loading network security…</div>
       ) : (
         <>
           {activeTab === 'policies' && (
