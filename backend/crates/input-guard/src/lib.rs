@@ -162,7 +162,8 @@ pub fn sanitize_probe_url(raw: &str) -> &str {
 }
 
 fn ip_is_public(ip: IpAddr) -> bool {
-    match ip {
+    // `::ffff:127.0.0.1` is loopback: judge IPv4-mapped addresses by the IPv4.
+    match ip.to_canonical() {
         IpAddr::V4(v4) => ipv4_is_public(v4),
         IpAddr::V6(v6) => ipv6_is_public(v6),
     }
@@ -207,7 +208,7 @@ fn host_name_blocked(host_l: &str) -> bool {
 /// Loopback, link-local (including the cloud metadata address), and metadata
 /// names stay blocked.
 fn ip_is_probeable(ip: IpAddr) -> bool {
-    match ip {
+    match ip.to_canonical() {
         IpAddr::V4(v4) => {
             let o = v4.octets();
             !(v4.is_loopback()
@@ -228,8 +229,10 @@ fn ip_is_probeable(ip: IpAddr) -> bool {
 }
 
 fn host_is_allowed(host: &str, allow_private: bool) -> bool {
+    // `localhost.` is the same name as `localhost` for resolvers.
     let host_l = host.to_ascii_lowercase();
-    if host_name_blocked(&host_l) {
+    let host_l = host_l.trim_end_matches('.');
+    if host_name_blocked(host_l) {
         return false;
     }
     match host.parse::<IpAddr>() {
