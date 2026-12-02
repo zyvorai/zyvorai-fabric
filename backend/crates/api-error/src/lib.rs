@@ -120,10 +120,9 @@ pub fn format_http_error_body(status: u16, status_text: &str, text: &str) -> Str
         return sanitized;
     }
     if raw.len() > 400 {
-        return format!(
-            "Request failed ({status_label}): {}…",
-            &raw[..200.min(raw.len())]
-        );
+        // Cut on a char boundary: a byte slice panics inside a multibyte char.
+        let head: String = raw.chars().take(200).collect();
+        return format!("Request failed ({status_label}): {head}…");
     }
     format!("Request failed ({status_label}): {raw}")
 }
