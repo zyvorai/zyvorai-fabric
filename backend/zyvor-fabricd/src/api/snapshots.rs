@@ -264,6 +264,9 @@ pub(crate) async fn create_snapshot_core(
     if let Err((status, msg)) = crate::validation::validate_vm_name(&vm_name) {
         return crate::api_error::json_error(status, msg).into_response();
     }
+    if let Err(resp) = crate::routes::require_vm(state, &vm_name) {
+        return resp;
+    }
 
     let _lock = state.vm_lock(&vm_name).lock_owned().await;
 
@@ -493,6 +496,9 @@ pub async fn list_snapshots(
     if let Err((status, msg)) = crate::validation::validate_vm_name(&vm_name) {
         return crate::api_error::json_error(status, msg).into_response();
     }
+    if let Err(resp) = crate::routes::require_vm(&state, &vm_name) {
+        return resp;
+    }
     let store_key = format!("snapshots_{}", vm_name);
     let items: Vec<VMSnapshot> = state.store.list_entities(&store_key).unwrap_or_else(|e| {
         tracing::error!("Storage error loading {}: {}", store_key, e);
@@ -510,6 +516,9 @@ pub async fn get_snapshot(
     tracing::debug!("snapshots::{}", stringify!(get_snapshot));
     if let Err((status, msg)) = crate::validation::validate_vm_name(&vm_name) {
         return crate::api_error::json_error(status, msg).into_response();
+    }
+    if let Err(resp) = crate::routes::require_vm(&state, &vm_name) {
+        return resp;
     }
     let store_key = format!("snapshots_{}", vm_name);
     match state.store.get_entity::<VMSnapshot>(&store_key, &id) {
@@ -687,6 +696,9 @@ pub async fn set_snapshot_tags(
     if let Err((status, msg)) = crate::validation::validate_vm_name(&vm_name) {
         return crate::api_error::json_error(status, msg).into_response();
     }
+    if let Err(resp) = crate::routes::require_vm(&state, &vm_name) {
+        return resp;
+    }
     let tags = match normalize_tags(&req.tags) {
         Ok(t) => t,
         Err(e) => return crate::api_error::json_error(StatusCode::BAD_REQUEST, e).into_response(),
@@ -731,6 +743,9 @@ pub async fn revert_snapshot(
     tracing::debug!("snapshots::{}", stringify!(revert_snapshot));
     if let Err((status, msg)) = crate::validation::validate_vm_name(&vm_name) {
         return crate::api_error::json_error(status, msg).into_response();
+    }
+    if let Err(resp) = crate::routes::require_vm(&state, &vm_name) {
+        return resp;
     }
 
     let _lock = state.vm_lock(&vm_name).lock_owned().await;
@@ -820,6 +835,9 @@ pub async fn snapshot_tree(
     tracing::debug!("snapshots::{}", stringify!(snapshot_tree));
     if let Err((status, msg)) = crate::validation::validate_vm_name(&vm_name) {
         return crate::api_error::json_error(status, msg).into_response();
+    }
+    if let Err(resp) = crate::routes::require_vm(&state, &vm_name) {
+        return resp;
     }
     let store_key = format!("snapshots_{}", vm_name);
     let snapshots: Vec<VMSnapshot> = state.store.list_entities(&store_key).unwrap_or_else(|e| {

@@ -34,7 +34,7 @@ mod pools;
 mod resource_control;
 mod shell;
 
-use anyhow::{Context, Result};
+use anyhow::Result;
 use zyvor_fabric_fluxvm_client::FluxVmClient;
 
 pub use zyvor_fabric_driver_core::{
@@ -68,10 +68,11 @@ impl FluxVmDriver {
     /// model). Fails loudly rather than silently no-op'ing on an unknown
     /// name, matching machinectl-driver's behavior for the same case.
     async fn resolve(&self, name: &str) -> Result<zyvor_fabric_fluxvm_client::VmRecord> {
-        self.client
-            .find_by_name(name)
-            .await?
-            .with_context(|| format!("no VM named '{name}' known to FluxVM"))
+        self.client.find_by_name(name).await?.ok_or_else(|| {
+            anyhow::Error::new(zyvor_fabric_driver_core::VmNotFound {
+                name: name.to_string(),
+            })
+        })
     }
 }
 

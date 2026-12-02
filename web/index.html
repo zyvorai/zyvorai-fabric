@@ -11,16 +11,7 @@ SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Zyvor Fabric — private cloud control plane for Linux. VMs, networking, storage, and security." />
     <title>Zyvor Fabric</title>
-    <script>
-      (function () {
-        try {
-          var stored = localStorage.getItem('zyvor-fabricd-theme');
-          // Dark is the default for a first visit; a stored choice (either way) always wins.
-          var dark = stored ? stored === 'dark' : true;
-          if (dark) document.documentElement.setAttribute('data-theme', 'dark');
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

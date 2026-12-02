@@ -296,7 +296,7 @@ function AppRoutes() {
       <Route path="/favorites" element={<Navigate to="/app/favorites" replace />} />
       <Route path="/network-security" element={<Navigate to="/app/network-security" replace />} />
       <Route path="/playground" element={<Navigate to="/app/playground" replace />} />
-      <Route path="*" element={<NotFound />} />
+      <Route path="*" element={<NotFound standalone />} />
     </Routes>
   )
 }
