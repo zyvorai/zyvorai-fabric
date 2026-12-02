@@ -4,7 +4,7 @@
 use axum::{
     extract::{Path, Query, State},
     http::StatusCode,
-    response::IntoResponse,
+    response::{IntoResponse, Response},
     Json,
 };
 use cloud_init::{CloudInitConfig, CloudInitGenerator};
@@ -307,6 +307,38 @@ pub async fn create_vm(
     (StatusCode::CREATED, Json(vm)).into_response()
 }
 
+/// 404 (standard error shape) unless `name` is a VM in the store.
+#[allow(clippy::result_large_err)]
+pub(crate) fn require_vm(state: &AppState, name: &str) -> Result<vm_model::VM, Response> {
+    match state.store.get_vm(name) {
+        Ok(Some(vm)) => Ok(vm),
+        Ok(None) => Err(json_error(StatusCode::NOT_FOUND, "VM not found").into_response()),
+        Err(e) => Err(json_error(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response()),
+    }
+}
+
+/// Map a driver failure for a lifecycle call on `name` to a response. A typed
+/// "backend does not know this VM" is 404 when the VM is not in the store and
+/// 409 when it is (created but never launched); anything else is a 500.
+fn driver_error_response(
+    state: &AppState,
+    name: &str,
+    err: anyhow::Error,
+    claims: &security::Claims,
+) -> Response {
+    if zyvor_fabric_driver_core::is_vm_not_found(&err) {
+        return match state.store.get_vm(name) {
+            Ok(Some(_)) => json_error(
+                StatusCode::CONFLICT,
+                format!("VM '{name}' has not been started yet"),
+            )
+            .into_response(),
+            _ => json_error(StatusCode::NOT_FOUND, "VM not found").into_response(),
+        };
+    }
+    json_error_safe(StatusCode::INTERNAL_SERVER_ERROR, err.to_string(), claims).into_response()
+}
+
 pub async fn delete_vm(
     RequireAdmin(claims): RequireAdmin,
     State(state): State<Arc<AppState>>,
@@ -314,6 +346,10 @@ pub async fn delete_vm(
 ) -> impl IntoResponse {
     if let Err((status, msg)) = validate_vm_name(&name) {
         return json_error(status, msg).into_response();
+    }
+
+    if let Err(resp) = require_vm(&state, &name) {
+        return resp;
     }
 
     let _lock = state.vm_lock(&name).lock_owned().await;
@@ -350,7 +386,7 @@ pub async fn delete_vm(
         let msg = e.to_string();
         // Soft-miss: FluxVM never knew the VM, or FluxVM is unreachable so we
         // cannot confirm a live instance (integration tests / FluxVM-down labs).
-        let soft_miss = msg.contains("known to FluxVM")
+        let soft_miss = zyvor_fabric_driver_core::is_vm_not_found(&e)
             || msg.contains("Connection refused")
             || msg.contains("error sending request")
             || msg.contains("tcp connect error")
@@ -516,7 +552,7 @@ pub async fn add_port_forward(
     // harmless outcome for a VM that's never been started at all.
     if let Err(e) = state.driver.delete(&name).await {
         let msg = e.to_string();
-        if !msg.contains("known to FluxVM") {
+        if !zyvor_fabric_driver_core::is_vm_not_found(&e) {
             audit(
                 &state,
                 &claims.sub,
@@ -634,7 +670,7 @@ pub async fn remove_port_forward(
 
     if let Err(e) = state.driver.delete(&name).await {
         let msg = e.to_string();
-        if !msg.contains("known to FluxVM") {
+        if !zyvor_fabric_driver_core::is_vm_not_found(&e) {
             audit(
                 &state,
                 &claims.sub,
@@ -867,7 +903,7 @@ async fn clear_fluxvm_record(
 ) -> Result<(), axum::response::Response> {
     if let Err(e) = state.driver.delete(name).await {
         let msg = e.to_string();
-        if !msg.contains("known to FluxVM") {
+        if !zyvor_fabric_driver_core::is_vm_not_found(&e) {
             audit(state, &claims.sub, action, &format!("vm/{name}"), "FAILED");
             return Err(json_error(
                 StatusCode::INTERNAL_SERVER_ERROR,
@@ -887,6 +923,10 @@ pub async fn start_vm(
 ) -> impl IntoResponse {
     if let Err((status, msg)) = validate_vm_name(&name) {
         return json_error(status, msg).into_response();
+    }
+
+    if let Err(resp) = require_vm(&state, &name) {
+        return resp;
     }
 
     // Acquire per-VM lock to serialize state transitions
@@ -1104,16 +1144,23 @@ pub async fn stop_vm(
     if let Err((status, msg)) = validate_vm_name(&name) {
         return json_error(status, msg).into_response();
     }
+    if let Err(resp) = require_vm(&state, &name) {
+        return resp;
+    }
     match stop_core(&state, &claims.sub, &name).await {
         Ok(()) => (StatusCode::OK, Json(json!({ "status": "stopped" }))).into_response(),
-        Err(e) => json_error_safe(StatusCode::INTERNAL_SERVER_ERROR, e, &claims).into_response(),
+        Err(e) => driver_error_response(&state, &name, e, &claims),
     }
 }
 
 /// Power a VM off under its per-VM lock, record state, audit and event.
 /// Shared by `POST /vms/{name}/stop` and bulk operations; the `Err` text is
 /// the driver's reason.
-pub(crate) async fn stop_core(state: &Arc<AppState>, user: &str, name: &str) -> Result<(), String> {
+pub(crate) async fn stop_core(
+    state: &Arc<AppState>,
+    user: &str,
+    name: &str,
+) -> Result<(), anyhow::Error> {
     let _lock = state.vm_lock(name).lock_owned().await;
 
     match state.driver.poweroff(name).await {
@@ -1136,7 +1183,7 @@ pub(crate) async fn stop_core(state: &Arc<AppState>, user: &str, name: &str) -> 
         }
         Err(e) => {
             audit(state, user, "STOP", &format!("vm/{}", name), "FAILED");
-            Err(e.to_string())
+            Err(e)
         }
     }
 }
@@ -1175,7 +1222,7 @@ pub async fn restart_vm(
     // fields, not its original ones.
     if let Err(e) = state.driver.delete(&name).await {
         let msg = e.to_string();
-        if !msg.contains("known to FluxVM") {
+        if !zyvor_fabric_driver_core::is_vm_not_found(&e) {
             audit(
                 &state,
                 &claims.sub,
@@ -1248,6 +1295,10 @@ pub async fn pause_vm(
         return json_error(status, msg).into_response();
     }
 
+    if let Err(resp) = require_vm(&state, &name) {
+        return resp;
+    }
+
     let _lock = state.vm_lock(&name).lock_owned().await;
 
     let result = state.driver.pause(&name).await;
@@ -1276,8 +1327,7 @@ pub async fn pause_vm(
             );
             (StatusCode::OK, Json(json!({ "status": "paused" }))).into_response()
         }
-        Err(e) => json_error_safe(StatusCode::INTERNAL_SERVER_ERROR, e.to_string(), &claims)
-            .into_response(),
+        Err(e) => driver_error_response(&state, &name, e, &claims),
     }
 }
 
@@ -1288,6 +1338,10 @@ pub async fn resume_vm(
 ) -> impl IntoResponse {
     if let Err((status, msg)) = validate_vm_name(&name) {
         return json_error(status, msg).into_response();
+    }
+
+    if let Err(resp) = require_vm(&state, &name) {
+        return resp;
     }
 
     let _lock = state.vm_lock(&name).lock_owned().await;
@@ -1318,8 +1372,7 @@ pub async fn resume_vm(
             );
             (StatusCode::OK, Json(json!({ "status": "running" }))).into_response()
         }
-        Err(e) => json_error_safe(StatusCode::INTERNAL_SERVER_ERROR, e.to_string(), &claims)
-            .into_response(),
+        Err(e) => driver_error_response(&state, &name, e, &claims),
     }
 }
 

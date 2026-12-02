@@ -9,8 +9,8 @@ use std::sync::Arc;
 
 use crate::server::AppState;
 
-/// Simple IP-based rate limiter for login attempts.
-/// Tracks failed attempts per username with a sliding window.
+/// Sliding-window limiter for failed login attempts, keyed by an opaque
+/// string (the login handler uses `username|client-ip` and the client IP).
 pub struct LoginRateLimiter {
     attempts: std::sync::Mutex<HashMap<String, Vec<std::time::Instant>>>,
     max_attempts: usize,
@@ -28,17 +28,25 @@ impl LoginRateLimiter {
 
     /// Check if the given key is rate-limited. Returns true if blocked.
     pub fn is_limited(&self, key: &str) -> bool {
+        self.retry_after(key).is_some()
+    }
+
+    /// When `key` is blocked, how long until it may try again (the moment the
+    /// attempt that tips it over the limit leaves the window).
+    pub fn retry_after(&self, key: &str) -> Option<std::time::Duration> {
         let mut attempts = self.attempts.lock().unwrap_or_else(|e| {
             tracing::warn!("Rate limiter mutex was poisoned, recovering");
             e.into_inner()
         });
         let now = std::time::Instant::now();
 
-        if let Some(times) = attempts.get_mut(key) {
-            times.retain(|t| now.duration_since(*t) < self.window);
-            times.len() >= self.max_attempts
+        let times = attempts.get_mut(key)?;
+        times.retain(|t| now.duration_since(*t) < self.window);
+        if times.len() >= self.max_attempts {
+            let blocking = times[times.len() - self.max_attempts];
+            Some(self.window.saturating_sub(now.duration_since(blocking)))
         } else {
-            false
+            None
         }
     }
 
@@ -73,11 +81,16 @@ impl LoginRateLimiter {
     }
 }
 
-/// Per-username login rate limiter: 5 failed attempts per username per 5 minutes.
+/// Per-(username, client IP) login rate limiter: 5 failed attempts per pair per
+/// 5 minutes. Keying on the username alone would let anyone lock the real user
+/// out by failing logins for that name from anywhere, so the client IP is part
+/// of the key; a correct password from a different address is unaffected.
 static LOGIN_LIMITER: std::sync::LazyLock<LoginRateLimiter> =
     std::sync::LazyLock::new(|| LoginRateLimiter::new(5, 300));
 
-/// Global login rate limiter: 50 failed attempts across all users per 5 minutes.
+/// Per-client-IP login rate limiter: 50 failed attempts across all usernames
+/// per 5 minutes (stops one address spraying many usernames). Not global, so
+/// one noisy client cannot lock every user out.
 static GLOBAL_LOGIN_LIMITER: std::sync::LazyLock<LoginRateLimiter> =
     std::sync::LazyLock::new(|| LoginRateLimiter::new(50, 300));
 
@@ -107,9 +120,68 @@ pub struct MeResponse {
     pub tenant: Option<String>,
 }
 
+/// The peer address of the TCP connection. `X-Forwarded-For` is deliberately
+/// not consulted: it is client-controlled, so trusting it would let an attacker
+/// rotate it to dodge the lockout. Behind a reverse proxy every client shares
+/// the proxy's address, which only makes the limiter stricter, never weaker.
+pub struct ClientIp(pub String);
+
+impl<S: Send + Sync> axum::extract::FromRequestParts<S> for ClientIp {
+    type Rejection = std::convert::Infallible;
+    async fn from_request_parts(
+        parts: &mut axum::http::request::Parts,
+        _state: &S,
+    ) -> Result<Self, Self::Rejection> {
+        let ip = parts
+            .extensions
+            .get::<axum::extract::ConnectInfo<std::net::SocketAddr>>()
+            .map(|c| c.0.ip().to_string())
+            .unwrap_or_else(|| "unknown".to_string());
+        Ok(ClientIp(ip))
+    }
+}
+
+fn rate_limited_response(retry: std::time::Duration) -> axum::response::Response {
+    let secs = retry.as_secs_f64().ceil().max(1.0) as u64;
+    let mut resp = crate::api_error::json_error(
+        StatusCode::TOO_MANY_REQUESTS,
+        "Too many login attempts, try again later",
+    )
+    .into_response();
+    resp.headers_mut().insert(
+        axum::http::header::RETRY_AFTER,
+        axum::http::HeaderValue::from(secs),
+    );
+    resp
+}
+
 pub async fn login(
     State(state): State<Arc<AppState>>,
+    ClientIp(ip): ClientIp,
     Json(req): Json<LoginRequest>,
+) -> axum::response::Response {
+    // Rate-limit before doing any work (and before touching the credential
+    // store). Failures are recorded by `login_inner` under the same keys.
+    let user_key = format!("{}|{}", req.username, ip);
+    if let Some(retry) = LOGIN_LIMITER.retry_after(&user_key) {
+        tracing::warn!("Login rate limited for user '{}' from {}", req.username, ip);
+        return rate_limited_response(retry);
+    }
+    if let Some(retry) = GLOBAL_LOGIN_LIMITER.retry_after(&ip) {
+        tracing::warn!("Login rate limit exceeded for client {}", ip);
+        return rate_limited_response(retry);
+    }
+    match login_inner(state, req, &user_key, &ip).await {
+        Ok(r) => r.into_response(),
+        Err(e) => e.into_response(),
+    }
+}
+
+async fn login_inner(
+    state: Arc<AppState>,
+    req: LoginRequest,
+    user_key: &str,
+    ip: &str,
 ) -> Result<impl IntoResponse, (StatusCode, Json<serde_json::Value>)> {
     tracing::debug!("auth::{}", stringify!(login));
 
@@ -124,24 +196,6 @@ pub async fn login(
         return Err(crate::api_error::json_error(
             StatusCode::BAD_REQUEST,
             "Invalid username format",
-        ));
-    }
-
-    // Rate limit check (per-user)
-    if LOGIN_LIMITER.is_limited(&req.username) {
-        tracing::warn!("Login rate limited for user '{}'", req.username);
-        return Err(crate::api_error::json_error(
-            StatusCode::TOO_MANY_REQUESTS,
-            "Too many login attempts, try again later",
-        ));
-    }
-
-    // Global rate limit check (across all users)
-    if GLOBAL_LOGIN_LIMITER.is_limited("__global__") {
-        tracing::warn!("Global login rate limit exceeded");
-        return Err(crate::api_error::json_error(
-            StatusCode::TOO_MANY_REQUESTS,
-            "Too many login attempts, try again later",
         ));
     }
 
@@ -171,8 +225,8 @@ pub async fn login(
                 )
             })?;
             if !password_ok {
-                LOGIN_LIMITER.record_failure(&req.username);
-                GLOBAL_LOGIN_LIMITER.record_failure("__global__");
+                LOGIN_LIMITER.record_failure(user_key);
+                GLOBAL_LOGIN_LIMITER.record_failure(ip);
                 return Err(crate::api_error::json_error(
                     StatusCode::UNAUTHORIZED,
                     "Invalid credentials",
@@ -237,8 +291,8 @@ pub async fn login(
 
             if pam_result.is_err() {
                 tracing::warn!("PAM authentication failed for '{}'", req.username);
-                LOGIN_LIMITER.record_failure(&req.username);
-                GLOBAL_LOGIN_LIMITER.record_failure("__global__");
+                LOGIN_LIMITER.record_failure(user_key);
+                GLOBAL_LOGIN_LIMITER.record_failure(ip);
                 return Err(crate::api_error::json_error(
                     StatusCode::UNAUTHORIZED,
                     "Invalid credentials",
@@ -260,8 +314,8 @@ pub async fn login(
 
         if pam_result.is_err() {
             tracing::warn!("PAM authentication failed for '{}'", req.username);
-            LOGIN_LIMITER.record_failure(&req.username);
-            GLOBAL_LOGIN_LIMITER.record_failure("__global__");
+            LOGIN_LIMITER.record_failure(user_key);
+            GLOBAL_LOGIN_LIMITER.record_failure(ip);
             return Err(crate::api_error::json_error(
                 StatusCode::UNAUTHORIZED,
                 "Invalid credentials",
@@ -271,7 +325,7 @@ pub async fn login(
         AuthSource::Pam
     };
 
-    LOGIN_LIMITER.clear(&req.username);
+    LOGIN_LIMITER.clear(user_key);
 
     // PAM users with 2FA configured in the local DB still require TOTP.
     if matches!(auth_source, AuthSource::Pam) {
@@ -691,4 +745,49 @@ pub async fn create_auth_user(
             tenant,
         }),
     ))
+}
+
+#[cfg(test)]
+mod limiter_tests {
+    use super::*;
+
+    #[test]
+    fn lockout_is_per_username_and_client_ip() {
+        let l = LoginRateLimiter::new(5, 300);
+        for _ in 0..5 {
+            l.record_failure("admin|203.0.113.9");
+        }
+        assert!(l.is_limited("admin|203.0.113.9"));
+        // The same user from another address (the real admin) is not locked out.
+        assert!(!l.is_limited("admin|198.51.100.1"));
+        // The attacker's address trying a different user is a separate pair.
+        assert!(!l.is_limited("root|203.0.113.9"));
+    }
+
+    #[test]
+    fn retry_after_counts_down_to_window_expiry() {
+        let l = LoginRateLimiter::new(2, 300);
+        assert!(l.retry_after("k").is_none());
+        l.record_failure("k");
+        assert!(l.retry_after("k").is_none());
+        l.record_failure("k");
+        let d = l.retry_after("k").expect("blocked");
+        assert!(d.as_secs() > 295 && d.as_secs() <= 300, "{d:?}");
+        l.clear("k");
+        assert!(l.retry_after("k").is_none());
+    }
+
+    #[test]
+    fn window_expiry_unblocks() {
+        let l = LoginRateLimiter::new(1, 0);
+        l.record_failure("k");
+        assert!(!l.is_limited("k"));
+    }
+
+    #[test]
+    fn rate_limited_response_has_retry_after_and_error_shape() {
+        let r = rate_limited_response(std::time::Duration::from_millis(1200));
+        assert_eq!(r.status(), StatusCode::TOO_MANY_REQUESTS);
+        assert_eq!(r.headers()[axum::http::header::RETRY_AFTER], "2");
+    }
 }

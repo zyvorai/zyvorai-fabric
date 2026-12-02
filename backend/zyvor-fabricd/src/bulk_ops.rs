@@ -378,7 +378,9 @@ async fn run_one(
                 .map_err(|e| format!("Failed to save VM state: {e}"))?;
             crate::routes::run_start_task(state, vm, None).await
         }
-        Action::Stop => crate::routes::stop_core(state, user, vm).await,
+        Action::Stop => crate::routes::stop_core(state, user, vm)
+            .await
+            .map_err(|e| e.to_string()),
         Action::Snapshot => {
             let req = crate::api::snapshots::CreateSnapshotRequest {
                 name: snap_name.to_string(),

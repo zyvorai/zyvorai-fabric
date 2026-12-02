@@ -77,7 +77,7 @@ async function fetchInstance(): Promise<FabricInstanceInfo> {
     return {
       product: data.product || 'Zyvor Fabric',
       product_id: data.product_id || 'zyvor-fabric',
-      version: data.version || 'dev',
+      version: data.version || '',
       hostname: data.hostname || fallbackHost,
       deploy_mode: data.deploy_mode || inferred.deploy_mode,
       deploy_label: data.deploy_label || inferred.deploy_label,
@@ -89,7 +89,7 @@ async function fetchInstance(): Promise<FabricInstanceInfo> {
     return {
       product: 'Zyvor Fabric',
       product_id: 'zyvor-fabric',
-      version: 'dev',
+      version: '',
       hostname: fallbackHost,
       ...inferred,
       kubernetes_namespace: null,
@@ -207,9 +207,11 @@ export default function SignIn() {
           ns/{instance.kubernetes_namespace}
         </span>
       ) : null}
-      <span className="login-instance-chip" title="Version">
-        v{instance.version}
-      </span>
+      {instance.version ? (
+        <span className="login-instance-chip" title="Version">
+          v{instance.version}
+        </span>
+      ) : null}
     </>
   ) : null
 

@@ -357,13 +357,13 @@ impl Server {
             Some(rustls_config) => {
                 axum_server::bind_rustls(addr, rustls_config)
                     .handle(handle)
-                    .serve(app.into_make_service())
+                    .serve(app.into_make_service_with_connect_info::<std::net::SocketAddr>())
                     .await?;
             }
             None => {
                 axum_server::bind(addr)
                     .handle(handle)
-                    .serve(app.into_make_service())
+                    .serve(app.into_make_service_with_connect_info::<std::net::SocketAddr>())
                     .await?;
             }
         }
@@ -2985,18 +2985,25 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .nest("/ws", ws_routes)
         .nest(
             "/identity",
-            openstack_compat::identity_router(os_cloud.clone()),
+            openstack_compat::identity_router(os_cloud.clone())
+                .layer(axum::middleware::from_fn(browser_gets_spa)),
         )
         .nest(
             "/compute",
-            openstack_compat::compute_router(os_cloud.clone()),
+            openstack_compat::compute_router(os_cloud.clone())
+                .layer(axum::middleware::from_fn(browser_gets_spa)),
         )
         .nest("/image", openstack_compat::image_router(os_cloud.clone()))
         .nest(
             "/network",
-            openstack_compat::network_router(os_cloud.clone()),
+            openstack_compat::network_router(os_cloud.clone())
+                .layer(axum::middleware::from_fn(browser_gets_spa)),
         )
-        .nest("/volume", openstack_compat::volume_router(os_cloud))
+        .nest(
+            "/volume",
+            openstack_compat::volume_router(os_cloud)
+                .layer(axum::middleware::from_fn(browser_gets_spa)),
+        )
         .merge(readyz_routes)
         .route("/health", get(|| async { "OK" }))
         .route("/metrics", {
@@ -3022,26 +3029,20 @@ pub fn build_router(state: Arc<AppState>) -> Router {
             "/vendor/zyvor-guest-agent",
             ServeFile::new("/var/lib/zyvor-fabricd/vendor/zyvor-guest-agent"),
         )
-        .fallback_service({
-            let web_dir: &str = if std::path::Path::new("/usr/share/zyvor-fabricd/web").exists() {
-                "/usr/share/zyvor-fabricd/web"
-            } else if std::path::Path::new("/var/lib/zyvor-fabricd/web").exists() {
-                "/var/lib/zyvor-fabricd/web"
-            } else {
-                // Development fallback — resolve to absolute path
-                // to avoid serving files relative to an unexpected working directory
-                static DEV_WEB: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
-                    std::fs::canonicalize("../web/dist")
-                        .map(|p| p.to_string_lossy().to_string())
-                        .unwrap_or_else(|_| "/usr/share/zyvor-fabricd/web".to_string())
-                });
-                &DEV_WEB
-            };
+        .fallback({
+            let web_dir = web_dir();
             let index_path = format!("{}/index.html", web_dir);
-            ServeDir::new(web_dir).fallback(ServeFile::new(index_path))
+            let svc = ServeDir::new(web_dir).fallback(ServeFile::new(index_path));
+            move |req: axum::extract::Request| {
+                let svc = svc.clone();
+                async move { spa_or_api_not_found(svc, req).await }
+            }
         })
         .layer(axum::extract::DefaultBodyLimit::max(2 * 1024 * 1024))
-        .layer(axum::middleware::from_fn(security_headers))
+        .layer(axum::middleware::from_fn_with_state(
+            state.config.tls.enabled,
+            security_headers,
+        ))
         // 330s — Full (disk+memory) live snapshots poll QMP for up to 300s
         // under disk contention; the previous 60s layer aborted those mid-dump
         // with 408 while QEMU was still working. Disk-only snaps finish fast.
@@ -3056,10 +3057,101 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .layer(cors)
 }
 
-async fn security_headers(
+/// Directory holding the built SPA.
+fn web_dir() -> &'static str {
+    if std::path::Path::new("/usr/share/zyvor-fabricd/web").exists() {
+        "/usr/share/zyvor-fabricd/web"
+    } else if std::path::Path::new("/var/lib/zyvor-fabricd/web").exists() {
+        "/var/lib/zyvor-fabricd/web"
+    } else {
+        // Development fallback — resolve to absolute path
+        // to avoid serving files relative to an unexpected working directory
+        static DEV_WEB: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+            std::fs::canonicalize("../web/dist")
+                .map(|p| p.to_string_lossy().to_string())
+                .unwrap_or_else(|_| "/usr/share/zyvor-fabricd/web".to_string())
+        });
+        &DEV_WEB
+    }
+}
+
+/// Path prefixes that belong to the daemon, never to the SPA: an unknown path
+/// below one of them is a JSON 404, not the SPA shell.
+const API_PREFIXES: [&str; 3] = ["/api", "/scim", "/ws"];
+
+fn is_api_path(path: &str) -> bool {
+    API_PREFIXES.iter().any(|p| {
+        path == *p
+            || path
+                .strip_prefix(p)
+                .is_some_and(|rest| rest.starts_with('/'))
+    })
+}
+
+/// Router fallback: unknown API paths get the daemon's JSON 404; everything
+/// else is the static SPA (with client-route fallback to `index.html`).
+async fn spa_or_api_not_found<S>(svc: S, req: axum::extract::Request) -> axum::response::Response
+where
+    S: tower::Service<
+        axum::extract::Request,
+        Response = axum::http::Response<tower_http::services::fs::ServeFileSystemResponseBody>,
+        Error = std::convert::Infallible,
+    >,
+{
+    use axum::response::IntoResponse;
+    if is_api_path(req.uri().path()) {
+        return crate::api_error::json_error(axum::http::StatusCode::NOT_FOUND, "Not found")
+            .into_response();
+    }
+    match tower::ServiceExt::oneshot(svc, req).await {
+        Ok(resp) => resp.into_response(),
+        Err(e) => match e {},
+    }
+}
+
+/// The OpenStack-compat routers own `/network`, `/image`, ... which are also
+/// SPA client routes (e.g. `/network`). A browser navigation (Accept asks for
+/// HTML and not JSON) to the root of one of them gets the SPA shell; API
+/// clients, which ask for JSON, still get the version document.
+async fn browser_gets_spa(
     req: axum::extract::Request,
     next: axum::middleware::Next,
 ) -> axum::response::Response {
+    use axum::response::IntoResponse;
+    let wants_html = req
+        .headers()
+        .get(axum::http::header::ACCEPT)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|a| a.contains("text/html") && !a.contains("json"));
+    if wants_html && req.method() == axum::http::Method::GET && req.uri().path() == "/" {
+        let index = format!("{}/index.html", web_dir());
+        return match tower::ServiceExt::oneshot(ServeFile::new(index), req).await {
+            Ok(resp) => resp.into_response(),
+            Err(e) => match e {},
+        };
+    }
+    next.run(req).await
+}
+
+/// Content-Security-Policy for the console. The SPA is bundled same-origin
+/// (no inline scripts; `style-src` needs `'unsafe-inline'` for React `style`
+/// props), talks to the daemon over fetch/WebSocket on the same origin, and
+/// draws images from `data:`/`blob:` (VNC canvas, inline SVG backgrounds).
+const CONTENT_SECURITY_POLICY: &str = "default-src 'self'; script-src 'self'; \
+style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; \
+connect-src 'self' ws: wss:; worker-src 'self' blob:; object-src 'none'; \
+base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
+async fn security_headers(
+    axum::extract::State(tls_enabled): axum::extract::State<bool>,
+    req: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> axum::response::Response {
+    let forwarded_https = req
+        .headers()
+        .get("x-forwarded-proto")
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.trim().eq_ignore_ascii_case("https"));
     let mut response = next.run(req).await;
     let headers = response.headers_mut();
     headers.insert("x-content-type-options", "nosniff".parse().unwrap());
@@ -3069,6 +3161,20 @@ async fn security_headers(
         "referrer-policy",
         "strict-origin-when-cross-origin".parse().unwrap(),
     );
+    if !headers.contains_key("content-security-policy") {
+        headers.insert(
+            "content-security-policy",
+            axum::http::HeaderValue::from_static(CONTENT_SECURITY_POLICY),
+        );
+    }
+    // HSTS only when the connection is (or was proxied as) HTTPS; sending it
+    // over plain HTTP is ignored by browsers and misleading.
+    if tls_enabled || forwarded_https {
+        headers.insert(
+            "strict-transport-security",
+            "max-age=31536000".parse().unwrap(),
+        );
+    }
     response
 }
 
@@ -5082,6 +5188,28 @@ async fn run_net_monitor(state: Arc<AppState>) {
 
         if let Err(e) = crate::api::net_monitor::reconcile_monitor(&state).await {
             tracing::error!("Network monitor reconciliation failed: {}", e);
+        }
+    }
+}
+
+#[cfg(test)]
+mod spa_routing_tests {
+    use super::is_api_path;
+
+    #[test]
+    fn api_prefixes_are_matched_on_segment_boundaries() {
+        for p in [
+            "/api",
+            "/api/",
+            "/api/x",
+            "/api/v1/vms",
+            "/scim/v2/Users",
+            "/ws/x",
+        ] {
+            assert!(is_api_path(p), "{p}");
+        }
+        for p in ["/", "/app/network", "/apple", "/api-docs", "/network", "/login"] {
+            assert!(!is_api_path(p), "{p}");
         }
     }
 }

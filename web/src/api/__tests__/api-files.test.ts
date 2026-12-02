@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest'
 
 // ─── Mock client helpers ────────────────────────────────────────────────────────
 
@@ -35,6 +35,53 @@ const mockApiPut = vi.mocked(apiPut)
 const mockApiPutVoid = vi.mocked(apiPutVoid)
 const mockApiDelete = vi.mocked(apiDelete)
 const mockApiFetch = vi.mocked(apiFetch)
+
+// Every test below loads its module with a dynamic `await import(...)`. The first
+// import of each module is transformed on demand, which on a loaded machine can
+// exceed the default 5 s per-test timeout and fail an otherwise correct test.
+// Import them all once up front, under an explicit generous hook timeout, so the
+// tests themselves only hit the module cache; assertions are unchanged.
+beforeAll(async () => {
+  await Promise.all([
+    import('../agents'),
+    import('../analytics'),
+    import('../audit'),
+    import('../auth'),
+    import('../autoscale'),
+    import('../backup'),
+    import('../certificates'),
+    import('../containerGroups'),
+    import('../contentLibrary'),
+    import('../datacenter'),
+    import('../dataplane'),
+    import('../distributedStorage'),
+    import('../drs'),
+    import('../encryption'),
+    import('../faultTolerance'),
+    import('../firmware'),
+    import('../hotplug'),
+    import('../images'),
+    import('../lifecycle'),
+    import('../migrations'),
+    import('../networkd'),
+    import('../notifications'),
+    import('../plugins'),
+    import('../profiles'),
+    import('../quota'),
+    import('../replication'),
+    import('../resourcePools'),
+    import('../schedule'),
+    import('../siteRecovery'),
+    import('../snapshotPolicy'),
+    import('../snapshots'),
+    import('../storage'),
+    import('../system'),
+    import('../templates'),
+    import('../vm'),
+    import('../volumes'),
+    import('../zones'),
+  ])
+}, 120_000)
 
 beforeEach(() => {
   vi.clearAllMocks()

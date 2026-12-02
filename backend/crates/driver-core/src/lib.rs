@@ -13,6 +13,27 @@ use vm_model::{VMMetrics, VMPressure, VMStartOptions, VMState, VM};
 
 pub mod policy_control;
 
+/// Typed "the backend has no VM with this name" error. Drivers return it
+/// (wrapped in `anyhow`) so callers can classify a miss with
+/// [`is_vm_not_found`] instead of matching on message text.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VmNotFound {
+    pub name: String,
+}
+
+impl std::fmt::Display for VmNotFound {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "no VM named '{}' known to FluxVM", self.name)
+    }
+}
+
+impl std::error::Error for VmNotFound {}
+
+/// True when `err` (or any error in its context chain) is a [`VmNotFound`].
+pub fn is_vm_not_found(err: &anyhow::Error) -> bool {
+    err.downcast_ref::<VmNotFound>().is_some()
+}
+
 // ============================================================================
 // Shared types
 // ============================================================================
