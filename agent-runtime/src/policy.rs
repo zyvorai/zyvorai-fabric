@@ -19,6 +19,9 @@ use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
+/// Upper bound for a policy document handed to `MerionPolicy::from_yaml`, checked before the YAML is parsed.
+pub const MAX_POLICY_YAML_BYTES: usize = 256 * 1024;
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct MerionPolicy {
     pub version: u32,
@@ -311,6 +314,9 @@ impl MerionPolicy {
     }
 
     pub fn from_yaml(raw: &str) -> Result<Self> {
+        if raw.len() > MAX_POLICY_YAML_BYTES {
+            bail!("merion.policy.yaml exceeds {MAX_POLICY_YAML_BYTES} bytes");
+        }
         let policy: Self = serde_yaml::from_str(raw)?;
         if policy.version != 1 {
             bail!("unsupported merion.policy.yaml version {}", policy.version);
@@ -439,6 +445,15 @@ mod tests {
             "taint": { "trusted_hosts": ["api.github.com"] }
         }))
         .unwrap()
+    }
+
+    #[test]
+    fn from_yaml_rejects_oversized_and_deeply_nested_documents() {
+        let big = format!("version: 1\n# {}\n", "x".repeat(MAX_POLICY_YAML_BYTES));
+        let err = MerionPolicy::from_yaml(&big).unwrap_err().to_string();
+        assert!(err.contains("exceeds"), "{err}");
+        let deep = format!("{}1{}", "[".repeat(5000), "]".repeat(5000));
+        assert!(MerionPolicy::from_yaml(&deep).is_err());
     }
 
     #[test]

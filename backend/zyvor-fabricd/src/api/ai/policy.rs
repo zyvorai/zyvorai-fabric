@@ -216,6 +216,8 @@ async fn admit_body(
         serde_json::from_value(body.clone())
             .map_err(|err| super::err(StatusCode::BAD_REQUEST, err.to_string()))?
     };
+    validate_admit_request(&request)
+        .map_err(|message| super::err(StatusCode::BAD_REQUEST, message))?;
     let decision = admit_decision(state, &request);
     if review {
         let allowed = decision.is_ok();
@@ -243,6 +245,27 @@ fn admit_token_ok(token: Option<&str>) -> Result<(), &'static str> {
         (None, None) => Ok(()),
         (None, Some(_)) => Err("admit token is not configured"),
     }
+}
+
+/// Longest model, source or site string an admission request may carry.
+const MAX_ADMIT_FIELD_LEN: usize = 512;
+
+/// The tenant is used as a store key and the other fields are compared against policy lists, so refuse malformed
+/// or oversized values up front instead of letting them reach the store lookup.
+fn validate_admit_request(request: &AdmitRequest) -> Result<(), String> {
+    if let Some(tenant) = request.tenant.as_deref().filter(|t| !t.is_empty()) {
+        crate::validation::validate_entity_name(tenant).map_err(|(_, message)| message)?;
+    }
+    for (label, value) in [
+        ("model", &request.model),
+        ("source", &request.source),
+        ("site", &request.site),
+    ] {
+        if value.len() > MAX_ADMIT_FIELD_LEN {
+            return Err(format!("{label} exceeds {MAX_ADMIT_FIELD_LEN} bytes"));
+        }
+    }
+    Ok(())
 }
 
 fn admit_from_review(body: &serde_json::Value) -> AdmitRequest {
@@ -315,6 +338,29 @@ pub fn admit_decision(state: &AppState, request: &AdmitRequest) -> Result<(), St
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn admit(tenant: Option<&str>, model: &str) -> AdmitRequest {
+        AdmitRequest {
+            tenant: tenant.map(str::to_string),
+            model: model.into(),
+            source: String::new(),
+            site: String::new(),
+            gpus: 1,
+            has_signature: false,
+            context_tokens: 0,
+        }
+    }
+
+    #[test]
+    fn admit_request_validation_bounds_fields_and_tenant() {
+        assert!(validate_admit_request(&admit(Some("acme"), "qwen")).is_ok());
+        assert!(validate_admit_request(&admit(None, "qwen")).is_ok());
+        assert!(validate_admit_request(&admit(Some(""), "qwen")).is_ok());
+        assert!(validate_admit_request(&admit(Some("../etc"), "qwen")).is_err());
+        assert!(validate_admit_request(&admit(Some("a/b"), "qwen")).is_err());
+        let long = "m".repeat(MAX_ADMIT_FIELD_LEN + 1);
+        assert!(validate_admit_request(&admit(Some("acme"), &long)).is_err());
+    }
 
     #[test]
     fn policy_blocks_an_unlisted_model() {

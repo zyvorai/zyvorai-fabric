@@ -34,11 +34,19 @@ use serde_json::{json, Value};
 use std::sync::Arc;
 use uuid::Uuid;
 
+/// The optional bodies that go through `optional_json` are a few short fields; refuse anything bigger before parsing.
+pub(crate) const MAX_OPTIONAL_JSON_BYTES: usize = 256 * 1024;
+
 /// An optional JSON body: an empty body means "all defaults" whatever the content type says (a client that always sends
 /// `content-type: application/json` must not get a 400 for having nothing to say).
 pub(crate) fn optional_json<T: serde::de::DeserializeOwned + Default>(
     body: &[u8],
 ) -> Result<T, ApiError> {
+    if body.len() > MAX_OPTIONAL_JSON_BYTES {
+        return Err(ApiError::bad_request(format!(
+            "the body exceeds {MAX_OPTIONAL_JSON_BYTES} bytes"
+        )));
+    }
     if body.iter().all(u8::is_ascii_whitespace) {
         return Ok(T::default());
     }
@@ -435,6 +443,15 @@ pub(crate) async fn reject_plan(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn optional_json_bounds_size_and_depth() {
+        let big = format!(r#"{{"note":"{}"}}"#, "a".repeat(MAX_OPTIONAL_JSON_BYTES));
+        assert!(optional_json::<AcceptPlan>(big.as_bytes()).is_err());
+        let deep = format!("{}1{}", "[".repeat(5000), "]".repeat(5000));
+        assert!(optional_json::<AcceptPlan>(deep.as_bytes()).is_err());
+        assert!(optional_json::<AcceptPlan>(b"  ").is_ok());
+    }
 
     #[test]
     fn a_proposal_is_bounded_plain_text() {
