@@ -1956,6 +1956,12 @@ pub async fn mark_good(
 mod tests {
     use super::*;
 
+    /// Random per-test salt, mirroring the random per-install salt used in
+    /// production (`get_salt`), so no fixed salt literal exists in the tests.
+    fn test_salt() -> String {
+        uuid::Uuid::new_v4().simple().to_string()
+    }
+
     fn at(min: i64) -> DateTime<Utc> {
         DateTime::<Utc>::from_timestamp(1_800_000_000 + min * 60, 0).unwrap()
     }
@@ -1974,7 +1980,7 @@ mod tests {
             "note": "see https://admin:hunter2@example.com/x",
             "blob": "-----BEGIN OPENSSH PRIVATE KEY----- hunter2",
         });
-        let (doc, _) = sanitize_config(&raw, "salt");
+        let (doc, _) = sanitize_config(&raw, &test_salt());
         let text = doc.to_string();
         assert!(!text.contains("hunter2"), "{text}");
         assert!(text.contains("en-us"), "keymap must stay visible");
@@ -1984,6 +1990,7 @@ mod tests {
 
     #[test]
     fn hostile_input_is_bounded() {
+        let salt = test_salt();
         let big = "A".repeat(100_000);
         let many: Vec<Value> = (0..10_000).map(|i| json!(i)).collect();
         let mut deep = json!("x");
@@ -1991,7 +1998,7 @@ mod tests {
             deep = json!({ "n": deep });
         }
         let raw = json!({"image": big, "tags": many, "deep": deep, "ctl": "a\u{0}b\u{1b}[31m\nc\u{202e}d"});
-        let (doc, truncated) = sanitize_config(&raw, "s");
+        let (doc, truncated) = sanitize_config(&raw, &salt);
         assert!(truncated);
         assert!(serde_json::to_vec(&doc).unwrap().len() <= MAX_REV_BYTES);
         let ctl = doc["ctl"].as_str().unwrap();
@@ -2003,6 +2010,7 @@ mod tests {
 
     #[test]
     fn oversize_falls_back_to_section_hashes() {
+        let salt = test_salt();
         let mut m = Map::new();
         for i in 0..128 {
             m.insert(format!("k{i}"), Value::String("x".repeat(250)));
@@ -2011,19 +2019,23 @@ mod tests {
         for i in 0..40 {
             big.insert(format!("s{i}"), Value::Object(m.clone()));
         }
-        let (doc, truncated) = sanitize_config(&Value::Object(big), "s");
+        let (doc, truncated) = sanitize_config(&Value::Object(big), &salt);
         assert!(truncated);
         assert_eq!(doc["_oversize"], true);
     }
 
     #[test]
     fn same_secret_same_marker_different_secret_different_marker() {
-        let a = sanitize_config(&json!({"password": "one"}), "s").0;
-        let b = sanitize_config(&json!({"password": "one"}), "s").0;
-        let c = sanitize_config(&json!({"password": "two"}), "s").0;
+        let salt = test_salt();
+        let a = sanitize_config(&json!({"password": "one"}), &salt).0;
+        let b = sanitize_config(&json!({"password": "one"}), &salt).0;
+        let c = sanitize_config(&json!({"password": "two"}), &salt).0;
         assert_eq!(a, b);
         assert_ne!(a, c);
-        assert_ne!(a, sanitize_config(&json!({"password": "one"}), "other").0);
+        assert_ne!(
+            a,
+            sanitize_config(&json!({"password": "one"}), &test_salt()).0
+        );
     }
 
     #[test]
@@ -2064,8 +2076,9 @@ mod tests {
 
     #[test]
     fn hidden_values_say_changed_not_the_value() {
-        let a = sanitize_config(&json!({"labels": {"api_token": "one"}}), "s").0;
-        let b = sanitize_config(&json!({"labels": {"api_token": "two"}}), "s").0;
+        let salt = test_salt();
+        let a = sanitize_config(&json!({"labels": {"api_token": "one"}}), &salt).0;
+        let b = sanitize_config(&json!({"labels": {"api_token": "two"}}), &salt).0;
         let d = diff_configs(&a, &b);
         assert_eq!(d.len(), 1);
         assert!(d[0].hidden);
