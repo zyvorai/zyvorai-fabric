@@ -27,7 +27,7 @@ Scoreboard (software-test only): `./scripts/merion-scoreboard.sh` · `agent-runt
 | Model choice | `model_socket` wired for agents (`ctx.model.chat()`, CLI harness), any OpenAI-compatible endpoint | [`MODELS.md`](MODELS.md) |
 | Phone vendors | Blueprint, reference gateway, benchmark, partial zh-CN console | [`VENDORS.md`](VENDORS.md) |
 | Install Merion | `./scripts/deploy keep user@host` (needs FluxVM on the host); `merionctl doctor` | [`PRODUCTION.md`](PRODUCTION.md) · `scripts/deploy-merion.sh` |
-| Install on Kubernetes | `charts/zyvor-merion`: a `hostNetwork` DaemonSet beside FluxVM, Merion mode on by default, credential descriptors, secret volumes, a service account. Rendered and schema-checked; **never installed in a cluster** | [`PRODUCTION.md`](PRODUCTION.md#install-keep-on-kubernetes) |
+| Install on Kubernetes | `charts/zyvor-merion`: a `hostNetwork` DaemonSet beside FluxVM, Merion mode on by default, credential descriptors, secret volumes, a service account. Rendered and schema-checked; **never installed in a cluster** | [`PRODUCTION.md`](PRODUCTION.md#install-merion-on-kubernetes) |
 | Policy changes | A risk check (409 until acknowledged) on every policy update; `merionctl policy suggest` drafts allow rules from an agent's denied requests | [`sentinel/README.md`](sentinel/README.md) |
 | Egress rules by body and program | MCP, JSON-RPC and GraphQL body rules; `binaries` (which program in the cell may call, from the guest's `/proc`). The attribution script was run on real Linux, including across a `bwrap` PID namespace; **not** in a real cell | [`sentinel/README.md`](sentinel/README.md) |
 | Operator egress guard | `ZYVOR_AGENT_GUARD_URL`: an HTTP service that may refuse any brokered request; fails closed | `agent-runtime/README.md` |

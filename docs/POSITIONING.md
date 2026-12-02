@@ -141,7 +141,7 @@ Then use the appropriate name for context (product in prose, `zyvor-fabricd` in 
 
 ## License & Support
 
-Zyvor Production Licence v2.0 (SPDX: LicenseRef-Zyvor-Production-2.0), applied to the entire repository. A 30-day trial is available on request from sales@zyvor.dev (a paid evaluation Order at no charge); production and any other use needs a paid Order under the Zyvor Production Licence v2.0. Production support, SLAs, and Zyvor Enterprise products are licensed and sold separately — contact [sales@zyvor.dev](mailto:sales@zyvor.dev). Full text: [README.md — License](../README.md#license).
+Zyvor Production Licence v2.0 (SPDX: LicenseRef-Zyvor-Production-2.0), applied to the entire repository. A 30-day trial is available on request from sales@zyvor.dev (a paid evaluation Order at no charge); production and any other use needs a paid Order under the Zyvor Production Licence v2.0. Production support, SLAs, and Zyvor Enterprise products are licensed and sold separately — contact [sales@zyvor.dev](mailto:sales@zyvor.dev). Full text: [README.md — License](../README.md#license-and-support).
 
 ---
 

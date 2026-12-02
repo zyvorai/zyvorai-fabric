@@ -24,10 +24,10 @@ pull request process.
 
 ### Prerequisites
 
-- Rust 1.75 or later (install via [rustup](https://rustup.rs))
+- A current stable Rust toolchain (the workspace pins no minimum; install via [rustup](https://rustup.rs))
 - Linux (x86_64) with systemd 254+
 - Development headers: `openssl-devel`, `pam-devel`, `systemd-devel`
-- Node.js 20+ and npm (for web UI development)
+- Node.js 22 or later (CI uses 24) and npm (for web UI development)
 - Git
 
 ### Initial Setup
@@ -68,7 +68,7 @@ For VS Code with rust-analyzer:
 ```bash
 cd backend
 
-# Full debug build (all 53 crates)
+# Full debug build (all 54 crates)
 cargo build
 
 # Release build (optimized)

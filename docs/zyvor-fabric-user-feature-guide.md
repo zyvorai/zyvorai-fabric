@@ -4,22 +4,22 @@
 
 Zyvor Fabric is a complete Rust control plane giving you VM-platform and KubeVirt-style capabilities without a heavyweight stack. Manage the same infrastructure four ways — CLI, web dashboard, Kubernetes operator, or Terraform — over a single daemon exposing 780+ REST endpoints and live WebSocket channels. VM lifecycle runs through [FluxVM](https://github.com/zyvorai/fluxvm), a disposable-VM engine with no systemd dependency of its own (`driver.fluxvm_url` in `zyvor-fabricd.toml`). There are no custom hypervisor patches or kernel modules to maintain, and the daemon itself runs fine under systemd or any other supervisor — it's no longer a hard requirement.
 
-**780+** REST API endpoints · **4** management interfaces · **53** Rust backend crates · **6** storage backends · **90+** web dashboard pages · **1** binary, one config, one service
+**780+** REST API endpoints · **4** management interfaces · **54** Rust backend crates · **6** storage backends · **90+** web dashboard pages · **1** binary, one config, one service
 
 This is the user-facing onboarding guide — how to access the product, your first workflows, and how to use every feature. A print-ready PDF of the same content sits alongside this file.
 
 ## Contents
 
 0. [Getting started — access & first workflows](#getting-started)
-1. [VM Lifecycle & Provisioning](#1-vm-lifecycle-provisioning)
+1. [VM Lifecycle & Provisioning](#1-vm-lifecycle--provisioning)
 2. [Storage Orchestration](#2-storage-orchestration)
 3. [Software-Defined Networking](#3-software-defined-networking)
-4. [Security & Identity](#4-security-identity)
-5. [High Availability & Disaster Recovery](#5-high-availability-disaster-recovery)
-6. [Compute, GPU & Virtualization](#6-compute,-gpu-virtualization)
-7. [Monitoring, Automation & Operations](#7-monitoring,-automation-operations)
-8. [Interfaces & Automation Surfaces](#8-interfaces-automation-surfaces)
-9. [Fleet, Cost & Governance](#9-fleet,-cost-governance)
+4. [Security & Identity](#4-security--identity)
+5. [High Availability & Disaster Recovery](#5-high-availability--disaster-recovery)
+6. [Compute, GPU & Virtualization](#6-compute-gpu--virtualization)
+7. [Monitoring, Automation & Operations](#7-monitoring-automation--operations)
+8. [Interfaces & Automation Surfaces](#8-interfaces--automation-surfaces)
+9. [Fleet, Cost & Governance](#9-fleet-cost--governance)
 
 ## Getting started
 

@@ -17,7 +17,7 @@ Kernel program and safety properties live in FluxVM:
 [docs/network-fabric.md](https://github.com/zyvorai/fluxvm/blob/main/docs/network-fabric.md).
 
 Fabric-side diagrams (control plane, packet path, modes):
-[Network Fabric architecture](../network-fabric-architecture.md).
+[Network Fabric architecture](../../network-fabric-architecture.md).
 
 ---
 
@@ -40,7 +40,7 @@ Fabric-side diagrams (control plane, packet path, modes):
 
 ## Enable on the FluxVM side
 
-Ship [`configs/fluxvm-dataplane.toml`](../../configs/fluxvm-dataplane.toml)
+Ship [`configs/fluxvm-dataplane.toml`](../../../configs/fluxvm-dataplane.toml)
 (compose/k8s already mount it as `/etc/fluxvm.toml`):
 
 ```toml

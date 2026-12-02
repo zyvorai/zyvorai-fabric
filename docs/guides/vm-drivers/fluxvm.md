@@ -19,7 +19,7 @@ fluxvm_url = "http://127.0.0.1:7788"   # FluxVM's REST API base URL
 See [FluxVM's own README](https://github.com/zyvorai/fluxvm#readme) for running `fluxvm serve` itself.
 
 For Network Fabric (TC/eBPF VM-edge dataplane — groups, CNP,
-health/ipcache), Fabric ships [`configs/fluxvm-dataplane.toml`](../../configs/fluxvm-dataplane.toml)
+health/ipcache), Fabric ships [`configs/fluxvm-dataplane.toml`](../../../configs/fluxvm-dataplane.toml)
 and mounts it as `/etc/fluxvm.toml` in compose/k8s. A current attach reports
 **schema 11**. `mode = "ebpf"` is required for the bridge-less direct datapath,
 which also needs `fluxvm_direct.bpf.o` next to `fluxvm_tc.bpf.o`. Service Fabric
