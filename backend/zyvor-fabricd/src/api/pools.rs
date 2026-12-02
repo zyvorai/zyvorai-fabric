@@ -79,11 +79,26 @@ pub async fn create_pool(
         .driver
         .create_pool(&req.name, req.size, &req.image, req.cpus, req.memory)
         .await
-        .map_err(|e| {
-            crate::api_error::json_error(StatusCode::INTERNAL_SERVER_ERROR, e.to_string())
-        })?;
+        .map_err(driver_error)?;
     tracing::info!("Created warm pool '{}' (size {})", req.name, req.size);
     Ok((StatusCode::CREATED, Json(pool.into())))
+}
+
+/// Map a FluxVM driver error: backend unreachable/timeout is 503, else 500.
+fn driver_error(e: anyhow::Error) -> (StatusCode, Json<serde_json::Value>) {
+    let down = e.chain().any(|c| {
+        c.downcast_ref::<reqwest::Error>()
+            .is_some_and(|r| r.is_connect() || r.is_timeout())
+    });
+    if down {
+        crate::api_error::json_error_code(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "backend_unavailable",
+            format!("VM backend (FluxVM) is unavailable: {e}"),
+        )
+    } else {
+        crate::api_error::json_error(StatusCode::INTERNAL_SERVER_ERROR, e.to_string())
+    }
 }
 
 /// GET /api/vm-pools
@@ -91,9 +106,7 @@ pub async fn list_pools(
     RequireRead(_claims): RequireRead,
     State(state): State<Arc<AppState>>,
 ) -> Result<Json<Vec<PoolResponse>>, (StatusCode, Json<serde_json::Value>)> {
-    let pools = state.driver.list_pools().await.map_err(|e| {
-        crate::api_error::json_error(StatusCode::INTERNAL_SERVER_ERROR, e.to_string())
-    })?;
+    let pools = state.driver.list_pools().await.map_err(driver_error)?;
     Ok(Json(pools.into_iter().map(Into::into).collect()))
 }
 
@@ -181,9 +194,7 @@ pub async fn claim_pool(
 
     // The claimed VM is already running in FluxVM -- mirror it into
     // zyvor-fabric's own store so it shows up like any other VM from here.
-    state.store.save_vm(&vm).map_err(|e| {
-        crate::api_error::json_error(StatusCode::INTERNAL_SERVER_ERROR, e.to_string())
-    })?;
+    state.store.save_vm(&vm).map_err(driver_error)?;
 
     crate::api::events::record_event(
         &state,

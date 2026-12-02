@@ -19,3 +19,10 @@ jobs:
         run: python3 -m unittest test_contract.py test_examples.py -v
       - name: Offline devops-gate
         run: bash scripts/test-devops-gate.sh
+  helm-secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/setup-helm@v5
+      - name: Helm JWT secret checks
+        run: bash scripts/check-helm-secrets.sh

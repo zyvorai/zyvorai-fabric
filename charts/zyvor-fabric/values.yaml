@@ -19,8 +19,11 @@ security:
   existingSecret: ""
   adminUsername: "admin"
   adminPassword: ""
-  # Prefer setting explicitly or using existingSecret in production.
-  jwtSecret: "zyvor-fabric-lab-jwt-change-me"
+  # Empty → chart generates a random secret on first install and reuses it on
+  # upgrade (Helm lookup of the existing Secret). The old public placeholder
+  # "zyvor-fabric-lab-jwt-change-me" is rejected by the chart and the daemon.
+  # Set explicitly (openssl rand -base64 32) or use existingSecret in production.
+  jwtSecret: ""
 
 fabricd:
   enabled: true
@@ -44,7 +47,8 @@ fabricd:
   config: |
     [daemon]
     listen = "0.0.0.0:9095"
-    cors_origins = ["*"]
+    # Same-origin console needs no CORS. List explicit origins to allow others.
+    cors_origins = []
 
     [storage]
     path = "/var/lib/zyvor-fabricd"

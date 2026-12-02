@@ -157,7 +157,7 @@ The DaemonSet reads credentials from Secret `zyvor-fabric-secrets`:
 |-----|----------------------|
 | `admin-username` | `admin` |
 | `admin-password` | random (or env / `FABRIC_LAB_DEFAULTS=1` → `Admin@321`) |
-| `jwt-secret` | lab placeholder / random on first create |
+| `jwt-secret` | random (Helm: generated once, kept on upgrade via lookup). The public placeholder is rejected by chart and daemon; `ZYVOR_FABRICD_ALLOW_INSECURE_JWT_SECRET=1` is dev-only |
 
 ```bash
 # Apply / replace secret (generates password unless env / FABRIC_LAB_DEFAULTS=1)
