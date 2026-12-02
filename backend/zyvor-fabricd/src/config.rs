@@ -495,6 +495,35 @@ fn default_jwt_secret() -> String {
     }
 }
 
+/// Publicly known placeholder JWT secrets that shipped in older Helm values,
+/// k8s manifests and examples. A token signed with any of these can be forged
+/// by anyone, so the daemon refuses them unless dev mode is explicit.
+pub const KNOWN_PLACEHOLDER_JWT_SECRETS: &[&str] = &[
+    "zyvor-fabric-lab-jwt-change-me",
+    "change-me-to-a-long-random-string",
+    "REPLACE_ME",
+    "change-me",
+];
+
+/// Env var that explicitly permits a placeholder JWT secret (development only).
+pub const ALLOW_INSECURE_JWT_ENV: &str = "ZYVOR_FABRICD_ALLOW_INSECURE_JWT_SECRET";
+
+/// Reject a known-public placeholder JWT secret unless `allow_insecure`.
+pub fn check_jwt_secret(secret: &str, allow_insecure: bool) -> Result<(), String> {
+    let s = secret.trim();
+    if s.is_empty() {
+        return Err("JWT secret is empty".to_string());
+    }
+    if !allow_insecure && KNOWN_PLACEHOLDER_JWT_SECRETS.contains(&s) {
+        return Err(format!(
+            "JWT secret is a publicly known placeholder; anyone could forge admin tokens. \
+             Set ZYVOR_FABRICD_JWT_SECRET to a random value (openssl rand -base64 32), or set \
+             {ALLOW_INSECURE_JWT_ENV}=1 for local development only."
+        ));
+    }
+    Ok(())
+}
+
 fn generate_random_secret() -> String {
     use rand::RngExt;
     let mut rng = rand::rng();
@@ -747,5 +776,16 @@ mod tests {
             Some("https://fabric.example.com:9443/"),
         );
         assert_eq!(cfg.public_base_url(), "https://fabric.example.com:9443");
+    }
+
+    #[test]
+    fn jwt_placeholder_rejected_unless_dev_mode() {
+        for p in KNOWN_PLACEHOLDER_JWT_SECRETS {
+            assert!(check_jwt_secret(p, false).is_err(), "{p}");
+            assert!(check_jwt_secret(p, true).is_ok(), "{p}");
+        }
+        assert!(check_jwt_secret(" zyvor-fabric-lab-jwt-change-me\n", false).is_err());
+        assert!(check_jwt_secret("", true).is_err());
+        assert!(check_jwt_secret("k3J9xQ0aVn2mZp8wLr5tYb7uHc4eDg1s", false).is_ok());
     }
 }

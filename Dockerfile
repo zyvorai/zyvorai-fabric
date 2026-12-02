@@ -15,7 +15,9 @@ COPY docs/merion/marketing.json /build/docs/merion/marketing.json
 COPY web/ ./
 RUN npm run build
 
-FROM rust:1.100-slim AS rust-builder
+# Build on the same Debian release as the runtime stage so the binaries only
+# need the runtime image's glibc (a newer builder base gave GLIBC_2.38/2.39 errors).
+FROM rust:1.100-slim-bookworm AS rust-builder
 
 WORKDIR /build
 

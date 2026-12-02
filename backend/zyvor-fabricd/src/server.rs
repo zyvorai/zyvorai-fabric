@@ -1,3 +1,4 @@
+
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
@@ -125,6 +126,14 @@ impl Server {
 
         // Initialize auth if enabled
         let (user_db, jwt_config) = if config.auth.enabled {
+            let allow_insecure = std::env::var(crate::config::ALLOW_INSECURE_JWT_ENV)
+                .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+                .unwrap_or(false);
+            crate::config::check_jwt_secret(&config.auth.jwt_secret, allow_insecure)
+                .map_err(|e| anyhow::anyhow!(e))?;
+            if allow_insecure {
+                tracing::warn!("{} set: placeholder JWT secrets are allowed (development only)", crate::config::ALLOW_INSECURE_JWT_ENV);
+            }
             let db = security::db::UserDb::new(&config.auth.db_path)?;
             db.seed_admin(&config.auth.default_admin_password)?;
 
@@ -3006,6 +3015,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         )
         .merge(readyz_routes)
         .route("/health", get(|| async { "OK" }))
+        .route("/healthz", get(|| async { "OK" }))
         .route("/metrics", {
             // Refresh VM gauges from the store on every scrape so /metrics
             // reflects reality between collector ticks (read-only).
@@ -3039,6 +3049,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
             }
         })
         .layer(axum::extract::DefaultBodyLimit::max(2 * 1024 * 1024))
+        .layer(axum::middleware::from_fn(json_error_bodies))
         .layer(axum::middleware::from_fn_with_state(
             state.config.tls.enabled,
             security_headers,
@@ -3079,13 +3090,77 @@ fn web_dir() -> &'static str {
 /// below one of them is a JSON 404, not the SPA shell.
 const API_PREFIXES: [&str; 3] = ["/api", "/scim", "/ws"];
 
+/// Machine-readable endpoints that must never fall through to the SPA shell
+/// (an HTML 200 for `/openapi.json` breaks every client that parses it).
+const NON_SPA_PATHS: [&str; 4] = ["/openapi.json", "/swagger.json", "/healthz", "/livez"];
+
 fn is_api_path(path: &str) -> bool {
-    API_PREFIXES.iter().any(|p| {
+    NON_SPA_PATHS.contains(&path)
+        || API_PREFIXES.iter().any(|p| {
         path == *p
             || path
                 .strip_prefix(p)
                 .is_some_and(|rest| rest.starts_with('/'))
     })
+}
+
+/// Rewrite bare error responses on API paths into the JSON error shape:
+/// empty 401/403 bodies from auth middleware/extractors and the plain-text
+/// bodies axum emits for malformed JSON (400/415/422). Responses that already
+/// carry a content type other than `text/plain` are left alone.
+async fn json_error_bodies(
+    req: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> axum::response::Response {
+    use axum::http::{header, StatusCode};
+    use axum::response::IntoResponse;
+    let is_api = is_api_path(req.uri().path());
+    let resp = next.run(req).await;
+    let status = resp.status();
+    if !is_api
+        || !matches!(
+            status,
+            StatusCode::BAD_REQUEST
+                | StatusCode::UNAUTHORIZED
+                | StatusCode::FORBIDDEN
+                | StatusCode::UNSUPPORTED_MEDIA_TYPE
+                | StatusCode::UNPROCESSABLE_ENTITY
+        )
+    {
+        return resp;
+    }
+    let ct = resp
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_string);
+    let bare = match ct.as_deref() {
+        None => true,
+        Some(c) => c.starts_with("text/plain"),
+    };
+    if !bare {
+        return resp;
+    }
+    let (parts, body) = resp.into_parts();
+    let bytes = axum::body::to_bytes(body, 16 * 1024).await.unwrap_or_default();
+    let detail = String::from_utf8_lossy(&bytes).trim().to_string();
+    let msg = if !detail.is_empty() {
+        detail
+    } else {
+        match status {
+            StatusCode::UNAUTHORIZED => "Authentication required".to_string(),
+            StatusCode::FORBIDDEN => "Forbidden".to_string(),
+            _ => status.canonical_reason().unwrap_or("Error").to_string(),
+        }
+    };
+    let mut out = crate::api_error::json_error(status, msg).into_response();
+    // Keep headers such as WWW-Authenticate / Retry-After.
+    for (k, v) in parts.headers.iter() {
+        if k != header::CONTENT_LENGTH && k != header::CONTENT_TYPE {
+            out.headers_mut().append(k.clone(), v.clone());
+        }
+    }
+    out
 }
 
 /// Router fallback: unknown API paths get the daemon's JSON 404; everything
@@ -5193,6 +5268,37 @@ async fn run_net_monitor(state: Arc<AppState>) {
 }
 
 #[cfg(test)]
+mod json_error_body_tests {
+    use super::json_error_bodies;
+    use axum::{body::Body, http::Request, http::StatusCode, routing::get, Router};
+    use tower::ServiceExt;
+
+    #[tokio::test]
+    async fn empty_401_on_api_path_becomes_json() {
+        let app = Router::new()
+            .route("/api/x", get(|| async { StatusCode::UNAUTHORIZED }))
+            .route("/other", get(|| async { StatusCode::UNAUTHORIZED }))
+            .layer(axum::middleware::from_fn(json_error_bodies));
+        let r = app
+            .clone()
+            .oneshot(Request::get("/api/x").body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(r.status(), StatusCode::UNAUTHORIZED);
+        assert_eq!(r.headers()["content-type"], "application/json");
+        let b = axum::body::to_bytes(r.into_body(), 4096).await.unwrap();
+        let v: serde_json::Value = serde_json::from_slice(&b).unwrap();
+        assert_eq!(v["error_code"], "unauthorized");
+        // non-API paths untouched
+        let r = app
+            .oneshot(Request::get("/other").body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert!(r.headers().get("content-type").is_none());
+    }
+}
+
+#[cfg(test)]
 mod spa_routing_tests {
     use super::is_api_path;
 
@@ -5206,6 +5312,9 @@ mod spa_routing_tests {
             "/scim/v2/Users",
             "/ws/x",
         ] {
+            assert!(is_api_path(p), "{p}");
+        }
+        for p in ["/openapi.json", "/healthz"] {
             assert!(is_api_path(p), "{p}");
         }
         for p in [
