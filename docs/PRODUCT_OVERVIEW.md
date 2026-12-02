@@ -197,7 +197,7 @@ Every figure below is counted directly from source, not estimated — see the me
 
 | Metric | Value | Method |
 |--------|-------|--------|
-| Backend crates | 53 | `backend/Cargo.toml` workspace `members` count |
+| Backend crates | 54 | `backend/Cargo.toml` workspace `members` count |
 | Rust source files | 165 | file count |
 | TypeScript source files | 130 | file count |
 | Total lines of code | ~87,000 (60K Rust + 27K TypeScript) | line count |
@@ -215,7 +215,7 @@ Endpoint and page counts will drift a little release to release; treat the "+"-s
 
 ## License
 
-Zyvor Production Licence v2.0 for the entire repository: A 30-day trial is available on request from sales@zyvor.dev (a paid evaluation Order at no charge); production and any other use needs a paid Order under the Zyvor Production Licence v2.0. See [README.md — License](../README.md#license) for the full text and how Enterprise support fits alongside it.
+Zyvor Production Licence v2.0 for the entire repository: A 30-day trial is available on request from sales@zyvor.dev (a paid evaluation Order at no charge); production and any other use needs a paid Order under the Zyvor Production Licence v2.0. See [README.md — License](../README.md#license-and-support) for the full text and how Enterprise support fits alongside it.
 
 ---
 

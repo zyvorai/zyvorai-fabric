@@ -2,7 +2,7 @@
 
 ## Project Statistics
 
-- 53 backend crates
+- 54 backend crates
 - 165 Rust source files, 130 TypeScript files
 - ~87,000 lines of code (60K Rust + 27K TypeScript)
 - 780+ REST API endpoints + 3 WebSocket endpoints
@@ -374,7 +374,7 @@ Same daemon port as Fabric (default **9095**). Catalog uses `daemon.public_url` 
 
 ## Build and Development
 
-- Cargo workspace (53 crates)
+- Cargo workspace (54 crates)
 - npm/Vite for web UI
 - GitHub Actions CI/CD
 - Automated builds, formatting checks, linting

@@ -15,7 +15,7 @@ while you hold the policy, the credentials and the approvals. Source-available, 
 ![Evidence](https://img.shields.io/badge/evidence-software--test-lightgrey)
 
 [**Try it in 60 seconds**](#try-it-in-60-seconds) ·
-[How it works](#how-keep-works) ·
+[How it works](#how-merion-works) ·
 [Docs](MERION.md) ·
 [Website](https://zyvorai.github.io/fabric/merion)
 
@@ -54,8 +54,8 @@ branching still need a real FluxVM host. [Where each claim stops](VERIFICATION.m
 
 ## Contents
 
-- [Why Merion](#why-keep)
-- [How Merion works](#how-keep-works)
+- [Why Merion](#why-merion)
+- [How Merion works](#how-merion-works)
 - [Try it in 60 seconds](#try-it-in-60-seconds)
 - [One-click use cases and ready-made agents](#one-click-use-cases-and-ready-made-agents)
 - [Build your own use case](#build-your-own-use-case)

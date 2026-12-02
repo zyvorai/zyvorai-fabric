@@ -14,7 +14,7 @@ hardening, backup strategy, and monitoring setup.
 4. [Configuration](#configuration)
 5. [Authentication Setup](#authentication-setup)
 6. [TLS Configuration](#tls-configuration)
-7. [Systemd Service Setup](#systemd-service-setup)
+7. [Systemd Service Setup](#systemd-service-setup-optional)
 8. [Log Management](#log-management)
 9. [Security Hardening](#security-hardening)
 10. [Backup Strategy](#backup-strategy)

@@ -2,8 +2,8 @@
 
 ## Prerequisites
 
-- Rust 1.70+ (`rustup`)
-- Node.js 18+ and npm
+- A current stable Rust toolchain (`rustup`; CI builds on stable and the workspace pins no minimum version)
+- Node.js 22 or later and npm (CI builds the web UI with Node 24)
 - [FluxVM](https://github.com/zyvorai/fluxvm) running (`fluxvm serve`) for actual VM management — optional for building/running the daemon itself, but needed to create/manage VMs
 
 ## Build Everything

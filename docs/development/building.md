@@ -22,7 +22,7 @@ all backend crates and the React web UI.
 
 ### Rust Toolchain
 
-Install Rust 1.75 or later via [rustup](https://rustup.rs):
+Install a current stable Rust toolchain (CI builds on stable; the workspace pins no minimum version) via [rustup](https://rustup.rs):
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
@@ -77,7 +77,7 @@ sudo pacman -S \
 
 ### Node.js (for Web UI)
 
-Install Node.js 20+ via your package manager or [nvm](https://github.com/nvm-sh/nvm):
+Install Node.js 22 or later (CI uses 24) via your package manager or [nvm](https://github.com/nvm-sh/nvm):
 
 ```bash
 # Via nvm
@@ -152,7 +152,7 @@ cargo build 2>&1 | grep -c "warning"
 
 ## Building Individual Crates
 
-Each of the 53 crates can be built and tested independently:
+Each of the 54 crates can be built and tested independently:
 
 ```bash
 cd backend
