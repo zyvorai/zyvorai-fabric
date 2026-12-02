@@ -291,9 +291,10 @@ async fn secrets_are_never_stored_returned_or_logged() {
     texts.push(serde_json::to_string(&audit).unwrap());
     texts.push(String::from_utf8_lossy(&logs.lock().unwrap()).to_string());
 
-    for secret in [PW, TOKEN, KEY, "RunCmdSecret42"] {
-        for t in &texts {
-            assert!(!t.contains(secret), "leaked {secret:?} in: {t}");
+    for (si, secret) in [PW, TOKEN, KEY, "RunCmdSecret42"].into_iter().enumerate() {
+        for (ti, t) in texts.iter().enumerate() {
+            // Report positions only: never echo the secret or the leaking text.
+            assert!(!t.contains(secret), "secret #{si} leaked in output #{ti}");
         }
     }
     // The change is still visible as a hidden change.
