@@ -134,7 +134,7 @@ export default function APIPlayground() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div className="lg:col-span-1 space-y-4">
           <Card><div className="p-4">
-            <h3 className="text-xs font-semibold text-[var(--zf-muted)] uppercase tracking-wider mb-3">Endpoints</h3>
+            <h2 className="text-xs font-semibold text-[var(--zf-muted)] uppercase tracking-wider mb-3">Endpoints</h2>
             <div className="space-y-1 max-h-[300px] overflow-y-auto">
               {presetEndpoints.map((ep, idx) => (
                 <button
@@ -154,7 +154,7 @@ export default function APIPlayground() {
           {history.length > 0 && (
             <Card><div className="p-4">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-xs font-semibold text-[var(--zf-muted)] uppercase tracking-wider">History</h3>
+                <h2 className="text-xs font-semibold text-[var(--zf-muted)] uppercase tracking-wider">History</h2>
                 <button
                   onClick={() => setHistory([])}
                   className="p-1 text-[var(--zf-muted)] hover:text-[var(--zf-ink)] transition-colors"

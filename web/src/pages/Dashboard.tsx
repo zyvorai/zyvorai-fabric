@@ -284,7 +284,7 @@ export default function Dashboard() {
       {/* Fleet status, then the charts */}
       <div className="grid grid-cols-1 lg:grid-cols-[17rem_minmax(0,1fr)_minmax(0,1fr)] gap-6">
         <GlowCard className="p-5" tone={fleet.failed > 0 ? 'danger' : 'neutral'}>
-          <h3 className="mb-3 text-base font-semibold text-[var(--zf-ink)]">Fleet</h3>
+          <h2 className="mb-3 text-base font-semibold text-[var(--zf-ink)]">Fleet</h2>
           <div className="flex items-center gap-4 lg:flex-col lg:items-start">
             <Donut
               size={120}
@@ -317,7 +317,7 @@ export default function Dashboard() {
             <div className="icon-tile icon-tile-sm">
               <TrendingUp className="w-4 h-4 text-[var(--zf-ink)]" />
             </div>
-            <h3 className="text-base font-semibold text-[var(--zf-ink)]">CPU Usage</h3>
+            <h2 className="text-base font-semibold text-[var(--zf-ink)]">CPU Usage</h2>
             <span className={`ml-auto text-lg font-semibold tabular-nums ${latestCpu > 80 ? 'text-[var(--zf-danger-text)]' : latestCpu > 50 ? 'text-[var(--zf-warn-text)]' : 'text-[var(--zf-link)]'}`}>
               {metricsHistory.length > 0 ? `${latestCpu}%` : '--'}
             </span>
@@ -345,7 +345,7 @@ export default function Dashboard() {
             <div className="icon-tile icon-tile-sm">
               <HardDrive className="w-4 h-4 text-[var(--zf-ink)]" />
             </div>
-            <h3 className="text-base font-semibold text-[var(--zf-ink)]">Memory Usage</h3>
+            <h2 className="text-base font-semibold text-[var(--zf-ink)]">Memory Usage</h2>
             <span className={`ml-auto text-lg font-semibold tabular-nums ${latestMem > 80 ? 'text-[var(--zf-danger-text)]' : latestMem > 50 ? 'text-[var(--zf-warn-text)]' : 'text-[var(--zf-success-text)]'}`}>
               {metricsHistory.length > 0 ? `${latestMem}%` : '--'}
             </span>

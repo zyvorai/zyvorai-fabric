@@ -116,13 +116,13 @@ export default function FavoriteVMs() {
       ) : (
         <>
           <div className="mb-6">
-            <h3 className="text-sm font-semibold text-[var(--zf-warning)] flex items-center gap-2 mb-3"><Star className="w-4 h-4 fill-[var(--zf-warning)]" />Pinned VMs</h3>
+            <h2 className="text-sm font-semibold text-[var(--zf-warning)] flex items-center gap-2 mb-3"><Star className="w-4 h-4 fill-[var(--zf-warning)]" />Pinned VMs</h2>
             {pinnedVMs.length === 0 ? (
               <div className="text-center py-8 rounded-xl border border-dashed border-[var(--zf-hairline)] bg-[var(--zf-canvas)]"><Star className="w-8 h-8 text-[var(--zf-muted)] mx-auto mb-2" /><p className="text-sm text-[var(--zf-muted)]">No favorites yet -- star VMs for quick access</p></div>
             ) : (<div className="space-y-2">{pinnedVMs.map(renderVMRow)}</div>)}
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-[var(--zf-muted)] flex items-center gap-2 mb-3"><Monitor className="w-4 h-4" />All VMs</h3>
+            <h2 className="text-sm font-semibold text-[var(--zf-muted)] flex items-center gap-2 mb-3"><Monitor className="w-4 h-4" />All VMs</h2>
             {otherVMs.length === 0 ? (
               <div className="text-center py-8 text-sm text-[var(--zf-muted)]">{vms.length === 0 ? 'No VMs found.' : 'All VMs are pinned or no matches.'}</div>
             ) : (<div className="space-y-2">{otherVMs.map(renderVMRow)}</div>)}

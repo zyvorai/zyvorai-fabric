@@ -46,7 +46,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      {children}
+      <main id="main-content">{children}</main>
       <footer className="mkt-footer">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <span>Copyright © {new Date().getFullYear()} ZyvorAI Labs. All rights reserved.</span>
