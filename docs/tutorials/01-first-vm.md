@@ -403,7 +403,7 @@ Expected response:
 ```json
 {
   "status": "created",
-  "iso_path": "/var/lib/zyvor-fabricd/cloud-init/my-first-vm-cloud-init.iso"
+  "iso_path": "/var/lib/zyvor-fabricd/cloud-init/my-first-vm/my-first-vm/cloud-init.iso"
 }
 ```
 

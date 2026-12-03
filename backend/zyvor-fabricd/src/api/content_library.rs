@@ -184,6 +184,13 @@ pub async fn download_image(
     Json(req): Json<DownloadImageRequest>,
 ) -> impl IntoResponse {
     tracing::debug!("content_library::{}", stringify!(download_image));
+    if let Err(e) = content_library::validate_item_name(&req.name) {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({"error": e.to_string()})),
+        )
+            .into_response();
+    }
     // Validate URL against SSRF
     if let Err(e) = crate::api::notifications::validate_external_url_public(&req.url) {
         return (

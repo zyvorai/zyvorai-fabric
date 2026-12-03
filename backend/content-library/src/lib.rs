@@ -8,6 +8,48 @@ use std::collections::HashMap;
 use std::sync::{Arc, RwLock};
 use uuid::Uuid;
 
+/// Extensions an item file may keep; anything else is stored as `.img`.
+const ITEM_EXTENSIONS: [&str; 12] = [
+    "qcow2", "raw", "img", "iso", "ova", "ovf", "vmdk", "vhd", "vhdx", "vdi", "gz", "xz",
+];
+
+/// An item name becomes the stem of a file in the library directory: 1 to 128
+/// ASCII letters, digits, spaces, `.`, `_`, `-` or `+`, starting with a letter
+/// or digit and without `..`.
+pub fn validate_item_name(name: &str) -> Result<()> {
+    let starts_ok = name.starts_with(|c: char| c.is_ascii_alphanumeric());
+    let chars_ok = name
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || matches!(c, ' ' | '.' | '_' | '-' | '+'));
+    if !starts_ok || !chars_ok || name.contains("..") || name.len() > 128 {
+        return Err(anyhow!(
+            "Item name must be 1-128 characters from [A-Za-z0-9 ._+-], start with a letter or digit and not contain '..'"
+        ));
+    }
+    Ok(())
+}
+
+/// `<storage_path>/<name>.<extension>` for a validated name.
+fn item_path(storage_path: &str, name: &str, extension: &str) -> Result<String> {
+    validate_item_name(name)?;
+    let extension = extension.to_ascii_lowercase();
+    let extension = if ITEM_EXTENSIONS.contains(&extension.as_str()) {
+        extension.as_str()
+    } else {
+        "img"
+    };
+    Ok(format!("{storage_path}/{name}.{extension}"))
+}
+
+/// Creates the item file. An existing file or link is never overwritten.
+fn create_item_file(path: &str) -> Result<std::fs::File> {
+    std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(path)
+        .map_err(|e| anyhow!("cannot create item file '{path}': {e}"))
+}
+
 // ---------------------------------------------------------------------------
 // Enums
 // ---------------------------------------------------------------------------
@@ -718,6 +760,8 @@ impl ContentLibraryManager {
             lib.storage_path.clone()
         };
 
+        validate_item_name(name)?;
+
         // Ensure storage directory exists
         std::fs::create_dir_all(&storage_path)?;
 
@@ -751,32 +795,20 @@ impl ContentLibraryManager {
 
         let content_length = response.content_length().unwrap_or(0);
 
-        // Validate name to prevent path traversal
-        if name.contains('/') || name.contains('\\') || name.contains("..") {
-            return Err(anyhow!(
-                "Item name must not contain path separators or '..'"
-            ));
-        }
-
         // Determine file extension from URL
         let extension = url
             .rsplit('/')
             .next()
             .and_then(|f| f.rsplit('.').next())
             .unwrap_or("img");
-        // Validate extension too
-        if extension.contains('/') || extension.contains('\\') || extension.contains("..") {
-            return Err(anyhow!("Invalid file extension"));
-        }
-        let filename = format!("{}.{}", name, extension);
-        let dest_path = format!("{}/{}", storage_path, filename);
+        let dest_path = item_path(&storage_path, name, extension)?;
 
         // Write to file
         let bytes = response
             .bytes()
             .await
             .map_err(|e| anyhow!("Failed to read response body: {}", e))?;
-        std::fs::write(&dest_path, &bytes)?;
+        std::io::Write::write_all(&mut create_item_file(&dest_path)?, &bytes)?;
 
         let actual_size = bytes.len() as u64;
 
@@ -834,18 +866,11 @@ impl ContentLibraryManager {
             return Err(anyhow!("Source path '{}' does not exist", source_path));
         }
 
-        // Validate name to prevent path traversal
-        if name.contains('/') || name.contains('\\') || name.contains("..") {
-            return Err(anyhow!(
-                "Item name must not contain path separators or '..'"
-            ));
-        }
-
         let extension = source.extension().and_then(|e| e.to_str()).unwrap_or("img");
-        let filename = format!("{}.{}", name, extension);
-        let dest_path = format!("{}/{}", storage_path, filename);
+        let dest_path = item_path(&storage_path, name, extension)?;
 
-        std::fs::copy(source_path, &dest_path)?;
+        let mut reader = std::fs::File::open(source)?;
+        std::io::copy(&mut reader, &mut create_item_file(&dest_path)?)?;
 
         let metadata = std::fs::metadata(&dest_path)?;
 
@@ -1115,6 +1140,50 @@ impl Default for ContentLibraryManager {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn item_files_keep_a_plain_name_and_never_replace_a_file() {
+        let root = std::env::temp_dir().join(format!("content-library-test-{}", Uuid::new_v4()));
+        let store = root.join("store");
+        std::fs::create_dir_all(&store).unwrap();
+        let source = root.join("source.secret");
+        std::fs::write(&source, "new").unwrap();
+        let mgr = make_manager();
+        let lib = mgr
+            .create_library(CreateLibraryRequest {
+                name: "files".to_string(),
+                description: None,
+                library_type: LibraryType::Local,
+                storage_path: store.display().to_string(),
+                publish_url: None,
+                subscription_url: None,
+                auto_sync: false,
+                sync_interval_hours: None,
+            })
+            .unwrap();
+        let import = |name: &str| mgr.import_from_path(&lib.id, source.to_str().unwrap(), name);
+
+        for name in ["", ".hidden", "-x", "a/b", "../a", "a\\b"] {
+            assert!(import(name).is_err(), "{name:?} accepted");
+        }
+        assert_eq!(std::fs::read_dir(&store).unwrap().count(), 0);
+
+        // An unknown extension is not kept, so other files cannot be targeted.
+        let item = import("disk").unwrap();
+        assert!(item.file_path.ends_with("/disk.img"), "{}", item.file_path);
+
+        // Neither an existing file nor a link is written through.
+        std::fs::write(&source, "newer").unwrap();
+        assert!(import("disk").is_err());
+        assert_eq!(
+            std::fs::read_to_string(store.join("disk.img")).unwrap(),
+            "new"
+        );
+        std::os::unix::fs::symlink(root.join("victim"), store.join("link.img")).unwrap();
+        assert!(import("link").is_err());
+        assert!(!root.join("victim").exists());
+        let _ = std::fs::remove_dir_all(&root);
+    }
 
     fn make_manager() -> ContentLibraryManager {
         ContentLibraryManager::new()

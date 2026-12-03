@@ -285,11 +285,10 @@ pub fn validate_host_path(path: &str) -> Result<(), (StatusCode, String)> {
             }
         }
     };
-    let resolved_str = resolved.to_string_lossy();
-
+    // Compare whole path components: a sibling such as `<prefix>-other` is not inside `<prefix>`.
     if !allowed_prefixes
         .iter()
-        .any(|prefix| resolved_str.starts_with(prefix))
+        .any(|prefix| resolved.starts_with(prefix))
     {
         return Err((
             StatusCode::FORBIDDEN,
@@ -470,6 +469,13 @@ pub fn sanitize_error(msg: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn host_path_prefixes_match_whole_components() {
+        for sibling in ["/var/lib/zyvor-fabricd-other", "/var/lib/fluxvm_x"] {
+            assert!(validate_host_path(sibling).is_err(), "{sibling}");
+        }
+    }
 
     #[test]
     fn test_valid_vm_names() {
