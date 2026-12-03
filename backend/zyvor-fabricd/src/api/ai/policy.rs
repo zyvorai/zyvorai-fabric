@@ -211,7 +211,7 @@ async fn admit_body(
     }
     let review = body.get("kind").and_then(|kind| kind.as_str()) == Some("AdmissionReview");
     let request = if review {
-        admit_from_review(&body)
+        admit_from_review(&body).map_err(|message| super::err(StatusCode::BAD_REQUEST, message))?
     } else {
         serde_json::from_value(body.clone())
             .map_err(|err| super::err(StatusCode::BAD_REQUEST, err.to_string()))?
@@ -268,9 +268,25 @@ fn validate_admit_request(request: &AdmitRequest) -> Result<(), String> {
     Ok(())
 }
 
-fn admit_from_review(body: &serde_json::Value) -> AdmitRequest {
+/// A count in a reviewed object's spec, `default` when it is not given. Anything else that is not a whole number
+/// is refused rather than defaulted or truncated, either of which would let a request slip under a tenant's cap.
+fn review_count(
+    spec: Option<&serde_json::Value>,
+    field: &str,
+    default: u32,
+) -> Result<u32, String> {
+    match spec.and_then(|spec| spec.get(field)) {
+        None | Some(serde_json::Value::Null) => Ok(default),
+        Some(value) => value
+            .as_u64()
+            .and_then(|n| u32::try_from(n).ok())
+            .ok_or_else(|| format!("spec.{field} must be a whole number up to {}", u32::MAX)),
+    }
+}
+
+fn admit_from_review(body: &serde_json::Value) -> Result<AdmitRequest, String> {
     let spec = body.pointer("/request/object/spec");
-    AdmitRequest {
+    Ok(AdmitRequest {
         tenant: spec
             .and_then(|spec| spec.get("tenant"))
             .and_then(|v| v.as_str())
@@ -290,19 +306,13 @@ fn admit_from_review(body: &serde_json::Value) -> AdmitRequest {
             .and_then(|v| v.as_str())
             .unwrap_or("")
             .to_string(),
-        gpus: spec
-            .and_then(|spec| spec.get("gpus"))
-            .and_then(|v| v.as_u64())
-            .unwrap_or(1) as u32,
+        gpus: review_count(spec, "gpus", 1)?,
         has_signature: spec
             .and_then(|spec| spec.get("has_signature"))
             .and_then(|v| v.as_bool())
             .unwrap_or(false),
-        context_tokens: spec
-            .and_then(|spec| spec.get("context_tokens"))
-            .and_then(|v| v.as_u64())
-            .unwrap_or(0) as u32,
-    }
+        context_tokens: review_count(spec, "context_tokens", 0)?,
+    })
 }
 
 pub fn admit_decision(state: &AppState, request: &AdmitRequest) -> Result<(), String> {
@@ -338,6 +348,29 @@ pub fn admit_decision(state: &AppState, request: &AdmitRequest) -> Result<(), St
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn review_counts_are_never_truncated_or_defaulted_from_nonsense() {
+        let review = |spec: serde_json::Value| {
+            admit_from_review(&serde_json::json!({"request": {"object": {"spec": spec}}}))
+        };
+        let given = review(serde_json::json!({"gpus": 4, "context_tokens": 8192})).unwrap();
+        assert_eq!((given.gpus, given.context_tokens), (4, 8192));
+        let absent = review(serde_json::json!({"gpus": null})).unwrap();
+        assert_eq!((absent.gpus, absent.context_tokens), (1, 0));
+        // 2^32 used to truncate to 0, under every cap.
+        for field in ["gpus", "context_tokens"] {
+            for bad in [
+                serde_json::json!(4_294_967_296_u64),
+                serde_json::json!(-1),
+                serde_json::json!(1.5),
+                serde_json::json!("64"),
+            ] {
+                let err = review(serde_json::json!({ field: bad })).unwrap_err();
+                assert!(err.contains(field), "{err}");
+            }
+        }
+    }
 
     fn admit(tenant: Option<&str>, model: &str) -> AdmitRequest {
         AdmitRequest {
