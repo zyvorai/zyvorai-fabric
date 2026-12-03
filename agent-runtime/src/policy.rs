@@ -19,7 +19,8 @@ use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-/// Upper bound for a policy document handed to `MerionPolicy::from_yaml`, checked before the YAML is parsed.
+/// Upper bound for a policy document handed to `MerionPolicy::from_yaml`, as written and (through
+/// [`crate::yaml_limit`]) once its aliases are expanded.
 pub const MAX_POLICY_YAML_BYTES: usize = 256 * 1024;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -314,8 +315,12 @@ impl MerionPolicy {
     }
 
     pub fn from_yaml(raw: &str) -> Result<Self> {
-        if raw.len() > MAX_POLICY_YAML_BYTES {
-            bail!("merion.policy.yaml exceeds {MAX_POLICY_YAML_BYTES} bytes");
+        match crate::yaml_limit::check(raw, MAX_POLICY_YAML_BYTES) {
+            Ok(()) => {}
+            Err(crate::yaml_limit::Refused::TooLarge(reason)) => {
+                bail!("merion.policy.yaml: {reason}")
+            }
+            Err(crate::yaml_limit::Refused::Invalid(error)) => return Err(error.into()),
         }
         let policy: Self = serde_yaml::from_str(raw)?;
         if policy.version != 1 {
@@ -454,6 +459,26 @@ mod tests {
         assert!(err.contains("exceeds"), "{err}");
         let deep = format!("{}1{}", "[".repeat(5000), "]".repeat(5000));
         assert!(MerionPolicy::from_yaml(&deep).is_err());
+    }
+
+    /// One large allow entry repeated by alias: small as written, gigabytes as a `MerionPolicy`.
+    #[test]
+    fn from_yaml_rejects_a_policy_that_expands_by_alias() {
+        let mut doc = String::from("version: 1\nallow:\n- &e {host: h, methods: [");
+        while doc.len() < MAX_POLICY_YAML_BYTES / 2 {
+            doc.push_str("x,");
+        }
+        doc.push_str("x]}\n");
+        while doc.len() < MAX_POLICY_YAML_BYTES - 8 {
+            doc.push_str("- *e\n");
+        }
+        let err = MerionPolicy::from_yaml(&doc).unwrap_err().to_string();
+        assert!(err.contains("aliases"), "{err}");
+        let small = "version: 1\nallow:\n- {host: a.test, methods: &m [GET]}\n- {host: b.test, methods: *m}\n";
+        assert_eq!(
+            MerionPolicy::from_yaml(small).unwrap().allow[1].methods,
+            ["GET"]
+        );
     }
 
     #[test]
