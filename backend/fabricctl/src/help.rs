@@ -80,6 +80,93 @@ const GROUPS: &[CmdGroup] = &[
         ],
     },
     CmdGroup {
+        emoji: "🛠️",
+        title: "VM Operations:",
+        commands: &[
+            CmdEntry {
+                emoji: "🔗",
+                name: "direct-uplink",
+                about: "Set a VM's direct uplink (routed or macvtap)",
+            },
+            CmdEntry {
+                emoji: "🕰️",
+                name: "vm",
+                about: "Show a VM's configuration history and diffs",
+            },
+            CmdEntry {
+                emoji: "📚",
+                name: "vm-bulk",
+                about: "Run one action on many VMs",
+            },
+            CmdEntry {
+                emoji: "🗓️",
+                name: "snapshot-policy",
+                about: "Manage per-VM snapshot schedules",
+            },
+            CmdEntry {
+                emoji: "🩺",
+                name: "snapshot-health",
+                about: "Report VMs that miss their recovery point",
+            },
+            CmdEntry {
+                emoji: "🧹",
+                name: "snapshot-hygiene",
+                about: "Report stale and oversized snapshot chains",
+            },
+            CmdEntry {
+                emoji: "🏷️",
+                name: "snapshot-tags",
+                about: "Set tags on a snapshot",
+            },
+            CmdEntry {
+                emoji: "👤",
+                name: "ownership",
+                about: "Manage VM owners and leases",
+            },
+            CmdEntry {
+                emoji: "♻️",
+                name: "reclaim",
+                about: "Report idle and expired VMs",
+            },
+            CmdEntry {
+                emoji: "🔁",
+                name: "autostart",
+                about: "Start VMs marked for autostart",
+            },
+        ],
+    },
+    CmdGroup {
+        emoji: "🧮",
+        title: "Hosts & Audit:",
+        commands: &[
+            CmdEntry {
+                emoji: "🚧",
+                name: "drain-plan",
+                about: "Plan how to empty a host (read-only)",
+            },
+            CmdEntry {
+                emoji: "🧬",
+                name: "cpu-inventory",
+                about: "Show host CPU models and cluster baselines",
+            },
+            CmdEntry {
+                emoji: "📨",
+                name: "cpu-report",
+                about: "Report a host's CPU flags",
+            },
+            CmdEntry {
+                emoji: "✅",
+                name: "cpu-compat",
+                about: "Check which hosts can run a VM's CPU model",
+            },
+            CmdEntry {
+                emoji: "🧾",
+                name: "audit",
+                about: "Export and verify the audit log",
+            },
+        ],
+    },
+    CmdGroup {
         emoji: "📦",
         title: "Config:",
         commands: &[
@@ -322,6 +409,27 @@ mod tests {
         assert!(h.contains("completion"));
         assert!(h.contains("✨"));
         assert!(!h.contains('\u{1b}'));
+    }
+
+    #[test]
+    fn root_help_lists_every_command() {
+        use clap::CommandFactory;
+
+        let command = crate::cli::Cli::command();
+        let real: Vec<&str> = command.get_subcommands().map(|c| c.get_name()).collect();
+        let listed: Vec<&str> = GROUPS
+            .iter()
+            .flat_map(|g| g.commands.iter().map(|c| c.name))
+            .collect();
+        for name in &real {
+            assert!(listed.contains(name), "`{name}` is missing from root help");
+        }
+        for name in listed {
+            assert!(
+                name == "help" || real.contains(&name),
+                "root help lists `{name}`, which is not a command"
+            );
+        }
     }
 
     #[test]

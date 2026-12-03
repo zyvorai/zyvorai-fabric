@@ -51,8 +51,8 @@ def main():
     )
     parser.add_argument(
         "--url",
-        default="http://127.0.0.1:8080",
-        help="zyvor-fabricd API URL (default: http://127.0.0.1:8080)",
+        default="http://127.0.0.1:9095",
+        help="zyvor-fabricd API URL (default: http://127.0.0.1:9095)",
     )
     parser.add_argument("--token", help="Authentication token")
     parser.add_argument(

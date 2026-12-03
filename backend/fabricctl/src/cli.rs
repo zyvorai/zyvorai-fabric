@@ -501,6 +501,8 @@ enum Commands {
     Status,
     /// Show effective CLI configuration
     Config,
+    /// Print version information
+    Version,
     /// Generate shell completion scripts
     Completion {
         #[arg(value_enum)]
@@ -2598,6 +2600,25 @@ fn read_file_or_stdin(path: &str) -> Result<String> {
     }
 }
 
+/// Report a finished action: the sentence for people, the response alone for
+/// `-o json` / `-o yaml` so the output stays parseable.
+fn print_done(message: impl std::fmt::Display, val: &serde_json::Value, fmt: OutputFormat) {
+    match fmt {
+        OutputFormat::Table => println!("{message}"),
+        _ => print_value(val, fmt),
+    }
+}
+
+/// Turn an error status into an error that carries the server's explanation.
+async fn ensure_success(res: reqwest::Response) -> Result<reqwest::Response> {
+    if res.status().is_success() {
+        return Ok(res);
+    }
+    let status = res.status();
+    let body = res.text().await.unwrap_or_default();
+    anyhow::bail!("{}: {}", status, body);
+}
+
 async fn api_get(client: &Client, path: &str) -> Result<serde_json::Value> {
     tracing::debug!("GET {}{}", api_base(), path);
     let res = client.get(format!("{}{}", api_base(), path)).send().await?;
@@ -2655,10 +2676,7 @@ async fn dataplane_control(
         &body,
     )
     .await?;
-    println!("Applied dataplane {action} on '{name}'");
-    if !matches!(fmt, OutputFormat::Table) {
-        print_value(&val, fmt);
-    }
+    print_done(format!("Applied dataplane {action} on '{name}'"), &val, fmt);
     Ok(())
 }
 
@@ -2944,6 +2962,15 @@ impl Cli {
             generate(*shell, &mut cmd, "fabricctl", &mut io::stdout());
             return Ok(());
         }
+        if matches!(command, Commands::Version) {
+            let version = env!("CARGO_PKG_VERSION");
+            print_done(
+                format!("fabricctl {version}"),
+                &serde_json::json!({ "version": version }),
+                self.output,
+            );
+            return Ok(());
+        }
         if matches!(command, Commands::Config) {
             return print_config(
                 self.server.as_deref(),
@@ -2980,7 +3007,9 @@ impl Cli {
                 let token_set = auth_token(self.token.as_deref()).is_some();
                 return run_status(&client, fmt, token_set).await;
             }
-            Commands::Config | Commands::Completion { .. } => unreachable!(),
+            Commands::Config | Commands::Version | Commands::Completion { .. } => {
+                unreachable!()
+            }
             // ── VM Management ────────────────────────────────────────────
             Commands::List => {
                 #[derive(serde::Deserialize)]
@@ -3026,12 +3055,11 @@ impl Cli {
             }
 
             Commands::Info { name } => {
-                let vm: VM = client
+                let res = client
                     .get(format!("{}/vms/{}", api_base(), name))
                     .send()
-                    .await?
-                    .json()
                     .await?;
+                let vm: VM = ensure_success(res).await?.json().await?;
 
                 match fmt {
                     OutputFormat::Table => {
@@ -3165,13 +3193,12 @@ impl Cli {
                     enable_qga: false,
                     hyperv: false,
                 };
-                let vm: VM = client
+                let res = client
                     .post(format!("{}/vms", api_base()))
                     .json(&req)
                     .send()
-                    .await?
-                    .json()
                     .await?;
+                let vm: VM = ensure_success(res).await?.json().await?;
                 match fmt {
                     OutputFormat::Table => println!("VM '{}' created successfully", name),
                     _ => println!("{}", format_output(&vm, fmt)?),
@@ -3191,13 +3218,12 @@ impl Cli {
                 if !direct_guest_ip.is_empty() {
                     body["guest_ips"] = serde_json::json!(direct_guest_ip);
                 }
-                let vm: VM = client
+                let res = client
                     .put(format!("{}/vms/{}/direct-uplink", api_base(), name))
                     .json(&body)
                     .send()
-                    .await?
-                    .json()
                     .await?;
+                let vm: VM = ensure_success(res).await?.json().await?;
                 match fmt {
                     OutputFormat::Table => {
                         println!(
@@ -3644,34 +3670,22 @@ impl Cli {
             }
 
             Commands::Start { name } => {
-                client
-                    .post(format!("{}/vms/{}/start", api_base(), name))
-                    .send()
-                    .await?;
+                api_post_void(&client, &format!("/vms/{name}/start")).await?;
                 println!("VM '{}' started", name);
             }
 
             Commands::Stop { name } => {
-                client
-                    .post(format!("{}/vms/{}/stop", api_base(), name))
-                    .send()
-                    .await?;
+                api_post_void(&client, &format!("/vms/{name}/stop")).await?;
                 println!("VM '{}' stopped", name);
             }
 
             Commands::Restart { name } => {
-                client
-                    .post(format!("{}/vms/{}/restart", api_base(), name))
-                    .send()
-                    .await?;
+                api_post_void(&client, &format!("/vms/{name}/restart")).await?;
                 println!("VM '{}' restarted", name);
             }
 
             Commands::Delete { name } => {
-                client
-                    .delete(format!("{}/vms/{}", api_base(), name))
-                    .send()
-                    .await?;
+                api_delete(&client, &format!("/vms/{name}")).await?;
                 println!("VM '{}' deleted", name);
             }
 
@@ -3696,10 +3710,11 @@ impl Cli {
                         let val =
                             api_post(&client, &format!("/vms/{}/dataplane/policy", name), &policy)
                                 .await?;
-                        println!("Updated dataplane policy for '{}'", name);
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
+                        print_done(
+                            format!("Updated dataplane policy for '{}'", name),
+                            &val,
+                            fmt,
+                        );
                     }
                     DataplanePolicyCmd::Guard { name } => {
                         dataplane_control(&client, &name, "guard", None, None, None, fmt).await?;
@@ -3840,18 +3855,12 @@ impl Cli {
                     DataplaneServiceCmd::Reconcile => {
                         let val =
                             api_post_empty(&client, "/dataplane/services/health/reconcile").await?;
-                        println!("Reconciled dataplane service health");
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
+                        print_done("Reconciled dataplane service health", &val, fmt);
                     }
                     DataplaneServiceCmd::Gc => {
                         let val =
                             api_post_empty(&client, "/dataplane/services/conntrack/gc").await?;
-                        println!("Garbage-collected service conntrack");
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
+                        print_done("Garbage-collected service conntrack", &val, fmt);
                     }
                     DataplaneServiceCmd::Advertisements => {
                         let val = api_get(&client, "/dataplane/services/advertisements").await?;
@@ -3871,10 +3880,7 @@ impl Cli {
                             &format!("/dataplane/services/telemetry/export?limit={}", limit),
                         )
                         .await?;
-                        println!("Exported dataplane service telemetry");
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
+                        print_done("Exported dataplane service telemetry", &val, fmt);
                     }
                     DataplaneServiceCmd::Delta {
                         name,
@@ -3894,10 +3900,7 @@ impl Cli {
                     DataplaneServiceCmd::Apply { file } => {
                         let service = load_config_file(&file)?;
                         let val = api_post(&client, "/dataplane/services", &service).await?;
-                        println!("Upserted dataplane service");
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
+                        print_done("Upserted dataplane service", &val, fmt);
                     }
                     DataplaneServiceCmd::Delete { name } => {
                         api_delete(&client, &format!("/dataplane/services/{}", name)).await?;
@@ -3916,10 +3919,7 @@ impl Cli {
                     DataplaneGroupCmd::Create { file } => {
                         let group = load_config_file(&file)?;
                         let val = api_post(&client, "/dataplane/groups", &group).await?;
-                        println!("Upserted dataplane group");
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
+                        print_done("Upserted dataplane group", &val, fmt);
                     }
                     DataplaneGroupCmd::Delete { name } => {
                         api_delete(&client, &format!("/dataplane/groups/{}", name)).await?;
@@ -3938,10 +3938,7 @@ impl Cli {
                     DataplaneCnpCmd::Apply { file } => {
                         let doc = load_config_file(&file)?;
                         let val = api_post(&client, "/dataplane/cnp", &doc).await?;
-                        println!("Applied dataplane CNP");
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
+                        print_done("Applied dataplane CNP", &val, fmt);
                     }
                     DataplaneCnpCmd::Delete { name } => {
                         api_delete(&client, &format!("/dataplane/cnp/{}", name)).await?;
@@ -3982,10 +3979,7 @@ impl Cli {
                         None => "/vms/apply".to_string(),
                     };
                     let result = api_post(&client, &path, spec).await?;
-                    println!("Applied {} successfully", kind);
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&result, fmt);
-                    }
+                    print_done(format!("Applied {} successfully", kind), &result, fmt);
                     return Ok(());
                 }
                 if dry_run || expected_plan_hash.is_some() {
@@ -4027,10 +4021,7 @@ impl Cli {
                 } else {
                     api_put(&client, path, spec).await?
                 };
-                println!("Applied {} successfully", kind);
-                if !matches!(fmt, OutputFormat::Table) {
-                    print_value(&result, fmt);
-                }
+                print_done(format!("Applied {} successfully", kind), &result, fmt);
             }
 
             Commands::Export { resource } => {
@@ -4073,10 +4064,7 @@ impl Cli {
                 PolicyCmd::Create { file } => {
                     let body = load_config_file(&file)?;
                     let val = api_post(&client, "/network-policies", &body).await?;
-                    println!("Network policy created");
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done("Network policy created", &val, fmt);
                 }
                 PolicyCmd::Delete { id } => {
                     api_delete(&client, &format!("/network-policies/{}", id)).await?;
@@ -4105,10 +4093,7 @@ impl Cli {
                 FirewallCmd::Create { file } => {
                     let body = load_config_file(&file)?;
                     let val = api_post(&client, "/firewall-profiles", &body).await?;
-                    println!("Firewall profile created");
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done("Firewall profile created", &val, fmt);
                 }
                 FirewallCmd::Delete { id } => {
                     api_delete(&client, &format!("/firewall-profiles/{}", id)).await?;
@@ -4150,10 +4135,7 @@ impl Cli {
                 ServiceCmd::Create { file } => {
                     let body = load_config_file(&file)?;
                     let val = api_post(&client, "/services", &body).await?;
-                    println!("Service created");
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done("Service created", &val, fmt);
                 }
                 ServiceCmd::Delete { id } => {
                     api_delete(&client, &format!("/services/{}", id)).await?;
@@ -4186,10 +4168,7 @@ impl Cli {
                 QosCmd::Create { file } => {
                     let body = load_config_file(&file)?;
                     let val = api_post(&client, "/qos-policies", &body).await?;
-                    println!("QoS policy created");
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done("QoS policy created", &val, fmt);
                 }
                 QosCmd::Delete { id } => {
                     api_delete(&client, &format!("/qos-policies/{}", id)).await?;
@@ -4222,10 +4201,7 @@ impl Cli {
                 DnsCmd::CreateZone { file } => {
                     let body = load_config_file(&file)?;
                     let val = api_post(&client, "/dns-zones", &body).await?;
-                    println!("DNS zone created");
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done("DNS zone created", &val, fmt);
                 }
                 DnsCmd::DeleteZone { id } => {
                     api_delete(&client, &format!("/dns-zones/{}", id)).await?;
@@ -4234,10 +4210,7 @@ impl Cli {
                 DnsCmd::CreatePolicy { file } => {
                     let body = load_config_file(&file)?;
                     let val = api_post(&client, "/dns-policies", &body).await?;
-                    println!("DNS policy created");
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done("DNS policy created", &val, fmt);
                 }
                 DnsCmd::DeletePolicy { id } => {
                     api_delete(&client, &format!("/dns-policies/{}", id)).await?;
@@ -4270,10 +4243,7 @@ impl Cli {
                 VpnCmd::CreateTunnel { file } => {
                     let body = load_config_file(&file)?;
                     let val = api_post(&client, "/vpn-tunnels", &body).await?;
-                    println!("VPN tunnel created");
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done("VPN tunnel created", &val, fmt);
                 }
                 VpnCmd::DeleteTunnel { id } => {
                     api_delete(&client, &format!("/vpn-tunnels/{}", id)).await?;
@@ -4282,10 +4252,7 @@ impl Cli {
                 VpnCmd::CreateNetwork { file } => {
                     let body = load_config_file(&file)?;
                     let val = api_post(&client, "/vpn-networks", &body).await?;
-                    println!("VPN network created");
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done("VPN network created", &val, fmt);
                 }
                 VpnCmd::DeleteNetwork { id } => {
                     api_delete(&client, &format!("/vpn-networks/{}", id)).await?;
@@ -4314,10 +4281,7 @@ impl Cli {
                 MirrorCmd::Create { file } => {
                     let body = load_config_file(&file)?;
                     let val = api_post(&client, "/mirror-sessions", &body).await?;
-                    println!("Mirror session created");
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done("Mirror session created", &val, fmt);
                 }
                 MirrorCmd::Delete { id } => {
                     api_delete(&client, &format!("/mirror-sessions/{}", id)).await?;
@@ -4347,18 +4311,12 @@ impl Cli {
                         "scope": scope,
                     });
                     let val = api_post(&client, &format!("/approvals/{}", id), &body).await?;
-                    println!("Approval '{}' approved", id);
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done(format!("Approval '{}' approved", id), &val, fmt);
                 }
                 ApprovalCmd::Deny { id, comment } => {
                     let body = serde_json::json!({"decision": "denied", "comment": comment});
                     let val = api_post(&client, &format!("/approvals/{}", id), &body).await?;
-                    println!("Approval '{}' denied", id);
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done(format!("Approval '{}' denied", id), &val, fmt);
                 }
             },
             Commands::Skill(cmd) => match cmd {
@@ -4393,14 +4351,15 @@ impl Cli {
                         "files": files,
                     });
                     let val = api_post(&client, "/skills", &body).await?;
-                    println!(
-                        "Skill '{}' published as version {}",
-                        name,
-                        val.get("version").and_then(|v| v.as_str()).unwrap_or("?")
+                    print_done(
+                        format!(
+                            "Skill '{}' published as version {}",
+                            name,
+                            val.get("version").and_then(|v| v.as_str()).unwrap_or("?")
+                        ),
+                        &val,
+                        fmt,
                     );
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
                 }
                 SkillCmd::Delete { name } => {
                     api_delete(&client, &format!("/skills/{}", name)).await?;
@@ -4446,10 +4405,7 @@ impl Cli {
                 NatCmd::CreateRule { file } => {
                     let body = load_config_file(&file)?;
                     let val = api_post(&client, "/nat-rules", &body).await?;
-                    println!("NAT rule created");
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done("NAT rule created", &val, fmt);
                 }
                 NatCmd::DeleteRule { id } => {
                     api_delete(&client, &format!("/nat-rules/{}", id)).await?;
@@ -4458,10 +4414,7 @@ impl Cli {
                 NatCmd::CreatePool { file } => {
                     let body = load_config_file(&file)?;
                     let val = api_post(&client, "/nat-pools", &body).await?;
-                    println!("NAT pool created");
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done("NAT pool created", &val, fmt);
                 }
                 NatCmd::DeletePool { id } => {
                     api_delete(&client, &format!("/nat-pools/{}", id)).await?;
@@ -4470,10 +4423,7 @@ impl Cli {
                 NatCmd::CreateGateway { file } => {
                     let body = load_config_file(&file)?;
                     let val = api_post(&client, "/nat-gateways", &body).await?;
-                    println!("NAT gateway created");
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done("NAT gateway created", &val, fmt);
                 }
                 NatCmd::DeleteGateway { id } => {
                     api_delete(&client, &format!("/nat-gateways/{}", id)).await?;
@@ -4502,10 +4452,7 @@ impl Cli {
                 MonitorCmd::Create { file } => {
                     let body = load_config_file(&file)?;
                     let val = api_post(&client, "/monitor-policies", &body).await?;
-                    println!("Monitor policy created");
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done("Monitor policy created", &val, fmt);
                 }
                 MonitorCmd::Delete { id } => {
                     api_delete(&client, &format!("/monitor-policies/{}", id)).await?;
@@ -4552,10 +4499,7 @@ impl Cli {
                         "auto_start": auto_start,
                     });
                     let val = api_post(&client, "/storage/pools/ceph", &body).await?;
-                    println!("Ceph pool '{}' created", name);
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done(format!("Ceph pool '{}' created", name), &val, fmt);
                 }
                 CephCmd::Pools => {
                     let val = api_get(&client, "/storage/pools").await?;
@@ -4617,34 +4561,22 @@ impl Cli {
                 NetCmd::CreateBridge { file } => {
                     let body = load_config_file(&file)?;
                     let val = api_post(&client, "/networkd/bridges", &body).await?;
-                    println!("Bridge created");
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done("Bridge created", &val, fmt);
                 }
                 NetCmd::CreateVlan { file } => {
                     let body = load_config_file(&file)?;
                     let val = api_post(&client, "/networkd/vlans", &body).await?;
-                    println!("VLAN created");
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done("VLAN created", &val, fmt);
                 }
                 NetCmd::CreateBond { file } => {
                     let body = load_config_file(&file)?;
                     let val = api_post(&client, "/networkd/bonds", &body).await?;
-                    println!("Bond created");
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done("Bond created", &val, fmt);
                 }
                 NetCmd::CreateForward { file } => {
                     let body = load_config_file(&file)?;
                     let val = api_post(&client, "/networkd/port-forwards", &body).await?;
-                    println!("Port forward created");
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done("Port forward created", &val, fmt);
                 }
                 NetCmd::SyncForwards => {
                     let val = api_post_empty(&client, "/networkd/port-forwards/sync").await?;
@@ -4689,10 +4621,11 @@ impl Cli {
                             &body,
                         )
                         .await?;
-                        println!("Started native migration for '{}'", name);
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
+                        print_done(
+                            format!("Started native migration for '{}'", name),
+                            &val,
+                            fmt,
+                        );
                     }
                     RuntimeMigrateCmd::PrepareReceiver {
                         name,
@@ -4747,10 +4680,11 @@ impl Cli {
                             &format!("/vms/{}/migration/native/cancel", name),
                         )
                         .await?;
-                        println!("Cancelled native migration for '{}'", name);
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
+                        print_done(
+                            format!("Cancelled native migration for '{}'", name),
+                            &val,
+                            fmt,
+                        );
                     }
                 },
             },
@@ -4768,10 +4702,7 @@ impl Cli {
                     let config = load_config_file(&file)?;
                     let spec = config.get("spec").unwrap_or(&config);
                     let val = api_post(&client, "/container-groups/apply", spec).await?;
-                    println!("Applied ContainerGroup successfully");
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done("Applied ContainerGroup successfully", &val, fmt);
                 }
                 ContainerGroupCmd::Delete { name } => {
                     api_delete(&client, &format!("/container-groups/{name}")).await?;
@@ -4791,10 +4722,11 @@ impl Cli {
                             "retention_days": retention_days,
                         });
                         let val = api_post(&client, "/container-group-backups", &body).await?;
-                        println!("Created backup for ContainerGroup '{container_group_name}'");
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
+                        print_done(
+                            format!("Created backup for ContainerGroup '{container_group_name}'"),
+                            &val,
+                            fmt,
+                        );
                     }
                     ContainerGroupBackupCmd::List => {
                         let val = api_get(&client, "/container-group-backups").await?;
@@ -4844,10 +4776,7 @@ impl Cli {
                             "format": model_format,
                         });
                         let val = api_post(&client, "/ai/models", &body).await?;
-                        println!("Registered model artifact '{name}'");
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
+                        print_done(format!("Registered model artifact '{name}'"), &val, fmt);
                     }
                     AiModelCmd::Delete { name } => {
                         api_delete(&client, &format!("/ai/models/{name}")).await?;
@@ -4884,10 +4813,7 @@ impl Cli {
                             "memory_gib": memory,
                         });
                         let val = api_post(&client, "/ai/profiles", &body).await?;
-                        println!("Created inference profile '{name}'");
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
+                        print_done(format!("Created inference profile '{name}'"), &val, fmt);
                     }
                     AiProfileCmd::Delete { name } => {
                         api_delete(&client, &format!("/ai/profiles/{name}")).await?;
@@ -4930,10 +4856,7 @@ impl Cli {
                         "replicas": replicas,
                     });
                     let val = api_post(&client, "/ai/deployments", &body).await?;
-                    println!("Deployed '{dep_name}' (model={model}, profile={profile}, replicas={replicas})");
-                    if !matches!(fmt, OutputFormat::Table) {
-                        print_value(&val, fmt);
-                    }
+                    print_done(format!("Deployed '{dep_name}' (model={model}, profile={profile}, replicas={replicas})"), &val, fmt);
                 }
                 AiCmd::Deployment(sub) => match sub {
                     AiDeploymentCmd::List => {
@@ -4949,10 +4872,11 @@ impl Cli {
                         let val =
                             api_post(&client, &format!("/ai/deployments/{name}/scale"), &body)
                                 .await?;
-                        println!("Scaled deployment '{name}' to {replicas} replicas");
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
+                        print_done(
+                            format!("Scaled deployment '{name}' to {replicas} replicas"),
+                            &val,
+                            fmt,
+                        );
                     }
                     AiDeploymentCmd::Autoscale {
                         name,
@@ -4983,10 +4907,11 @@ impl Cli {
                             &body,
                         )
                         .await?;
-                        println!("Updated autoscaling on '{name}' (enabled={enable})");
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
+                        print_done(
+                            format!("Updated autoscaling on '{name}' (enabled={enable})"),
+                            &val,
+                            fmt,
+                        );
                     }
                     AiDeploymentCmd::Drain {
                         name,
@@ -5000,10 +4925,7 @@ impl Cli {
                         let val =
                             api_post(&client, &format!("/ai/deployments/{name}/drain"), &body)
                                 .await?;
-                        println!("Draining deployment '{name}'");
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
+                        print_done(format!("Draining deployment '{name}'"), &val, fmt);
                     }
                     AiDeploymentCmd::Rollout {
                         name,
@@ -5019,10 +4941,11 @@ impl Cli {
                         let val =
                             api_post(&client, &format!("/ai/deployments/{name}/rollout"), &body)
                                 .await?;
-                        println!("Rollout started for '{name}' ({strategy})");
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
+                        print_done(
+                            format!("Rollout started for '{name}' ({strategy})"),
+                            &val,
+                            fmt,
+                        );
                     }
                     AiDeploymentCmd::Metrics { name } => {
                         let val =
@@ -5065,10 +4988,7 @@ impl Cli {
                             "residency": residency,
                         });
                         let val = api_post(&client, "/ai/endpoints", &body).await?;
-                        println!("Exposed endpoint '{ep_name}' for deployment '{deployment}' (routing={routing})");
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
+                        print_done(format!("Exposed endpoint '{ep_name}' for deployment '{deployment}' (routing={routing})"), &val, fmt);
                     }
                     AiEndpointCmd::Delete { name } => {
                         api_delete(&client, &format!("/ai/endpoints/{name}")).await?;
@@ -5132,10 +5052,7 @@ impl Cli {
                             "judge": judge.map(|j| serde_json::json!({"endpoint": j, "rubric": judge_rubric})),
                         });
                         let val = api_post(&client, "/ai/trace-policies", &body).await?;
-                        println!("Trace capture enabled on '{endpoint}'");
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
+                        print_done(format!("Trace capture enabled on '{endpoint}'"), &val, fmt);
                     }
                     AiTraceCmd::Judge {
                         endpoint,
@@ -5153,13 +5070,14 @@ impl Cli {
                             "limit": limit,
                         });
                         let val = api_post(&client, "/ai/traces/judge", &body).await?;
-                        println!(
-                            "Judged {} trace(s), skipped {}, failed {}",
-                            val["judged"], val["skipped"], val["failed"]
+                        print_done(
+                            format!(
+                                "Judged {} trace(s), skipped {}, failed {}",
+                                val["judged"], val["skipped"], val["failed"]
+                            ),
+                            &val,
+                            fmt,
                         );
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
                     }
                     AiTraceCmd::Disable { endpoint } => {
                         api_delete(&client, &format!("/ai/trace-policies/{endpoint}")).await?;
@@ -5192,10 +5110,7 @@ impl Cli {
                         let body = serde_json::json!({"score": score, "labels": label});
                         let val =
                             api_post(&client, &format!("/ai/traces/{id}/feedback"), &body).await?;
-                        println!("Scored trace '{id}' {score}");
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
+                        print_done(format!("Scored trace '{id}' {score}"), &val, fmt);
                     }
                     AiTraceCmd::Export {
                         endpoint,
@@ -5238,10 +5153,7 @@ impl Cli {
                         let body: serde_json::Value =
                             serde_json::from_str(&read_file_or_stdin(&file)?)?;
                         let val = api_post(&client, "/ai/routers", &body).await?;
-                        println!("Router applied");
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
+                        print_done("Router applied", &val, fmt);
                     }
                     AiRouterCmd::Delete { endpoint } => {
                         api_delete(&client, &format!("/ai/routers/{endpoint}")).await?;
@@ -5285,10 +5197,11 @@ impl Cli {
                         let val =
                             api_post(&client, &format!("/ai/routers/{endpoint}/promote"), &body)
                                 .await?;
-                        println!("Router '{endpoint}' now sends all traffic to '{variant}'");
-                        if !matches!(fmt, OutputFormat::Table) {
-                            print_value(&val, fmt);
-                        }
+                        print_done(
+                            format!("Router '{endpoint}' now sends all traffic to '{variant}'"),
+                            &val,
+                            fmt,
+                        );
                     }
                 },
                 AiCmd::Gpus => {
