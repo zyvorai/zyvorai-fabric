@@ -4,13 +4,14 @@
 
 - A current stable Rust toolchain (`rustup`; CI builds on stable and the workspace pins no minimum version)
 - Node.js 22 or later and npm (CI builds the web UI with Node 24)
+- On Linux: `make`, a C/C++ compiler, `pkg-config`, libclang, and the OpenSSL and PAM development headers (`setup.sh` installs these)
 - [FluxVM](https://github.com/zyvorai/fluxvm) running (`fluxvm serve`) for actual VM management — optional for building/running the daemon itself, but needed to create/manage VMs
 
 ## Build Everything
 
 ```bash
 # Clone the repository
-git clone https://github.com/zyvorai/fabric.git
+git clone https://github.com/zyvorai/zyvorai-fabric.git fabric
 cd fabric
 
 # Build backend (Rust)
@@ -54,30 +55,30 @@ cd web && npm run dev -- --host 127.0.0.1 --port 3000
 
 ```bash
 # List VMs
-./backend/target/debug/fabricctl list
-./backend/target/debug/fabricctl list -o json      # JSON output
-./backend/target/debug/fabricctl list -o yaml      # YAML output
+./backend/target/release/fabricctl list
+./backend/target/release/fabricctl list -o json      # JSON output
+./backend/target/release/fabricctl list -o yaml      # YAML output
 
 # Create a VM
-./backend/target/debug/fabricctl create myvm \
+./backend/target/release/fabricctl create myvm \
   --image=/path/to/image.qcow2 \
   --cpus=2 \
   --memory=2048
 
 # Start a VM
-./backend/target/debug/fabricctl start myvm
+./backend/target/release/fabricctl start myvm
 
 # Apply config from YAML file
-./backend/target/debug/fabricctl apply -f vm.yaml
+./backend/target/release/fabricctl apply -f vm.yaml
 
 # Network security
-./backend/target/debug/fabricctl policy list
-./backend/target/debug/fabricctl firewall list
-./backend/target/debug/fabricctl vpn tunnels
+./backend/target/release/fabricctl policy list
+./backend/target/release/fabricctl firewall list
+./backend/target/release/fabricctl vpn tunnels
 
 # Ceph storage
-./backend/target/debug/fabricctl ceph create my-pool --monitors=10.0.0.1 --pool=rbd
-./backend/target/debug/fabricctl ceph health my-pool
+./backend/target/release/fabricctl ceph create my-pool --monitors=10.0.0.1 --pool=rbd
+./backend/target/release/fabricctl ceph health my-pool
 
 # Open web UI at http://localhost:9095 (console: /app)
 ```
@@ -126,10 +127,10 @@ Docker / Podman eval: [docs/DOCKER.md](docs/DOCKER.md) (`make docker-up`).
 
 ## Access Web UI
 
-Once Zyvor Fabric is running, access:
+Once Zyvor Fabric is running, access (self-signed certificate by default; plain HTTP with the Docker config):
 
 ```
-http://localhost:9095
+https://localhost:9095
 ```
 
 ## Authentication
@@ -258,9 +259,7 @@ cd backend && cargo clean && cargo build
 
 ```bash
 # Check if daemon is running
-curl http://localhost:9095/health
-
-# Should return: OK
+curl -k https://localhost:9095/health
 ```
 
 ### Permission errors
