@@ -45,6 +45,225 @@ allow = [
     "CDLA-Permissive-2.0",
 ]
 
+# The workspace's own crates carry the product licence. It is allowed per crate here, not in `allow`,
+# so a third-party dependency declaring it (or any other unlisted licence) is still rejected.
+# A new first-party crate must be added to this list.
+[[licenses.exceptions]]
+crate = "api-error"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "backup"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "billing"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "certificate-manager"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "cloud-init"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "compliance"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "content-library"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "datacenter"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "distributed-storage"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "dns-policy"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "encryption"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "enterprise-identity"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "fabricctl"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "fault-tolerance"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "host-agent"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "host-lifecycle"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "input-guard"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "k8s-pod-client"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "lifecycle-manager"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "migration"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "nat-gateway"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "net-monitor"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "network-policy"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "networking"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "openstack-compat"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "ova-tools"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "packet-mirror"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "predictive-drs"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "prometheus-exporter"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "replication"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "resource-pools"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "secrets-manager"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "security"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "service-lb"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "service-mesh"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "site-recovery"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "state-store"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "tpm-support"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "traffic-shaping"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "vm-firewall"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "vm-model"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "vnc-proxy"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "vpn-mesh"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "zyvor-fabric-cgroup"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "zyvor-fabric-dnsmasq-manager"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "zyvor-fabric-driver-core"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "zyvor-fabric-fluxvm-client"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "zyvor-fabric-fluxvm-driver"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "zyvor-fabric-lock-manager"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "zyvor-fabric-sdk"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "zyvor-fabric-storage"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "zyvor-fabric-system"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "zyvor-fabric-vm"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
+[[licenses.exceptions]]
+crate = "zyvor-fabricd"
+allow = ["LicenseRef-Zyvor-Production-2.0"]
+
 [bans]
 multiple-versions = "warn"
 wildcards = "allow"
