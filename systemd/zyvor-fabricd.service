@@ -35,7 +35,7 @@ ReadWritePaths=/tmp
 # permissions (found live: qemu-img reported EROFS, not a permissions
 # error, on a disk that was actually mode 644 root:root and unheld by
 # any process).
-ReadWritePaths=/var/lib/fluxvm
+ReadWritePaths=-/var/lib/fluxvm
 # qemu-nbd (used by GuestKit's `doctor`/`agent-inject` guestfs mounting,
 # invoked from ux_extensions.rs's golden-image scoring) writes its lock
 # socket to /var/lock (-> /run/lock) on every mount -- without this,

@@ -182,8 +182,12 @@ Requires a Linux server with KVM.
 
 ```bash
 git clone https://github.com/zyvorai/fabric.git && cd fabric
-make build && sudo make install
-sudo zyvor-fabricd                                   # or: sudo systemctl enable --now zyvor-fabricd
+# the web console needs Node.js 22 or later (Ubuntu 24.04 ships 18; setup.sh says how to get it)
+sudo ./setup.sh                                      # installs packages and Rust, builds, installs and starts zyvor-fabricd
+sudo cat /var/lib/zyvor-fabricd/.admin_password      # first sign-in as admin
+# the CLI needs a token; creating VMs for real also needs FluxVM running on this host (port 7788)
+export ZYVOR_FABRIC_TOKEN=$(curl -sk -X POST https://localhost:9095/api/auth/login -H 'Content-Type: application/json' \
+  -d "{\"username\":\"admin\",\"password\":\"$(sudo cat /var/lib/zyvor-fabricd/.admin_password)\"}" | jq -r .token)
 fabricctl create web-01 --image fedora-41 --cpus 2 --memory 4096 --tenant acme
 # Web UI → https://localhost:9095   (console at /app)
 ```
