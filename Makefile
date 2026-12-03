@@ -171,7 +171,7 @@ helm-template:
 		--namespace zyvor-fabric \
 		--set security.adminUsername=admin \
 		--set security.adminPassword=eval-admin-only \
-		--set security.jwtSecret=eval-jwt-secret-at-least-32-chars
+		--set security.jwtSecret="$$(openssl rand -base64 32)"
 
 help:
 	@echo "Available targets:"
