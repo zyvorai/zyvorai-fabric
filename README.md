@@ -40,7 +40,7 @@
 
 ## 780+ endpoints. 4 front doors. 1 API.
 
-**54** Rust crates  ·  **92** console pages  ·  **31** security audit rounds, **0** outstanding  ·  Zyvor Production Licence v2.0
+**54** Rust crates  ·  **90+** console pages  ·  **31** security audit rounds, **0** outstanding  ·  Zyvor Production Licence v2.0
 
 <sub>Counted from source. <a href="docs/PRODUCT_OVERVIEW.md">Methodology</a></sub>
 
@@ -90,7 +90,7 @@ Run in a cluster with Helm. The operator turns <code>VirtualMachine</code> resou
 </td>
 <td valign="top" width="33%">
 <h4>Console and CLI</h4>
-A 92-page web console and <code>fabricctl</code>, both first-class against the same REST API.<br><br>
+A web console of 90+ pages and <code>fabricctl</code>, both first-class against the same REST API.<br><br>
 <a href="docs/web-ui.md">Web console ›</a>
 </td>
 </tr>
@@ -98,7 +98,7 @@ A 92-page web console and <code>fabricctl</code>, both first-class against the s
 
 ![Capabilities at a glance: Compute, Network, Secure, AI](docs/ux/readme-capabilities.jpg)
 
-> **Naming:** the product is **Zyvor Fabric**; the daemon, unit and paths stay `zyvor-fabricd`. Canonical repo: [zyvorai/fabric](https://github.com/zyvorai/zyvorai-fabric). See [docs/NAMING.md](docs/NAMING.md).
+> **Naming:** the product is **Zyvor Fabric**; the daemon, unit and paths stay `zyvor-fabricd`. Canonical repo: [zyvorai/zyvorai-fabric](https://github.com/zyvorai/zyvorai-fabric). See [docs/NAMING.md](docs/NAMING.md).
 
 <a id="ai-workloads-beta"></a>
 
@@ -178,19 +178,24 @@ Register your other Fabric daemons and see their hosts, VMs and health together 
 
 <a id="quickstart"></a>
 
-Requires a Linux server with KVM.
+Requires a Linux server with KVM and systemd: Fedora, RHEL, Rocky, AlmaLinux, CentOS, Ubuntu or Debian. `setup.sh` installs the build packages (including `make`, a C/C++ compiler, libclang and the PAM and OpenSSL headers) and Rust. It does **not** upgrade Node.js: the web console needs **Node.js 22 or later**, and where the distribution ships an older one (Ubuntu 24.04 has 18) install it first.
 
 ```bash
-git clone https://github.com/zyvorai/fabric.git && cd fabric
-# the web console needs Node.js 22 or later (Ubuntu 24.04 ships 18; setup.sh says how to get it)
+# Ubuntu / Debian: Node.js 22 first, if `node -v` is older
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt-get install -y nodejs
+#   Fedora / RHEL family: curl -fsSL https://rpm.nodesource.com/setup_22.x | sudo bash - && sudo dnf install -y nodejs
+
+git clone https://github.com/zyvorai/zyvorai-fabric.git fabric && cd fabric
 sudo ./setup.sh                                      # installs packages and Rust, builds, installs and starts zyvor-fabricd
 sudo cat /var/lib/zyvor-fabricd/.admin_password      # first sign-in as admin
-# the CLI needs a token; creating VMs for real also needs FluxVM running on this host (port 7788)
+# the CLI needs a token (this step uses jq, which setup.sh installs); creating VMs for real also needs FluxVM on this host (port 7788)
 export ZYVOR_FABRIC_TOKEN=$(curl -sk -X POST https://localhost:9095/api/auth/login -H 'Content-Type: application/json' \
   -d "{\"username\":\"admin\",\"password\":\"$(sudo cat /var/lib/zyvor-fabricd/.admin_password)\"}" | jq -r .token)
 fabricctl create web-01 --image fedora-41 --cpus 2 --memory 4096 --tenant acme
-# Web UI → https://localhost:9095   (console at /app)
+# Web UI → https://localhost:9095   (console at /app; self-signed certificate)
 ```
+
+The daemon listens on `127.0.0.1:9095` by default. To reach the console from another machine, use an SSH tunnel (`ssh -L 9095:127.0.0.1:9095 USER@HOST`) or set `ZYVOR_FABRICD_LISTEN=0.0.0.0:9095` in `/etc/zyvor-fabricd/zyvor-fabricd.env` and restart the service (`setup.sh` rewrites that file when run again).
 
 Default ports: **9095** (API and UI) and **7788** (FluxVM on localhost). The full path table, verification commands and multi-tenant notes are in [Getting started](docs/getting-started.md); a laptop dev setup is in [QUICKSTART.md](QUICKSTART.md).
 
@@ -201,7 +206,7 @@ Default ports: **9095** (API and UI) and **7788** (FluxVM on localhost). The ful
 | | |
 |---|---|
 | **Bare metal** <a id="bare-metal-systemd--easiest-path"></a> | `./scripts/ship USER@HOST` ships FluxVM and Fabric in one command. [Details](docs/deploy.md#bare-metal-systemd--easiest-path) |
-| **Docker / Podman** | `make docker-up`, then `http://localhost:9095`. [Details](docs/DOCKER.md) |
+| **Docker / Podman** (eval) | `BUILDER=docker ./scripts/build-container-images.sh` (needs FluxVM and GuestKit checked out as `../FluxVM` and `../guestkit`), then `make docker-up` and open `http://localhost:9095/app`. Needs a rootful engine, `/dev/kvm` and the `nbd` module. [Details](docs/DOCKER.md) |
 | **Kubernetes** <a id="run-on-kubernetes"></a> | `./scripts/deploy k8s USER@HOST` for a k3s lab, or Helm from `charts/zyvor-fabric`. [Details](docs/deploy.md#run-on-kubernetes) · [Guide](docs/KUBERNETES.md) |
 | **Operator only** | CRDs that drive an already-running fabricd, from [`operator/`](operator/) |
 
@@ -244,6 +249,8 @@ Default ports: **9095** (API and UI) and **7788** (FluxVM on localhost). The ful
 
 | | |
 |---|---|
+| **Fixes from clean-install testing** | `setup.sh` now installs what a clean server was missing and stops early with instructions when Node.js is too old. `fabricctl` reports refused `start`/`stop`/`restart`/`delete` as failures instead of success, and gains `fabricctl version`. Console create forms that always failed, and a Create VM wizard that submitted before review, are fixed |
+| **Hardening** | Per-user and per-IP login lockout, security headers, consistent JSON API errors, oversized or alias-expanding YAML refused, and default Helm installs generate a random JWT secret instead of a public placeholder |
 | **Timed and counted limits** | Auto-approve grants that expire (`ttl_minutes`), a write limit per session (`sequence.max_writes`), and model-call caps per run and per goal. All off by default. [Grants](docs/merion/design/auto-approve-changesets.md), [writes](docs/merion/design/sequence-policy.md), [budgets](docs/merion/design/model-budgets.md) |
 | **MCP gateway** | Register tool servers; a cell reaches them only through the broker, which allows listed tools, rate limits, journals names (never arguments) and keeps approvals. [Design](docs/merion/design/mcp-gateway.md) |
 | **Signed session recording** | A masked, ordered, Ed25519-signed replay bundle of what a session did; content is left out. [Design](docs/merion/design/session-recording.md) |
