@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Security
+- **YAML that expands by alias is refused.** A size cap alone did not bound `serde_yaml`: one large anchor referenced many times (or a `%TAG` directive with a long prefix) turned a 256 KiB document into gigabytes of memory, and deeply nested `{` cost tens of seconds of CPU per parse (more than 10,000 `{` are now refused). Cloud-init `user_data` (`POST /api/vms/{name}/cloud-init`, now `400` when too large instead of silently clearing the stored packages, commands and files) and `merion.policy.yaml` (`PUT /v1/agents/{name}/policy`) are now checked against an expansion budget before parsing.
+- `POST /api/ai/admit` with an `AdmissionReview` refuses a `spec.gpus` or `spec.context_tokens` that is not a whole 32-bit number; large values used to truncate (2^32 became 0, under every tenant cap) and other types fell back to the default.
+- Dependencies: `cross-spawn` 7.1.2 in `web` (Dependabot #92) and `curve25519-dalek` 5.1.0 in `agent-runtime` (RUSTSEC-2026-0620).
+
 ### Added
 - **Snapshot hygiene report.** `GET /api/snapshots/hygiene[?max_age_hours=&max_chain=]` (read-only) flags snapshots older than 72 hours (VMware KB 318825 guidance), chains deeper than 3 (critical above the supported 32) and broken parents per VM, with the most space that could be reclaimed (stale snapshots tagged `keep` are listed but not counted). `fabricctl snapshot-hygiene` and a Snapshot Hygiene page.
 - **VM ownership, notes and lease expiry.** `GET/PUT/DELETE /api/vms/{name}/ownership` store owner, contact, purpose, notes and an optional `expires_at` (bounded, audited), `POST .../ownership/extend` moves the lease forward, and `GET /api/ownership/report` lists expired, expiring and unowned VMs. Reports only: an expired lease stops and deletes nothing. The record is removed with the VM. `fabricctl ownership show|set|clear|extend|report` and a VM Ownership page.

@@ -96,6 +96,7 @@ pub mod triggers;
 pub mod unwrap_tokens;
 pub mod usage;
 pub mod workstations;
+pub mod yaml_limit;
 
 use crate::{
     config::Config,

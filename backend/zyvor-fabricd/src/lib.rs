@@ -25,3 +25,4 @@ pub mod tls;
 pub mod validation;
 pub mod vm_ownership;
 pub mod websocket;
+pub mod yaml_limit;
