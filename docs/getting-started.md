@@ -6,13 +6,17 @@ Install, start the daemon, pick a deploy path and verify it. Back to the [README
 
 ```bash
 git clone https://github.com/zyvorai/fabric.git && cd fabric
-make build && sudo make install
+# Fedora, RHEL, Ubuntu or Debian: installs packages and Rust, builds, installs and starts the daemon
+sudo ./setup.sh
 
-# Start the daemon (systemd optional)
-sudo zyvor-fabricd
-# or: sudo systemctl enable --now zyvor-fabricd
+# With the build tools already present (make, a C/C++ compiler, libclang, pkg-config,
+# OpenSSL and PAM headers, Rust, Node and npm): make build && sudo make install
+sudo systemctl status zyvor-fabricd
 
 # CLI
+# the CLI needs a token; creating VMs for real also needs FluxVM running on this host (port 7788)
+export ZYVOR_FABRIC_TOKEN=$(curl -sk -X POST https://localhost:9095/api/auth/login -H 'Content-Type: application/json' \
+  -d "{\"username\":\"admin\",\"password\":\"$(sudo cat /var/lib/zyvor-fabricd/.admin_password)\"}" | jq -r .token)
 fabricctl list
 fabricctl create web-01 --image fedora-41 --cpus 2 --memory 4096 --tenant acme
 

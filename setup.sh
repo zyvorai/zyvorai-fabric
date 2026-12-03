@@ -22,6 +22,7 @@ RUST_MIN_VERSION="1.80"
 INSTALL_PREFIX="/usr"
 START_DAEMON=true
 DEV_MODE=false
+RUN_TESTS=false
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # ---------------------------------------------------------------------------
@@ -78,6 +79,7 @@ while [[ $# -gt 0 ]]; do
     case $1 in
         --no-start)  START_DAEMON=false; shift ;;
         --dev)       DEV_MODE=true; shift ;;
+        --test)      RUN_TESTS=true; shift ;;
         --prefix)    INSTALL_PREFIX="$2"; shift 2 ;;
         --help|-h)
             cat <<USAGE
@@ -89,6 +91,7 @@ Installs deps, Rust, builds, installs, configures, and starts daemon.
 Options:
   --no-start      Don't start the daemon after install
   --dev           Install dev tools (clippy, rustfmt)
+  --test          Also run the test suite before installing (slow: a second, debug build)
   --prefix PATH   Install prefix (default: /usr)
   --help          Show this help
 
@@ -114,16 +117,36 @@ install_system_deps() {
         rpm)
             ${PKG_INSTALL} git make gcc curl wget tar gzip jq sqlite \
                 systemd-container qemu-img qemu-system-x86 edk2-ovmf \
-                openssl-devel pkg-config nodejs npm
+                openssl-devel pam-devel pkg-config clang clang-devel gcc-c++
+            command -v npm &>/dev/null || ${PKG_INSTALL} nodejs npm
             ;;
         deb)
             DEBIAN_FRONTEND=noninteractive ${PKG_INSTALL} git make gcc curl wget \
                 tar gzip jq sqlite3 systemd-container qemu-utils qemu-system-x86 \
-                ovmf libssl-dev pkg-config nodejs npm ca-certificates
+                ovmf libssl-dev libpam0g-dev pkg-config g++ clang libclang-dev ca-certificates
+            command -v npm &>/dev/null || DEBIAN_FRONTEND=noninteractive ${PKG_INSTALL} nodejs npm
             ;;
     esac
 
     success "System dependencies installed"
+    require_node
+}
+
+# The web build needs a newer Node than several distributions ship (Ubuntu 24.04 has 18), so fail
+# here rather than after the Rust build.
+require_node() {
+    local major
+    major="$(node -v 2>/dev/null | sed -E 's/^v([0-9]+).*/\1/')"
+    [[ -n "${major}" && "${major}" -ge 22 ]] && return 0
+    err "Node.js 22 or later is required for the web console (found: $(node -v 2>/dev/null || echo none))."
+    if [[ "${PKG_FAMILY}" == "deb" ]]; then
+        err "Install it, then run this script again:"
+        err "  curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt-get install -y nodejs"
+    else
+        err "Install it, then run this script again:"
+        err "  curl -fsSL https://rpm.nodesource.com/setup_22.x | sudo bash - && sudo dnf install -y nodejs"
+    fi
+    exit 1
 }
 
 # ---------------------------------------------------------------------------
@@ -165,7 +188,14 @@ build_zyvor_fabricd() {
     cd "${src_dir}/backend"
 
     info "Building release binaries (this may take a few minutes)"
-    cargo build --release 2>&1 | tail -10
+    local build_log
+    build_log="$(mktemp /tmp/zyvor-fabric-build.XXXXXX)"
+    if ! cargo build --release > "${build_log}" 2>&1; then
+        grep -A15 -m3 '^error' "${build_log}" >&2 || tail -30 "${build_log}" >&2
+        die "cargo build failed; the full log is in ${build_log}"
+    fi
+    tail -3 "${build_log}"
+    rm -f "${build_log}"
 
     for bin in zyvor-fabricd fabricctl; do
         if [[ -f "target/release/${bin}" ]]; then
@@ -402,7 +432,7 @@ main() {
     install_rust
     build_zyvor_fabricd
     build_web
-    run_tests
+    [[ "${RUN_TESTS}" == true ]] && run_tests
     install_binaries
     install_config
     install_systemd
