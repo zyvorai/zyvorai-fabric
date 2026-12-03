@@ -17,4 +17,5 @@ zyvor-fabric-driver-core = { path = "../crates/driver-core" }
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 async-trait.workspace = true
+tempfile = "3.27"
 vm-model = { path = "../vm-model" }
