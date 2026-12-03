@@ -21,7 +21,7 @@ class ZyvorFabricClient:
 
     def __init__(
         self,
-        base_url: str = "http://127.0.0.1:8080",
+        base_url: str = "http://127.0.0.1:9095",
         token: Optional[str] = None,
     ):
         self.base_url = base_url.rstrip("/")
@@ -363,7 +363,7 @@ class ZyvorFabricClient:
     ) -> Dict:
         """Check if a resource pool can admit a workload."""
         return self._post(
-            f"/resource-pools/{pool_id}/check-admission",
+            f"/resource-pools/{pool_id}/admission",
             {"cpu_mhz": cpu_mhz, "memory_mb": memory_mb},
         )
 
@@ -373,11 +373,11 @@ class ZyvorFabricClient:
 
     def configure_drs(self, config: Dict) -> None:
         """Configure DRS for a cluster."""
-        self._put("/drs/config", config)
+        self._post("/drs/config", config)
 
     def get_drs_config(self, cluster_id: str) -> Dict:
         """Get DRS configuration for a cluster."""
-        return self._get("/drs/config", params={"cluster_id": cluster_id})
+        return self._get(f"/drs/config/{cluster_id}")
 
     def compute_placement(self, request: Dict) -> Dict:
         """Compute optimal VM placement."""
@@ -686,7 +686,7 @@ class ZyvorFabricClient:
 
     def disable_ft(self, vm_name: str) -> None:
         """Disable fault tolerance for a VM."""
-        self._post(f"/ft/vms/{vm_name}/disable")
+        self._delete(f"/ft/vms/{vm_name}")
 
     def get_ft_config(self, vm_name: str) -> Dict:
         """Get the fault tolerance configuration for a VM."""
@@ -899,23 +899,26 @@ class ZyvorFabricClient:
         params = {}
         if component:
             params["component"] = component
-        return self._get("/certificates/certs", params=params)
+        return self._get("/certificates", params=params)
 
     def get_certificate(self, id: str) -> Dict:
         """Get a certificate by ID."""
-        return self._get(f"/certificates/certs/{id}")
+        for cert in self._get("/certificates"):
+            if cert.get("id") == id:
+                return cert
+        raise KeyError(f"certificate {id} not found")
 
     def issue_certificate(self, request: Dict) -> Dict:
         """Issue a new certificate from a request."""
-        return self._post("/certificates/certs", request)
+        return self._post("/certificates/issue", request)
 
     def revoke_certificate(self, id: str) -> None:
         """Revoke an active certificate."""
-        self._post(f"/certificates/certs/{id}/revoke")
+        self._post(f"/certificates/{id}/revoke")
 
     def renew_certificate(self, id: str) -> Dict:
         """Renew a certificate."""
-        return self._post(f"/certificates/certs/{id}/renew")
+        return self._post(f"/certificates/{id}/renew")
 
     def list_certificate_authorities(self) -> List[Dict]:
         """List all certificate authorities."""
@@ -939,7 +942,7 @@ class ZyvorFabricClient:
 
     def get_cert_health_dashboard(self) -> Dict:
         """Get the certificate infrastructure health dashboard."""
-        return self._get("/certificates/dashboard")
+        return self._get("/certificates/health")
 
     # =========================================================================
     # System Resources
