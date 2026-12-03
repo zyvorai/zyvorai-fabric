@@ -41,3 +41,25 @@ c41ee2f194505de7e51e90886d61501c2f443f00:docs/tutorials/06-security-hardening.md
 f30bb7d96b73af7ac60e4e03a94d87bc867fd16d:agent-runtime/src/l7.rs:jwt:180
 bfa53134cfa403e179cd292817f2266e8e4e1cf9:.gitleaksignore:aws-access-token:21
 943ef4676466d7699c387c04bc62466954346bb2:.gitleaksignore:aws-access-token:21
+
+# Reviewed one by one at the commit named. None is a credential:
+# - Makefile: an evaluation-only chart value passed to `helm template`
+# - l7.rs: a hand-made JWT with an invalid signature, in the unit test of the secret scanner
+# - enforcement.rs: the base64 of the words "iamaprivatekey", in a unit test
+# - docs: example responses holding only a JWT header followed by "...", with no payload or signature
+# - ApprovalSigner.swift: the `P256.Signing.PrivateKey` type name, not key material
+# - config_history_tests.rs: an invented command-line password planted to prove that redaction removes it
+4f5da3b98dc66e74aa62a15f9c6e9ca2e8b7867d:Makefile:generic-api-key:174
+4f5da3b98dc66e74aa62a15f9c6e9ca2e8b7867d:agent-runtime/src/l7.rs:jwt:417
+4f5da3b98dc66e74aa62a15f9c6e9ca2e8b7867d:backend/vpn-mesh/src/enforcement.rs:generic-api-key:253
+4f5da3b98dc66e74aa62a15f9c6e9ca2e8b7867d:docs/guides/cli/api-reference.md:generic-api-key:63
+4f5da3b98dc66e74aa62a15f9c6e9ca2e8b7867d:docs/reference/api/websocket.md:generic-api-key:169
+4f5da3b98dc66e74aa62a15f9c6e9ca2e8b7867d:docs/reference/api/websocket.md:generic-api-key:227
+4f5da3b98dc66e74aa62a15f9c6e9ca2e8b7867d:docs/security.md:generic-api-key:92
+4f5da3b98dc66e74aa62a15f9c6e9ca2e8b7867d:docs/tutorials/06-security-hardening.md:generic-api-key:55
+4f5da3b98dc66e74aa62a15f9c6e9ca2e8b7867d:docs/tutorials/06-security-hardening.md:generic-api-key:65
+4f5da3b98dc66e74aa62a15f9c6e9ca2e8b7867d:integrations/macos-merion/Sources/MerionKit/ApprovalSigner.swift:generic-api-key:47
+4f5da3b98dc66e74aa62a15f9c6e9ca2e8b7867d:integrations/macos-merion/Sources/MerionKit/ApprovalSigner.swift:generic-api-key:48
+93cd84735f7461ec337f4fec6a82f8b7ea09366d:backend/zyvor-fabricd/tests/config_history_tests.rs:generic-api-key:294
+3207f8c6deabc683110f28003f8d6632ec323124:backend/zyvor-fabricd/tests/config_history_tests.rs:generic-api-key:294
+b67f7a966cb3eb54a1e86f92943b3af533b9d64f:backend/zyvor-fabricd/tests/config_history_tests.rs:generic-api-key:294
