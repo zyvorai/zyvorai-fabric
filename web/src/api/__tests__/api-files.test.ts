@@ -359,7 +359,7 @@ describe('certificates', () => {
 
   it('createCa calls apiPost', async () => {
     const { createCa } = await import('../certificates')
-    const req = { name: 'root', ca_type: 'root' as const, subject: 'CN=Root' }
+    const req = { name: 'root', ca_type: 'internal' as const }
     await createCa(req)
     expect(mockApiPost).toHaveBeenCalledWith('/api/certificates/cas', req)
   })
@@ -847,7 +847,7 @@ describe('distributedStorage', () => {
 describe('drs', () => {
   it('configureDrs calls apiPost', async () => {
     const { configureDrs } = await import('../drs')
-    const req = { cluster_id: 'c1', enabled: true }
+    const req = { cluster_id: 'c1', enabled: true, mode: 'Manual' as const, migration_threshold: 3, check_interval_secs: 300, imbalance_threshold: 0.2 }
     await configureDrs(req)
     expect(mockApiPost).toHaveBeenCalledWith('/api/drs/config', req)
   })
@@ -903,7 +903,7 @@ describe('drs', () => {
 
   it('createAffinityRule calls apiPost', async () => {
     const { createAffinityRule } = await import('../drs')
-    const req = { cluster_id: 'c1', name: 'rule1', rule_type: 'affinity' as const, mandatory: true, vm_ids: ['vm1'] }
+    const req = { cluster_id: 'c1', name: 'rule1', rule_type: 'VmToVmAffinity' as const, enforcement: 'Required' as const, vm_names: ['vm1'] }
     await createAffinityRule(req)
     expect(mockApiPost).toHaveBeenCalledWith('/api/drs/affinity-rules', req)
   })
@@ -1173,7 +1173,7 @@ describe('lifecycle', () => {
 
   it('createBaseline calls apiPost', async () => {
     const { createBaseline } = await import('../lifecycle')
-    const req = { name: 'b1', baseline_type: 'patch' as const, severity: 'critical' as const }
+    const req = { name: 'b1', baseline_type: 'patch' as const }
     await createBaseline(req)
     expect(mockApiPost).toHaveBeenCalledWith('/api/lifecycle/baselines', req)
   })
@@ -1729,7 +1729,7 @@ describe('replication', () => {
 
   it('configureReplication calls apiPost', async () => {
     const { configureReplication } = await import('../replication')
-    const req = { vm_id: 'vm1', source_site_id: 's1', target_site_id: 's2', rpo_minutes: 15 }
+    const req = { vm_name: 'vm1', source_site_id: 's1', target_site_id: 's2', rpo_minutes: 15 }
     await configureReplication(req)
     expect(mockApiPost).toHaveBeenCalledWith('/api/replication/configs', req)
   })
@@ -1918,7 +1918,7 @@ describe('siteRecovery', () => {
 
   it('createPlan calls apiPost', async () => {
     const { createPlan } = await import('../siteRecovery')
-    const req = { name: 'plan1', source_site_id: 's1', target_site_id: 's2', vm_groups: [{ name: 'g1', vm_ids: ['vm1'], boot_order: 1 }] }
+    const req = { name: 'plan1', source_site_id: 's1', target_site_id: 's2', priority_groups: [{ priority: 1, name: 'g1', vm_names: ['vm1'] }] }
     await createPlan(req)
     expect(mockApiPost).toHaveBeenCalledWith('/api/site-recovery/plans', req)
   })

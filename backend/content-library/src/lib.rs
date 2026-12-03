@@ -217,6 +217,7 @@ pub struct CreateLibraryRequest {
     pub storage_path: String,
     pub publish_url: Option<String>,
     pub subscription_url: Option<String>,
+    #[serde(default)]
     pub auto_sync: bool,
     pub sync_interval_hours: Option<u32>,
 }

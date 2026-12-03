@@ -142,8 +142,13 @@ pub struct MigrationRecommendation {
     pub status: RecommendationStatus,
 }
 
+fn default_rule_enabled() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AffinityRule {
+    #[serde(default)]
     pub id: String,
     pub name: String,
     pub cluster_id: String,
@@ -152,8 +157,11 @@ pub struct AffinityRule {
     pub vm_names: Vec<String>,
     /// Only relevant for VM-to-Host rules.
     pub host_ids: Option<Vec<String>>,
+    #[serde(default = "default_rule_enabled")]
     pub enabled: bool,
+    #[serde(default = "Utc::now")]
     pub created: DateTime<Utc>,
+    #[serde(default = "Utc::now")]
     pub updated: DateTime<Utc>,
 }
 

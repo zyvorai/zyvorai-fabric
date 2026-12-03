@@ -279,9 +279,9 @@ const NETD_PORT_FORWARDS = [netd({ id: 'pf-1', name: 'web-https', protocol: 'tcp
 // --- Seeds for the pages that crash on empty defaults (all invented) ---
 const D = 86400
 const CERT_CAS = [
-  { id: 'ca-root', name: 'Fabric Root CA', ca_type: 'root', subject: 'CN=Fabric Root CA,O=Example', issuer: 'CN=Fabric Root CA,O=Example', serial_number: '01A2B3C4', valid_from: ago(900 * D), valid_to: ago(-3000 * D), key_algorithm: 'RSA', key_size: 4096, status: 'active', issued_count: 2, created: ago(900 * D) },
-  { id: 'ca-int', name: 'Fabric Issuing CA', ca_type: 'intermediate', subject: 'CN=Fabric Issuing CA,O=Example', issuer: 'CN=Fabric Root CA,O=Example', serial_number: '02B3C4D5', valid_from: ago(500 * D), valid_to: ago(-1300 * D), key_algorithm: 'ECDSA', key_size: 384, status: 'active', issued_count: 3, created: ago(500 * D) },
-  { id: 'ca-old', name: 'Legacy CA', ca_type: 'external', subject: 'CN=Legacy CA,O=Example', issuer: 'CN=Legacy CA,O=Example', serial_number: '03C4D5E6', valid_from: ago(2000 * D), valid_to: ago(30 * D), key_algorithm: 'RSA', key_size: 2048, status: 'expired', issued_count: 0, created: ago(2000 * D) },
+  { id: 'ca-root', name: 'Fabric Root CA', ca_type: 'internal', auto_approve: false, certificates_issued: 2, fingerprint_sha256: 'AB:CD:01:23:45:67:89:AB', created: ago(900 * D), updated: ago(900 * D) },
+  { id: 'ca-int', name: 'Fabric Issuing CA', ca_type: 'internal', auto_approve: true, certificates_issued: 3, fingerprint_sha256: 'CD:EF:23:45:67:89:AB:CD', created: ago(500 * D), updated: ago(500 * D) },
+  { id: 'ca-old', name: 'Legacy CA', ca_type: 'external_manual', auto_approve: false, certificates_issued: 0, created: ago(2000 * D), updated: ago(2000 * D) },
 ]
 const CERTS = [
   { id: 'crt-1', subject: 'node-a.lab.example', issuer: 'Fabric Issuing CA', serial_number: '10AA01', ca_id: 'ca-int', cert_type: 'host', valid_from: ago(200 * D), valid_to: ago(-165 * D), key_algorithm: 'ECDSA', key_size: 384, san: ['node-a.lab.example', '10.0.0.11'], status: 'active', host_name: 'node-a', fingerprint: 'AB:CD:01:23', created: ago(200 * D) },
@@ -322,7 +322,7 @@ const COMPLIANCE = {
   ],
   last_scan: ago(1800),
 }
-const DRS_CONFIG = { cluster_id: 'default', enabled: true, automation_level: 'partially_automated', migration_threshold: 3, balance_cpu_weight: 0.5, balance_memory_weight: 0.5, check_interval_seconds: 300, min_improvement_pct: 5, updated: ago(D) }
+const DRS_CONFIG = { cluster_id: 'default', enabled: true, mode: 'PartiallyAutomated', migration_threshold: 3, check_interval_secs: 300, imbalance_threshold: 0.2 }
 const DRS_BALANCE = {
   cluster_id: 'default', cpu_imbalance_pct: 18.4, memory_imbalance_pct: 12.1, overall_score: 78.5,
   hosts: [
@@ -332,12 +332,12 @@ const DRS_BALANCE = {
   recommendation_count: 2, last_analyzed: ago(300),
 }
 const DRS_RECS = [
-  { id: 'rec-1', cluster_id: 'default', vm_id: 'vm-1', vm_name: 'web-01', source_host_id: 'host-a', source_hostname: 'node-a', target_host_id: 'host-b', target_hostname: 'node-b', reason: 'Reduce CPU imbalance', priority: 'high', estimated_benefit_pct: 9.5, status: 'pending', created: ago(600) },
-  { id: 'rec-2', cluster_id: 'default', vm_id: 'vm-2', vm_name: 'db-01', source_host_id: 'host-a', source_hostname: 'node-a', target_host_id: 'host-b', target_hostname: 'node-b', reason: 'Free memory on node-a', priority: 'medium', estimated_benefit_pct: 4.2, status: 'completed', created: ago(D), executed_at: ago(D - 60) },
+  { id: 'rec-1', vm_name: 'web-01', source_host_id: 'host-a', target_host_id: 'host-b', reason: 'LoadBalance', priority: 'High', estimated_benefit: 9.5, status: 'Pending', created: ago(600) },
+  { id: 'rec-2', vm_name: 'db-01', source_host_id: 'host-a', target_host_id: 'host-b', reason: 'MaintenanceMode', priority: 'Medium', estimated_benefit: 4.2, status: 'Applied', created: ago(D) },
 ]
 const DRS_RULES = [
-  { id: 'rule-1', cluster_id: 'default', name: 'Keep web tier apart', rule_type: 'anti_affinity', mandatory: true, vm_ids: ['vm-1', 'vm-3'], enabled: true, created: ago(10 * D) },
-  { id: 'rule-2', cluster_id: 'default', name: 'App with cache', rule_type: 'affinity', mandatory: false, vm_ids: ['vm-2', 'vm-4'], enabled: false, created: ago(5 * D) },
+  { id: 'rule-1', cluster_id: 'default', name: 'Keep web tier apart', rule_type: 'VmToVmAntiAffinity', enforcement: 'Required', vm_names: ['web-01', 'app-01'], enabled: true, created: ago(10 * D), updated: ago(10 * D) },
+  { id: 'rule-2', cluster_id: 'default', name: 'App with cache', rule_type: 'VmToVmAffinity', enforcement: 'Preferred', vm_names: ['db-01', 'cache-01'], enabled: false, created: ago(5 * D), updated: ago(5 * D) },
 ]
 const FED_OVERVIEW = {
   generated_at: ago(5),
@@ -354,8 +354,8 @@ const FED_OVERVIEW = {
   ],
 }
 const LC_BASELINES = [
-  { id: 'bl-1', name: 'Security patches 2026-10', description: 'Monthly security patches', baseline_type: 'patch', release_date: ago(20 * D), severity: 'critical', patches: ['KB-1001', 'KB-1002'], host_count: 3, compliant_count: 2, created: ago(20 * D) },
-  { id: 'bl-2', name: 'Agent upgrade 2.4', baseline_type: 'upgrade', release_date: ago(40 * D), severity: 'moderate', patches: ['agent-2.4'], host_count: 3, compliant_count: 3, created: ago(40 * D) },
+  { id: 'bl-1', name: 'Security patches 2026-10', description: 'Monthly security patches', baseline_type: 'patch', packages: [{ name: 'openssl' }, { name: 'kernel' }], created: ago(20 * D) },
+  { id: 'bl-2', name: 'Agent upgrade 2.4', baseline_type: 'upgrade', packages: [{ name: 'agent', exact_version: '2.4' }], created: ago(40 * D) },
 ]
 const LC_COMPLIANCE = [
   { id: 'hc-1', host_id: 'host-a', hostname: 'node-a', baseline_id: 'bl-1', baseline_name: 'Security patches 2026-10', status: 'compliant', missing_patches: [], installed_patches: ['KB-1001', 'KB-1002'], last_scanned: ago(3600) },
@@ -385,13 +385,13 @@ const MIG_REPORT = {
   ],
 }
 const REPL_SITES = [
-  { id: 'site-1', name: 'primary-dc', description: 'Main site', endpoint: 'https://10.0.0.1:8443', site_type: 'primary', status: 'healthy', replication_count: 2, last_sync: ago(120), created: ago(90 * D) },
-  { id: 'site-2', name: 'dr-dc', endpoint: 'https://10.9.0.1:8443', site_type: 'secondary', status: 'degraded', replication_count: 2, last_sync: ago(3 * 3600), created: ago(90 * D) },
+  { id: 'site-1', name: 'primary-dc', endpoint: 'https://10.0.0.1:8443', site_type: 'primary', status: 'connected', created: ago(90 * D) },
+  { id: 'site-2', name: 'dr-dc', endpoint: 'https://10.9.0.1:8443', site_type: 'recovery', status: 'disconnected', created: ago(90 * D) },
 ]
 const REPL_CONFIGS = [
-  { id: 'rp-1', vm_id: 'vm-1', vm_name: 'web-01', source_site_id: 'site-1', target_site_id: 'site-2', rpo_minutes: 15, quiesce: true, compression_enabled: true, encryption_enabled: true, bandwidth_limit_mbps: 200, status: 'active', last_sync: ago(300), next_sync: ago(-600), created: ago(30 * D) },
-  { id: 'rp-2', vm_id: 'vm-2', vm_name: 'db-01', source_site_id: 'site-1', target_site_id: 'site-2', rpo_minutes: 5, quiesce: true, compression_enabled: false, encryption_enabled: true, status: 'error', last_sync: ago(3 * 3600), created: ago(30 * D) },
-  { id: 'rp-3', vm_id: 'vm-3', vm_name: 'app-01', source_site_id: 'site-1', target_site_id: 'site-2', rpo_minutes: 30, quiesce: false, compression_enabled: true, encryption_enabled: false, status: 'initial_sync', sync_progress_pct: 42, created: ago(D) },
+  { id: 'rp-1', vm_name: 'web-01', source_site_id: 'site-1', target_site_id: 'site-2', rpo_minutes: 15, quiesce_guest: true, compression_enabled: true, encryption_enabled: true, bandwidth_limit_mbps: 200, status: 'active', last_sync: ago(300), next_sync: ago(-600), created: ago(30 * D) },
+  { id: 'rp-2', vm_name: 'db-01', source_site_id: 'site-1', target_site_id: 'site-2', rpo_minutes: 5, quiesce_guest: true, compression_enabled: false, encryption_enabled: true, status: 'error', last_sync: ago(3 * 3600), created: ago(30 * D) },
+  { id: 'rp-3', vm_name: 'app-01', source_site_id: 'site-1', target_site_id: 'site-2', rpo_minutes: 30, quiesce_guest: false, compression_enabled: true, encryption_enabled: false, status: 'seeding', created: ago(D) },
 ]
 const REPL_VIOLATIONS = [
   { replication_id: 'rp-2', vm_id: 'vm-2', vm_name: 'db-01', avg_sync_time_seconds: 95.5, last_sync_size_bytes: 524288000, total_bytes_transferred: 21474836480, sync_count: 120, failure_count: 7, current_rpo_minutes: 180, rpo_target_minutes: 5, rpo_compliant: false, bandwidth_usage_mbps: 0, collected_at: ago(60) },
@@ -404,25 +404,24 @@ const REPL_HEALTH = {
   ],
 }
 const SR_EXECUTIONS = [
-  { id: 'ex-1', plan_id: 'plan-1', plan_name: 'Web tier failover', execution_type: 'test_failover', status: 'completed', progress_pct: 100, current_step: 'Done',
-    steps: [{ name: 'Power on web-01', status: 'completed', started_at: ago(7200), completed_at: ago(7000) }, { name: 'Run post script', status: 'completed', started_at: ago(7000), completed_at: ago(6900) }],
-    vms_recovered: 2, vms_total: 2, rto_actual_seconds: 300, started_at: ago(7200), completed_at: ago(6900) },
-  { id: 'ex-2', plan_id: 'plan-2', plan_name: 'Database recovery', execution_type: 'disaster_recovery', status: 'failed', progress_pct: 40, current_step: 'Power on db-01',
-    steps: [{ name: 'Prepare storage', status: 'completed' }, { name: 'Power on db-01', status: 'failed', error: 'datastore unavailable' }, { name: 'Verify', status: 'skipped' }],
-    vms_recovered: 0, vms_total: 1, started_at: ago(D), completed_at: ago(D - 400), error: 'datastore unavailable' },
-  { id: 'ex-3', plan_id: 'plan-1', plan_name: 'Web tier failover', execution_type: 'planned_migration', status: 'running', progress_pct: 55, current_step: 'Replicating final delta',
-    steps: [{ name: 'Replicating final delta', status: 'running', started_at: ago(120) }, { name: 'Power on web-01', status: 'pending' }],
-    vms_recovered: 0, vms_total: 2, started_at: ago(180) },
+  { id: 'ex-1', plan_id: 'plan-1', plan_name: 'Web tier failover', execution_type: 'test_failover', status: 'completed',
+    steps: [{ step_number: 1, description: 'Power on web-01', status: 'completed' }, { step_number: 2, description: 'Run post script', status: 'completed' }],
+    vms_recovered: 2, vms_failed: 0, rto_actual_minutes: 5, started: ago(7200), completed: ago(6900) },
+  { id: 'ex-2', plan_id: 'plan-2', plan_name: 'Database recovery', execution_type: 'disaster_recovery', status: 'failed',
+    steps: [{ step_number: 1, description: 'Prepare storage', status: 'completed' }, { step_number: 2, description: 'Power on db-01', status: 'failed', error: 'datastore unavailable' }, { step_number: 3, description: 'Verify', status: 'skipped' }],
+    vms_recovered: 0, vms_failed: 1, started: ago(D), completed: ago(D - 400), error: 'datastore unavailable' },
+  { id: 'ex-3', plan_id: 'plan-1', plan_name: 'Web tier failover', execution_type: 'planned_migration', status: 'running',
+    steps: [{ step_number: 1, description: 'Replicating final delta', status: 'running' }, { step_number: 2, description: 'Power on web-01', status: 'pending' }],
+    vms_recovered: 0, vms_failed: 0, started: ago(180) },
 ]
 const SR_PLANS = [
   { id: 'plan-1', name: 'Web tier failover', description: 'Recover web VMs at DR site', source_site_id: 'site-1', target_site_id: 'site-2',
-    vm_groups: [{ name: 'web', vm_ids: ['vm-1', 'vm-3'], boot_order: 1, boot_delay_seconds: 30 }],
+    priority_groups: [{ priority: 1, name: 'web', vm_names: ['web-01', 'app-01'], startup_delay_secs: 30 }],
     network_mappings: [{ source_network: 'prod-net', target_network: 'dr-net' }],
-    storage_mappings: [{ source_datastore: 'ds-a', target_datastore: 'ds-dr' }],
     status: 'ready', last_tested: ago(7200), created: ago(60 * D) },
   { id: 'plan-2', name: 'Database recovery', source_site_id: 'site-1', target_site_id: 'site-2',
-    vm_groups: [{ name: 'db', vm_ids: ['vm-2'], boot_order: 1, boot_delay_seconds: 0 }],
-    network_mappings: [], storage_mappings: [], status: 'untested', created: ago(30 * D) },
+    priority_groups: [{ priority: 1, name: 'db', vm_names: ['db-01'], startup_delay_secs: 0 }],
+    network_mappings: [], status: 'testing', created: ago(30 * D) },
 ]
 const SR_DASHBOARD = {
   total_plans: 2, plans_tested: 1, plans_untested: 1, last_test_date: ago(7200), active_executions: 1, total_protected_vms: 3, total_unprotected_vms: 4,

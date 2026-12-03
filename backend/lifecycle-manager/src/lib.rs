@@ -85,6 +85,7 @@ pub enum RollingUpdateStatus {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Baseline {
     /// Unique identifier (UUID v4).
+    #[serde(default)]
     pub id: String,
     /// Human-readable name.
     pub name: String,
@@ -93,7 +94,9 @@ pub struct Baseline {
     /// The category of updates this baseline tracks.
     pub baseline_type: BaselineType,
     /// Package requirements that hosts must satisfy.
+    #[serde(default)]
     pub packages: Vec<PackageRequirement>,
+    #[serde(default = "Utc::now")]
     pub created: DateTime<Utc>,
     pub updated: Option<DateTime<Utc>>,
 }

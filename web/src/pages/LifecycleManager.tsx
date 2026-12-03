@@ -90,14 +90,6 @@ export default function LifecycleManager() {
     catch { toast.error('Failed to run scan') }
   }
 
-  const getSeverityColor = (severity: string) => {
-    const m: Record<string, string> = {
-      critical: 'text-red-700 bg-red-50 border-red-200', important: 'text-amber-800 bg-amber-50 border-amber-200',
-      moderate: 'text-amber-800 bg-amber-50 border-amber-200', low: 'text-[var(--zf-link)] bg-[var(--zf-canvas)] border-[var(--zf-hairline)]',
-    }
-    return m[severity] || 'text-[var(--zf-muted)] bg-[var(--zf-canvas)] border-[var(--zf-hairline)]'
-  }
-
   const getStatusColor = (status: string) => {
     const m: Record<string, string> = {
       compliant: 'text-emerald-700 bg-emerald-50 border-emerald-200', non_compliant: 'text-red-700 bg-red-50 border-red-200',
@@ -172,54 +164,35 @@ export default function LifecycleManager() {
                 <tr className="text-left text-xs text-[var(--zf-muted)] uppercase">
                   <th className="p-4">Name</th>
                   <th className="p-4">Type</th>
-                  <th className="p-4">Severity</th>
-                  <th className="p-4">Release Date</th>
-                  <th className="p-4">Hosts</th>
-                  <th className="p-4">Compliant</th>
-                  <th className="p-4">Compliance</th>
+                  <th className="p-4">Packages</th>
+                  <th className="p-4">Created</th>
                   <th className="p-4">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--zf-hairline)]">
                 {baselines.length === 0 ? (
-                  <tr><td colSpan={8} className="p-8 text-center text-[var(--zf-muted)]">No baselines configured.</td></tr>
-                ) : baselines.map(bl => {
-                  const compPct = bl.host_count > 0 ? (bl.compliant_count / bl.host_count * 100) : 0
-                  return (
-                    <tr key={bl.id} className="hover:bg-black/[0.02]">
-                      <td className="p-4">
-                        <div className="font-medium">{bl.name}</div>
-                        {bl.description && <div className="text-xs text-[var(--zf-muted)]">{bl.description}</div>}
-                      </td>
-                      <td className="p-4 text-sm">{bl.baseline_type}</td>
-                      <td className="p-4">
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getSeverityColor(bl.severity)}`}>{bl.severity}</span>
-                      </td>
-                      <td className="p-4 text-sm text-[var(--zf-muted)]">{new Date(bl.release_date).toLocaleDateString()}</td>
-                      <td className="p-4 text-sm">{bl.host_count}</td>
-                      <td className="p-4 text-sm text-[var(--zf-proof-text)]">{bl.compliant_count}</td>
-                      <td className="p-4">
-                        <div className="flex items-center gap-2">
-                          <div className="w-20 bg-[var(--zf-hairline)] rounded-full h-2">
-                            <div className={`h-2 rounded-full ${compPct === 100 ? 'bg-[var(--zf-success)]' : compPct > 50 ? 'bg-[var(--zf-warning)]' : 'bg-[var(--zf-danger)]'}`}
-                              style={{ width: `${compPct}%` }} />
-                          </div>
-                          <span className="text-xs text-[var(--zf-muted)]">{compPct.toFixed(0)}%</span>
-                        </div>
-                      </td>
-                      <td className="p-4">
-                        <div className="flex items-center gap-2">
-                          <button onClick={() => handleRunScan(bl.id)} className="text-[var(--zf-link)] hover:text-[var(--zf-link-hover)] p-1" title="Run scan">
-                            <Play className="w-4 h-4" />
-                          </button>
-                          <button onClick={() => handleDeleteBaseline(bl.id)} className="text-[var(--zf-danger)] hover:opacity-70 p-1" aria-label={`Delete ${bl.name}`} title={`Delete ${bl.name}`}>
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })}
+                  <tr><td colSpan={5} className="p-8 text-center text-[var(--zf-muted)]">No baselines configured.</td></tr>
+                ) : baselines.map(bl => (
+                  <tr key={bl.id} className="hover:bg-black/[0.02]">
+                    <td className="p-4">
+                      <div className="font-medium">{bl.name}</div>
+                      {bl.description && <div className="text-xs text-[var(--zf-muted)]">{bl.description}</div>}
+                    </td>
+                    <td className="p-4 text-sm">{bl.baseline_type}</td>
+                    <td className="p-4 text-sm">{bl.packages.length}</td>
+                    <td className="p-4 text-sm text-[var(--zf-muted)]">{new Date(bl.created).toLocaleDateString()}</td>
+                    <td className="p-4">
+                      <div className="flex items-center gap-2">
+                        <button onClick={() => handleRunScan(bl.id)} className="text-[var(--zf-link)] hover:text-[var(--zf-link-hover)] p-1" title="Run scan">
+                          <Play className="w-4 h-4" />
+                        </button>
+                        <button onClick={() => handleDeleteBaseline(bl.id)} className="text-[var(--zf-danger)] hover:opacity-70 p-1" aria-label={`Delete ${bl.name}`} title={`Delete ${bl.name}`}>
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -397,12 +370,11 @@ function CreateBaselineModal({ onClose, onCreated }: { onClose: () => void; onCr
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [baselineType, setBaselineType] = useState<'patch' | 'upgrade' | 'extension'>('patch')
-  const [severity, setSeverity] = useState<'critical' | 'important' | 'moderate' | 'low'>('moderate')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    try { await createBaseline({ name, description: description || undefined, baseline_type: baselineType, severity }); onCreated() }
-    catch { toast.error('Failed to create baseline') }
+    try { await createBaseline({ name, description: description || undefined, baseline_type: baselineType }); onCreated() }
+    catch (err) { toastFailure(toast, 'Failed to create baseline', err) }
   }
 
   return (
@@ -416,10 +388,6 @@ function CreateBaselineModal({ onClose, onCreated }: { onClose: () => void; onCr
         <div><label className="block text-sm font-medium mb-1 text-[var(--zf-ink)]">Type</label>
           <select aria-label="Type" value={baselineType} onChange={e => setBaselineType(e.target.value as 'patch' | 'upgrade' | 'extension')} className="input-field">
             <option value="patch">Patch</option><option value="upgrade">Upgrade</option><option value="extension">Extension</option>
-          </select></div>
-        <div><label className="block text-sm font-medium mb-1 text-[var(--zf-ink)]">Severity</label>
-          <select aria-label="Severity" value={severity} onChange={e => setSeverity(e.target.value as 'critical' | 'important' | 'moderate' | 'low')} className="input-field">
-            <option value="critical">Critical</option><option value="important">Important</option><option value="moderate">Moderate</option><option value="low">Low</option>
           </select></div>
         <div className="flex gap-3">
           <button type="button" onClick={onClose} className="zf-btn zf-btn-ghost flex-1">Cancel</button>

@@ -17,11 +17,17 @@ import {
   type DrDashboard,
 } from '../api/siteRecovery'
 import { useToastContext } from '../contexts/ToastContext'
+import { toastFailure } from '../utils/toastError'
 import { useConfirm } from '../hooks/useConfirm'
 import ConfirmDialog from '../components/ConfirmDialog'
 import PageLoadBanner from '../components/PageLoadBanner'
 import { usePageLoader } from '../hooks/usePageLoader'
 import { PageHeader } from '../components/ui'
+
+function stepProgress(steps: RecoveryExecution['steps']): number {
+  if (steps.length === 0) return 0
+  return Math.round((steps.filter(s => s.status === 'completed').length / steps.length) * 100)
+}
 
 export default function SiteRecovery() {
   const toast = useToastContext()
@@ -213,7 +219,7 @@ export default function SiteRecovery() {
                     {plan.description && <div className="text-xs text-[var(--zf-muted)]">{plan.description}</div>}
                   </td>
                   <td className="p-4 text-sm">
-                    {plan.vm_groups.length} groups ({plan.vm_groups.reduce((s, g) => s + g.vm_ids.length, 0)} VMs)
+                    {plan.priority_groups.length} groups ({plan.priority_groups.reduce((s, g) => s + g.vm_names.length, 0)} VMs)
                   </td>
                   <td className="p-4">
                     <span className={`px-2 py-1 rounded text-xs font-medium border ${getStatusColor(plan.status)}`}>
@@ -255,29 +261,29 @@ export default function SiteRecovery() {
                       <span className={`px-2 py-1 rounded text-xs font-medium border ${getStatusColor(exec.status)}`}>{exec.status}</span>
                     </div>
                     <div className="text-sm text-[var(--zf-muted)]">
-                      {exec.vms_recovered}/{exec.vms_total} VMs
-                      {exec.rto_actual_seconds && ` | RTO: ${(exec.rto_actual_seconds / 60).toFixed(1)} min`}
+                      {exec.vms_recovered} VMs recovered{exec.vms_failed > 0 && `, ${exec.vms_failed} failed`}
+                      {exec.rto_actual_minutes != null && ` | RTO: ${exec.rto_actual_minutes} min`}
                     </div>
                   </div>
                   <div className="mb-2">
                     <div className="flex justify-between text-xs text-[var(--zf-muted)] mb-1">
-                      <span>Progress: {exec.current_step}</span>
-                      <span>{exec.progress_pct}%</span>
+                      <span>Progress: {exec.steps.filter(s => s.status === 'completed').length} of {exec.steps.length} steps</span>
+                      <span>{stepProgress(exec.steps)}%</span>
                     </div>
                     <div className="w-full bg-[var(--zf-surface)] rounded-full h-2">
-                      <div className="h-2 rounded-full bg-[var(--zf-link-fill)]" style={{ width: `${exec.progress_pct}%` }} />
+                      <div className="h-2 rounded-full bg-[var(--zf-link-fill)]" style={{ width: `${stepProgress(exec.steps)}%` }} />
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2 mt-2">
-                    {exec.steps.map((step, i) => (
-                      <div key={i} className={`text-xs px-2 py-1 rounded border ${getStatusColor(step.status)}`}>
-                        {step.name}
+                    {exec.steps.map(step => (
+                      <div key={step.step_number} className={`text-xs px-2 py-1 rounded border ${getStatusColor(step.status)}`}>
+                        {step.description}
                       </div>
                     ))}
                   </div>
                   <div className="text-xs text-[var(--zf-muted)] mt-2">
-                    Started: {new Date(exec.started_at).toLocaleString()}
-                    {exec.completed_at && ` | Completed: ${new Date(exec.completed_at).toLocaleString()}`}
+                    Started: {new Date(exec.started).toLocaleString()}
+                    {exec.completed && ` | Completed: ${new Date(exec.completed).toLocaleString()}`}
                   </div>
                 </div>
               ))}
@@ -341,7 +347,7 @@ function CreatePlanModal({ onClose, onCreated }: { onClose: () => void; onCreate
   const [sourceSite, setSourceSite] = useState('')
   const [targetSite, setTargetSite] = useState('')
   const [groupName, setGroupName] = useState('Default')
-  const [vmIds, setVmIds] = useState('')
+  const [vmNames, setVmNames] = useState('')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -349,10 +355,10 @@ function CreatePlanModal({ onClose, onCreated }: { onClose: () => void; onCreate
       await createPlan({
         name, description: description || undefined,
         source_site_id: sourceSite, target_site_id: targetSite,
-        vm_groups: [{ name: groupName, vm_ids: vmIds.split(',').map(s => s.trim()).filter(Boolean), boot_order: 1 }],
+        priority_groups: [{ priority: 1, name: groupName, vm_names: vmNames.split(',').map(s => s.trim()).filter(Boolean) }],
       })
       onCreated()
-    } catch { toast.error('Failed to create plan') }
+    } catch (err) { toastFailure(toast, 'Failed to create plan', err) }
   }
 
   return (
@@ -388,8 +394,8 @@ function CreatePlanModal({ onClose, onCreated }: { onClose: () => void; onCreate
               className="w-full bg-[var(--zf-surface)] border border-[var(--zf-hairline)] rounded px-3 py-2" />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">VM IDs (comma-separated)</label>
-            <input aria-label="VM IDs (comma-separated)" type="text" value={vmIds} onChange={e => setVmIds(e.target.value)}
+            <label className="block text-sm font-medium mb-1">VM names (comma-separated)</label>
+            <input aria-label="VM names (comma-separated)" type="text" value={vmNames} onChange={e => setVmNames(e.target.value)}
               className="w-full bg-[var(--zf-surface)] border border-[var(--zf-hairline)] rounded px-3 py-2" required />
           </div>
           <div className="flex gap-3">

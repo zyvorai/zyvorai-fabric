@@ -18,14 +18,23 @@ import {
   type ClusterBalance,
   type MigrationRecommendation,
   type AffinityRule,
+  type AffinityRuleType,
   type PlacementResult,
 } from '../api/drs'
 import { useToastContext } from '../contexts/ToastContext'
+import { toastFailure } from '../utils/toastError'
 import { useConfirm } from '../hooks/useConfirm'
 import ConfirmDialog from '../components/ConfirmDialog'
 import PageLoadBanner from '../components/PageLoadBanner'
 import { usePageLoader } from '../hooks/usePageLoader'
 import { PageHeader } from '../components/ui'
+
+const RULE_TYPE_LABELS: Record<AffinityRuleType, string> = {
+  VmToVmAffinity: 'Affinity',
+  VmToVmAntiAffinity: 'Anti-affinity',
+  VmToHostAffinity: 'Host affinity',
+  VmToHostAntiAffinity: 'Host anti-affinity',
+}
 
 export default function DRS() {
   const toast = useToastContext()
@@ -60,11 +69,12 @@ export default function DRS() {
   }, [loadData])
 
   const handleConfigUpdate = async (updates: Partial<DrsConfig>) => {
+    if (!config) return
     try {
-      const updated = await configureDrs({ cluster_id: clusterId, ...updates })
+      const updated = await configureDrs({ ...config, ...updates })
       setConfig(updated)
       toast.success('DRS configuration updated')
-    } catch { toast.error('Failed to update DRS config') }
+    } catch (err) { toastFailure(toast, 'Failed to update DRS config', err) }
   }
 
   const handleApprove = async (id: string) => {
@@ -104,10 +114,10 @@ export default function DRS() {
 
   const getPriorityColor = (p: string) => {
     const colors: Record<string, string> = {
-      critical: 'text-red-700 bg-red-50 border border-red-200',
-      high: 'text-amber-800 bg-amber-50 border border-amber-200',
-      medium: 'text-[var(--zf-muted)] bg-[var(--zf-canvas)] border border-[var(--zf-hairline)]',
-      low: 'text-emerald-700 bg-emerald-50 border border-emerald-200',
+      Critical: 'text-red-700 bg-red-50 border border-red-200',
+      High: 'text-amber-800 bg-amber-50 border border-amber-200',
+      Medium: 'text-[var(--zf-muted)] bg-[var(--zf-canvas)] border border-[var(--zf-hairline)]',
+      Low: 'text-emerald-700 bg-emerald-50 border border-emerald-200',
     }
     return colors[p] || 'text-[var(--zf-muted)] bg-[var(--zf-canvas)] border border-[var(--zf-hairline)]'
   }
@@ -138,12 +148,12 @@ export default function DRS() {
             </div>
             <div>
               <label className="block text-sm text-[var(--zf-muted)] mb-1">Automation Level</label>
-              <select aria-label="Automation Level" value={config.automation_level}
-                onChange={e => handleConfigUpdate({ automation_level: e.target.value as DrsConfig['automation_level'] })}
+              <select aria-label="Automation Level" value={config.mode}
+                onChange={e => handleConfigUpdate({ mode: e.target.value as DrsConfig['mode'] })}
                 className="bg-[var(--zf-surface)] border border-[var(--zf-hairline)] rounded px-3 py-1 text-sm">
-                <option value="manual">Manual</option>
-                <option value="partially_automated">Semi-Auto</option>
-                <option value="fully_automated">Fully Auto</option>
+                <option value="Manual">Manual</option>
+                <option value="PartiallyAutomated">Semi-Auto</option>
+                <option value="FullyAutomated">Fully Auto</option>
               </select>
             </div>
             <div>
@@ -155,7 +165,7 @@ export default function DRS() {
             </div>
             <div>
               <label className="block text-sm text-[var(--zf-muted)] mb-1">Check Interval</label>
-              <span className="text-sm">{config.check_interval_seconds}s</span>
+              <span className="text-sm">{config.check_interval_secs}s</span>
             </div>
           </div>
         </div>
@@ -249,18 +259,18 @@ export default function DRS() {
               ) : recommendations.map(rec => (
                 <tr key={rec.id} className="hover:bg-[var(--zf-surface)]">
                   <td className="p-4 font-medium">{rec.vm_name}</td>
-                  <td className="p-4 text-sm text-[var(--zf-muted)]">{rec.source_hostname}</td>
-                  <td className="p-4 text-sm text-[var(--zf-muted)]">{rec.target_hostname}</td>
+                  <td className="p-4 text-sm text-[var(--zf-muted)]">{rec.source_host_id}</td>
+                  <td className="p-4 text-sm text-[var(--zf-muted)]">{rec.target_host_id}</td>
                   <td className="p-4 text-sm">{rec.reason}</td>
                   <td className="p-4">
                     <span className={`px-2 py-1 rounded text-xs font-medium ${getPriorityColor(rec.priority)}`}>
                       {rec.priority}
                     </span>
                   </td>
-                  <td className="p-4 text-sm">{rec.estimated_benefit_pct.toFixed(1)}%</td>
+                  <td className="p-4 text-sm">{rec.estimated_benefit.toFixed(1)}</td>
                   <td className="p-4 text-sm">{rec.status}</td>
                   <td className="p-4">
-                    {rec.status === 'pending' && (
+                    {rec.status === 'Pending' && (
                       <div className="flex gap-2">
                         <button onClick={() => handleApprove(rec.id)} className="p-1 text-[var(--zf-proof-text)] hover:text-emerald-700" aria-label="Confirm" title="Confirm">
                           <Check className="w-4 h-4" />
@@ -305,12 +315,12 @@ export default function DRS() {
                   <tr key={rule.id} className="hover:bg-[var(--zf-surface)]">
                     <td className="p-4 font-medium">{rule.name}</td>
                     <td className="p-4">
-                      <span className={`px-2 py-1 rounded text-xs font-medium border ${rule.rule_type === 'affinity' ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-red-700 bg-red-50 border-red-200'}`}>
-                        {rule.rule_type}
+                      <span className={`px-2 py-1 rounded text-xs font-medium border ${rule.rule_type.endsWith('AntiAffinity') ? 'text-red-700 bg-red-50 border-red-200' : 'text-emerald-700 bg-emerald-50 border-emerald-200'}`}>
+                        {RULE_TYPE_LABELS[rule.rule_type] ?? rule.rule_type}
                       </span>
                     </td>
-                    <td className="p-4 text-sm text-[var(--zf-muted)]">{rule.vm_ids.length} VMs</td>
-                    <td className="p-4 text-sm">{rule.mandatory ? 'Yes' : 'No'}</td>
+                    <td className="p-4 text-sm text-[var(--zf-muted)]">{rule.vm_names.join(', ') || '-'}</td>
+                    <td className="p-4 text-sm">{rule.enforcement === 'Required' ? 'Yes' : 'No'}</td>
                     <td className="p-4 text-sm">{rule.enabled ? 'Yes' : 'No'}</td>
                     <td className="p-4">
                       <button onClick={() => handleDeleteRule(rule.id)} className="text-[var(--zf-danger-text)] hover:text-red-800" aria-label={`Delete ${rule.name}`} title={`Delete ${rule.name}`}>
@@ -396,8 +406,8 @@ function PlacementForm({ result, onTest }: { clusterId: string; result: Placemen
 function CreateRuleModal({ clusterId, onClose, onCreated }: { clusterId: string; onClose: () => void; onCreated: () => void }) {
   const toast = useToastContext()
   const [name, setName] = useState('')
-  const [ruleType, setRuleType] = useState<'affinity' | 'anti_affinity'>('affinity')
-  const [vmIds, setVmIds] = useState('')
+  const [ruleType, setRuleType] = useState<AffinityRuleType>('VmToVmAffinity')
+  const [vmNames, setVmNames] = useState('')
   const [mandatory, setMandatory] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -407,11 +417,11 @@ function CreateRuleModal({ clusterId, onClose, onCreated }: { clusterId: string;
         cluster_id: clusterId,
         name,
         rule_type: ruleType,
-        mandatory,
-        vm_ids: vmIds.split(',').map(s => s.trim()).filter(Boolean),
+        enforcement: mandatory ? 'Required' : 'Preferred',
+        vm_names: vmNames.split(',').map(s => s.trim()).filter(Boolean),
       })
       onCreated()
-    } catch { toast.error('Failed to create rule') }
+    } catch (err) { toastFailure(toast, 'Failed to create rule', err) }
   }
 
   return (
@@ -426,15 +436,15 @@ function CreateRuleModal({ clusterId, onClose, onCreated }: { clusterId: string;
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">Type</label>
-            <select aria-label="Type" value={ruleType} onChange={e => setRuleType(e.target.value as 'affinity' | 'anti_affinity')}
+            <select aria-label="Type" value={ruleType} onChange={e => setRuleType(e.target.value as AffinityRuleType)}
               className="w-full bg-[var(--zf-surface)] border border-[var(--zf-hairline)] rounded px-3 py-2">
-              <option value="affinity">Affinity (keep together)</option>
-              <option value="anti_affinity">Anti-Affinity (keep apart)</option>
+              <option value="VmToVmAffinity">Affinity (keep together)</option>
+              <option value="VmToVmAntiAffinity">Anti-Affinity (keep apart)</option>
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">VM IDs (comma-separated)</label>
-            <input aria-label="VM IDs (comma-separated)" type="text" value={vmIds} onChange={e => setVmIds(e.target.value)}
+            <label className="block text-sm font-medium mb-1">VM names (comma-separated)</label>
+            <input aria-label="VM names (comma-separated)" type="text" value={vmNames} onChange={e => setVmNames(e.target.value)}
               className="w-full bg-[var(--zf-surface)] border border-[var(--zf-hairline)] rounded px-3 py-2" required />
           </div>
           <label className="flex items-center gap-2">

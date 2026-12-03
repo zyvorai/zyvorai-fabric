@@ -117,15 +117,20 @@ pub struct Certificate {
 /// A certificate authority (internal or external).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CertificateAuthority {
+    #[serde(default)]
     pub id: String,
     pub name: String,
     pub ca_type: CaType,
     pub root_cert_id: Option<String>,
     pub endpoint: Option<String>,
     pub email: Option<String>,
+    #[serde(default)]
     pub auto_approve: bool,
+    #[serde(default)]
     pub certificates_issued: u32,
+    #[serde(default = "Utc::now")]
     pub created: DateTime<Utc>,
+    #[serde(default = "Utc::now")]
     pub updated: DateTime<Utc>,
     /// PEM-encoded CA certificate (generated via rcgen for internal CAs).
     #[serde(skip_serializing_if = "Option::is_none")]

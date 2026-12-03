@@ -62,7 +62,10 @@ export default function BackupScheduler() {
         throw new Error(formatHttpErrorBody(resp.status, resp.statusText, body))
       }
       const data = await resp.json()
-      setSchedules(Array.isArray(data) ? data : data.schedules || [])
+      const all: Partial<Schedule>[] = Array.isArray(data) ? data : data.schedules || []
+      // /api/schedules also holds VM power schedules (vm_name/action, no cron),
+      // which this page cannot show; without the filter one of them crashes it.
+      setSchedules(all.filter((s): s is Schedule => typeof s.cron === 'string'))
     } catch (err) {
       setSchedules([])
       throw err

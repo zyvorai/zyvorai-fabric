@@ -66,21 +66,32 @@ pub enum SyncEventType {
 // Data models
 // ---------------------------------------------------------------------------
 
+fn default_replication_status() -> ReplicationStatus {
+    ReplicationStatus::Initial
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ReplicationConfig {
+    #[serde(default)]
     pub id: String,
     pub vm_name: String,
     pub source_site_id: String,
     pub target_site_id: String,
     pub rpo_minutes: u32,
     pub bandwidth_limit_mbps: Option<u32>,
+    #[serde(default)]
     pub compression_enabled: bool,
+    #[serde(default)]
     pub encryption_enabled: bool,
+    #[serde(default)]
     pub quiesce_guest: bool,
+    #[serde(default = "default_replication_status")]
     pub status: ReplicationStatus,
     pub last_sync: Option<DateTime<Utc>>,
     pub next_sync: Option<DateTime<Utc>>,
+    #[serde(default = "Utc::now")]
     pub created: DateTime<Utc>,
+    #[serde(default = "Utc::now")]
     pub updated: DateTime<Utc>,
 }
 

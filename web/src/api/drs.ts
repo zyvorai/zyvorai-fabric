@@ -6,13 +6,10 @@ import { apiGet, apiPost, apiPut, apiPostVoid, apiDelete } from './client'
 export interface DrsConfig {
   cluster_id: string
   enabled: boolean
-  automation_level: 'manual' | 'partially_automated' | 'fully_automated'
+  mode: 'Manual' | 'PartiallyAutomated' | 'FullyAutomated'
   migration_threshold: number
-  balance_cpu_weight: number
-  balance_memory_weight: number
-  check_interval_seconds: number
-  min_improvement_pct: number
-  updated?: string
+  check_interval_secs: number
+  imbalance_threshold: number
 }
 
 export interface PlacementRequest {
@@ -40,32 +37,33 @@ export interface PlacementResult {
 
 export interface MigrationRecommendation {
   id: string
-  cluster_id: string
-  vm_id: string
   vm_name: string
   source_host_id: string
-  source_hostname: string
   target_host_id: string
-  target_hostname: string
-  reason: string
-  priority: 'low' | 'medium' | 'high' | 'critical'
-  estimated_benefit_pct: number
-  status: 'pending' | 'approved' | 'rejected' | 'executing' | 'completed' | 'failed'
+  reason: 'LoadBalance' | 'AffinityRule' | 'MaintenanceMode' | 'PredictiveAvoidance'
+  priority: 'Low' | 'Medium' | 'High' | 'Critical'
+  estimated_benefit: number
+  status: 'Pending' | 'Approved' | 'Applied' | 'Rejected' | 'Expired'
   created: string
-  executed_at?: string
 }
+
+export type AffinityRuleType =
+  | 'VmToVmAffinity'
+  | 'VmToVmAntiAffinity'
+  | 'VmToHostAffinity'
+  | 'VmToHostAntiAffinity'
 
 export interface AffinityRule {
   id: string
   cluster_id: string
   name: string
-  rule_type: 'affinity' | 'anti_affinity'
-  mandatory: boolean
-  vm_ids: string[]
-  host_ids?: string[]
+  rule_type: AffinityRuleType
+  enforcement: 'Required' | 'Preferred'
+  vm_names: string[]
+  host_ids?: string[] | null
   enabled: boolean
   created: string
-  updated?: string
+  updated: string
 }
 
 export interface ClusterBalance {
@@ -90,7 +88,8 @@ const API_BASE = '/api'
 
 // DRS configuration
 
-export async function configureDrs(req: Partial<DrsConfig> & { cluster_id: string }): Promise<DrsConfig> {
+// The daemon stores the whole configuration, so send every field.
+export async function configureDrs(req: DrsConfig): Promise<DrsConfig> {
   return apiPost<DrsConfig>(`${API_BASE}/drs/config`, req)
 }
 
@@ -140,9 +139,9 @@ export async function listAffinityRules(clusterId?: string): Promise<AffinityRul
 export async function createAffinityRule(req: {
   cluster_id: string
   name: string
-  rule_type: 'affinity' | 'anti_affinity'
-  mandatory: boolean
-  vm_ids: string[]
+  rule_type: AffinityRuleType
+  enforcement: AffinityRule['enforcement']
+  vm_names: string[]
   host_ids?: string[]
   enabled?: boolean
 }): Promise<AffinityRule> {

@@ -121,28 +121,40 @@ pub struct PriorityGroup {
     pub name: String,
     pub vm_names: Vec<String>,
     /// Seconds to wait after this group starts before proceeding to next group.
+    #[serde(default)]
     pub startup_delay_secs: u32,
     pub pre_action: Option<RecoveryScript>,
     pub post_action: Option<RecoveryScript>,
 }
 
+fn default_plan_status() -> PlanStatus {
+    PlanStatus::Ready
+}
+
 /// A disaster recovery plan defining how VMs failover between sites.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RecoveryPlan {
+    #[serde(default)]
     pub id: String,
     pub name: String,
     pub description: Option<String>,
     pub source_site_id: String,
     pub target_site_id: String,
+    #[serde(default)]
     pub priority_groups: Vec<PriorityGroup>,
+    #[serde(default)]
     pub pre_scripts: Vec<RecoveryScript>,
+    #[serde(default)]
     pub post_scripts: Vec<RecoveryScript>,
+    #[serde(default)]
     pub network_mappings: Vec<NetworkMapping>,
     /// Recovery Time Objective target in minutes.
     pub rto_minutes: Option<u32>,
     pub last_tested: Option<DateTime<Utc>>,
     pub last_executed: Option<DateTime<Utc>>,
+    #[serde(default = "default_plan_status")]
     pub status: PlanStatus,
+    #[serde(default = "Utc::now")]
     pub created: DateTime<Utc>,
     pub updated: Option<DateTime<Utc>>,
 }

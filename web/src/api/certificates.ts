@@ -3,23 +3,19 @@
 
 import { apiGet, apiPost, apiPostVoid } from './client'
 
+export type CaType = 'internal' | 'external_acme' | 'external_manual'
+
 export interface CertificateAuthority {
   id: string
   name: string
-  ca_type: 'root' | 'intermediate' | 'external'
-  subject: string
-  issuer: string
-  serial_number: string
-  valid_from: string
-  valid_to: string
-  key_algorithm: string
-  key_size: number
-  status: 'active' | 'expired' | 'revoked'
-  issued_count: number
-  crl_url?: string
-  ocsp_url?: string
+  ca_type: CaType
+  endpoint?: string | null
+  email?: string | null
+  auto_approve: boolean
+  certificates_issued: number
+  fingerprint_sha256?: string
   created: string
-  updated?: string
+  updated: string
 }
 
 export interface Certificate {
@@ -119,10 +115,9 @@ export async function listCas(): Promise<CertificateAuthority[]> {
 
 export async function createCa(req: {
   name: string
-  ca_type: 'root' | 'intermediate' | 'external'
-  subject: string
-  key_algorithm?: string
-  key_size?: number
+  ca_type: CaType
+  endpoint?: string
+  email?: string
 }): Promise<CertificateAuthority> {
   return apiPost<CertificateAuthority>(`${API_BASE}/cas`, req)
 }
