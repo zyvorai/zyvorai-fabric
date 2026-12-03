@@ -45,12 +45,16 @@ FROM debian:bookworm-slim
 #   calls). Only takes effect against the real host network when the
 #   container runs with network_mode: host -- see docker-compose.yml.
 # curl: container healthcheck.
+# genisoimage: builds the NoCloud ISO for POST /api/vms/{name}/cloud-init.
+# procps: `ps`, used by GET /api/system/processes.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     libpam0g \
     nftables \
     iproute2 \
     curl \
+    genisoimage \
+    procps \
     && rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /var/lib/zyvor-fabricd/images /var/lib/zyvor-fabricd/storage /etc/zyvor-fabricd \

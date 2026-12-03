@@ -182,7 +182,9 @@ pub fn check(text: &str, max_bytes: usize) -> Result<(), Refused> {
     Walk(&mut budget)
         .deserialize(serde_yaml::Deserializer::from_str(text))
         .map_err(|error| {
-            if budget.exhausted {
+            // serde_yaml gives up on its own ("repetition limit exceeded") when aliases are nested: that too
+            // is expansion, not text that is merely not YAML.
+            if budget.exhausted || error.to_string().contains("repetition limit exceeded") {
                 Refused::TooLarge(format!(
                     "the document expands beyond the limit for {max_bytes} bytes (too many aliases)"
                 ))
@@ -244,7 +246,7 @@ mod tests {
                 [prior.as_str(); 10].join(",")
             ));
         }
-        assert!(check(&doc, CAP).is_err());
+        assert!(too_large(&doc));
     }
 
     #[test]

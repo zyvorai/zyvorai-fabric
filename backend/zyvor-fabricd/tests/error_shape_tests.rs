@@ -67,3 +67,30 @@ async fn vm_pools_with_fluxvm_down_is_503_json() {
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{body}");
     assert!(ct.unwrap_or_default().starts_with("application/json"));
 }
+
+#[tokio::test]
+async fn one_vm_pool_with_fluxvm_down_is_503_json() {
+    for (method, uri, body) in [
+        ("GET", "/api/vm-pools/warm", ""),
+        ("DELETE", "/api/vm-pools/warm", ""),
+        (
+            "POST",
+            "/api/vm-pools/warm/claim",
+            r#"{"name":"claimed-1"}"#,
+        ),
+    ] {
+        let req = Request::builder()
+            .method(method)
+            .uri(uri)
+            .header("content-type", "application/json")
+            .body(Body::from(body))
+            .unwrap();
+        let (status, _ct, body) = call(req).await;
+        assert_eq!(
+            status,
+            StatusCode::SERVICE_UNAVAILABLE,
+            "{method} {uri}: {body}"
+        );
+        assert!(body.contains("backend_unavailable"), "{body}");
+    }
+}

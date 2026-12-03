@@ -84,13 +84,17 @@ pub async fn create_pool(
     Ok((StatusCode::CREATED, Json(pool.into())))
 }
 
-/// Map a FluxVM driver error: backend unreachable/timeout is 503, else 500.
-fn driver_error(e: anyhow::Error) -> (StatusCode, Json<serde_json::Value>) {
-    let down = e.chain().any(|c| {
+/// Whether `e` means FluxVM gave no answer at all (unreachable or timed out).
+fn backend_down(e: &anyhow::Error) -> bool {
+    e.chain().any(|c| {
         c.downcast_ref::<reqwest::Error>()
             .is_some_and(|r| r.is_connect() || r.is_timeout())
-    });
-    if down {
+    })
+}
+
+/// Map a FluxVM driver error: backend unreachable/timeout is 503, else 500.
+fn driver_error(e: anyhow::Error) -> (StatusCode, Json<serde_json::Value>) {
+    if backend_down(&e) {
         crate::api_error::json_error_code(
             StatusCode::SERVICE_UNAVAILABLE,
             "backend_unavailable",
@@ -99,6 +103,17 @@ fn driver_error(e: anyhow::Error) -> (StatusCode, Json<serde_json::Value>) {
     } else {
         crate::api_error::json_error(StatusCode::INTERNAL_SERVER_ERROR, e.to_string())
     }
+}
+
+/// A failed lookup of one pool: 503 while the backend is down, else 404.
+fn lookup_error(name: &str, e: anyhow::Error) -> (StatusCode, Json<serde_json::Value>) {
+    if backend_down(&e) {
+        return driver_error(e);
+    }
+    crate::api_error::json_error(
+        StatusCode::NOT_FOUND,
+        format!("Pool '{}' not found: {}", name, e),
+    )
 }
 
 /// GET /api/vm-pools
@@ -117,12 +132,11 @@ pub async fn get_pool(
     axum::extract::Path(name): axum::extract::Path<String>,
 ) -> Result<Json<PoolResponse>, (StatusCode, Json<serde_json::Value>)> {
     validate_vm_name(&name).map_err(|(s, m)| crate::api_error::json_error(s, m))?;
-    let pool = state.driver.get_pool(&name).await.map_err(|e| {
-        crate::api_error::json_error(
-            StatusCode::NOT_FOUND,
-            format!("Pool '{}' not found: {}", name, e),
-        )
-    })?;
+    let pool = state
+        .driver
+        .get_pool(&name)
+        .await
+        .map_err(|e| lookup_error(&name, e))?;
     Ok(Json(pool.into()))
 }
 
@@ -138,12 +152,11 @@ pub async fn delete_pool(
     axum::extract::Path(name): axum::extract::Path<String>,
 ) -> Result<StatusCode, (StatusCode, Json<serde_json::Value>)> {
     validate_vm_name(&name).map_err(|(s, m)| crate::api_error::json_error(s, m))?;
-    state.driver.get_pool(&name).await.map_err(|e| {
-        crate::api_error::json_error(
-            StatusCode::NOT_FOUND,
-            format!("Pool '{}' not found: {}", name, e),
-        )
-    })?;
+    state
+        .driver
+        .get_pool(&name)
+        .await
+        .map_err(|e| lookup_error(&name, e))?;
 
     let driver = state.driver.clone();
     let name_clone = name.clone();
@@ -186,6 +199,9 @@ pub async fn claim_pool(
         .claim_pool(&pool_name, &req.name, req.ttl_seconds)
         .await
         .map_err(|e| {
+            if backend_down(&e) {
+                return driver_error(e);
+            }
             crate::api_error::json_error(
                 StatusCode::CONFLICT,
                 format!("Failed to claim from pool '{}': {}", pool_name, e),

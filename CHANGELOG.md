@@ -3,6 +3,9 @@
 ## Unreleased
 
 ### Fixed
+- **Cloud-init requests that fail no longer change the VM.** The ISO is generated before the hostname, keys, packages, commands and files are stored; a nested-alias `user_data` document is now refused with `400` instead of being accepted as "not YAML" and clearing the stored packages, commands and files.
+- **The Docker image ships `genisoimage` and `procps`.** Every cloud-init request and `GET /api/system/processes` failed with `500` without them.
+- **`GET`/`DELETE /api/vm-pools/{name}` and pool claim return `503`** when FluxVM is unreachable (they returned `404` and `409`).
 - **Create VM wizard created the VM before the review step.** The second "Next" click turned into a submit.
 - **`fabricctl start|stop|restart|delete` reported success when the daemon refused.** A missing VM or a missing token printed "VM 'x' deleted" and exited 0. `info`, `create` and `direct-uplink` now show the daemon's error instead of a decoding error.
 - `fabricctl version` exists (root help listed it), root help lists the 15 commands it left out, `-o json|yaml` no longer prints a sentence ahead of the response, and `completions/fabricctl.bash` now loads the generated completions instead of an outdated command list.

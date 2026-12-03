@@ -1824,48 +1824,47 @@ pub async fn configure_cloud_init(
         }
     };
 
-    {
-        vm.hostname = Some(config.hostname.clone());
-        if let Some(ref doc) = user_data {
-            let keys = extract_ssh_keys_from_user_data(doc);
-            if !keys.is_empty() {
-                vm.ssh_authorized_keys = keys;
-            }
-            vm.cloud_init_packages = extract_packages_from_user_data(doc);
-            vm.cloud_init_runcmd = extract_runcmd_from_user_data(doc);
-            vm.cloud_init_write_files = extract_write_files_from_user_data(doc);
-        }
-        if let Err(e) = state.store.save_vm(&vm) {
-            tracing::warn!(
-                "Failed to persist cloud-init settings for VM '{}': {}",
-                vm_name,
-                e
-            );
-        }
-    }
-
-    crate::config_history::capture(&state, &vm_name, &claims.sub, "CLOUD_INIT");
-
+    // Generate first: a request that fails must leave the stored settings as they were.
     // One directory per VM: an instance id never reaches another VM's files.
     let output_dir = std::path::Path::new(&state.config.storage.path).join("cloud-init");
-    let generator = match CloudInitGenerator::new(output_dir).and_then(|g| g.scoped(&vm_name)) {
-        Ok(gen) => gen,
+    let iso_path = match CloudInitGenerator::new(output_dir)
+        .and_then(|g| g.scoped(&vm_name))
+        .and_then(|g| g.generate(&config))
+    {
+        Ok(path) => path,
         Err(e) => {
             return json_error(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response();
         }
     };
 
-    match generator.generate(&config) {
-        Ok(iso_path) => (
-            StatusCode::OK,
-            Json(json!({
-                "status": "created",
-                "iso_path": iso_path.to_string_lossy()
-            })),
-        )
-            .into_response(),
-        Err(e) => json_error(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+    vm.hostname = Some(config.hostname.clone());
+    if let Some(ref doc) = user_data {
+        let keys = extract_ssh_keys_from_user_data(doc);
+        if !keys.is_empty() {
+            vm.ssh_authorized_keys = keys;
+        }
+        vm.cloud_init_packages = extract_packages_from_user_data(doc);
+        vm.cloud_init_runcmd = extract_runcmd_from_user_data(doc);
+        vm.cloud_init_write_files = extract_write_files_from_user_data(doc);
     }
+    if let Err(e) = state.store.save_vm(&vm) {
+        return json_error(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            format!("failed to store cloud-init settings: {e}"),
+        )
+        .into_response();
+    }
+
+    crate::config_history::capture(&state, &vm_name, &claims.sub, "CLOUD_INIT");
+
+    (
+        StatusCode::OK,
+        Json(json!({
+            "status": "created",
+            "iso_path": iso_path.to_string_lossy()
+        })),
+    )
+        .into_response()
 }
 
 #[cfg(test)]
@@ -1917,7 +1916,8 @@ mod user_data_tests {
             let items = vec![prev; 10].join(", ");
             yaml.push_str(&format!("a{i}: &a{i} [{items}]\n"));
         }
-        assert!(parse_user_data(&yaml).map_or(true, |doc| doc.is_null()));
+        // Accepting it as "not YAML" would clear the VM's stored packages and commands.
+        assert!(refused(&yaml).contains("aliases"));
     }
 
     /// One anchored list referenced thousands of times stays under serde_yaml's repetition limit, which counts

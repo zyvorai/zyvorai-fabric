@@ -93,3 +93,49 @@ async fn content_library_item_names_are_validated_before_downloading() {
     .await;
     assert_eq!(status, StatusCode::BAD_REQUEST, "{value}");
 }
+
+async fn stored_packages(app: &Router, vm: &str) -> Value {
+    let request = Request::builder()
+        .uri(format!("/api/vms/{vm}"))
+        .body(Body::empty())
+        .unwrap();
+    let response = app.clone().oneshot(request).await.unwrap();
+    let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
+        .await
+        .unwrap();
+    let vm: Value = serde_json::from_slice(&bytes).unwrap();
+    vm["cloud_init_packages"].clone()
+}
+
+/// Needs `genisoimage` or `mkisofs`.
+#[tokio::test]
+async fn refused_or_failed_cloud_init_requests_keep_stored_settings() {
+    let (app, state) =
+        common::create_test_app_with_history("ci-keep", Default::default(), Default::default())
+            .await;
+    create_vm(&app, "ci-keep").await;
+    let uri = "/api/vms/ci-keep/cloud-init";
+    let (status, value) = post(&app, uri, cloud_init("first")).await;
+    assert_eq!(status, StatusCode::OK, "{value}");
+    assert_eq!(stored_packages(&app, "ci-keep").await, json!(["curl"]));
+
+    let mut nested = String::from("a0: &a0 [x, x, x, x, x, x, x, x, x, x]\n");
+    for i in 1..12 {
+        let items = vec![format!("*a{}", i - 1); 10].join(", ");
+        nested.push_str(&format!("a{i}: &a{i} [{items}]\n"));
+    }
+    let body = json!({"instance_id": "second", "hostname": "h", "user_data": nested});
+    let (status, value) = post(&app, uri, body).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{value}");
+    assert_eq!(stored_packages(&app, "ci-keep").await, json!(["curl"]));
+
+    // A file where the instance directory belongs makes generation fail.
+    let blocked =
+        std::path::Path::new(&state.config.storage.path).join("cloud-init/ci-keep/blocked");
+    std::fs::write(&blocked, "").unwrap();
+    let body =
+        json!({"instance_id": "blocked", "hostname": "other", "user_data": "packages: [vim]\n"});
+    let (status, value) = post(&app, uri, body).await;
+    assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{value}");
+    assert_eq!(stored_packages(&app, "ci-keep").await, json!(["curl"]));
+}
