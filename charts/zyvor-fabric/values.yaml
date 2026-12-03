@@ -20,8 +20,10 @@ security:
   adminUsername: "admin"
   adminPassword: ""
   # Empty → chart generates a random secret on first install and reuses it on
-  # upgrade (Helm lookup of the existing Secret). The old public placeholder
-  # "zyvor-fabric-lab-jwt-change-me" is rejected by the chart and the daemon.
+  # upgrade (Helm lookup of the existing Secret). Public placeholders such as
+  # the old "zyvor-fabric-lab-jwt-change-me", and secrets shorter than 16
+  # characters, are rejected by the chart and the daemon; an existing Secret
+  # holding one is replaced with a random value on upgrade.
   # Set explicitly (openssl rand -base64 32) or use existingSecret in production.
   jwtSecret: ""
 

@@ -495,20 +495,31 @@ fn default_jwt_secret() -> String {
     }
 }
 
+/// Shortest JWT secret the daemon accepts. Keep in step with the Helm chart.
+pub const MIN_JWT_SECRET_BYTES: usize = 16;
+
 /// Publicly known placeholder JWT secrets that shipped in older Helm values,
-/// k8s manifests and examples. A token signed with any of these can be forged
+/// k8s manifests and examples (keep in step with the Helm chart). A token signed with any of these can be forged
 /// by anyone, so the daemon refuses them unless dev mode is explicit.
 pub const KNOWN_PLACEHOLDER_JWT_SECRETS: &[&str] = &[
     "zyvor-fabric-lab-jwt-change-me",
     "change-me-to-a-long-random-string",
     "REPLACE_ME",
     "change-me",
+    "eval-jwt-secret-at-least-32-chars",
+    "your-64-char-secret",
+    "your-64-char-secret-here",
+    "your-secret-here",
+    "your-secure-random-string-at-least-64-chars",
+    "your-secure-random-secret-here",
+    "my-production-secret",
 ];
 
 /// Env var that explicitly permits a placeholder JWT secret (development only).
 pub const ALLOW_INSECURE_JWT_ENV: &str = "ZYVOR_FABRICD_ALLOW_INSECURE_JWT_SECRET";
 
-/// Reject a known-public placeholder JWT secret unless `allow_insecure`.
+/// Reject an empty secret, and a known-public placeholder or a very short one
+/// unless `allow_insecure`.
 pub fn check_jwt_secret(secret: &str, allow_insecure: bool) -> Result<(), String> {
     let s = secret.trim();
     if s.is_empty() {
@@ -517,6 +528,13 @@ pub fn check_jwt_secret(secret: &str, allow_insecure: bool) -> Result<(), String
     if !allow_insecure && KNOWN_PLACEHOLDER_JWT_SECRETS.contains(&s) {
         return Err(format!(
             "JWT secret is a publicly known placeholder; anyone could forge admin tokens. \
+             Set ZYVOR_FABRICD_JWT_SECRET to a random value (openssl rand -base64 32), or set \
+             {ALLOW_INSECURE_JWT_ENV}=1 for local development only."
+        ));
+    }
+    if !allow_insecure && s.len() < MIN_JWT_SECRET_BYTES {
+        return Err(format!(
+            "JWT secret is shorter than {MIN_JWT_SECRET_BYTES} bytes and could be guessed. \
              Set ZYVOR_FABRICD_JWT_SECRET to a random value (openssl rand -base64 32), or set \
              {ALLOW_INSECURE_JWT_ENV}=1 for local development only."
         ));
@@ -786,6 +804,19 @@ mod tests {
         }
         assert!(check_jwt_secret(" zyvor-fabric-lab-jwt-change-me\n", false).is_err());
         assert!(check_jwt_secret("", true).is_err());
+        for documented in [
+            "your-64-char-secret-here",
+            "my-production-secret",
+            "eval-jwt-secret-at-least-32-chars",
+        ] {
+            assert!(check_jwt_secret(documented, false).is_err(), "{documented}");
+        }
+        let min = MIN_JWT_SECRET_BYTES;
+        for short in ["x".to_string(), "a".repeat(min - 1), " b b b ".to_string()] {
+            assert!(check_jwt_secret(&short, false).is_err(), "{short:?}");
+            assert!(check_jwt_secret(&short, true).is_ok(), "{short:?}");
+        }
+        assert!(check_jwt_secret(&"a".repeat(min), false).is_ok());
         assert!(check_jwt_secret("k3J9xQ0aVn2mZp8wLr5tYb7uHc4eDg1s", false).is_ok());
     }
 }
