@@ -80,7 +80,7 @@ export function AuditIntegrityPanel({ onExport, onVerify, report, error, busy, e
         <div role="status" data-testid="audit-verify-result" data-tone={summary.tone}
           className={`mt-3 rounded-lg border px-3 py-2 text-xs ${TONE[summary.tone]}`}>
           <span className="font-semibold">{summary.headline}</span>
-          <span className="block opacity-80">{summary.detail}</span>
+          <span className="block">{summary.detail}</span>
           {report && (
             <span className="block opacity-70 mt-1">
               {report.total} events, {report.chained} chained
