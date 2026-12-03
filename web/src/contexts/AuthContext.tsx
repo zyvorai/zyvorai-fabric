@@ -4,6 +4,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react'
 import { login as apiLogin, getMe, UserInfo } from '../api/auth'
 import { getToken, setToken, clearToken } from '../api/client'
+import { restoreSession } from '../utils/restoreSession'
 
 interface AuthContextType {
   user: UserInfo | null
@@ -22,17 +23,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (token) {
-      getMe()
-        .then(setUser)
-        .catch(() => {
-          clearToken()
+    if (!token) {
+      setLoading(false)
+      return
+    }
+    let cancelled = false
+    restoreSession(getMe)
+      .then((me) => {
+        if (!cancelled) setUser(me)
+      })
+      .catch(() => {
+        // A rejected token was already cleared by the API client. Any other
+        // failure (daemon restarting, network blip, a reload that aborted the
+        // request) keeps it, so the next load signs back in.
+        if (!cancelled && !getToken()) {
           setTokenState(null)
           setUser(null)
-        })
-        .finally(() => setLoading(false))
-    } else {
-      setLoading(false)
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
     }
   }, [token])
 

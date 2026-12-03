@@ -6,30 +6,27 @@ import { apiGet, apiPost, apiPostVoid, apiDelete } from './client'
 export interface ReplicationSite {
   id: string
   name: string
-  description?: string
   endpoint: string
-  site_type: 'primary' | 'secondary' | 'bidirectional'
+  site_type: 'primary' | 'recovery'
   status: string
-  replication_count: number
-  last_sync?: string
+  datacenter_id?: string | null
   created: string
   updated?: string
 }
 
 export interface ReplicationConfig {
   id: string
-  vm_id: string
   vm_name: string
   source_site_id: string
   target_site_id: string
   rpo_minutes: number
-  quiesce: boolean
+  quiesce_guest: boolean
   compression_enabled: boolean
   encryption_enabled: boolean
-  bandwidth_limit_mbps?: number
-  status: 'active' | 'paused' | 'error' | 'initial_sync' | 'disabled'
-  last_sync?: string
-  next_sync?: string
+  bandwidth_limit_mbps?: number | null
+  status: 'active' | 'paused' | 'error' | 'initial' | 'seeding'
+  last_sync?: string | null
+  next_sync?: string | null
   sync_progress_pct?: number
   created: string
   updated?: string
@@ -77,9 +74,8 @@ export async function listSites(): Promise<ReplicationSite[]> {
 
 export async function registerSite(req: {
   name: string
-  description?: string
   endpoint: string
-  site_type: 'primary' | 'secondary' | 'bidirectional'
+  site_type: ReplicationSite['site_type']
 }): Promise<ReplicationSite> {
   return apiPost<ReplicationSite>(`${API_BASE}/replication/sites`, req)
 }
@@ -98,14 +94,14 @@ export async function listReplications(siteId?: string): Promise<ReplicationConf
 }
 
 export async function configureReplication(req: {
-  vm_id: string
+  vm_name: string
   source_site_id: string
   target_site_id: string
   rpo_minutes: number
-  quiesce?: boolean
+  bandwidth_limit_mbps?: number
   compression_enabled?: boolean
   encryption_enabled?: boolean
-  bandwidth_limit_mbps?: number
+  quiesce_guest?: boolean
 }): Promise<ReplicationConfig> {
   return apiPost<ReplicationConfig>(`${API_BASE}/replication/configs`, req)
 }

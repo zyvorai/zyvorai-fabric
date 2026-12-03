@@ -3,57 +3,54 @@
 
 import { apiGet, apiPost, apiPut, apiPostVoid, apiDelete } from './client'
 
+export interface PriorityGroup {
+  priority: number
+  name: string
+  vm_names: string[]
+  startup_delay_secs?: number
+}
+
+export interface NetworkMapping {
+  source_network: string
+  target_network: string
+  test_network?: string | null
+}
+
 export interface RecoveryPlan {
   id: string
   name: string
-  description?: string
+  description?: string | null
   source_site_id: string
   target_site_id: string
-  vm_groups: Array<{
-    name: string
-    vm_ids: string[]
-    boot_order: number
-    boot_delay_seconds: number
-    pre_power_on_script?: string
-    post_power_on_script?: string
-  }>
-  network_mappings: Array<{
-    source_network: string
-    target_network: string
-  }>
-  storage_mappings: Array<{
-    source_datastore: string
-    target_datastore: string
-  }>
-  test_network?: string
+  priority_groups: PriorityGroup[]
+  network_mappings: NetworkMapping[]
+  rto_minutes?: number | null
   status: string
-  last_tested?: string
-  last_executed?: string
+  last_tested?: string | null
+  last_executed?: string | null
   created: string
-  updated?: string
+  updated?: string | null
 }
 
 export interface RecoveryExecution {
   id: string
   plan_id: string
   plan_name: string
-  execution_type: 'planned_migration' | 'disaster_recovery' | 'test_failover'
+  execution_type: 'planned_migration' | 'disaster_recovery' | 'test_failover' | 'reprotect'
   status: 'running' | 'completed' | 'failed' | 'cancelled' | 'rolling_back'
-  progress_pct: number
-  current_step: string
   steps: Array<{
-    name: string
+    step_number: number
+    description: string
+    vm_name?: string | null
     status: 'pending' | 'running' | 'completed' | 'failed' | 'skipped'
-    started_at?: string
-    completed_at?: string
-    error?: string
+    error?: string | null
   }>
   vms_recovered: number
-  vms_total: number
-  rto_actual_seconds?: number
-  started_at: string
-  completed_at?: string
-  error?: string
+  vms_failed: number
+  rto_actual_minutes?: number | null
+  started: string
+  completed?: string | null
+  error?: string | null
 }
 
 export interface DrDashboard {
@@ -89,23 +86,9 @@ export async function createPlan(req: {
   description?: string
   source_site_id: string
   target_site_id: string
-  vm_groups: Array<{
-    name: string
-    vm_ids: string[]
-    boot_order: number
-    boot_delay_seconds?: number
-    pre_power_on_script?: string
-    post_power_on_script?: string
-  }>
-  network_mappings?: Array<{
-    source_network: string
-    target_network: string
-  }>
-  storage_mappings?: Array<{
-    source_datastore: string
-    target_datastore: string
-  }>
-  test_network?: string
+  priority_groups: PriorityGroup[]
+  network_mappings?: NetworkMapping[]
+  rto_minutes?: number
 }): Promise<RecoveryPlan> {
   return apiPost<RecoveryPlan>(`${API_BASE}/site-recovery/plans`, req)
 }

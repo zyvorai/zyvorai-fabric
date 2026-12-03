@@ -799,8 +799,12 @@ export default function CreateVM() {
                 Back
               </button>
             )}
+            {/* Distinct keys: if React reused one <button>, the click that opens the
+                review step would find it turned into a submit button and create
+                the VM before anyone reviewed it. */}
             {wizardStep < WIZARD_STEPS.length - 1 ? (
               <button
+                key="next"
                 type="button"
                 onClick={goNext}
                 className="flex-1 zf-btn zf-btn-primary"
@@ -810,6 +814,7 @@ export default function CreateVM() {
               </button>
             ) : (
               <button
+                key="create"
                 type="submit"
                 disabled={loading || !name || !image}
                 className="flex-1 zf-btn zf-btn-primary"

@@ -6,15 +6,15 @@ import { apiGet, apiPost, apiPostVoid, apiDelete } from './client'
 export interface Baseline {
   id: string
   name: string
-  description?: string
+  description?: string | null
   baseline_type: 'patch' | 'upgrade' | 'extension'
-  release_date: string
-  severity: 'critical' | 'important' | 'moderate' | 'low'
-  patches: string[]
-  host_count: number
-  compliant_count: number
+  packages: Array<{
+    name: string
+    min_version?: string | null
+    exact_version?: string | null
+  }>
   created: string
-  updated?: string
+  updated?: string | null
 }
 
 export interface HostComplianceStatus {
@@ -90,9 +90,8 @@ export async function listBaselines(): Promise<Baseline[]> {
 export async function createBaseline(req: {
   name: string
   description?: string
-  baseline_type: 'patch' | 'upgrade' | 'extension'
-  severity: 'critical' | 'important' | 'moderate' | 'low'
-  patches?: string[]
+  baseline_type: Baseline['baseline_type']
+  packages?: Baseline['packages']
 }): Promise<Baseline> {
   return apiPost<Baseline>(`${API_BASE}/lifecycle/baselines`, req)
 }

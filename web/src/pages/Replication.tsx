@@ -19,6 +19,7 @@ import {
   type ReplicationHealthSummary,
 } from '../api/replication'
 import { useToastContext } from '../contexts/ToastContext'
+import { toastFailure } from '../utils/toastError'
 import { useConfirm } from '../hooks/useConfirm'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { PageHeader } from '../components/ui'
@@ -86,6 +87,16 @@ export default function Replication() {
     return m[status] || 'text-[var(--zf-muted)] bg-[var(--zf-canvas)] border border-[var(--zf-hairline)]'
   }
 
+
+  const lastSyncFor = (siteId: string) => {
+    const latest = replications
+      .filter(r => r.source_site_id === siteId || r.target_site_id === siteId)
+      .map(r => r.last_sync)
+      .filter((t): t is string => Boolean(t))
+      .sort()
+      .pop()
+    return latest ? new Date(latest).toLocaleString() : '-'
+  }
 
   return (
     <div className="p-6">
@@ -184,8 +195,8 @@ export default function Replication() {
                     <td className="p-4">
                       <span className={`px-2 py-1 rounded text-xs font-medium ${getStatusColor(site.status)}`}>{site.status}</span>
                     </td>
-                    <td className="p-4 text-sm">{site.replication_count}</td>
-                    <td className="p-4 text-sm text-[var(--zf-muted)]">{site.last_sync ? new Date(site.last_sync).toLocaleString() : '-'}</td>
+                    <td className="p-4 text-sm">{replications.filter(r => r.source_site_id === site.id || r.target_site_id === site.id).length}</td>
+                    <td className="p-4 text-sm text-[var(--zf-muted)]">{lastSyncFor(site.id)}</td>
                     <td className="p-4">
                       <button onClick={() => handleRemoveSite(site.id)} className="text-[var(--zf-danger-text)] hover:text-red-800" aria-label={`Delete ${site.name}`} title={`Delete ${site.name}`}>
                         <Trash2 className="w-4 h-4" />
@@ -327,12 +338,12 @@ function CreateSiteModal({ onClose, onCreated }: { onClose: () => void; onCreate
   const toast = useToastContext()
   const [name, setName] = useState('')
   const [endpoint, setEndpoint] = useState('')
-  const [siteType, setSiteType] = useState<'primary' | 'secondary' | 'bidirectional'>('secondary')
+  const [siteType, setSiteType] = useState<ReplicationSite['site_type']>('recovery')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     try { await registerSite({ name, endpoint, site_type: siteType }); onCreated() }
-    catch { toast.error('Failed to register site') }
+    catch (err) { toastFailure(toast, 'Failed to register site', err) }
   }
 
   return (
@@ -352,11 +363,10 @@ function CreateSiteModal({ onClose, onCreated }: { onClose: () => void; onCreate
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">Type</label>
-            <select aria-label="Type" value={siteType} onChange={e => setSiteType(e.target.value as 'primary' | 'secondary' | 'bidirectional')}
+            <select aria-label="Type" value={siteType} onChange={e => setSiteType(e.target.value as ReplicationSite['site_type'])}
               className="w-full bg-[var(--zf-surface)] border border-[var(--zf-hairline)] rounded px-3 py-2">
               <option value="primary">Primary</option>
-              <option value="secondary">Recovery (secondary)</option>
-              <option value="bidirectional">Bidirectional</option>
+              <option value="recovery">Recovery</option>
             </select>
           </div>
           <div className="flex gap-3">
@@ -371,7 +381,7 @@ function CreateSiteModal({ onClose, onCreated }: { onClose: () => void; onCreate
 
 function CreateConfigModal({ sites, onClose, onCreated }: { sites: ReplicationSite[]; onClose: () => void; onCreated: () => void }) {
   const toast = useToastContext()
-  const [vmId, setVmId] = useState('')
+  const [vmName, setVmName] = useState('')
   const [sourceSite, setSourceSite] = useState(sites[0]?.id || '')
   const [targetSite, setTargetSite] = useState(sites[1]?.id || sites[0]?.id || '')
   const [rpo, setRpo] = useState(15)
@@ -379,9 +389,9 @@ function CreateConfigModal({ sites, onClose, onCreated }: { sites: ReplicationSi
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     try {
-      await configureReplication({ vm_id: vmId, source_site_id: sourceSite, target_site_id: targetSite, rpo_minutes: rpo })
+      await configureReplication({ vm_name: vmName, source_site_id: sourceSite, target_site_id: targetSite, rpo_minutes: rpo })
       onCreated()
-    } catch { toast.error('Failed to configure replication') }
+    } catch (err) { toastFailure(toast, 'Failed to configure replication', err) }
   }
 
   return (
@@ -390,8 +400,8 @@ function CreateConfigModal({ sites, onClose, onCreated }: { sites: ReplicationSi
         <h2 className="text-xl font-bold mb-4">Configure Replication</h2>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1">VM ID</label>
-            <input aria-label="VM ID" type="text" value={vmId} onChange={e => setVmId(e.target.value)}
+            <label className="block text-sm font-medium mb-1">VM name</label>
+            <input aria-label="VM name" type="text" value={vmName} onChange={e => setVmName(e.target.value)}
               className="w-full bg-[var(--zf-surface)] border border-[var(--zf-hairline)] rounded px-3 py-2" required />
           </div>
           <div>

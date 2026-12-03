@@ -18,6 +18,7 @@ import {
   checkVmSecurityCompliance,
   getCertHealthDashboard,
   type CertificateAuthority,
+  type CaType,
   type Certificate,
   type CertificateRequest,
   type TrustAttestation,
@@ -26,12 +27,19 @@ import {
 } from '../api/certificates'
 import { listVMs, VM } from '../api/vm'
 import { useToastContext } from '../contexts/ToastContext'
+import { toastFailure } from '../utils/toastError'
 import { useConfirm } from '../hooks/useConfirm'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { PageHeader } from '../components/ui'
 import PageLoadBanner from '../components/PageLoadBanner'
 import { usePageLoader } from '../hooks/usePageLoader'
 import RelativeTime from '../components/RelativeTime'
+
+const CA_TYPE_LABELS: Record<CaType, string> = {
+  internal: 'Internal',
+  external_acme: 'External (ACME)',
+  external_manual: 'External (manual)',
+}
 
 export default function Certificates() {
   const toast = useToastContext()
@@ -203,32 +211,23 @@ export default function Certificates() {
                 <tr className="text-left text-xs text-[var(--zf-muted)] uppercase">
                   <th className="p-4">Name</th>
                   <th className="p-4">Type</th>
-                  <th className="p-4">Subject</th>
-                  <th className="p-4">Valid Until</th>
+                  <th className="p-4">Fingerprint (SHA-256)</th>
+                  <th className="p-4">Created</th>
                   <th className="p-4">Issued</th>
-                  <th className="p-4">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--zf-hairline)]">
                 {cas.length === 0 ? (
-                  <tr><td colSpan={6} className="p-8 text-center text-[var(--zf-muted)]">No Certificate Authorities.</td></tr>
-                ) : cas.map(ca => {
-                  const days = daysUntil(ca.valid_to)
-                  return (
-                    <tr key={ca.id} className="hover:bg-[var(--zf-surface)]">
-                      <td className="p-4 font-medium">{ca.name}</td>
-                      <td className="p-4 text-sm">{ca.ca_type}</td>
-                      <td className="p-4 text-sm font-mono text-[var(--zf-muted)]">{ca.subject}</td>
-                      <td className="p-4 text-sm">
-                        <span className={days < 30 ? 'text-[var(--zf-danger-text)]' : days < 90 ? 'text-[var(--zf-warn-text)]' : 'text-[var(--zf-muted)]'}>
-                          {new Date(ca.valid_to).toLocaleDateString()} ({days}d)
-                        </span>
-                      </td>
-                      <td className="p-4 text-sm">{ca.issued_count}</td>
-                      <td className="p-4"><span className={`px-2 py-1 rounded text-xs font-medium border ${getStatusColor(ca.status)}`}>{ca.status}</span></td>
-                    </tr>
-                  )
-                })}
+                  <tr><td colSpan={5} className="p-8 text-center text-[var(--zf-muted)]">No Certificate Authorities.</td></tr>
+                ) : cas.map(ca => (
+                  <tr key={ca.id} className="hover:bg-[var(--zf-surface)]">
+                    <td className="p-4 font-medium">{ca.name}</td>
+                    <td className="p-4 text-sm">{CA_TYPE_LABELS[ca.ca_type] ?? ca.ca_type}</td>
+                    <td className="p-4 text-xs font-mono text-[var(--zf-muted)] max-w-[16rem] truncate" title={ca.fingerprint_sha256}>{ca.fingerprint_sha256 ?? '-'}</td>
+                    <td className="p-4 text-sm text-[var(--zf-muted)]">{new Date(ca.created).toLocaleDateString()}</td>
+                    <td className="p-4 text-sm">{ca.certificates_issued}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -497,13 +496,13 @@ export default function Certificates() {
 function CreateCAForm({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
   const toast = useToastContext()
   const [name, setName] = useState('')
-  const [caType, setCaType] = useState<'root' | 'intermediate' | 'external'>('root')
-  const [subject, setSubject] = useState('')
+  const [caType, setCaType] = useState<CaType>('internal')
+  const [endpoint, setEndpoint] = useState('')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    try { await createCa({ name, ca_type: caType, subject }); onCreated() }
-    catch { toast.error('Failed to create CA') }
+    try { await createCa({ name, ca_type: caType, endpoint: caType === 'internal' ? undefined : endpoint || undefined }); onCreated() }
+    catch (err) { toastFailure(toast, 'Failed to create CA', err) }
   }
 
   return (
@@ -511,11 +510,13 @@ function CreateCAForm({ onClose, onCreated }: { onClose: () => void; onCreated: 
       <div><label className="block text-sm font-medium mb-1">Name</label>
         <input aria-label="Name" type="text" value={name} onChange={e => setName(e.target.value)} className="input-field" required /></div>
       <div><label className="block text-sm font-medium mb-1">Type</label>
-        <select aria-label="Type" value={caType} onChange={e => setCaType(e.target.value as 'root' | 'intermediate' | 'external')} className="input-field">
-          <option value="root">Root</option><option value="intermediate">Intermediate</option><option value="external">External</option>
+        <select aria-label="Type" value={caType} onChange={e => setCaType(e.target.value as CaType)} className="input-field">
+          {Object.entries(CA_TYPE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></div>
-      <div><label className="block text-sm font-medium mb-1">Subject</label>
-        <input aria-label="Subject" type="text" value={subject} onChange={e => setSubject(e.target.value)} className="input-field" placeholder="CN=My CA, O=My Org" required /></div>
+      {caType !== 'internal' && (
+        <div><label className="block text-sm font-medium mb-1">Endpoint</label>
+          <input aria-label="Endpoint" type="url" value={endpoint} onChange={e => setEndpoint(e.target.value)} className="input-field" placeholder="https://ca.example.com/directory" /></div>
+      )}
       <div className="flex gap-3">
         <button type="button" onClick={onClose} className="flex-1 zf-btn zf-btn-ghost">Cancel</button>
         <button type="submit" className="flex-1 zf-btn zf-btn-primary">Create</button>
