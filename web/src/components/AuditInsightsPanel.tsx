@@ -34,7 +34,7 @@ export function AuditInsightsPanel({ insights, analysed }: AuditInsightsPanelPro
             <li key={`${i.kind}-${i.actor}-${i.firstAt}`} data-testid="audit-insight" className={`rounded-lg border px-3 py-2 text-xs ${STYLE[i.severity]}`}>
               <span className="font-semibold">{LABEL[i.severity]}: </span>
               {i.title}
-              <span className="block opacity-80">{i.detail}</span>
+              <span className="block">{i.detail}</span>
             </li>
           ))}
         </ul>
