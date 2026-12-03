@@ -17,7 +17,7 @@ jobs:
           components: rustfmt, clippy
 
       - name: Install system dependencies
-        run: sudo apt-get update && sudo apt-get install -y libpam0g-dev libclang-dev clang pkg-config libssl-dev
+        run: sudo apt-get update && sudo apt-get install -y libpam0g-dev libclang-dev clang pkg-config libssl-dev genisoimage
 
       - name: Check formatting
         run: cd backend && cargo fmt -- --check
@@ -40,7 +40,7 @@ jobs:
         with:
           components: llvm-tools-preview
       - name: Install system dependencies
-        run: sudo apt-get update && sudo apt-get install -y libpam0g-dev libclang-dev clang pkg-config libssl-dev
+        run: sudo apt-get update && sudo apt-get install -y libpam0g-dev libclang-dev clang pkg-config libssl-dev genisoimage
       - uses: taiki-e/install-action@cargo-llvm-cov
       - name: cargo llvm-cov (informational)
         run: |
@@ -62,7 +62,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - name: Install system dependencies
-        run: sudo apt-get update && sudo apt-get install -y libpam0g-dev libclang-dev clang pkg-config libssl-dev
+        run: sudo apt-get update && sudo apt-get install -y libpam0g-dev libclang-dev clang pkg-config libssl-dev genisoimage
 
       - name: UX API audit smoke test
         run: ./scripts/ci-api-audit.sh
@@ -148,7 +148,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - name: Install system dependencies
-        run: sudo apt-get update && sudo apt-get install -y libpam0g-dev libclang-dev clang pkg-config libssl-dev
+        run: sudo apt-get update && sudo apt-get install -y libpam0g-dev libclang-dev clang pkg-config libssl-dev genisoimage
 
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
