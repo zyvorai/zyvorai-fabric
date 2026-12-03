@@ -115,8 +115,11 @@ fn write_archive(archive_path: &std::path::Path, volume_paths: &[String]) -> std
     let file = std::fs::File::create(archive_path)?;
     let encoder = flate2::write::GzEncoder::new(file, flate2::Compression::default());
     let mut builder = tar::Builder::new(encoder);
+    // A volume's content is written by its containers: store links as links
+    // instead of copying whatever they point at on the host.
+    builder.follow_symlinks(false);
     for (idx, path) in volume_paths.iter().enumerate() {
-        builder.append_dir_all(idx.to_string(), path)?;
+        builder.append_dir_all(idx.to_string(), std::fs::canonicalize(path)?)?;
     }
     builder.into_inner()?.finish()?;
     Ok(())
@@ -178,6 +181,14 @@ pub async fn create_container_group_backup(
             StatusCode::BAD_REQUEST,
             "ContainerGroup has no volume_mounts to back up",
         ));
+    }
+
+    // Re-checked here: a path may have been replaced by a link since the spec was accepted.
+    for path in volume_paths
+        .iter()
+        .filter(|p| std::path::Path::new(p).exists())
+    {
+        crate::validation::validate_host_path(path).map_err(|(s, m)| err(s, m))?;
     }
 
     let backup_id = Uuid::new_v4().to_string();
@@ -351,6 +362,12 @@ pub async fn restore_container_group_backup(
         // over entries, and there are at most a handful of volume mounts
         // per ContainerGroup, so the re-read cost is negligible.
         for (idx, dest) in volume_paths.iter().enumerate() {
+            if std::path::Path::new(dest).exists() {
+                if let Err((_, reason)) = crate::validation::validate_host_path(dest) {
+                    warnings.push(format!("failed to restore '{dest}': {reason}"));
+                    continue;
+                }
+            }
             match restore_volume(&archive_path, idx, dest) {
                 Ok(()) => restored.push(dest.clone()),
                 Err(e) => warnings.push(format!("failed to restore '{dest}': {e}")),
@@ -448,5 +465,44 @@ mod tests {
             "deep file"
         );
         assert!(!dest_path.join("0").exists());
+    }
+
+    #[test]
+    fn backup_stores_links_in_a_volume_as_links() {
+        let root = tempfile::tempdir().unwrap();
+        let outside = root.path().join("outside.txt");
+        std::fs::write(&outside, b"not part of the volume").unwrap();
+        let volume = root.path().join("vol");
+        std::fs::create_dir_all(&volume).unwrap();
+        std::os::unix::fs::symlink(&outside, volume.join("link")).unwrap();
+
+        let archive = root.path().join("a.tar.gz");
+        write_archive(&archive, &[volume.to_string_lossy().into_owned()]).unwrap();
+        let dest = root.path().join("restored");
+        restore_volume(archive.to_str().unwrap(), 0, dest.to_str().unwrap()).unwrap();
+        // Restoring again, over the link that is now there, works too.
+        restore_volume(archive.to_str().unwrap(), 0, dest.to_str().unwrap()).unwrap();
+
+        let meta = std::fs::symlink_metadata(dest.join("link")).unwrap();
+        assert!(meta.file_type().is_symlink());
+    }
+
+    #[test]
+    fn restore_does_not_write_through_a_linked_directory() {
+        let root = tempfile::tempdir().unwrap();
+        let volume = root.path().join("vol");
+        std::fs::create_dir_all(volume.join("nested")).unwrap();
+        std::fs::write(volume.join("nested").join("deep.txt"), b"deep file").unwrap();
+        let archive = root.path().join("a.tar.gz");
+        write_archive(&archive, &[volume.to_string_lossy().into_owned()]).unwrap();
+
+        let outside = root.path().join("outside");
+        std::fs::create_dir_all(&outside).unwrap();
+        let dest = root.path().join("restored");
+        std::fs::create_dir_all(&dest).unwrap();
+        std::os::unix::fs::symlink(&outside, dest.join("nested")).unwrap();
+
+        assert!(restore_volume(archive.to_str().unwrap(), 0, dest.to_str().unwrap()).is_err());
+        assert!(!outside.join("deep.txt").exists());
     }
 }

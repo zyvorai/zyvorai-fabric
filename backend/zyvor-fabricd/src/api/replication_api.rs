@@ -264,6 +264,30 @@ pub struct StartSyncRequest {
     pub replication_id: String,
 }
 
+/// The replication target must be a plain `[user@]host` and the VM name a VM
+/// name: neither may be read by rsync as an option, a local path or extra
+/// remote path components.
+fn check_sync_target(target_address: &str, vm_name: &str) -> Result<(), String> {
+    crate::validation::validate_vm_name(vm_name).map_err(|(_, msg)| msg)?;
+    let host = match target_address.split_once('@') {
+        Some((user, host)) => {
+            let user_ok = user.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_')
+                && user
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'));
+            if !user_ok {
+                return Err("replication target has an invalid user name".to_string());
+            }
+            host
+        }
+        None => target_address,
+    };
+    if host.contains(':') {
+        return Err("replication target must be a host name or IPv4 address".to_string());
+    }
+    crate::validation::validate_hostname(host)
+}
+
 pub async fn start_sync(
     RequireWrite(_claims): RequireWrite,
     State(state): State<Arc<AppState>>,
@@ -308,6 +332,15 @@ pub async fn start_sync(
         .flatten()
         .map(|s| s.address.clone())
         .unwrap_or_else(|| repl.target_site_id.clone());
+
+    // Both values end up in an rsync argument.
+    if let Err(reason) = check_sync_target(&target_address, &repl.vm_name) {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({"error": reason})),
+        )
+            .into_response();
+    }
 
     // Perform the actual sync in a background task. Resolve the VM's
     // actual, live disk (a single qcow2 file, not a naming-convention
@@ -543,4 +576,38 @@ pub async fn list_recovery_instances(
             Vec::new()
         });
     Json(items)
+}
+
+#[cfg(test)]
+mod sync_target_tests {
+    use super::check_sync_target;
+
+    #[test]
+    fn accepts_hosts_and_user_at_host() {
+        for target in ["dr.example.com", "10.0.0.5", "backup@dr-1", "_svc@host_2"] {
+            assert!(check_sync_target(target, "web-1").is_ok(), "{target:?}");
+        }
+    }
+
+    #[test]
+    fn refuses_options_paths_and_remote_path_syntax() {
+        for target in [
+            "",
+            "-x",
+            "--log-file=x",
+            "-e@host",
+            "user@-oFoo",
+            "@host",
+            "a@b@c",
+            "/srv/copy",
+            "https://dr.example.com",
+            "host:/srv",
+            "host::module",
+            "host name",
+        ] {
+            assert!(check_sync_target(target, "web-1").is_err(), "{target:?}");
+        }
+        assert!(check_sync_target("host", "../x").is_err());
+        assert!(check_sync_target("host", "-x").is_err());
+    }
 }

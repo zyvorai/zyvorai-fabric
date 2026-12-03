@@ -7,7 +7,7 @@ use axum::{
     response::{IntoResponse, Response},
     Json,
 };
-use cloud_init::{CloudInitConfig, CloudInitGenerator};
+use cloud_init::{validate_instance_id, CloudInitConfig, CloudInitGenerator};
 use security::{RequireAdmin, RequireRead, RequireWrite};
 use serde::Deserialize;
 use serde_json::json;
@@ -1805,13 +1805,26 @@ pub async fn configure_cloud_init(
     if let Err((status, msg)) = validate_vm_name(&vm_name) {
         return json_error(status, msg).into_response();
     }
+    if let Err(e) = validate_instance_id(&config.instance_id) {
+        return json_error(StatusCode::BAD_REQUEST, e.to_string()).into_response();
+    }
     // Refuse rather than ignore: carrying on would clear the VM's stored packages, commands and files.
     let user_data = match config.user_data.as_deref().map(parse_user_data).transpose() {
         Ok(doc) => doc,
         Err(reason) => return json_error(StatusCode::BAD_REQUEST, reason).into_response(),
     };
 
-    if let Ok(Some(mut vm)) = state.store.get_vm(&vm_name) {
+    // Only for a VM that exists (a tenant-scoped token is already limited to its own VMs).
+    let _lock = state.vm_lock(&vm_name).lock_owned().await;
+    let mut vm = match state.store.get_vm(&vm_name) {
+        Ok(Some(vm)) => vm,
+        Ok(None) => return json_error(StatusCode::NOT_FOUND, "VM not found").into_response(),
+        Err(e) => {
+            return json_error(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response();
+        }
+    };
+
+    {
         vm.hostname = Some(config.hostname.clone());
         if let Some(ref doc) = user_data {
             let keys = extract_ssh_keys_from_user_data(doc);
@@ -1833,7 +1846,9 @@ pub async fn configure_cloud_init(
 
     crate::config_history::capture(&state, &vm_name, &claims.sub, "CLOUD_INIT");
 
-    let generator = match CloudInitGenerator::new("/var/lib/zyvor-fabricd/cloud-init") {
+    // One directory per VM: an instance id never reaches another VM's files.
+    let output_dir = std::path::Path::new(&state.config.storage.path).join("cloud-init");
+    let generator = match CloudInitGenerator::new(output_dir).and_then(|g| g.scoped(&vm_name)) {
         Ok(gen) => gen,
         Err(e) => {
             return json_error(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response();

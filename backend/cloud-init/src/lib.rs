@@ -4,6 +4,7 @@
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use std::fs;
+use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -56,6 +57,67 @@ pub struct User {
     pub ssh_authorized_keys: Option<Vec<String>>,
 }
 
+/// Longest instance id (or scope) accepted as a directory name.
+pub const MAX_INSTANCE_ID_LEN: usize = 128;
+
+/// Files `generate` writes into an instance directory.
+const GENERATED_FILES: [&str; 4] = ["meta-data", "user-data", "network-config", "cloud-init.iso"];
+
+/// Accepts an identifier that is safe to use as a single directory name: 1 to
+/// [`MAX_INSTANCE_ID_LEN`] ASCII letters, digits, `.`, `_` or `-`, starting
+/// with a letter or digit and without `..`.
+pub fn validate_instance_id(id: &str) -> Result<()> {
+    let starts_ok = id.starts_with(|c: char| c.is_ascii_alphanumeric());
+    let chars_ok = id
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'));
+    if !starts_ok || !chars_ok || id.contains("..") || id.len() > MAX_INSTANCE_ID_LEN {
+        anyhow::bail!(
+            "instance id must be 1-{MAX_INSTANCE_ID_LEN} characters from [A-Za-z0-9._-], \
+             start with a letter or digit and not contain '..'"
+        );
+    }
+    Ok(())
+}
+
+/// Creates `parent/name` if needed and returns it, refusing anything that is
+/// not a real directory directly inside `parent` (a symlink, a file).
+fn child_dir(parent: &Path, name: &str) -> Result<PathBuf> {
+    validate_instance_id(name)?;
+    let dir = parent.join(name);
+    match fs::create_dir(&dir) {
+        Ok(()) => {}
+        Err(e) if e.kind() == ErrorKind::AlreadyExists => {}
+        Err(e) => return Err(e.into()),
+    }
+    if !fs::symlink_metadata(&dir)?.is_dir()
+        || dir.canonicalize()?.parent() != Some(parent.canonicalize()?.as_path())
+    {
+        anyhow::bail!("refusing to use '{name}': not a directory inside the output directory");
+    }
+    Ok(dir)
+}
+
+/// Removes whatever is at `path` (a symlink itself, not its target).
+fn remove_if_present(path: &Path) -> Result<()> {
+    match fs::remove_file(path) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(e.into()),
+    }
+}
+
+/// Writes a new file at `path`, never through an existing link.
+fn write_new(path: &Path, contents: &[u8]) -> Result<()> {
+    remove_if_present(path)?;
+    fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(path)?
+        .write_all(contents)?;
+    Ok(())
+}
+
 pub struct CloudInitGenerator {
     output_dir: PathBuf,
 }
@@ -67,14 +129,29 @@ impl CloudInitGenerator {
         Ok(Self { output_dir })
     }
 
+    /// A generator confined to the subdirectory `scope` (for example a VM
+    /// name), so that equal instance ids of different scopes never share files.
+    pub fn scoped(&self, scope: &str) -> Result<Self> {
+        Ok(Self {
+            output_dir: child_dir(&self.output_dir, scope)?,
+        })
+    }
+
     pub fn generate(&self, config: &CloudInitConfig) -> Result<PathBuf> {
-        let vm_dir = self.output_dir.join(&config.instance_id);
-        fs::create_dir_all(&vm_dir)?;
+        let vm_dir = child_dir(&self.output_dir, &config.instance_id)?;
+        for name in GENERATED_FILES {
+            // `user-data` and `network-config` are optional: keep an earlier
+            // regular file, but never leave a link for the ISO tool to follow.
+            let path = vm_dir.join(name);
+            if fs::symlink_metadata(&path).is_ok_and(|m| !m.is_file()) {
+                remove_if_present(&path)?;
+            }
+        }
 
         // Write meta-data
         if let Some(meta) = &config.meta_data {
             let meta_data = serde_yaml::to_string(meta)?;
-            fs::write(vm_dir.join("meta-data"), meta_data)?;
+            write_new(&vm_dir.join("meta-data"), meta_data.as_bytes())?;
         } else {
             // Default meta-data
             let meta = MetaData {
@@ -83,21 +160,21 @@ impl CloudInitGenerator {
                 public_keys: None,
             };
             let meta_data = serde_yaml::to_string(&meta)?;
-            fs::write(vm_dir.join("meta-data"), meta_data)?;
+            write_new(&vm_dir.join("meta-data"), meta_data.as_bytes())?;
         }
 
         // Write user-data
         if let Some(user_data) = &config.user_data {
-            fs::write(
-                vm_dir.join("user-data"),
-                format!("#cloud-config\n{}", user_data),
+            write_new(
+                &vm_dir.join("user-data"),
+                format!("#cloud-config\n{}", user_data).as_bytes(),
             )?;
         }
 
         // Write network-config
         if let Some(network) = &config.network_config {
             let network_data = serde_yaml::to_string(network)?;
-            fs::write(vm_dir.join("network-config"), network_data)?;
+            write_new(&vm_dir.join("network-config"), network_data.as_bytes())?;
         }
 
         // Generate ISO image (NoCloud datasource)
@@ -110,6 +187,7 @@ impl CloudInitGenerator {
         use std::process::Command;
 
         let iso_path = vm_dir.join("cloud-init.iso");
+        remove_if_present(&iso_path)?;
 
         // Use genisoimage or mkisofs to create ISO
         let output = Command::new("genisoimage")
@@ -180,4 +258,109 @@ pub fn create_default_user_data(
     };
 
     serde_yaml::to_string(&user_data).unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::symlink;
+
+    /// A fresh empty directory, removed on drop.
+    struct Scratch(PathBuf);
+
+    impl Scratch {
+        fn new(label: &str) -> Self {
+            let dir = std::env::temp_dir()
+                .join(format!("cloud-init-test-{label}-{}", std::process::id()));
+            let _ = fs::remove_dir_all(&dir);
+            fs::create_dir_all(&dir).unwrap();
+            Self(dir)
+        }
+    }
+
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn config(instance_id: &str) -> CloudInitConfig {
+        CloudInitConfig {
+            instance_id: instance_id.to_string(),
+            hostname: "h".to_string(),
+            user_data: Some("packages: [curl]\n".to_string()),
+            meta_data: None,
+            network_config: None,
+        }
+    }
+
+    #[test]
+    fn refuses_identifiers_that_are_not_a_plain_name() {
+        let scratch = Scratch::new("ids");
+        let out = scratch.0.join("out");
+        let generator = CloudInitGenerator::new(&out).unwrap();
+        let absolute = scratch.0.join("absolute").display().to_string();
+        let too_long = "a".repeat(MAX_INSTANCE_ID_LEN + 1);
+        for id in [
+            absolute.as_str(),
+            "../escaped",
+            "a/../../escaped",
+            "a/b",
+            "a\\b",
+            "",
+            ".",
+            "..",
+            ".hidden",
+            "-flag",
+            "a..b",
+            "a b",
+            "a\0b",
+            too_long.as_str(),
+        ] {
+            assert!(generator.generate(&config(id)).is_err(), "{id:?} accepted");
+            assert!(generator.scoped(id).is_err(), "scope {id:?} accepted");
+        }
+        assert!(!scratch.0.join("absolute").exists());
+        assert!(!scratch.0.join("escaped").exists());
+        assert!(!out.join("meta-data").exists());
+        assert_eq!(fs::read_dir(&out).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn accepts_ordinary_identifiers() {
+        for id in ["web-1", "i-0123abc", "vm_1.example", "9"] {
+            assert!(validate_instance_id(id).is_ok(), "{id:?}");
+        }
+    }
+
+    #[test]
+    fn refuses_an_instance_directory_that_is_a_symlink() {
+        let scratch = Scratch::new("dirlink");
+        let out = scratch.0.join("out");
+        let outside = scratch.0.join("outside");
+        fs::create_dir_all(&outside).unwrap();
+        let generator = CloudInitGenerator::new(&out).unwrap();
+        symlink(&outside, out.join("vm")).unwrap();
+        assert!(generator.generate(&config("vm")).is_err());
+        assert!(generator.scoped("vm").is_err());
+        assert_eq!(fs::read_dir(&outside).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn does_not_write_through_symlinked_files() {
+        let scratch = Scratch::new("filelink");
+        let out = scratch.0.join("out");
+        let victim = scratch.0.join("victim");
+        let generator = CloudInitGenerator::new(&out).unwrap();
+        fs::create_dir_all(out.join("vm")).unwrap();
+        for name in GENERATED_FILES {
+            fs::write(&victim, "untouched").unwrap();
+            let link = out.join("vm").join(name);
+            let _ = fs::remove_file(&link);
+            symlink(&victim, &link).unwrap();
+            // May fail where no ISO tool is installed; the victim must survive either way.
+            let _ = generator.generate(&config("vm"));
+            assert_eq!(fs::read_to_string(&victim).unwrap(), "untouched", "{name}");
+        }
+    }
 }

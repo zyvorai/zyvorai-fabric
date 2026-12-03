@@ -2156,7 +2156,7 @@ curl -s http://localhost:3000/api/system/resource-stats \
 
 ### POST /api/vms/:name/cloud-init
 
-Generate a cloud-init ISO for a VM. The ISO is saved to `/var/lib/zyvor-fabricd/cloud-init/` and can be attached to the VM at start time.
+Generate a cloud-init ISO for an existing VM. The ISO is saved to `<storage.path>/cloud-init/<vm name>/<instance_id>/cloud-init.iso`. `instance_id` is 1-128 characters from `[A-Za-z0-9._-]`, starts with a letter or digit and has no `..`.
 
 **Auth level:** User+
 
@@ -2164,6 +2164,7 @@ Generate a cloud-init ISO for a VM. The ISO is saved to `/var/lib/zyvor-fabricd/
 
 ```json
 {
+  "instance_id": "my-vm",
   "hostname": "my-vm",
   "user": "admin",
   "ssh_authorized_keys": ["ssh-ed25519 AAAA..."],
@@ -2183,7 +2184,7 @@ Generate a cloud-init ISO for a VM. The ISO is saved to `/var/lib/zyvor-fabricd/
 ```json
 {
   "status": "created",
-  "iso_path": "/var/lib/zyvor-fabricd/cloud-init/my-vm.iso"
+  "iso_path": "/var/lib/zyvor-fabricd/cloud-init/my-vm/my-vm/cloud-init.iso"
 }
 ```
 

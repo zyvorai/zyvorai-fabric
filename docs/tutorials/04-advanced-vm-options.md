@@ -504,7 +504,7 @@ Expected response:
 ```json
 {
   "status": "created",
-  "iso_path": "/var/lib/zyvor-fabricd/cloud-init/advanced-demo-cloud-init.iso"
+  "iso_path": "/var/lib/zyvor-fabricd/cloud-init/advanced-demo/advanced-demo/cloud-init.iso"
 }
 ```
 
