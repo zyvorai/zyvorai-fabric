@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Fixed
+- **Create VM wizard created the VM before the review step.** The second "Next" click turned into a submit.
+- **`fabricctl start|stop|restart|delete` reported success when the daemon refused.** A missing VM or a missing token printed "VM 'x' deleted" and exited 0. `info`, `create` and `direct-uplink` now show the daemon's error instead of a decoding error.
+- `fabricctl version` exists (root help listed it), root help lists the 15 commands it left out, `-o json|yaml` no longer prints a sentence ahead of the response, and `completions/fabricctl.bash` now loads the generated completions instead of an outdated command list.
+- **Console create forms that always failed with 422**: certificate authority, DRS affinity rule, lifecycle baseline, replication site and configuration, recovery plan and content library. The affinity rule and recovery plan tables crashed the page when data existed. The DRS settings controls now save. Ids, timestamps and initial state are optional in those request bodies.
+- Backup Scheduler no longer crashes when a VM power schedule exists.
+- A single failed `/api/auth/me` (daemon restart, proxy 502, a quick reload) no longer signs the console out.
+- Python SDK: default URL is port 9095, and the certificate, fault-tolerance disable, DRS config and pool admission calls use existing routes.
+
 ### Security
 - **YAML that expands by alias is refused.** A size cap alone did not bound `serde_yaml`: one large anchor referenced many times (or a `%TAG` directive with a long prefix) turned a 256 KiB document into gigabytes of memory, and deeply nested `{` cost tens of seconds of CPU per parse (more than 10,000 `{` are now refused). Cloud-init `user_data` (`POST /api/vms/{name}/cloud-init`, now `400` when too large instead of silently clearing the stored packages, commands and files) and `merion.policy.yaml` (`PUT /v1/agents/{name}/policy`) are now checked against an expansion budget before parsing.
 - `POST /api/ai/admit` with an `AdmissionReview` refuses a `spec.gpus` or `spec.context_tokens` that is not a whole 32-bit number; large values used to truncate (2^32 became 0, under every tenant cap) and other types fell back to the default.
