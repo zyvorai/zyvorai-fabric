@@ -4,7 +4,7 @@ macOS/Linux/Windows shell for **Zyvor Fabric** — v0.1 workbench with VM dashbo
 
 ## Prerequisites
 
-- Node.js 18+
+- Node.js 20.19+ or 22.12+ (required by Vite 8)
 - Rust toolchain
 - macOS: Xcode CLT (for Tauri)
 
