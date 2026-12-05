@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Fixed
+- **A fresh build of Machina Desktop (`integrations/machina/desktop`) no longer fails on a Tauri version mismatch.** `@tauri-apps/api` is pinned to the 2.12 line and `package-lock.json` is committed.
 - **Cloud-init requests that fail no longer change the VM.** The ISO is generated before the hostname, keys, packages, commands and files are stored; a nested-alias `user_data` document is now refused with `400` instead of being accepted as "not YAML" and clearing the stored packages, commands and files.
 - **The Docker image ships `genisoimage` and `procps`.** Every cloud-init request and `GET /api/system/processes` failed with `500` without them.
 - **`GET`/`DELETE /api/vm-pools/{name}` and pool claim return `503`** when FluxVM is unreachable (they returned `404` and `409`).
