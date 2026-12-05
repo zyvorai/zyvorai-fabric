@@ -19,11 +19,7 @@ struct RootView: View {
                     Spacer()
                 }.padding(.horizontal, 14).padding(.top, 14).padding(.bottom, 8)
                 List(selection: Binding(get: { app.pane }, set: { app.pane = $0; if $0 != nil { app.selectedJob = nil } })) {
-                    ForEach(Pane.allCases) { p in
-                        Label { Text(p.rawValue) } icon: { Image(systemName: p.icon).foregroundStyle(p.tint) }
-                            .badge(p == .approvals ? app.approvals.count : 0)
-                            .tag(Optional(p))
-                    }
+                    PaneRows(approvals: app.approvals.count)
                     if !app.jobs.isEmpty {
                         Section("This session") {
                             ForEach(app.jobs.prefix(8)) { job in
@@ -106,6 +102,19 @@ struct RootView: View {
                 Button(d.title) { if let c = app.choice { app.run(demo: d.id, files: c.files, source: c.source) } }
             }
             Button("Cancel", role: .cancel) {}
+        }
+    }
+}
+
+/// The fixed sidebar rows. Each tag must be the selection's own type (`Pane`): a row tagged `Optional(pane)` is never
+/// selected on macOS 27, so clicking it does nothing.
+struct PaneRows: View {
+    let approvals: Int
+    var body: some View {
+        ForEach(Pane.allCases) { p in
+            Label { Text(p.rawValue) } icon: { Image(systemName: p.icon).foregroundStyle(p.tint) }
+                .badge(p == .approvals ? approvals : 0)
+                .tag(p)
         }
     }
 }
