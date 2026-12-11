@@ -230,10 +230,8 @@ pub(crate) fn upstream_query(
 pub(crate) fn upstream_body(claims: &Claims, rule: &Rule, body: Option<Value>) -> Option<Value> {
     let mut body = body?;
     if let Some(obj) = body.as_object_mut() {
-        if rule.per_user {
-            if claims.role != Role::Admin {
-                obj.insert("user_id".into(), Value::String(session_user_id(claims)));
-            }
+        if rule.per_user && claims.role != Role::Admin {
+            obj.insert("user_id".into(), Value::String(session_user_id(claims)));
         }
         if rule.scope_agent {
             if let Some(agent) = obj.get("agent").and_then(|v| v.as_str()) {
@@ -361,14 +359,19 @@ mod tests {
     #[test]
     fn maps_each_resource_to_its_runtime_route() {
         assert_eq!(get("goals").unwrap().upstream, "/v1/goals");
-        assert_eq!(get(&format!("goals/{ID}")).unwrap().upstream, format!("/v1/goals/{ID}"));
+        assert_eq!(
+            get(&format!("goals/{ID}")).unwrap().upstream,
+            format!("/v1/goals/{ID}")
+        );
         assert_eq!(get("threads").unwrap().upstream, "/v1/threads");
         assert_eq!(get("memory").unwrap().upstream, "/v1/memory");
         assert_eq!(get("schedules").unwrap().upstream, "/v1/schedules");
         assert_eq!(get("usage").unwrap().upstream, "/v1/usage");
         assert_eq!(get("tool-servers").unwrap().upstream, "/v1/mcp/servers");
         assert_eq!(
-            classify(&Method::POST, &format!("goals/{ID}/plan/accept")).unwrap().upstream,
+            classify(&Method::POST, &format!("goals/{ID}/plan/accept"))
+                .unwrap()
+                .upstream,
             format!("/v1/goals/{ID}/plan/accept")
         );
         assert_eq!(
@@ -395,14 +398,25 @@ mod tests {
     #[test]
     fn roles_match_the_risk_of_each_route() {
         assert_eq!(get("goals").unwrap().access, Access::Read);
-        assert_eq!(classify(&Method::POST, "goals").unwrap().access, Access::Write);
-        assert_eq!(classify(&Method::POST, "schedules").unwrap().access, Access::Admin);
+        assert_eq!(
+            classify(&Method::POST, "goals").unwrap().access,
+            Access::Write
+        );
+        assert_eq!(
+            classify(&Method::POST, "schedules").unwrap().access,
+            Access::Admin
+        );
         assert_eq!(get("tool-servers").unwrap().access, Access::Admin);
         assert_eq!(get("model-usage").unwrap().access, Access::Admin);
-        assert_eq!(classify(&Method::PUT, "tool-servers/x").unwrap().access, Access::Admin);
+        assert_eq!(
+            classify(&Method::PUT, "tool-servers/x").unwrap().access,
+            Access::Admin
+        );
         let key = "a".repeat(64);
         assert_eq!(
-            classify(&Method::DELETE, &format!("model-grants/{key}")).unwrap().access,
+            classify(&Method::DELETE, &format!("model-grants/{key}"))
+                .unwrap()
+                .access,
             Access::Admin
         );
     }
@@ -410,7 +424,10 @@ mod tests {
     #[test]
     fn id_routes_for_goals_and_threads_check_the_owner() {
         assert_eq!(get(&format!("goals/{ID}")).unwrap().owned, Owned::Goal);
-        assert_eq!(get(&format!("threads/{ID}/messages")).unwrap().owned, Owned::Thread);
+        assert_eq!(
+            get(&format!("threads/{ID}/messages")).unwrap().owned,
+            Owned::Thread
+        );
         assert_eq!(get("goals").unwrap().owned, Owned::No);
     }
 
@@ -457,7 +474,12 @@ mod tests {
     fn an_admin_body_is_left_alone() {
         let r = classify(&Method::POST, "goals").unwrap();
         let c = claims(Role::Admin, "root", Some("acme"));
-        let out = upstream_body(&c, &r, Some(json!({ "agent": "summarize", "user_id": "bob" }))).unwrap();
+        let out = upstream_body(
+            &c,
+            &r,
+            Some(json!({ "agent": "summarize", "user_id": "bob" })),
+        )
+        .unwrap();
         assert_eq!(out["agent"], "summarize");
         assert_eq!(out["user_id"], "bob");
     }
@@ -478,7 +500,11 @@ mod tests {
         assert_eq!(schedules["items"].as_array().unwrap().len(), 2);
 
         let mut all = json!({ "items": [{ "user_id": "bob" }] });
-        filter_items(&claims(Role::Admin, "root", None), Filter::ScheduleUsers, &mut all);
+        filter_items(
+            &claims(Role::Admin, "root", None),
+            Filter::ScheduleUsers,
+            &mut all,
+        );
         assert_eq!(all["items"].as_array().unwrap().len(), 1);
     }
 }
