@@ -21,6 +21,7 @@ async fn main() -> Result<()> {
     let public = app::public_router(state.clone()).layer(TraceLayer::new_for_http());
     let broker = egress::broker_router(state.clone()).layer(TraceLayer::new_for_http());
 
+    zyvor_fabric_agent_runtime::evals::close_interrupted(&state).await;
     tokio::spawn(app::sync_loop(state.clone()));
     tokio::spawn(app::auto_hibernate_loop(state.clone()));
     tokio::spawn(app::expiry_loop(state.clone()));

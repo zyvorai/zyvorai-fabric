@@ -195,6 +195,15 @@ pub(crate) fn classify(method: &Method, rest: &str) -> Option<Rule> {
         (["tool-servers", name], "PUT" | "DELETE") if valid_skill_name(name) => {
             Some(rule(format!("/v1/mcp/servers/{name}"), Access::Admin))
         }
+        // Evals start real sessions that spend model budget, so every route is admin only.
+        (["evals"], "GET" | "POST") => Some(rule("/v1/evals".into(), Access::Admin)),
+        (["evals", id], "DELETE") if is_uuid(id) => {
+            Some(rule(format!("/v1/evals/{id}"), Access::Admin))
+        }
+        (["evals", id, "run"], "POST") if is_uuid(id) => {
+            Some(rule(format!("/v1/evals/{id}/run"), Access::Admin))
+        }
+        (["eval-runs"], "GET") => Some(rule("/v1/eval-runs".into(), Access::Admin)),
         // Usage: a person's own counts, or any person's for an admin.
         (["usage"], "GET") => Some(Rule {
             per_user: true,
@@ -354,6 +363,36 @@ mod tests {
 
     fn get(rest: &str) -> Option<Rule> {
         classify(&Method::GET, rest)
+    }
+
+    #[test]
+    fn evals_are_admin_only_and_map_to_the_runtime() {
+        for (m, path, upstream) in [
+            (Method::GET, "evals".to_string(), "/v1/evals".to_string()),
+            (Method::POST, "evals".to_string(), "/v1/evals".to_string()),
+            (
+                Method::GET,
+                "eval-runs".to_string(),
+                "/v1/eval-runs".to_string(),
+            ),
+            (
+                Method::DELETE,
+                format!("evals/{ID}"),
+                format!("/v1/evals/{ID}"),
+            ),
+            (
+                Method::POST,
+                format!("evals/{ID}/run"),
+                format!("/v1/evals/{ID}/run"),
+            ),
+        ] {
+            let r = classify(&m, &path).unwrap_or_else(|| panic!("{m} {path}"));
+            assert_eq!(r.access, Access::Admin);
+            assert_eq!(r.upstream, upstream);
+        }
+        assert!(classify(&Method::POST, "evals/not-an-id/run").is_none());
+        assert!(classify(&Method::PUT, "evals").is_none());
+        assert!(classify(&Method::GET, &format!("evals/{ID}/run")).is_none());
     }
 
     #[test]

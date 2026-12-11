@@ -231,6 +231,7 @@ const AGENT_GROUPS: NavGroup[] = [
       { label: 'Tools', path: '/app/tools', icon: Wrench },
       { label: 'Triggers', path: '/app/triggers', icon: Calendar },
       { label: 'Memory', path: '/app/memory', icon: Database },
+      { label: 'Evals', path: '/app/evals', icon: FlaskConical },
     ],
   },
   {
