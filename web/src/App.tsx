@@ -31,6 +31,7 @@ const Tools = lazy(() => import('./pages/Tools'))
 const Triggers = lazy(() => import('./pages/Triggers'))
 const Memory = lazy(() => import('./pages/Memory'))
 const Evals = lazy(() => import('./pages/Evals'))
+const Launch = lazy(() => import('./pages/Launch'))
 const VMList = lazy(() => import('./pages/VMList'))
 const VMDetails = lazy(() => import('./pages/VMDetails'))
 const CreateVM = lazy(() => import('./pages/CreateVM'))
@@ -181,6 +182,7 @@ function ConsoleRoutes() {
             <Route path="triggers" element={<Triggers />} />
             <Route path="memory" element={<Memory />} />
             <Route path="evals" element={<Evals />} />
+            <Route path="launch" element={<Launch />} />
             <Route path="sessions" element={<Sessions />} />
             <Route path="sessions/:id" element={<Sessions />} />
             <Route path="ui-kit" element={<UiKit />} />

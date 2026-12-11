@@ -70,7 +70,7 @@ export default function AgentsOverview() {
             </span>
           </button>
           <div className="sn-chips">
-            <Link to="/app/merion" className="sn-chip">
+            <Link to="/app/launch" className="sn-chip">
               <Play className="inline w-3.5 h-3.5 mr-1 -mt-0.5" />
               Launch an agent
             </Link>
@@ -140,7 +140,7 @@ export default function AgentsOverview() {
           {o.recent.length === 0 ? (
             <p className="sn-empty">
               {loaded ? 'No runs yet. ' : 'Loading… '}
-              {loaded ? <Link to="/app/merion" className="auth-link">Launch your first agent</Link> : null}
+              {loaded ? <Link to="/app/launch" className="auth-link">Launch your first agent</Link> : null}
             </p>
           ) : (
             <ul className="sn-list">
