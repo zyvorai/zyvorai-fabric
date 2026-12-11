@@ -28,6 +28,8 @@ const AgentAudit = lazy(() => import('./pages/AgentAudit'))
 const Usage = lazy(() => import('./pages/Usage'))
 const Registry = lazy(() => import('./pages/Registry'))
 const Tools = lazy(() => import('./pages/Tools'))
+const Triggers = lazy(() => import('./pages/Triggers'))
+const Memory = lazy(() => import('./pages/Memory'))
 const VMList = lazy(() => import('./pages/VMList'))
 const VMDetails = lazy(() => import('./pages/VMDetails'))
 const CreateVM = lazy(() => import('./pages/CreateVM'))
@@ -175,6 +177,8 @@ function ConsoleRoutes() {
             <Route path="ai/improve" element={<AiImprove />} />
             <Route path="agents" element={<Registry />} />
             <Route path="tools" element={<Tools />} />
+            <Route path="triggers" element={<Triggers />} />
+            <Route path="memory" element={<Memory />} />
             <Route path="sessions" element={<Sessions />} />
             <Route path="sessions/:id" element={<Sessions />} />
             <Route path="ui-kit" element={<UiKit />} />

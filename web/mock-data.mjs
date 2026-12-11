@@ -665,6 +665,8 @@ export function mockBody(path) {
   if (p === '/recordings/verify') return { valid: true, signer: 'c'.repeat(64) }
   if (p === '/agents') return { items: AGENTS }
   if (p === '/skills') return { items: SKILLS }
+  if (p === '/agent/schedules') return { items: [{ id: 'sc-1', agent: 'log-triage', cron: '*/15 * * * *', next_run_at: ago(-600), enabled: true }, { id: 'sc-2', agent: 'invoice-check', cron: '0 8 * * 1-5', next_run_at: ago(-30000), enabled: true }] }
+  if (p === '/agent/memory') return { enabled: true, items: [{ id: 'm1', text: 'Prefers invoice totals in EUR with two decimals', status: 'proposed', created_at: ago(1800) }, { id: 'm2', text: 'Finance reports go to the #finance channel', status: 'accepted', created_at: ago(86400 * 2) }, { id: 'm3', text: 'Fiscal year starts in April', status: 'accepted', created_at: ago(86400 * 6) }] }
   if (p === '/agent/tool-servers') return { items: TOOL_SERVERS }
   if (p === '/agent/usage') return { usage: { user_id: 'admin', runs: 8, artifacts: 14, artifact_bytes: 52000, model_calls: 83, session_seconds: 5400 }, limits: { max_runs_per_day: 10, max_artifacts: 200, max_model_calls_per_day: 100 } }
   if (p === '/agent/model-usage') return { currency: 'USD', failovers: 1, items: [{ host: 'api.anthropic.com', model: 'claude', calls: 60, failed: 2, prompt_tokens: 120000, completion_tokens: 30000, cost: 4.8 }, { host: 'api.openai.com', model: 'gpt', calls: 23, failed: 0, prompt_tokens: 40000, completion_tokens: 9000 }] }

@@ -229,6 +229,8 @@ const AGENT_GROUPS: NavGroup[] = [
       { label: 'Live sessions', path: '/app/sessions', icon: Radio },
       { label: 'Registry', path: '/app/agents', icon: Bot },
       { label: 'Tools', path: '/app/tools', icon: Wrench },
+      { label: 'Triggers', path: '/app/triggers', icon: Calendar },
+      { label: 'Memory', path: '/app/memory', icon: Database },
     ],
   },
   {
