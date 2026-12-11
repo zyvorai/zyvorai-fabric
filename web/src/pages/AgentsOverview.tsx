@@ -75,7 +75,7 @@ export default function AgentsOverview() {
               Launch an agent
             </Link>
             <Link to="/app/agents" className="sn-chip">Browse registry</Link>
-            <Link to="/app/merion/history" className="sn-chip">All runs</Link>
+            <Link to="/app/runs" className="sn-chip">All runs</Link>
           </div>
         </div>
       </section>
@@ -146,7 +146,7 @@ export default function AgentsOverview() {
             <ul className="sn-list">
               {o.recent.map((s) => (
                 <li key={s.id}>
-                  <Link to={`/app/merion/${s.id}`} className="sn-row">
+                  <Link to={`/app/runs/${s.id}`} className="sn-row">
                     <StatusDot status={s.status} />
                     <span className="sn-row-main">
                       <strong>{s.agent}</strong>

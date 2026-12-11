@@ -224,7 +224,7 @@ const AGENT_GROUPS: NavGroup[] = [
     items: [
       { label: 'Overview', path: '/app', icon: Home },
       { label: 'Launch an agent', path: '/app/merion', icon: Zap },
-      { label: 'Runs', path: '/app/merion/history', icon: Activity },
+      { label: 'Runs', path: '/app/runs', icon: Activity },
       { label: 'Live sessions', path: '/app/sessions', icon: Radio },
       { label: 'Registry', path: '/app/agents', icon: Bot },
     ],
