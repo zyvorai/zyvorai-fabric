@@ -129,3 +129,55 @@ export const getUsage = (since?: string) =>
   apiGet<UsageView>(since ? `${agentPath('usage')}?since=${encodeURIComponent(since)}` : agentPath('usage'))
 export const getModelUsage = () => apiGet<Record<string, unknown>>(agentPath('model-usage'))
 export const listModelGrants = () => apiGet<{ items: unknown[] }>(agentPath('model-grants'))
+
+// Evals (admin only: a run starts real sessions that spend model budget)
+export type EvalCheck =
+  | { kind: 'completed' }
+  | { kind: 'contains'; text: string }
+  | { kind: 'not_contains'; text: string }
+  | { kind: 'matches'; pattern: string }
+  | { kind: 'json_equals'; pointer: string; value: unknown }
+  | { kind: 'max_cost'; usd: number }
+
+export interface EvalCase {
+  name: string
+  input?: unknown
+  checks: EvalCheck[]
+}
+
+export interface EvalSet {
+  id: string
+  name: string
+  agent: string
+  cases: EvalCase[]
+  created_at: string
+}
+
+export interface EvalCaseResult {
+  name: string
+  passed: boolean
+  session_id?: string | null
+  cost: number
+  checks: Array<{ check: EvalCheck; passed: boolean; detail?: string }>
+  error?: string
+}
+
+export interface EvalRun {
+  id: string
+  eval_id: string
+  agent: string
+  agent_version: string
+  status: 'running' | 'done'
+  started_at: string
+  finished_at?: string | null
+  total: number
+  results: EvalCaseResult[]
+}
+
+export const listEvals = () => apiGet<{ items: EvalSet[] }>(agentPath('evals'))
+export const createEval = (body: { name: string; agent: string; cases: EvalCase[] }) =>
+  apiPost<EvalSet>(agentPath('evals'), body)
+export const deleteEval = (id: string) => apiDelete(agentPath('evals', id))
+export const runEval = (id: string) => apiPost<EvalRun>(agentPath('evals', id, 'run'))
+export const listEvalRuns = (evalId?: string) =>
+  apiGet<{ items: EvalRun[] }>(evalId ? `${agentPath('eval-runs')}?eval_id=${encodeURIComponent(evalId)}` : agentPath('eval-runs'))

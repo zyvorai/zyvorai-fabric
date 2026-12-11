@@ -35,6 +35,8 @@ pub struct Store {
     sessions: RwLock<HashMap<Uuid, SessionRecord>>,
     warm_sandboxes: RwLock<HashMap<Uuid, WarmSandboxRecord>>,
     schedules: RwLock<HashMap<Uuid, ScheduleRecord>>,
+    evals: RwLock<HashMap<Uuid, crate::evals::EvalSet>>,
+    eval_runs: RwLock<HashMap<Uuid, crate::evals::EvalRun>>,
     workstations: RwLock<HashMap<Uuid, WorkstationRecord>>,
     webhooks: RwLock<HashMap<Uuid, WebhookRecord>>,
     loops: RwLock<HashMap<Uuid, LoopRecord>>,
@@ -99,6 +101,8 @@ impl Store {
             sessions: RwLock::new(HashMap::new()),
             warm_sandboxes: RwLock::new(HashMap::new()),
             schedules: RwLock::new(HashMap::new()),
+            evals: RwLock::new(HashMap::new()),
+            eval_runs: RwLock::new(HashMap::new()),
             workstations: RwLock::new(HashMap::new()),
             webhooks: RwLock::new(HashMap::new()),
             loops: RwLock::new(HashMap::new()),
@@ -160,6 +164,8 @@ impl Store {
             .map(|record| (record.sandbox_id, record))
             .collect();
         *self.schedules.write().await = read_id_map(&self.root.join("schedules.json")).await?;
+        *self.evals.write().await = read_id_map(&self.root.join("evals.json")).await?;
+        *self.eval_runs.write().await = read_id_map(&self.root.join("eval_runs.json")).await?;
         *self.workstations.write().await =
             read_id_map(&self.root.join("workstations.json")).await?;
         *self.webhooks.write().await = read_id_map(&self.root.join("webhooks.json")).await?;
@@ -754,6 +760,62 @@ impl Store {
         self.persist_vec("schedules.json", &map.values().cloned().collect::<Vec<_>>())
             .await?;
         Ok(true)
+    }
+
+    pub async fn list_evals(&self) -> Vec<crate::evals::EvalSet> {
+        let mut out: Vec<_> = self.evals.read().await.values().cloned().collect();
+        out.sort_by_key(|e| e.created_at);
+        out
+    }
+
+    pub async fn get_eval(&self, id: Uuid) -> Option<crate::evals::EvalSet> {
+        self.evals.read().await.get(&id).cloned()
+    }
+
+    pub async fn save_eval(&self, set: crate::evals::EvalSet) -> Result<()> {
+        let mut map = self.evals.write().await;
+        map.insert(set.id, set);
+        self.persist_vec("evals.json", &map.values().cloned().collect::<Vec<_>>())
+            .await
+    }
+
+    /// Removes the set and the runs recorded against it.
+    pub async fn delete_eval(&self, id: Uuid) -> Result<bool> {
+        let mut map = self.evals.write().await;
+        if map.remove(&id).is_none() {
+            return Ok(false);
+        }
+        self.persist_vec("evals.json", &map.values().cloned().collect::<Vec<_>>())
+            .await?;
+        let mut runs = self.eval_runs.write().await;
+        runs.retain(|_, r| r.eval_id != id);
+        self.persist_vec(
+            "eval_runs.json",
+            &runs.values().cloned().collect::<Vec<_>>(),
+        )
+        .await?;
+        Ok(true)
+    }
+
+    /// Newest first; only one eval's runs when `eval_id` is given.
+    pub async fn list_eval_runs(&self, eval_id: Option<Uuid>) -> Vec<crate::evals::EvalRun> {
+        let mut out: Vec<_> = self
+            .eval_runs
+            .read()
+            .await
+            .values()
+            .filter(|r| eval_id.is_none_or(|id| r.eval_id == id))
+            .cloned()
+            .collect();
+        out.sort_by_key(|r| std::cmp::Reverse(r.started_at));
+        out
+    }
+
+    pub async fn save_eval_run(&self, run: crate::evals::EvalRun) -> Result<()> {
+        let mut map = self.eval_runs.write().await;
+        map.insert(run.id, run);
+        self.persist_vec("eval_runs.json", &map.values().cloned().collect::<Vec<_>>())
+            .await
     }
 
     pub async fn list_workstations(&self) -> Vec<WorkstationRecord> {
@@ -1358,6 +1420,16 @@ trait Identified {
     fn identified_id(&self) -> Uuid;
 }
 
+impl Identified for crate::evals::EvalSet {
+    fn identified_id(&self) -> Uuid {
+        self.id
+    }
+}
+impl Identified for crate::evals::EvalRun {
+    fn identified_id(&self) -> Uuid {
+        self.id
+    }
+}
 impl Identified for ScheduleRecord {
     fn identified_id(&self) -> Uuid {
         self.id

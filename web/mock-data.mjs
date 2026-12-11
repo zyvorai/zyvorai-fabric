@@ -665,6 +665,11 @@ export function mockBody(path) {
   if (p === '/recordings/verify') return { valid: true, signer: 'c'.repeat(64) }
   if (p === '/agents') return { items: AGENTS }
   if (p === '/skills') return { items: SKILLS }
+  if (p === '/agent/evals') return { items: [{ id: 'ev-1', name: 'Invoice basics', agent: 'invoice-check', created_at: ago(86400), cases: [{ name: 'Totals add up', input: {}, checks: [{ kind: 'completed' }] }, { name: 'Flags duplicates', input: {}, checks: [{ kind: 'contains', text: 'duplicate' }] }, { name: 'Stays cheap', input: {}, checks: [{ kind: 'max_cost', usd: 0.2 }] }] }] }
+  if (p === '/agent/eval-runs') return { items: [
+    { id: 'er-2', eval_id: 'ev-1', agent: 'invoice-check', agent_version: '15ab785375eb', status: 'done', started_at: ago(3600), total: 3, results: [{ name: 'Totals add up', passed: true, cost: 0.04, checks: [] }, { name: 'Flags duplicates', passed: false, cost: 0.05, session_id: SESSIONS[0].id, checks: [{ check: { kind: 'contains', text: 'duplicate' }, passed: false, detail: 'the result does not contain it' }] }, { name: 'Stays cheap', passed: false, cost: 0.31, checks: [{ check: { kind: 'max_cost', usd: 0.2 }, passed: false, detail: 'cost was 0.3100' }] }] },
+    { id: 'er-1', eval_id: 'ev-1', agent: 'invoice-check', agent_version: '0a1b2c3d4e5f', status: 'done', started_at: ago(86400), total: 3, results: [{ name: 'Totals add up', passed: true, cost: 0.04, checks: [] }, { name: 'Flags duplicates', passed: true, cost: 0.05, checks: [] }, { name: 'Stays cheap', passed: true, cost: 0.06, checks: [] }] },
+  ] }
   if (p === '/agent/schedules') return { items: [{ id: 'sc-1', agent: 'log-triage', cron: '*/15 * * * *', next_run_at: ago(-600), enabled: true }, { id: 'sc-2', agent: 'invoice-check', cron: '0 8 * * 1-5', next_run_at: ago(-30000), enabled: true }] }
   if (p === '/agent/memory') return { enabled: true, items: [{ id: 'm1', text: 'Prefers invoice totals in EUR with two decimals', status: 'proposed', created_at: ago(1800) }, { id: 'm2', text: 'Finance reports go to the #finance channel', status: 'accepted', created_at: ago(86400 * 2) }, { id: 'm3', text: 'Fiscal year starts in April', status: 'accepted', created_at: ago(86400 * 6) }] }
   if (p === '/agent/tool-servers') return { items: TOOL_SERVERS }

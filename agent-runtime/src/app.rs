@@ -371,6 +371,16 @@ pub fn public_router(state: Arc<AppState>) -> Router {
             get(crate::schedules::list_schedules).post(crate::schedules::create_schedule),
         )
         .route(
+            "/v1/evals",
+            get(crate::evals::list_evals).post(crate::evals::create_eval),
+        )
+        .route(
+            "/v1/evals/{id}",
+            axum::routing::delete(crate::evals::delete_eval),
+        )
+        .route("/v1/evals/{id}/run", post(crate::evals::start_eval_run))
+        .route("/v1/eval-runs", get(crate::evals::list_eval_runs))
+        .route(
             "/v1/schedules/{id}",
             axum::routing::delete(crate::schedules::delete_schedule),
         )
