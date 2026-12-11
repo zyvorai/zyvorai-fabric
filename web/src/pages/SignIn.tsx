@@ -3,14 +3,12 @@
 
 import { FormEvent, useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
-import { ChevronLeft, Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { formatUserError } from '../utils/apiError'
 import FabricMark from '../components/FabricMark'
 import { AuthShell } from '../components/auth/AuthShell'
 import { AuthArrowSubmit, AuthCheckbox, AuthError, FloatingInput } from '../components/auth/AuthFields'
-
-type LoginStep = 'identify' | 'password'
 
 export type FabricInstanceInfo = {
   product: string
@@ -98,7 +96,6 @@ export default function SignIn() {
     }
   })()
 
-  const [step, setStep] = useState<LoginStep>(saved?.username ? 'password' : 'identify')
   const [username, setUsername] = useState(saved?.username || '')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -119,20 +116,6 @@ export default function SignIn() {
 
   if (!loading && isAuthenticated) {
     return <Navigate to="/app" replace />
-  }
-
-  const handleContinue = (e: FormEvent) => {
-    e.preventDefault()
-    if (!username.trim()) return
-    setError(null)
-    setStep('password')
-  }
-
-  const handleBack = () => {
-    setStep('identify')
-    setPassword('')
-    setShowPassword(false)
-    setError(null)
   }
 
   const onSubmit = async (e: FormEvent) => {
@@ -200,79 +183,61 @@ export default function SignIn() {
           <span className="text-[1.05rem] font-semibold text-[var(--zf-ink)] tracking-[-0.02em]">Zyvor Fabric</span>
         </a>
       }
-      title={step === 'password' ? 'Enter your password' : 'Sign in to Zyvor Fabric'}
-      subtitle={
-        step === 'password' ? (
-          <>
-            for <strong>{username.trim()}</strong>
-          </>
-        ) : (
-          'Private cloud. One daemon.'
-        )
-      }
+      title="Sign in to Zyvor Fabric"
+      subtitle="Private cloud. One daemon."
       aside={aside}
     >
-      {step === 'identify' ? (
-        <form key="identify" onSubmit={handleContinue} autoComplete="on" aria-label="Account" noValidate>
-          {error ? <AuthError message={error} /> : null}
-          <FloatingInput
-            id="username"
-            name="username"
-            type="text"
-            label="Username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            autoComplete="username"
-            autoFocus
-            required
-            trailing={<AuthArrowSubmit label="Continue" disabled={!username.trim()} />}
-          />
-        </form>
-      ) : (
-        <form key="password" onSubmit={onSubmit} autoComplete="on" aria-label="Password" noValidate>
-          <div className="auth-identity-wrap">
-            <button type="button" onClick={handleBack} className="auth-identity" aria-label="Change account">
-              <ChevronLeft aria-hidden className="h-4 w-4 shrink-0" />
-              <span className="truncate">{username.trim()}</span>
-            </button>
-          </div>
-          <input type="text" name="username" value={username} autoComplete="username" readOnly hidden />
-          {error ? <AuthError message={error} /> : null}
-          <FloatingInput
-            id="password"
-            name="password"
-            type={showPassword ? 'text' : 'password'}
-            label="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-            autoFocus
-            required
-            disabled={submitting}
-            trailing={
-              <>
-                <button
-                  type="button"
-                  className="auth-reveal"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-                <AuthArrowSubmit label="Sign in" loading={submitting} disabled={!password} />
-              </>
-            }
-          />
-          <AuthCheckbox
-            checked={rememberMe}
-            onChange={(checked) => {
-              setRememberMe(checked)
-              if (!checked) localStorage.removeItem(SAVE_KEY)
-            }}
-            label="Remember me on this device"
-          />
-        </form>
-      )}
+      <form onSubmit={onSubmit} autoComplete="on" aria-label="Sign in" noValidate>
+        {error ? <AuthError message={error} /> : null}
+        <FloatingInput
+          id="username"
+          name="username"
+          type="text"
+          label="Username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          autoFocus={!saved?.username}
+          required
+          disabled={submitting}
+        />
+        <FloatingInput
+          id="password"
+          name="password"
+          type={showPassword ? 'text' : 'password'}
+          label="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="current-password"
+          autoFocus={!!saved?.username}
+          required
+          disabled={submitting}
+          trailing={
+            <>
+              <button
+                type="button"
+                className="auth-reveal"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+              <AuthArrowSubmit label="Sign in" loading={submitting} disabled={!username.trim() || !password} />
+            </>
+          }
+        />
+        <AuthCheckbox
+          checked={rememberMe}
+          onChange={(checked) => {
+            setRememberMe(checked)
+            if (!checked) localStorage.removeItem(SAVE_KEY)
+          }}
+          label="Remember my username"
+        />
+      </form>
     </AuthShell>
   )
 }
