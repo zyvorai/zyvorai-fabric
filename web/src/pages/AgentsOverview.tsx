@@ -109,7 +109,7 @@ export default function AgentsOverview() {
         </Link>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <section className="glass-panel p-6 lg:col-span-2">
           <h2 className="sn-section">
             <ShieldQuestion className="w-4 h-4" aria-hidden /> Waiting for approval

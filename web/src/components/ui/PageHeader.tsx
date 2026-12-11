@@ -26,14 +26,8 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 mb-6 sm:mb-8 animate-fade-in">
       <div className="min-w-0 max-w-full">
-        <h1 className="text-[26px] sm:text-[32px] leading-tight font-semibold tracking-[-0.022em] text-[var(--zf-ink)] sm:truncate">
-          {title}
-        </h1>
-        {description && (
-          <p className="text-[15px] sm:text-[17px] text-[var(--zf-secondary)] mt-1.5 max-w-2xl leading-snug tracking-[-0.022em]">
-            {description}
-          </p>
-        )}
+        <h1 className="sn-page-title">{title}</h1>
+        {description && <p className="sn-page-sub">{description}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {onRefresh && (
