@@ -200,14 +200,14 @@ export default function Dashboard() {
           <LiveFabric vms={vms} />
         </div>
         <div className="relative max-w-3xl">
-          <span className="sn-eyebrow">{greeting} · agents online</span>
+          <span className="sn-eyebrow">{greeting} · infrastructure</span>
           <h1 className="sn-headline">
-            Your cloud, <span className="sn-gradient-text">run by agents.</span>
+            The ground <span className="sn-gradient-text">agents run on.</span>
           </h1>
           <p className="sn-lede">
             {stats.total === 0
-              ? 'Spin up the first VM, or ask Sentra to do it for you.'
-              : `Watching ${stats.total} VM${stats.total === 1 ? '' : 's'}, ${stats.running} running. Ask for anything, and approve what changes.`}
+              ? 'Add the first VM for agents to run on.'
+              : `${stats.total} VM${stats.total === 1 ? '' : 's'}, ${stats.running} running. Hosts, network and storage live here.`}
           </p>
           <button
             type="button"
@@ -215,7 +215,7 @@ export default function Dashboard() {
             onClick={() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true }))}
           >
             <Search className="w-5 h-5" aria-hidden />
-            <span>Ask Sentra to deploy, fix or explain…</span>
+            <span>Search hosts, VMs and settings…</span>
             <kbd className="text-[11px]">⌘K</kbd>
             <span className="sn-ask-go" aria-hidden>
               <ArrowRight className="w-4 h-4" />
@@ -226,7 +226,7 @@ export default function Dashboard() {
               <Plus className="inline w-3.5 h-3.5 mr-1 -mt-0.5" />
               Create a VM
             </Link>
-            <Link to="/app/merion" className="sn-chip">Launch a coding agent</Link>
+            <Link to="/app" className="sn-chip">Back to agents</Link>
             <Link to="/app/vms" className="sn-chip">Review fleet</Link>
           </div>
         </div>

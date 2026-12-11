@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router'
-import { LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router'
+import { ChevronRight, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { NAV_GROUPS, flattenNavGroup } from '../navigation/navConfig'
 import ConnectionStatus from './ConnectionStatus'
@@ -89,6 +89,21 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
       return next
     })
   }
+  const { pathname } = useLocation()
+  const infraGroups = useMemo(() => NAV_GROUPS.filter((g) => g.infra), [])
+  const agentGroups = useMemo(() => NAV_GROUPS.filter((g) => !g.infra), [])
+  const onInfraPage = useMemo(
+    () =>
+      infraGroups.some((g) =>
+        flattenNavGroup(g).some((i) => i.path !== '/app' && (pathname === i.path || pathname.startsWith(i.path + '/'))),
+      ),
+    [infraGroups, pathname],
+  )
+  const [infraOpen, setInfraOpen] = useState(false)
+  // Landing on an infrastructure page (link, bookmark, search) opens its section so you can see where you are.
+  useEffect(() => {
+    if (onInfraPage) setInfraOpen(true)
+  }, [onInfraPage])
   useRecordRecentPage()
   const mainRef = useRef<HTMLElement>(null)
   useTableLabels(mainRef)
@@ -102,6 +117,32 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
   const onLogout = () => {
     logout()
     navigate('/')
+  }
+
+  const renderGroup = (group: (typeof NAV_GROUPS)[number]) => {
+    const items = flattenNavGroup(group)
+    return (
+      <div key={group.name} className="console-sidebar-group">
+        {!collapsed && <div className="console-sidebar-label">{group.compact}</div>}
+        {items.map((item) => {
+          const Icon = item.icon
+          return (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              viewTransition
+              end={item.path === '/app'}
+              title={collapsed ? item.label : undefined}
+              className={({ isActive }) => `console-nav-link${isActive ? ' active' : ''}`}
+              onClick={() => setMobileNav(false)}
+            >
+              <Icon className="w-3.5 h-3.5 shrink-0" />
+              {!collapsed && <span className="truncate">{item.label}</span>}
+            </NavLink>
+          )
+        })}
+      </div>
+    )
   }
 
   return (
@@ -173,33 +214,19 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
             {collapsed ? <PanelLeftOpen className="w-3.5 h-3.5" /> : <PanelLeftClose className="w-3.5 h-3.5" />}
             {!collapsed && <span>Collapse</span>}
           </button>
-          {NAV_GROUPS.map((group) => {
-            const items = flattenNavGroup(group)
-            return (
-              <div key={group.name} className="console-sidebar-group">
-                {!collapsed && <div className="console-sidebar-label">{group.compact}</div>}
-                {items.map((item) => {
-                  const Icon = item.icon
-                  return (
-                    <NavLink
-                      key={item.path}
-                      to={item.path}
-                      viewTransition
-                      end={item.path === '/app'}
-                      title={collapsed ? item.label : undefined}
-                      className={({ isActive }) =>
-                        `console-nav-link${isActive ? ' active' : ''}`
-                      }
-                      onClick={() => setMobileNav(false)}
-                    >
-                      <Icon className="w-3.5 h-3.5 shrink-0" />
-                      {!collapsed && <span className="truncate">{item.label}</span>}
-                    </NavLink>
-                  )
-                })}
-              </div>
-            )
-          })}
+          {agentGroups.map((group) => renderGroup(group))}
+          <div className="console-sidebar-divider" />
+          <button
+            type="button"
+            className="console-sidebar-label console-sidebar-toggle"
+            aria-expanded={infraOpen}
+            onClick={() => setInfraOpen((v) => !v)}
+            title={collapsed ? 'Infrastructure' : undefined}
+          >
+            {collapsed ? <span>Infra</span> : <span>Infrastructure</span>}
+            <ChevronRight className="w-3.5 h-3.5" aria-hidden />
+          </button>
+          {infraOpen ? infraGroups.map((group) => renderGroup(group)) : null}
         </aside>
 
         <main id="main-content" ref={mainRef} className="console-main" role="main">
