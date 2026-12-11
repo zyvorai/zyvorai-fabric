@@ -451,13 +451,26 @@ const NOTIFICATION_HISTORY = [
   { id: 'nh-3', rule_id: 'r-1', rule_name: 'VM failed', event_type: 'vm_state_changed', severity: 'warning', channel: 'ops-chat', message: 'Channel unreachable', sent_at: ago(90000), status: 'failed', error: 'connection refused' },
 ]
 
+const AGENT_MANIFESTS = {
+  'invoice-check': { runtime: 'claude', egress_allow_hosts: ['api.anthropic.com', 'erp.example.com'], credentials: ['erp-readonly'] },
+  'log-triage': { runtime: 'node', egress_allow_hosts: [], credentials: [], allow_private_networks: true },
+  'contract-clauses': { runtime: 'codex', egress_allow_hosts: ['api.openai.com'], credentials: [] },
+}
 const AGENTS = ['invoice-check', 'pdf-brief', 'csv-clean', 'contract-clauses', 'log-triage'].map((name) => ({
   name,
   version: '15ab785375eb',
   digest_sha256: '0'.repeat(64),
   created_at: ago(86400 * 3),
-  manifest: { template: 'node22-agent', confinement: 'strict', egress_allow_hosts: [], credentials: [] },
+  manifest: { template: 'node22-agent', confinement: 'strict', egress_allow_hosts: [], credentials: [], ...(AGENT_MANIFESTS[name] ?? {}) },
 }))
+const SKILLS = [
+  { name: 'pdf-extract', version: '1.2.0', digest_sha256: '1'.repeat(64), description: 'Pull text and tables out of PDFs', scope: null, files: [{ path: 'SKILL.md', size: 1200, executable: false }, { path: 'scripts/extract.py', size: 3400, executable: true }], created_at: ago(86400 * 9) },
+  { name: 'erp-lookup', version: '0.4.1', digest_sha256: '2'.repeat(64), description: 'Read invoices from the ERP', scope: 'finance', files: [{ path: 'SKILL.md', size: 900, executable: false }], created_at: ago(86400 * 2) },
+]
+const TOOL_SERVERS = [
+  { name: 'github', url: 'https://mcp.github.example/v1', credential: 'github-bot', tools: ['search_code', 'get_pull_request', 'create_pull_request'], max_calls_per_minute: 60 },
+  { name: 'docs-search', url: 'https://docs.example.com/mcp', credential: null, tools: [], max_calls_per_minute: null },
+]
 
 const GB = 1024 ** 3
 /** Storage pools. One list serves both pages: StoragePools reads pool_type/path/auto_start, StorageManager reads type/allocation. */
@@ -651,6 +664,10 @@ export function mockBody(path) {
   if (p === '/merion/status') return { merion_mode: true, signature_required: true, trusted_signers: 1, fluxvm: { ready: true }, demo_template: 'node22-agent', demos: { builtin: 3, custom: 1 } }
   if (p === '/recordings/verify') return { valid: true, signer: 'c'.repeat(64) }
   if (p === '/agents') return { items: AGENTS }
+  if (p === '/skills') return { items: SKILLS }
+  if (p === '/agent/tool-servers') return { items: TOOL_SERVERS }
+  if (p === '/agent/usage') return { usage: { user_id: 'admin', runs: 8, artifacts: 14, artifact_bytes: 52000, model_calls: 83, session_seconds: 5400 }, limits: { max_runs_per_day: 10, max_artifacts: 200, max_model_calls_per_day: 100 } }
+  if (p === '/agent/model-usage') return { currency: 'USD', failovers: 1, items: [{ host: 'api.anthropic.com', model: 'claude', calls: 60, failed: 2, prompt_tokens: 120000, completion_tokens: 30000, cost: 4.8 }, { host: 'api.openai.com', model: 'gpt', calls: 23, failed: 0, prompt_tokens: 40000, completion_tokens: 9000 }] }
   m = p.match(/^\/sessions\/([^/]+)$/)
   if (m) return SESSIONS.find((s) => s.id === m[1]) ?? SESSIONS[0]
   m = p.match(/^\/users\/([^/]+)\/changeset-policies\/([^/]+)$/)

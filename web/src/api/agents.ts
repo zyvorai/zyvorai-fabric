@@ -576,3 +576,18 @@ export async function getSessionRecording(id: string): Promise<import('../lib/re
 export async function verifyRecording(signed: unknown): Promise<{ valid: boolean; signer?: string; reason?: string }> {
   return apiPost('/api/recordings/verify', signed)
 }
+
+export interface SkillRecord {
+  name: string
+  version: string
+  digest_sha256: string
+  description?: string | null
+  /** Absent means a base skill every agent can use. */
+  scope?: string | null
+  files: Array<{ path: string; size: number; executable: boolean }>
+  created_at: string
+}
+
+export async function listSkills(): Promise<{ items: SkillRecord[] }> {
+  return apiGet('/api/skills')
+}

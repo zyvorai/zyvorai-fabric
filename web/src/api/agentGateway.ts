@@ -67,9 +67,14 @@ export interface Schedule {
   enabled?: boolean
 }
 
+/** A tool server agents reach through the broker. The secret itself is never returned, only its name. */
 export interface ToolServer {
   name: string
-  [key: string]: unknown
+  url: string
+  credential?: string | null
+  /** Tool names a call may use. Empty means none can be called. */
+  tools: string[]
+  max_calls_per_minute?: number | null
 }
 
 export interface UsageView {
