@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { listVMs, getMetrics, VM, VMMetrics } from '../api/vm'
-import { Server, HardDrive, TrendingUp, ArrowUpRight, Plus, Search } from 'lucide-react'
+import { Server, HardDrive, TrendingUp, ArrowUpRight, ArrowRight, Plus, Search } from 'lucide-react'
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { useWebSocketContext } from '../contexts/WebSocketContext'
 import { useToastContext } from '../contexts/ToastContext'
@@ -194,35 +194,40 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       {/* Hero */}
-      <div className="glass-panel relative overflow-hidden px-6 py-6 sm:px-8 sm:py-7">
+      <div className="glass-panel sn-hero relative overflow-hidden">
         <AuroraBackdrop />
-        <div className="pointer-events-none absolute right-2 top-1 hidden h-56 w-64 sm:block lg:right-6">
+        <div className="pointer-events-none absolute right-2 top-2 hidden h-72 w-80 md:block lg:right-8">
           <LiveFabric vms={vms} />
         </div>
-        <div className="relative flex flex-col sm:flex-row sm:items-center gap-6">
-          <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold text-[var(--zf-link)] uppercase tracking-[0.04em] mb-1">{greeting}</p>
-            <h1 className="text-[32px] sm:text-[40px] font-semibold text-[var(--zf-ink)] tracking-[-0.022em] leading-none">
-              Sentra
-            </h1>
-            <p className="text-[17px] text-[var(--zf-secondary)] mt-2 max-w-md tracking-[-0.022em] leading-snug">
-              {stats.total === 0
-                ? 'Your infrastructure control plane is ready — spin up the first VM to get going.'
-                : `Watching ${stats.total} VM${stats.total === 1 ? '' : 's'} across your fabric. ${stats.running} running right now.`}
-            </p>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3 mt-5">
-              <Link to="/app/create" className="zf-btn zf-btn-primary justify-center">
-                <Plus className="w-4 h-4" /> Create VM
-              </Link>
-              <button
-                type="button"
-                onClick={() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true }))}
-                className="zf-btn zf-btn-ghost justify-between sm:min-w-[18rem] text-[var(--zf-muted)]"
-              >
-                <span className="inline-flex items-center gap-2"><Search className="w-4 h-4" /> Search or jump to…</span>
-                <kbd className="text-[10px] ml-3 text-[var(--zf-muted)]">⌘K</kbd>
-              </button>
-            </div>
+        <div className="relative max-w-3xl">
+          <span className="sn-eyebrow">{greeting} · agents online</span>
+          <h1 className="sn-headline">
+            Your cloud, <span className="sn-gradient-text">run by agents.</span>
+          </h1>
+          <p className="sn-lede">
+            {stats.total === 0
+              ? 'Spin up the first VM, or ask Sentra to do it for you.'
+              : `Watching ${stats.total} VM${stats.total === 1 ? '' : 's'}, ${stats.running} running. Ask for anything, and approve what changes.`}
+          </p>
+          <button
+            type="button"
+            className="sn-ask"
+            onClick={() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true }))}
+          >
+            <Search className="w-5 h-5" aria-hidden />
+            <span>Ask Sentra to deploy, fix or explain…</span>
+            <kbd className="text-[11px]">⌘K</kbd>
+            <span className="sn-ask-go" aria-hidden>
+              <ArrowRight className="w-4 h-4" />
+            </span>
+          </button>
+          <div className="sn-chips">
+            <Link to="/app/create" className="sn-chip">
+              <Plus className="inline w-3.5 h-3.5 mr-1 -mt-0.5" />
+              Create a VM
+            </Link>
+            <Link to="/app/merion" className="sn-chip">Launch a coding agent</Link>
+            <Link to="/app/vms" className="sn-chip">Review fleet</Link>
           </div>
         </div>
       </div>

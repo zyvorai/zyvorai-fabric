@@ -1,0 +1,251 @@
+/* Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+ * SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0 */
+
+/* Sentra shell: an aurora canvas with a floating glass top bar and sidebar. Loaded after main.css,
+   reads only the --zf-* tokens, so light and dark both work. */
+
+:root {
+  --sn-aurora-a: rgba(255, 90, 21, 0.16);
+  --sn-aurora-b: rgba(0, 113, 227, 0.16);
+  --sn-aurora-c: rgba(130, 90, 255, 0.12);
+  --sn-glass: rgba(255, 255, 255, 0.7);
+  --sn-glass-border: rgba(0, 0, 0, 0.07);
+  --sn-glass-shadow: 0 10px 40px rgba(20, 20, 40, 0.1), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+  --sn-grad: linear-gradient(120deg, #ff5a15 0%, #ff2d78 45%, #7a5cff 100%);
+}
+:root[data-theme='dark'] {
+  --sn-aurora-a: rgba(255, 106, 43, 0.22);
+  --sn-aurora-b: rgba(41, 151, 255, 0.2);
+  --sn-aurora-c: rgba(140, 100, 255, 0.2);
+  --sn-glass: rgba(28, 28, 30, 0.62);
+  --sn-glass-border: rgba(255, 255, 255, 0.1);
+  --sn-glass-shadow: 0 18px 60px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+}
+
+.console-shell {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(60rem 36rem at 8% -8%, var(--sn-aurora-a), transparent 60%),
+    radial-gradient(54rem 34rem at 96% 2%, var(--sn-aurora-b), transparent 60%),
+    radial-gradient(50rem 40rem at 50% 108%, var(--sn-aurora-c), transparent 60%),
+    var(--zf-canvas);
+  background-attachment: fixed;
+}
+
+/* Floating top bar */
+.console-topbar {
+  position: sticky;
+  top: 12px;
+  margin: 12px 16px 0;
+  height: 56px;
+  padding: 0 14px 0 18px;
+  border: 1px solid var(--sn-glass-border);
+  border-radius: 20px;
+  background: var(--sn-glass);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: var(--sn-glass-shadow);
+}
+.console-brand {
+  font-size: 18px;
+  letter-spacing: -0.03em;
+}
+.console-topbar-search {
+  min-width: 17rem;
+  justify-content: space-between;
+  border-radius: 999px !important;
+  background: var(--zf-hover-tint);
+  color: var(--zf-muted) !important;
+}
+
+/* Floating sidebar */
+.console-body {
+  gap: 4px;
+  padding: 12px 16px 0 16px;
+}
+.console-sidebar {
+  top: 92px;
+  height: calc(100vh - 108px);
+  border: 1px solid var(--sn-glass-border);
+  border-radius: 22px;
+  background: var(--sn-glass);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: var(--sn-glass-shadow);
+  padding: 14px 10px 24px;
+  scrollbar-width: thin;
+}
+.console-sidebar-label {
+  letter-spacing: 0.1em;
+  font-size: 11px;
+  padding-top: 4px;
+}
+.console-nav-link {
+  border-radius: 12px;
+  padding: 9px 12px;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.console-nav-link:hover {
+  transform: translateX(2px);
+}
+.console-nav-link.active {
+  background: linear-gradient(120deg, color-mix(in srgb, #ff5a15 16%, transparent), color-mix(in srgb, #7a5cff 14%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #ff5a15 28%, transparent);
+}
+.console-nav-link.active svg {
+  color: var(--zf-brand-text);
+}
+
+.console-main {
+  max-width: 1320px;
+  padding: 20px 20px 80px 24px;
+}
+
+/* Cards: bigger radius, glass, a lift on hover */
+.glass-panel,
+.zf-panel,
+.console-main .zf-card {
+  border-radius: 26px;
+  border: 1px solid var(--sn-glass-border);
+  background: var(--sn-glass);
+  backdrop-filter: saturate(160%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  box-shadow: var(--sn-glass-shadow);
+}
+
+/* Gradient headline text */
+.sn-gradient-text {
+  background: var(--sn-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Dashboard hero */
+.sn-hero {
+  padding: clamp(1.75rem, 4vw, 3.25rem) !important;
+  border-radius: 32px !important;
+  min-height: 19rem;
+}
+.sn-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--zf-brand-text);
+  background: color-mix(in srgb, #ff5a15 12%, transparent);
+  border: 1px solid color-mix(in srgb, #ff5a15 28%, transparent);
+}
+.sn-eyebrow::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #ff5a15;
+  box-shadow: 0 0 0 4px color-mix(in srgb, #ff5a15 25%, transparent);
+  animation: sn-pulse 2.4s ease-in-out infinite;
+}
+.sn-headline {
+  margin: 1rem 0 0;
+  font-size: clamp(2.25rem, 5.4vw, 4rem);
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  max-width: 14ch;
+}
+.sn-lede {
+  margin-top: 1rem;
+  max-width: 34rem;
+  font-size: 1.1875rem;
+  line-height: 1.4;
+  color: var(--zf-secondary);
+}
+.sn-ask {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(100%, 36rem);
+  margin-top: 1.75rem;
+  padding: 0.5rem 0.5rem 0.5rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--sn-glass-border);
+  background: var(--zf-surface);
+  color: var(--zf-muted);
+  font: inherit;
+  font-size: 1.0625rem;
+  text-align: left;
+  cursor: text;
+  box-shadow: 0 8px 30px rgba(255, 90, 21, 0.12), 0 0 0 1px color-mix(in srgb, #ff5a15 14%, transparent);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.sn-ask:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 40px rgba(255, 90, 21, 0.2), 0 0 0 1px color-mix(in srgb, #ff5a15 35%, transparent);
+}
+.sn-ask > span:first-of-type {
+  flex: 1;
+}
+.sn-ask-go {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--sn-grad);
+}
+.sn-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.sn-chip {
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--sn-glass-border);
+  background: var(--zf-hover-tint);
+  color: var(--zf-secondary);
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.sn-chip:hover {
+  background: var(--zf-active-tint);
+  color: var(--zf-ink);
+}
+
+@keyframes sn-pulse {
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, #ff5a15 0%, transparent);
+  }
+}
+
+@media (max-width: 1023px) {
+  .console-topbar {
+    margin: 8px 8px 0;
+    top: 8px;
+  }
+  .console-body {
+    padding: 8px 8px 0;
+  }
+  .console-sidebar.is-sheet {
+    top: 76px;
+    height: auto;
+    max-height: calc(100vh - 92px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sn-eyebrow::before {
+    animation: none;
+  }
+  .console-nav-link:hover,
+  .sn-ask:hover {
+    transform: none;
+  }
+}
