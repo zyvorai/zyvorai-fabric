@@ -6,6 +6,7 @@ import { getModelUsage, getUsage, type UsageView } from '../api/agentGateway'
 import { spendRows, usageGauges } from '../lib/governance'
 import { useAuth } from '../contexts/AuthContext'
 import { formatUserError } from '../utils/apiError'
+import { Notice } from '../components/ui'
 
 export default function Usage() {
   const { user } = useAuth()
@@ -42,9 +43,9 @@ export default function Usage() {
       </header>
 
       {error ? (
-        <div className="sn-note" role="alert">
+        <Notice tone="error">
           Could not load usage: {error}
-        </div>
+        </Notice>
       ) : null}
 
       <div className="sn-stats">

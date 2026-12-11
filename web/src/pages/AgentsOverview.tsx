@@ -14,6 +14,7 @@ import {
 } from '../api/agents'
 import { ago, summarizeAgents } from '../lib/agentOverview'
 import { formatUserError } from '../utils/apiError'
+import { Notice } from '../components/ui'
 
 const POLL_MS = 5000
 
@@ -81,9 +82,9 @@ export default function AgentsOverview() {
       </section>
 
       {error ? (
-        <div className="sn-note" role="alert">
+        <Notice tone="error">
           Some data could not be loaded: {error}
-        </div>
+        </Notice>
       ) : null}
 
       <div className="sn-stats">

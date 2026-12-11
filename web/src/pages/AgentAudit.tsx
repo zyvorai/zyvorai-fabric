@@ -7,6 +7,7 @@ import { Search, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { listAudit, type AuditPage } from '../api/agents'
 import { filterAudit, phaseCounts } from '../lib/governance'
 import { formatUserError } from '../utils/apiError'
+import { Notice, Pill, Segmented, toneOfStatus } from '../components/ui'
 
 const PHASES = ['planned', 'approved', 'denied', 'performed', 'failed']
 
@@ -55,22 +56,21 @@ export default function AgentAudit() {
       ) : null}
 
       {error ? (
-        <div className="sn-note" role="alert">
+        <Notice tone="error">
           Could not load the audit trail: {error}
-        </div>
+        </Notice>
       ) : null}
 
       <div className="sn-filters">
-        <div className="sn-seg" role="group" aria-label="Phase">
-          <button type="button" className="sn-seg-btn" aria-pressed={phase === ''} onClick={() => setPhase('')}>
-            All ({rows.length})
-          </button>
-          {PHASES.filter((p) => counts[p]).map((p) => (
-            <button key={p} type="button" className="sn-seg-btn" aria-pressed={phase === p} onClick={() => setPhase(p)}>
-              {p} ({counts[p]})
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Phase"
+          value={phase}
+          onChange={setPhase}
+          options={[
+            { value: '', label: `All (${rows.length})` },
+            ...PHASES.filter((p) => counts[p]).map((p) => ({ value: p, label: `${p} (${counts[p]})` })),
+          ]}
+        />
         <label className="sn-search">
           <Search className="w-4 h-4" aria-hidden />
           <input
@@ -104,13 +104,7 @@ export default function AgentAudit() {
                   {r.subject ? <span className="sn-table-sub">{r.subject}</span> : null}
                 </td>
                 <td>
-                  <span
-                    className={`sn-pill sn-pill-${
-                      r.phase === 'performed' || r.phase === 'approved' ? 'ok' : r.phase === 'denied' || r.phase === 'failed' ? 'bad' : 'idle'
-                    }`}
-                  >
-                    {r.phase}
-                  </span>
+                  <Pill tone={toneOfStatus(r.phase)}>{r.phase}</Pill>
                 </td>
                 <td>
                   {r.session_id ? (

@@ -16,6 +16,7 @@ import { ago } from '../lib/agentOverview'
 import { splitMemory } from '../lib/triggers'
 import { formatUserError } from '../utils/apiError'
 import { toastFailure } from '../utils/toastError'
+import { Notice } from '../components/ui'
 
 export default function Memory() {
   const toast = useToastContext()
@@ -71,9 +72,9 @@ export default function Memory() {
       </header>
 
       {error ? (
-        <div className="sn-note" role="alert">
+        <Notice tone="error">
           Could not load memory: {error}
-        </div>
+        </Notice>
       ) : null}
 
       <section className="glass-panel p-6">

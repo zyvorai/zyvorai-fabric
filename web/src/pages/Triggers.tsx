@@ -11,6 +11,7 @@ import { ago } from '../lib/agentOverview'
 import { unifyTriggers, type TriggerKind, type UnifiedTrigger } from '../lib/triggers'
 import { formatUserError } from '../utils/apiError'
 import { toastFailure } from '../utils/toastError'
+import { Notice, Pill } from '../components/ui'
 
 const ICON = { schedule: Calendar, webhook: Webhook, folder: FolderOpen } as const
 const KIND_LABEL: Record<TriggerKind, string> = { schedule: 'Schedule', webhook: 'Webhook', folder: 'Folder' }
@@ -68,9 +69,9 @@ export default function Triggers() {
       </header>
 
       {error ? (
-        <div className="sn-note" role="alert">
+        <Notice tone="error">
           Some triggers could not be loaded: {error}
-        </div>
+        </Notice>
       ) : null}
 
       {list.length === 0 ? (
@@ -89,8 +90,8 @@ export default function Triggers() {
                   {t.error ? <span className="sn-trig-err">Last attempt failed: {t.error}</span> : null}
                 </div>
                 <div className="sn-trig-meta">
-                  <span className="sn-pill sn-pill-idle">{KIND_LABEL[t.kind]}</span>
-                  {!t.enabled ? <span className="sn-pill sn-pill-idle">paused</span> : null}
+                  <Pill>{KIND_LABEL[t.kind]}</Pill>
+                  {!t.enabled ? <Pill>paused</Pill> : null}
                   <span>
                     {t.nextRunAt
                       ? `Next ${until(t.nextRunAt)}`

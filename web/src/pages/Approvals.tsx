@@ -19,6 +19,7 @@ import { formatDuration } from '../lib/runTrace'
 import { useToastContext } from '../contexts/ToastContext'
 import { toastFailure } from '../utils/toastError'
 import { formatUserError } from '../utils/apiError'
+import { Notice, Pill, Segmented, toneOfStatus } from '../components/ui'
 
 type Tab = 'pending' | 'decided'
 
@@ -136,19 +137,20 @@ export default function Approvals() {
         <p className="sn-page-sub">What your agents want to do and are waiting on you for. The longest wait comes first.</p>
       </header>
 
-      <div className="sn-seg" role="group" aria-label="Show">
-        <button type="button" className="sn-seg-btn" aria-pressed={tab === 'pending'} onClick={() => setTab('pending')}>
-          Waiting ({inbox.pending.length})
-        </button>
-        <button type="button" className="sn-seg-btn" aria-pressed={tab === 'decided'} onClick={() => setTab('decided')}>
-          Decided
-        </button>
-      </div>
+      <Segmented
+        label="Show"
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'pending', label: `Waiting (${inbox.pending.length})` },
+          { value: 'decided', label: 'Decided' },
+        ]}
+      />
 
       {error ? (
-        <div className="sn-note" role="alert">
+        <Notice tone="error">
           Could not load approvals: {error}
-        </div>
+        </Notice>
       ) : null}
 
       {list.length === 0 ? (
@@ -181,9 +183,7 @@ export default function Approvals() {
                   </td>
                   <td>{agent ?? '–'}</td>
                   <td>
-                    <span className={`sn-pill sn-pill-${a.status === 'approved' ? 'ok' : a.status === 'denied' ? 'bad' : 'idle'}`}>
-                      {a.status}
-                    </span>
+                    <Pill tone={toneOfStatus(a.status)}>{a.status}</Pill>
                   </td>
                   <td>{ago(a.decided_at ?? a.created_at)}</td>
                 </tr>

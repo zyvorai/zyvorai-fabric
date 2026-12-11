@@ -8,6 +8,7 @@ import { getSession, listAudit, type AuditRow, type SessionView } from '../api/a
 import { buildTrace, formatDuration, layoutBars, runDurationMs, TraceStep } from '../lib/runTrace'
 import { TERMINAL } from '../lib/agentOverview'
 import { formatUserError } from '../utils/apiError'
+import { Notice } from '../components/ui'
 
 const KIND_LABEL: Record<TraceStep['kind'], string> = {
   model: 'Model',
@@ -62,9 +63,9 @@ export default function RunDetail() {
       </Link>
 
       {error ? (
-        <div className="sn-note" role="alert">
+        <Notice tone="error">
           Could not load this run: {error}
-        </div>
+        </Notice>
       ) : null}
 
       {session ? (
@@ -84,9 +85,9 @@ export default function RunDetail() {
           </header>
 
           {session.error ? (
-            <div className="sn-note" role="alert">
+            <Notice tone="error">
               {session.error}
-            </div>
+            </Notice>
           ) : null}
 
           <div className="sn-stats">

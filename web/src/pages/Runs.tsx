@@ -8,6 +8,7 @@ import { listSessions, type SessionView } from '../api/agents'
 import { ago } from '../lib/agentOverview'
 import { filterRuns, formatDuration, runDurationMs, type RunStatusFilter } from '../lib/runTrace'
 import { formatUserError } from '../utils/apiError'
+import { Notice, Pill, Segmented, type PillTone } from '../components/ui'
 
 const STATUSES: { value: RunStatusFilter; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -17,7 +18,7 @@ const STATUSES: { value: RunStatusFilter; label: string }[] = [
   { value: 'cancelled', label: 'Cancelled' },
 ]
 
-function tone(status: string): string {
+function tone(status: string): PillTone {
   if (status === 'completed') return 'ok'
   if (status === 'failed' || status === 'expired') return 'bad'
   if (status === 'cancelled') return 'idle'
@@ -61,19 +62,12 @@ export default function Runs() {
       </header>
 
       <div className="sn-filters">
-        <div className="sn-seg" role="group" aria-label="Status">
-          {STATUSES.map((s) => (
-            <button
-              key={s.value}
-              type="button"
-              className="sn-seg-btn"
-              aria-pressed={status === s.value}
-              onClick={() => setStatus(s.value)}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Status"
+          value={status}
+          onChange={setStatus}
+          options={STATUSES.map((s) => ({ value: s.value, label: s.label }))}
+        />
         <select className="sn-select" value={agent} onChange={(e) => setAgent(e.target.value)} aria-label="Agent">
           <option value="">All agents</option>
           {agents.map((a) => (
@@ -95,9 +89,9 @@ export default function Runs() {
       </div>
 
       {error ? (
-        <div className="sn-note" role="alert">
+        <Notice tone="error">
           Could not load runs: {error}
-        </div>
+        </Notice>
       ) : null}
 
       <div className="glass-panel sn-table-wrap">
@@ -121,7 +115,7 @@ export default function Runs() {
                   <span className="sn-table-sub">v{s.agent_version.slice(0, 8)}</span>
                 </td>
                 <td>
-                  <span className={`sn-pill sn-pill-${tone(s.status)}`}>{s.status}</span>
+                  <Pill tone={tone(s.status)}>{s.status}</Pill>
                   {s.error ? <span className="sn-table-sub">{s.error}</span> : null}
                 </td>
                 <td title={new Date(s.created_at).toLocaleString()}>{ago(s.created_at)}</td>
