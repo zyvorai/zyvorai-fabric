@@ -10,7 +10,7 @@ import { GlowCard } from '../../components/ui'
 const SURFACES = [
   { name: 'Web', detail: 'Apple-minimal console for day-2 operations.', Icon: Globe },
   { name: 'CLI', detail: 'fabricctl — scriptable table, JSON, and YAML output.', Icon: Terminal },
-  { name: 'Operator', detail: 'Kubernetes VirtualMachine CRDs reconciled to Fabric.', Icon: Boxes },
+  { name: 'Operator', detail: 'Kubernetes VirtualMachine CRDs reconciled to Sentra.', Icon: Boxes },
   { name: 'Terraform', detail: 'Declare VMs with the zyvor-fabricd provider.', Icon: Blocks },
 ]
 

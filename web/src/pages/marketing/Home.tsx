@@ -15,7 +15,7 @@ export default function Home() {
       <section className="mkt-hero relative overflow-hidden">
         <AuroraBackdrop />
         <p className="mkt-reveal text-[12px] font-semibold tracking-[0.08em] uppercase text-[var(--zf-secondary)] mb-5">
-          Zyvor Fabric
+          Sentra
         </p>
         <h1 className="mkt-reveal">Private cloud.<br />Beautifully simple.</h1>
         <p className="lede mkt-reveal-delay">

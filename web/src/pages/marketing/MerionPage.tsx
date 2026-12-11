@@ -135,7 +135,7 @@ export default function MerionPage() {
         </section>
 
         <section className="mkt-band">
-          <h2>Try Merion on Fabric</h2>
+          <h2>Try Merion on Sentra</h2>
           <p>Brief a PDF and watch the cockpit stay at zero outbound connections.</p>
           <div className="flex flex-wrap gap-3 mt-6 justify-center">
             <Link to={primaryTo} className="zf-btn mkt-band-cta">

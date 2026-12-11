@@ -4,7 +4,7 @@
 import { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../contexts/AuthContext'
-import { ZyvorLockup } from './ZyvorMark'
+import FabricMark from './FabricMark'
 import ThemeToggle from './ThemeToggle'
 
 const LINKS = [
@@ -23,8 +23,8 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
         <div className="mkt-nav-inner">
           <nav className="flex items-center gap-7">
             <Link to="/" className="mkt-brand">
-              <ZyvorLockup markClassName="w-6 h-6" />
-              <span className="text-[var(--zf-muted)] font-medium">Fabric</span>
+              <FabricMark className="w-6 h-6" />
+              <span className="font-semibold tracking-[-0.02em]">Sentra</span>
             </Link>
             {LINKS.map((l) => (
               <Link key={l.to} to={l.to} className="hidden sm:inline">

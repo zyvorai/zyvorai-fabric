@@ -42,7 +42,7 @@ export default function Logs() {
         id: entry.id,
         timestamp: entry.timestamp || entry.created || new Date().toISOString(),
         level: (entry.level || entry.severity || 'INFO').toUpperCase(),
-        source: entry.source || entry.user || 'Zyvor Fabric',
+        source: entry.source || entry.user || 'Sentra',
         message: entry.detail || entry.message || `${entry.action || ''} ${entry.resource_type || ''}`.trim(),
         action: entry.action,
         resource_type: entry.resource_type,

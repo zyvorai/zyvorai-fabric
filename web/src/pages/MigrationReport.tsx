@@ -78,7 +78,7 @@ export default function MigrationReport() {
   const handleCopy = async () => {
     if (!report) return
     const lines = [
-      'Zyvor Fabric Migration Report',
+      'Sentra Migration Report',
       `Generated: ${new Date(report.timestamp).toLocaleString()}`,
       '',
       `Total: ${report.total}`,

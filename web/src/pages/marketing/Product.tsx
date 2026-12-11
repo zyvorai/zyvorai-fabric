@@ -10,7 +10,7 @@ export default function Product() {
     <MarketingLayout>
       <MarketingHero
         title={<>The control plane<br />for your private cloud.</>}
-        lede="Zyvor Fabric wraps a pluggable VM driver — FluxVM — in production ops: RBAC, HA, network security, storage, and automation."
+        lede="Sentra wraps a pluggable VM driver — FluxVM — in production ops: RBAC, HA, network security, storage, and automation."
       />
       <section className="mkt-section !pt-0 space-y-24">
         <FeatureRow

@@ -129,7 +129,7 @@ export default function APIPlayground() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
-      <PageHeader title="API Playground" description="Send ad-hoc requests to the Zyvor Fabric API" />
+      <PageHeader title="API Playground" description="Send ad-hoc requests to the Sentra API" />
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div className="lg:col-span-1 space-y-4">

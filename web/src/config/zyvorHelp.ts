@@ -24,9 +24,9 @@ export type ProductHelpMeta = {
   productUrl: string
 }
 
-/** Primary product identity — Zyvor Fabric control plane. */
+/** Primary product identity — Sentra control plane. */
 export const ZYVOR_FABRIC_HELP: ProductHelpMeta = {
-  name: 'Zyvor Fabric',
+  name: 'Sentra',
   tagline: 'Systemd-native private cloud control plane',
   version: '0.1.0',
   productUrl: 'https://zyvor.dev',

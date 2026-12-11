@@ -6,7 +6,7 @@ import { X, Keyboard, Info } from 'lucide-react'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import { helpShortcuts } from './helpShortcuts'
 import ZyvorAbout from './ZyvorAbout'
-// ZyvorAbout — Zyvor Fabric product panel
+// ZyvorAbout — Sentra product panel
 
 export type HelpTab = 'shortcuts' | 'about'
 
