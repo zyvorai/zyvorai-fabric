@@ -203,7 +203,7 @@ export default function Dashboard() {
           <div className="flex-1 min-w-0">
             <p className="text-xs font-semibold text-[var(--zf-link)] uppercase tracking-[0.04em] mb-1">{greeting}</p>
             <h1 className="text-[32px] sm:text-[40px] font-semibold text-[var(--zf-ink)] tracking-[-0.022em] leading-none">
-              Zyvor Fabric
+              Sentra
             </h1>
             <p className="text-[17px] text-[var(--zf-secondary)] mt-2 max-w-md tracking-[-0.022em] leading-snug">
               {stats.total === 0

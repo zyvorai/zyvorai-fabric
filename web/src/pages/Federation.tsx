@@ -104,7 +104,7 @@ export default function Federation() {
 
           {overview.peers.length === 0 ? (
             <div className="zf-panel text-center py-12 text-[var(--zf-muted)]">
-              No peers yet. Add another Fabric daemon to see its hosts here.
+              No peers yet. Add another Sentra daemon to see its hosts here.
             </div>
           ) : (
             overview.peers.map(peer => (

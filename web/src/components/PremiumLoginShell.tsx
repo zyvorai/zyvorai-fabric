@@ -52,7 +52,7 @@ export function PremiumLoginShell({
   heroSubheadline,
   heroCta,
   accent = 'sky',
-  chapterNote = 'Zyvor Fabric · sign in to continue',
+  chapterNote = 'Sentra · sign in to continue',
   pills,
   instanceMeta,
   panelTitle,
@@ -72,7 +72,7 @@ export function PremiumLoginShell({
   const formHeading =
     panelSubtitle ?? (panelTitle && panelTitle !== 'Sign in' ? panelTitle : 'Sign in')
   const wordmark =
-    productWordmark !== undefined ? productWordmark.trim() : (productName || 'Zyvor Fabric').trim()
+    productWordmark !== undefined ? productWordmark.trim() : (productName || 'Sentra').trim()
   const pageClass = [
     'login-page',
     'login-store-page',

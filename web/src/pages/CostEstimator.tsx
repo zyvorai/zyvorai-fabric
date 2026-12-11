@@ -90,7 +90,7 @@ export default function CostEstimator() {
   const handleCopy = () => {
     if (!calculated) return
     const lines = [
-      'Zyvor Fabric Storage Cost Estimate',
+      'Sentra Storage Cost Estimate',
       '================================',
       `VMs: ${vmCount}`,
       `Avg Size: ${avgSizeGB} GB`,

@@ -100,7 +100,7 @@ describe('ConsoleMock', () => {
   const html = renderToStaticMarkup(<ConsoleMock />)
   it('is one described picture, labelled as example data', () => {
     expect(html).toContain('role="img"')
-    expect(html).toContain('Example of the Zyvor Fabric console')
+    expect(html).toContain('Example of the Sentra console')
     expect(html).toContain('six running')
     expect(html).toContain('Example data.')
   })
@@ -114,7 +114,7 @@ describe('ConsoleMock', () => {
 describe('PremiumLoginShell backdrop', () => {
   const shell = (props: Record<string, unknown>) =>
     renderToStaticMarkup(
-      <PremiumLoginShell productName="Zyvor Fabric" {...props}>
+      <PremiumLoginShell productName="Sentra" {...props}>
         <form />
       </PremiumLoginShell>,
     )

@@ -58,7 +58,7 @@ async function fetchInstance(): Promise<FabricInstanceInfo> {
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const data = (await res.json()) as Partial<FabricInstanceInfo>
     return {
-      product: data.product || 'Zyvor Fabric',
+      product: data.product || 'Sentra',
       product_id: data.product_id || 'zyvor-fabric',
       version: data.version || '',
       hostname: data.hostname || fallbackHost,
@@ -70,7 +70,7 @@ async function fetchInstance(): Promise<FabricInstanceInfo> {
     }
   } catch {
     return {
-      product: 'Zyvor Fabric',
+      product: 'Sentra',
       product_id: 'zyvor-fabric',
       version: '',
       hostname: fallbackHost,
@@ -180,10 +180,10 @@ export default function SignIn() {
       logo={
         <a href="https://zyvor.dev" target="_blank" rel="noopener noreferrer" aria-label="zyvor.dev" className="inline-flex items-center gap-2">
           <FabricMark className="w-8 h-8" />
-          <span className="text-[1.05rem] font-semibold text-[var(--zf-ink)] tracking-[-0.02em]">Zyvor Fabric</span>
+          <span className="text-[1.05rem] font-semibold text-[var(--zf-ink)] tracking-[-0.02em]">Sentra</span>
         </a>
       }
-      title="Sign in to Zyvor Fabric"
+      title="Sign in to Sentra"
       subtitle="Private cloud. One daemon."
       aside={aside}
     >

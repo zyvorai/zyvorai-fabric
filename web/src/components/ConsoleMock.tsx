@@ -23,7 +23,7 @@ export function ConsoleMock() {
     <figure className="m-0">
       <div
         role="img"
-        aria-label="Example of the Zyvor Fabric console: a fleet of eight virtual machines, six running, with the fleet status, a live map of the machines and their CPU and memory load."
+        aria-label="Example of the Sentra console: a fleet of eight virtual machines, six running, with the fleet status, a live map of the machines and their CPU and memory load."
         className="overflow-hidden rounded-[20px] border border-[var(--zf-hairline)] bg-[var(--zf-canvas)] text-left shadow-[var(--zf-shadow-3)]"
       >
         <div className="flex items-center gap-2 border-b border-[var(--zf-hairline)] bg-[var(--zf-surface)] px-4 py-2.5" aria-hidden="true">
