@@ -21,6 +21,8 @@ import SecurityPage from './pages/marketing/Security'
 
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const AgentsOverview = lazy(() => import('./pages/AgentsOverview'))
+const Runs = lazy(() => import('./pages/Runs'))
+const RunDetail = lazy(() => import('./pages/RunDetail'))
 const VMList = lazy(() => import('./pages/VMList'))
 const VMDetails = lazy(() => import('./pages/VMDetails'))
 const CreateVM = lazy(() => import('./pages/CreateVM'))
@@ -150,6 +152,8 @@ function ConsoleRoutes() {
           <Routes>
             <Route index element={<AgentsOverview />} />
             <Route path="infrastructure" element={<Dashboard />} />
+            <Route path="runs" element={<Runs />} />
+            <Route path="runs/:id" element={<RunDetail />} />
             <Route path="vms" element={<VMList />} />
             <Route path="vms/:name" element={<VMDetails />} />
             <Route path="vms/:name/console" element={<Console />} />
