@@ -3,7 +3,7 @@
 
 import type { AgentRecord, ApprovalItem, SessionView } from '../api/agents'
 
-const TERMINAL = ['completed', 'failed', 'cancelled', 'expired']
+export const TERMINAL = ['completed', 'failed', 'cancelled', 'expired']
 const FAILED = ['failed', 'expired']
 
 export interface AgentOverview {
@@ -56,4 +56,19 @@ export function ago(iso: string, now: number = Date.now()): string {
   if (secs < 3600) return `${Math.floor(secs / 60)}m ago`
   if (secs < 86400) return `${Math.floor(secs / 3600)}h ago`
   return `${Math.floor(secs / 86400)}d ago`
+}
+
+export interface AgentPulse {
+  /** Runs still going, newest first. */
+  active: SessionView[]
+  /** Approvals waiting on a person, oldest first (the one that has waited longest). */
+  pending: ApprovalItem[]
+}
+
+/** What is happening right now, for the navigation bar. */
+export function pulseOf(sessions: SessionView[], approvals: ApprovalItem[]): AgentPulse {
+  return {
+    active: sessions.filter((s) => !TERMINAL.includes(s.status)).sort((a, b) => ts(b.created_at) - ts(a.created_at)),
+    pending: approvals.filter((a) => a.status === 'pending').sort((a, b) => ts(a.created_at) - ts(b.created_at)),
+  }
 }

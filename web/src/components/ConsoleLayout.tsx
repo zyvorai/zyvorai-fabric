@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router'
-import { ChevronRight, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react'
+import { Link, NavLink, useNavigate } from 'react-router'
+import { LogOut, Menu, Search, X } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { NAV_GROUPS, flattenNavGroup } from '../navigation/navConfig'
 import ConnectionStatus from './ConnectionStatus'
@@ -13,6 +13,9 @@ import HelpDialog, { type HelpTab } from './HelpDialog'
 import { useSequenceShortcuts } from '../hooks/useSequenceShortcut'
 import SentraMark from './SentraMark'
 import ThemeToggle from './ThemeToggle'
+import TopNav from './nav/TopNav'
+import RunTicker from './nav/RunTicker'
+import { useAgentPulse } from '../hooks/useAgentPulse'
 import { useKeyboardShortcut, isInputFocused } from '../hooks/useKeyboardShortcut'
 import { useRecordRecentPage } from '../hooks/useRecordRecentPage'
 import { useTableLabels } from '../hooks/useTableLabels'
@@ -68,42 +71,7 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
   const [mobileNav, setMobileNav] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const [helpTab, setHelpTab] = useState<HelpTab>('shortcuts')
-  // Per-viewer preference, not app state -- localStorage rather than a
-  // backend setting. Defaults expanded; a bad/blocked accessor (private
-  // window, cleared storage) just falls back to that default.
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem('zf-sidebar-collapsed') === '1'
-    } catch {
-      return false
-    }
-  })
-  const toggleCollapsed = () => {
-    setCollapsed((prev) => {
-      const next = !prev
-      try {
-        localStorage.setItem('zf-sidebar-collapsed', next ? '1' : '0')
-      } catch {
-        // ignore -- private window / storage blocked
-      }
-      return next
-    })
-  }
-  const { pathname } = useLocation()
-  const infraGroups = useMemo(() => NAV_GROUPS.filter((g) => g.infra), [])
-  const agentGroups = useMemo(() => NAV_GROUPS.filter((g) => !g.infra), [])
-  const onInfraPage = useMemo(
-    () =>
-      infraGroups.some((g) =>
-        flattenNavGroup(g).some((i) => i.path !== '/app' && (pathname === i.path || pathname.startsWith(i.path + '/'))),
-      ),
-    [infraGroups, pathname],
-  )
-  const [infraOpen, setInfraOpen] = useState(false)
-  // Landing on an infrastructure page (link, bookmark, search) opens its section so you can see where you are.
-  useEffect(() => {
-    if (onInfraPage) setInfraOpen(true)
-  }, [onInfraPage])
+  const pulse = useAgentPulse()
   useRecordRecentPage()
   const mainRef = useRef<HTMLElement>(null)
   useTableLabels(mainRef)
@@ -117,32 +85,6 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
   const onLogout = () => {
     logout()
     navigate('/')
-  }
-
-  const renderGroup = (group: (typeof NAV_GROUPS)[number]) => {
-    const items = flattenNavGroup(group)
-    return (
-      <div key={group.name} className="console-sidebar-group">
-        {!collapsed && <div className="console-sidebar-label">{group.compact}</div>}
-        {items.map((item) => {
-          const Icon = item.icon
-          return (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              viewTransition
-              end={item.path === '/app'}
-              title={collapsed ? item.label : undefined}
-              className={({ isActive }) => `console-nav-link${isActive ? ' active' : ''}`}
-              onClick={() => setMobileNav(false)}
-            >
-              <Icon className="w-3.5 h-3.5 shrink-0" />
-              {!collapsed && <span className="truncate">{item.label}</span>}
-            </NavLink>
-          )
-        })}
-      </div>
-    )
   }
 
   return (
@@ -168,6 +110,7 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
           className="lg:hidden zf-btn zf-btn-ghost zf-btn-sm !px-2"
           onClick={() => setMobileNav((v) => !v)}
           aria-label="Toggle navigation"
+          aria-expanded={mobileNav}
         >
           {mobileNav ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
         </button>
@@ -175,6 +118,9 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
           <SentraMark className="w-6 h-6" />
           <span className="font-semibold tracking-[-0.02em]">Sentra</span>
         </Link>
+        <div className="topnav-desktop">
+          <TopNav pulse={pulse} />
+        </div>
         <div className="flex-1" />
         <button
           type="button"
@@ -198,42 +144,40 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
         </button>
       </header>
 
-      <div className="console-body">
-        {mobileNav && (
-          <div className="console-sheet-backdrop" onClick={() => setMobileNav(false)} aria-hidden />
-        )}
-        <aside
-          className={`console-sidebar ${collapsed ? 'collapsed' : ''} ${mobileNav ? 'is-sheet' : ''}`}
-        >
-          <button
-            type="button"
-            onClick={toggleCollapsed}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="console-sidebar-collapse-btn hidden lg:flex"
-          >
-            {collapsed ? <PanelLeftOpen className="w-3.5 h-3.5" /> : <PanelLeftClose className="w-3.5 h-3.5" />}
-            {!collapsed && <span>Collapse</span>}
-          </button>
-          {agentGroups.map((group) => renderGroup(group))}
-          <div className="console-sidebar-divider" />
-          <button
-            type="button"
-            className="console-sidebar-label console-sidebar-toggle"
-            aria-expanded={infraOpen}
-            onClick={() => setInfraOpen((v) => !v)}
-            title={collapsed ? 'Infrastructure' : undefined}
-          >
-            {collapsed ? <span>Infra</span> : <span>Infrastructure</span>}
-            <ChevronRight className="w-3.5 h-3.5" aria-hidden />
-          </button>
-          {infraOpen ? infraGroups.map((group) => renderGroup(group)) : null}
-        </aside>
+      <RunTicker pulse={pulse} />
 
-        <main id="main-content" ref={mainRef} className="console-main" role="main">
-          <Breadcrumb />
-          {children}
-        </main>
-      </div>
+      {mobileNav ? (
+        <>
+          <div className="console-sheet-backdrop" onClick={() => setMobileNav(false)} aria-hidden />
+          <aside className="console-sheet" aria-label="Navigation">
+            {NAV_GROUPS.map((group) => (
+              <div key={group.name} className="console-sidebar-group">
+                <div className="console-sidebar-label">{group.compact}</div>
+                {flattenNavGroup(group).map((item) => {
+                  const Icon = item.icon
+                  return (
+                    <NavLink
+                      key={`${group.name}-${item.path}`}
+                      to={item.path}
+                      end={item.path === '/app'}
+                      className={({ isActive }) => `console-nav-link${isActive ? ' active' : ''}`}
+                      onClick={() => setMobileNav(false)}
+                    >
+                      <Icon className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </NavLink>
+                  )
+                })}
+              </div>
+            ))}
+          </aside>
+        </>
+      ) : null}
+
+      <main id="main-content" ref={mainRef} className="console-main" role="main">
+        <Breadcrumb />
+        {children}
+      </main>
     </div>
   )
 }

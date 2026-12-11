@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest'
 import type { AgentRecord, ApprovalItem, SessionView } from '../api/agents'
-import { ago, summarizeAgents } from './agentOverview'
+import { ago, pulseOf, summarizeAgents } from './agentOverview'
 
 const NOW = Date.parse('2026-03-02T12:00:00Z')
 const iso = (minsAgo: number) => new Date(NOW - minsAgo * 60000).toISOString()
@@ -68,5 +68,19 @@ describe('ago', () => {
     expect(ago(iso(5), NOW)).toBe('5m ago')
     expect(ago(iso(180), NOW)).toBe('3h ago')
     expect(ago(iso(60 * 50), NOW)).toBe('2d ago')
+  })
+})
+
+describe('pulseOf', () => {
+  it('lists unfinished runs newest first and the longest-waiting approval first', () => {
+    const p = pulseOf(
+      [session('old', 'running', 30), session('new', 'creating', 2), session('done', 'completed', 1)],
+      [{ ...approval('pending'), id: 'late', created_at: iso(1) }, { ...approval('pending'), id: 'early', created_at: iso(20) }, approval('approved')],
+    )
+    expect(p.active.map((s) => s.id)).toEqual(['new', 'old'])
+    expect(p.pending.map((a) => a.id)).toEqual(['early', 'late'])
+  })
+  it('is empty when nothing is happening', () => {
+    expect(pulseOf([], [])).toEqual({ active: [], pending: [] })
   })
 })
