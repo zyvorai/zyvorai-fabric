@@ -452,11 +452,12 @@ const NOTIFICATION_HISTORY = [
 ]
 
 const AGENT_MANIFESTS = {
+  'code-fixer': { runtime: 'claude', egress_allow_hosts: ['github.com', 'api.github.com', 'api.anthropic.com'], credentials: ['github-bot'] },
   'invoice-check': { runtime: 'claude', egress_allow_hosts: ['api.anthropic.com', 'erp.example.com'], credentials: ['erp-readonly'] },
   'log-triage': { runtime: 'node', egress_allow_hosts: [], credentials: [], allow_private_networks: true },
   'contract-clauses': { runtime: 'codex', egress_allow_hosts: ['api.openai.com'], credentials: [] },
 }
-const AGENTS = ['invoice-check', 'pdf-brief', 'csv-clean', 'contract-clauses', 'log-triage'].map((name) => ({
+const AGENTS = ['invoice-check', 'pdf-brief', 'csv-clean', 'contract-clauses', 'log-triage', 'code-fixer'].map((name) => ({
   name,
   version: '15ab785375eb',
   digest_sha256: '0'.repeat(64),
