@@ -92,7 +92,7 @@ export default function AgentsOverview() {
           <span className="sn-stat-value">{o.active}</span>
           <span className="sn-stat-note">{o.agents} agent{o.agents === 1 ? '' : 's'} deployed</span>
         </Link>
-        <Link to="/app/merion/history" className="sn-stat">
+        <Link to="/app/approvals" className="sn-stat">
           <span className="sn-stat-label">Needs you</span>
           <span className="sn-stat-value" data-hot={o.pendingApprovals > 0 || undefined}>{o.pendingApprovals}</span>
           <span className="sn-stat-note">approvals waiting</span>
@@ -120,7 +120,7 @@ export default function AgentsOverview() {
             <ul className="sn-list">
               {pending.map((a) => (
                 <li key={a.id}>
-                  <Link to={`/app/merion/${a.session_id}`} className="sn-row">
+                  <Link to="/app/approvals" className="sn-row">
                     <span className="sn-row-main">
                       <strong>{a.subject || a.kind}</strong>
                       <span>{a.prompt}</span>

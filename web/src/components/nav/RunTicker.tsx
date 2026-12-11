@@ -18,14 +18,14 @@ export default function RunTicker({ pulse }: { pulse: AgentPulse }) {
   return (
     <div className="run-ticker" role="status" aria-label="Agents working now">
       {first ? (
-        <Link to={`/app/merion/${first.session_id}`} className="run-chip run-chip-ask">
+        <Link to="/app/approvals" className="run-chip run-chip-ask">
           <ShieldQuestion className="w-3.5 h-3.5" aria-hidden />
           {pending.length === 1 ? '1 approval waiting' : `${pending.length} approvals waiting`}
           <span className="run-chip-meta">longest {ago(first.created_at).replace(' ago', '')}</span>
         </Link>
       ) : null}
       {shown.map((s) => (
-        <Link key={s.id} to={`/app/merion/${s.id}`} className="run-chip">
+        <Link key={s.id} to={`/app/runs/${s.id}`} className="run-chip">
           <span className="run-pulse" aria-hidden />
           {s.agent}
           <span className="run-chip-meta">{ago(s.created_at).replace(' ago', '')}</span>
