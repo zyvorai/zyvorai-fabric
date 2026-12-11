@@ -649,13 +649,19 @@
 /* Page headers, filters, tables and the run trace */
 .sn-page-title {
   margin: 0;
-  font-size: 2rem;
+  font-size: clamp(1.625rem, 1.1rem + 2vw, 2rem);
+  line-height: 1.15;
   font-weight: 700;
   letter-spacing: -0.03em;
+  color: var(--zf-ink);
+  overflow-wrap: anywhere;
 }
 .sn-page-sub {
-  margin: 0.25rem 0 0;
-  color: var(--zf-muted);
+  margin: 0.35rem 0 0;
+  max-width: 42rem;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--zf-secondary);
 }
 .sn-back {
   display: inline-flex;
@@ -1320,4 +1326,33 @@
 .sn-launch form {
   display: grid;
   gap: 1.25rem;
+}
+
+/* Fixes from the accessibility and overflow gate */
+.glass-panel {
+  min-width: 0;
+}
+.sn-seg {
+  flex-wrap: wrap;
+  max-width: 100%;
+  border-radius: 18px;
+}
+.run-chip-ask .run-chip-meta {
+  color: inherit;
+}
+.sn-appr-meta .auth-link,
+.sn-note .auth-link,
+.sn-empty .auth-link,
+.sn-page-sub .auth-link,
+.sn-hint .auth-link {
+  text-decoration: underline;
+}
+.sn-list,
+.sn-appr-list,
+.sn-trigs,
+.sn-mem,
+.sn-skills,
+.sn-eval-results,
+.sn-field {
+  grid-template-columns: minmax(0, 1fr);
 }
