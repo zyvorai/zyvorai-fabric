@@ -6,7 +6,7 @@ import { Navigate, useNavigate } from 'react-router'
 import { Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { formatUserError } from '../utils/apiError'
-import FabricMark from '../components/FabricMark'
+import SentraMark from '../components/SentraMark'
 import { AuthShell } from '../components/auth/AuthShell'
 import { AuthArrowSubmit, AuthCheckbox, AuthError, FloatingInput } from '../components/auth/AuthFields'
 
@@ -179,7 +179,7 @@ export default function SignIn() {
     <AuthShell
       logo={
         <a href="https://zyvor.dev" target="_blank" rel="noopener noreferrer" aria-label="zyvor.dev" className="inline-flex items-center gap-2">
-          <FabricMark className="w-8 h-8" />
+          <SentraMark className="w-8 h-8" />
           <span className="text-[1.05rem] font-semibold text-[var(--zf-ink)] tracking-[-0.02em]">Sentra</span>
         </a>
       }

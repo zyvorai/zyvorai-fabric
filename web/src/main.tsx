@@ -5,6 +5,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
 import './styles/main.css'
+import './styles/shell.css'
 import { getToken, setToken } from './api/client'
 
 // `npm run dev:mock` opens signed in; the mock API accepts any token.

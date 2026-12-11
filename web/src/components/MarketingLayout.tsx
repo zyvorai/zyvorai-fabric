@@ -4,7 +4,7 @@
 import { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../contexts/AuthContext'
-import FabricMark from './FabricMark'
+import SentraMark from './SentraMark'
 import ThemeToggle from './ThemeToggle'
 
 const LINKS = [
@@ -23,7 +23,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
         <div className="mkt-nav-inner">
           <nav className="flex items-center gap-7">
             <Link to="/" className="mkt-brand">
-              <FabricMark className="w-6 h-6" />
+              <SentraMark className="w-6 h-6" />
               <span className="font-semibold tracking-[-0.02em]">Sentra</span>
             </Link>
             {LINKS.map((l) => (

@@ -11,7 +11,7 @@ import CommandPalette from './CommandPalette'
 import Breadcrumb from './Breadcrumb'
 import HelpDialog, { type HelpTab } from './HelpDialog'
 import { useSequenceShortcuts } from '../hooks/useSequenceShortcut'
-import FabricMark from './FabricMark'
+import SentraMark from './SentraMark'
 import ThemeToggle from './ThemeToggle'
 import { useKeyboardShortcut, isInputFocused } from '../hooks/useKeyboardShortcut'
 import { useRecordRecentPage } from '../hooks/useRecordRecentPage'
@@ -131,7 +131,7 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
           {mobileNav ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
         </button>
         <Link to="/app" className="console-brand">
-          <FabricMark className="w-6 h-6" />
+          <SentraMark className="w-6 h-6" />
           <span className="font-semibold tracking-[-0.02em]">Sentra</span>
         </Link>
         <div className="flex-1" />
