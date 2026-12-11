@@ -63,7 +63,7 @@ pub(crate) fn agent_runtime_base_url(cfg: &crate::config::AgentRuntimeConfig) ->
         .map(|s| s.trim_end_matches('/').to_string())
 }
 
-async fn proxy(
+pub(crate) async fn proxy(
     state: &AppState,
     method: Method,
     path: &str,
@@ -206,13 +206,13 @@ pub(crate) fn session_user_id(claims: &Claims) -> String {
     sanitize_name_component(&claims.sub, 32)
 }
 
-fn json_response(status: StatusCode, value: Value) -> Response {
+pub(crate) fn json_response(status: StatusCode, value: Value) -> Response {
     (status, Json(value)).into_response()
 }
 
 // The error is a ready-to-send axum `Response` (large by design), returned straight to the client.
 #[allow(clippy::result_large_err)]
-async fn proxy_json(
+pub(crate) async fn proxy_json(
     state: &AppState,
     method: Method,
     path: &str,
@@ -1389,7 +1389,7 @@ pub async fn delete_trigger(
 
 /// Skill names go into the upstream path, so they are restricted to the
 /// characters the runtime itself accepts.
-fn valid_skill_name(name: &str) -> bool {
+pub(crate) fn valid_skill_name(name: &str) -> bool {
     !name.is_empty()
         && name.len() <= 80
         && !name.starts_with('.')
