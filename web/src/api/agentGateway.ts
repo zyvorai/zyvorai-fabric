@@ -119,6 +119,8 @@ export const listToolServers = () => apiGet<{ items: ToolServer[] }>(agentPath('
 export const deleteToolServer = (name: string) => apiDelete(agentPath('tool-servers', name))
 
 // Usage and spend
-export const getUsage = () => apiGet<UsageView>(agentPath('usage'))
+/** Your usage since `since` (an ISO time), or all time when omitted. */
+export const getUsage = (since?: string) =>
+  apiGet<UsageView>(since ? `${agentPath('usage')}?since=${encodeURIComponent(since)}` : agentPath('usage'))
 export const getModelUsage = () => apiGet<Record<string, unknown>>(agentPath('model-usage'))
 export const listModelGrants = () => apiGet<{ items: unknown[] }>(agentPath('model-grants'))

@@ -225,6 +225,7 @@ const AGENT_GROUPS: NavGroup[] = [
       { label: 'Overview', path: '/app', icon: Home },
       { label: 'Launch an agent', path: '/app/merion', icon: Zap },
       { label: 'Runs', path: '/app/runs', icon: Activity },
+      { label: 'Approvals', path: '/app/approvals', icon: CheckCircle },
       { label: 'Live sessions', path: '/app/sessions', icon: Radio },
       { label: 'Registry', path: '/app/agents', icon: Bot },
     ],
@@ -234,7 +235,9 @@ const AGENT_GROUPS: NavGroup[] = [
     compact: 'Governance',
     barIcon: Shield,
     items: [
-      { label: 'Audit trail', path: '/app/audit', icon: FileText },
+      { label: 'Agent audit', path: '/app/agent-audit', icon: FileText },
+      { label: 'Usage & budgets', path: '/app/usage', icon: DollarSign },
+      { label: 'Infrastructure audit', path: '/app/audit', icon: FileText },
       { label: 'Access control', path: '/app/access-control', icon: Users },
       { label: 'Quotas', path: '/app/quotas', icon: Shield },
       { label: 'Compliance', path: '/app/compliance', icon: CheckCircle },

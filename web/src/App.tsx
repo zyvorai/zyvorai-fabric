@@ -23,6 +23,9 @@ const Dashboard = lazy(() => import('./pages/Dashboard'))
 const AgentsOverview = lazy(() => import('./pages/AgentsOverview'))
 const Runs = lazy(() => import('./pages/Runs'))
 const RunDetail = lazy(() => import('./pages/RunDetail'))
+const Approvals = lazy(() => import('./pages/Approvals'))
+const AgentAudit = lazy(() => import('./pages/AgentAudit'))
+const Usage = lazy(() => import('./pages/Usage'))
 const VMList = lazy(() => import('./pages/VMList'))
 const VMDetails = lazy(() => import('./pages/VMDetails'))
 const CreateVM = lazy(() => import('./pages/CreateVM'))
@@ -154,6 +157,9 @@ function ConsoleRoutes() {
             <Route path="infrastructure" element={<Dashboard />} />
             <Route path="runs" element={<Runs />} />
             <Route path="runs/:id" element={<RunDetail />} />
+            <Route path="approvals" element={<Approvals />} />
+            <Route path="agent-audit" element={<AgentAudit />} />
+            <Route path="usage" element={<Usage />} />
             <Route path="vms" element={<VMList />} />
             <Route path="vms/:name" element={<VMDetails />} />
             <Route path="vms/:name/console" element={<Console />} />
