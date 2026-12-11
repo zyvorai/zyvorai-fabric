@@ -19,6 +19,7 @@ import {
 import { reachOf, reachSummary } from '../lib/registry'
 import { formatUserError } from '../utils/apiError'
 import { toastFailure } from '../utils/toastError'
+import { Notice } from '../components/ui'
 
 export default function Launch() {
   const toast = useToastContext()
@@ -77,9 +78,9 @@ export default function Launch() {
       </header>
 
       {loadError ? (
-        <div className="sn-note" role="alert">
+        <Notice tone="error">
           Could not load agents: {loadError}
-        </div>
+        </Notice>
       ) : null}
 
       {loaded && agents.length === 0 && !loadError ? (

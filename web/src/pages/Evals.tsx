@@ -20,6 +20,7 @@ import { ago } from '../lib/agentOverview'
 import { CASES_TEMPLATE, checkLabel, parseCases, summarizeEval } from '../lib/evals'
 import { formatUserError } from '../utils/apiError'
 import { toastFailure } from '../utils/toastError'
+import { Notice } from '../components/ui'
 
 function NewEval({ agents, onCreated }: { agents: AgentRecord[]; onCreated: () => void }) {
   const toast = useToastContext()
@@ -221,9 +222,9 @@ export default function Evals() {
       ) : (
         <>
           {error ? (
-            <div className="sn-note" role="alert">
+            <Notice tone="error">
               Could not load evals: {error}
-            </div>
+            </Notice>
           ) : null}
           {adding ? (
             <NewEval

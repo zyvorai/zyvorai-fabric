@@ -6,6 +6,7 @@ import { listSkills, type SkillRecord } from '../api/agents'
 import { listToolServers, type ToolServer } from '../api/agentGateway'
 import { useAuth } from '../contexts/AuthContext'
 import { formatUserError } from '../utils/apiError'
+import { Notice, Pill } from '../components/ui'
 
 function hostOf(url: string): string {
   try {
@@ -44,9 +45,9 @@ export default function Tools() {
       </header>
 
       {error ? (
-        <div className="sn-note" role="alert">
+        <Notice tone="error">
           Some data could not be loaded: {error}
-        </div>
+        </Notice>
       ) : null}
 
       <section className="glass-panel p-6">
@@ -74,7 +75,7 @@ export default function Tools() {
                     <td>{hostOf(s.url)}</td>
                     <td>
                       {s.tools.length === 0 ? (
-                        <span className="sn-pill sn-pill-idle">none callable</span>
+                        <Pill>none callable</Pill>
                       ) : (
                         <span className="sn-tags">
                           {s.tools.map((t) => (
@@ -105,7 +106,7 @@ export default function Tools() {
                   <strong>{s.name}</strong>
                   <span className="sn-table-sub">{s.description || 'No description'}</span>
                 </div>
-                <span className="sn-pill sn-pill-idle">{s.scope ? `scope: ${s.scope}` : 'every agent'}</span>
+                <Pill>{s.scope ? `scope: ${s.scope}` : 'every agent'}</Pill>
                 <span className="sn-row-meta">
                   {s.files.length} file{s.files.length === 1 ? '' : 's'}
                   {s.files.some((f) => f.executable) ? ' · runs scripts' : ''}

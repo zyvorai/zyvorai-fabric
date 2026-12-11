@@ -12,6 +12,7 @@ import { buildRegistry, REACH_LABEL, reachSummary } from '../lib/registry'
 import { formatUserError } from '../utils/apiError'
 import { toastFailure } from '../utils/toastError'
 import DeployAgentModal from './agents/DeployAgentModal'
+import { Notice } from '../components/ui'
 
 export default function Registry() {
   const toast = useToastContext()
@@ -70,9 +71,9 @@ export default function Registry() {
       </header>
 
       {error ? (
-        <div className="sn-note" role="alert">
+        <Notice tone="error">
           Could not load agents: {error}
-        </div>
+        </Notice>
       ) : null}
 
       {entries.length === 0 ? (
