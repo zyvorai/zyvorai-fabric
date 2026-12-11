@@ -1,0 +1,335 @@
+/* Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+ * SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0 */
+
+/* Account screens (sign in). Everything reads the --zf-* tokens, so light and dark need no extra rules. */
+
+.auth-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--zf-canvas);
+  color: var(--zf-ink);
+}
+
+.auth-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+}
+
+.auth-brand {
+  display: inline-flex;
+  align-items: center;
+}
+
+.auth-main {
+  flex: 1;
+  display: grid;
+  place-items: start center;
+  padding: clamp(2rem, 10vh, 6rem) 1.5rem 3rem;
+}
+
+.auth-column {
+  width: 100%;
+  max-width: 25rem;
+  text-align: center;
+}
+
+.auth-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 4.2vw, 2.25rem);
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+}
+
+.auth-subtitle {
+  margin: 0.75rem 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  color: var(--zf-muted);
+}
+
+.auth-subtitle strong {
+  color: var(--zf-ink);
+  font-weight: 600;
+}
+
+.auth-body {
+  margin-top: 2rem;
+  text-align: left;
+}
+
+/* Fields */
+.auth-field {
+  position: relative;
+  margin-bottom: 0.75rem;
+}
+
+.auth-input {
+  width: 100%;
+  height: 3.5rem;
+  padding: 1.25rem 4.25rem 0.25rem 1rem;
+  font: inherit;
+  font-size: 1.0625rem;
+  color: var(--zf-ink);
+  background: var(--zf-surface);
+  border: 1px solid var(--zf-hairline);
+  border-radius: var(--zf-radius);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auth-input::placeholder {
+  color: transparent;
+}
+
+.auth-input:hover {
+  border-color: var(--zf-muted);
+}
+
+.auth-input:focus {
+  border-color: var(--zf-link);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--zf-link) 22%, transparent);
+}
+
+.auth-field label {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.0625rem;
+  color: var(--zf-muted);
+  pointer-events: none;
+  transform-origin: left center;
+  transition: transform 0.15s ease, top 0.15s ease, font-size 0.15s ease;
+}
+
+.auth-input:focus + label,
+.auth-input:not(:placeholder-shown) + label {
+  top: 0.9rem;
+  transform: translateY(-50%);
+  font-size: 0.75rem;
+}
+
+.auth-input:focus + label {
+  color: var(--zf-link);
+}
+
+/* Round arrow inside the field */
+.auth-arrow {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--zf-muted);
+  border-radius: 999px;
+  color: var(--zf-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.auth-arrow:not(:disabled) {
+  background: var(--zf-link-fill);
+  border-color: var(--zf-link-fill);
+  color: #fff;
+}
+
+.auth-arrow:not(:disabled):hover {
+  background: var(--zf-link-fill-hover);
+  border-color: var(--zf-link-fill-hover);
+}
+
+.auth-arrow:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.auth-arrow:focus-visible,
+.auth-reveal:focus-visible,
+.auth-identity:focus-visible,
+.auth-check input:focus-visible,
+.auth-link:focus-visible {
+  outline: 2px solid var(--zf-link);
+  outline-offset: 2px;
+}
+
+/* Show/hide password sits left of the arrow */
+.auth-reveal {
+  position: absolute;
+  right: 3.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--zf-muted);
+  cursor: pointer;
+}
+
+.auth-reveal:hover {
+  color: var(--zf-ink);
+}
+
+/* Which account the password belongs to */
+.auth-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0 auto 1rem;
+  padding: 0.35rem 0.75rem 0.35rem 0.5rem;
+  max-width: 100%;
+  border: 1px solid var(--zf-hairline);
+  border-radius: 999px;
+  background: var(--zf-surface);
+  color: var(--zf-ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.auth-identity:hover {
+  background: var(--zf-hover-tint);
+}
+
+.auth-identity-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.auth-check {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+  color: var(--zf-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.auth-check input {
+  width: 1.0625rem;
+  height: 1.0625rem;
+  accent-color: var(--zf-link-fill);
+}
+
+/* Errors */
+.auth-error {
+  display: flex;
+  gap: 0.625rem;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+  padding: 0.75rem 0.875rem;
+  font-size: 0.9375rem;
+  text-align: left;
+  color: var(--zf-danger-text);
+  background: color-mix(in srgb, var(--zf-danger) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--zf-danger) 35%, transparent);
+  border-radius: var(--zf-radius);
+}
+
+.auth-error svg {
+  margin-top: 0.15rem;
+}
+
+.auth-error strong {
+  display: block;
+  font-weight: 600;
+}
+
+.auth-error span {
+  display: block;
+  color: var(--zf-secondary);
+}
+
+/* Small print under the form */
+.auth-aside {
+  margin-top: 2rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--zf-muted);
+  text-align: left;
+}
+
+.auth-aside summary {
+  cursor: pointer;
+  width: fit-content;
+  margin: 0 auto;
+  color: var(--zf-link);
+  list-style: none;
+}
+
+.auth-aside summary::-webkit-details-marker {
+  display: none;
+}
+
+.auth-aside summary:hover {
+  text-decoration: underline;
+}
+
+.auth-aside dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1rem;
+  margin: 1rem 0 0;
+  padding: 0.875rem 1rem;
+  background: var(--zf-surface);
+  border: 1px solid var(--zf-hairline);
+  border-radius: var(--zf-radius);
+}
+
+.auth-aside dt {
+  color: var(--zf-muted);
+}
+
+.auth-aside dd {
+  margin: 0;
+  color: var(--zf-ink);
+  overflow-wrap: anywhere;
+}
+
+.auth-aside p {
+  margin: 0.75rem 0 0;
+}
+
+.auth-aside code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8125rem;
+  color: var(--zf-secondary);
+  overflow-wrap: anywhere;
+}
+
+.auth-foot {
+  padding: 1rem 1.5rem 1.5rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--zf-muted);
+}
+
+.auth-link {
+  color: var(--zf-link);
+  text-decoration: none;
+}
+
+.auth-link:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-input,
+  .auth-field label,
+  .auth-arrow {
+    transition: none;
+  }
+}

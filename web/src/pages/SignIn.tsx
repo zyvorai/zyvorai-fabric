@@ -1,29 +1,14 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { FormEvent, useEffect, useMemo, useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router'
-import {
-  ArrowRight,
-  ChevronLeft,
-  Eye,
-  EyeOff,
-  Loader2,
-  Lock,
-  User,
-} from 'lucide-react'
+import { FormEvent, useEffect, useState } from 'react'
+import { Navigate, useNavigate } from 'react-router'
+import { ChevronLeft, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { formatUserError } from '../utils/apiError'
-import { ZyvorLockup } from '../components/ZyvorMark'
-import { LiveFabric } from '../components/LiveFabric'
-import { SAMPLE_FLEET } from '../lib/sampleFleet'
-import {
-  PremiumLoginShell,
-  LoginError,
-  LoginField,
-  LoginSubmit,
-  LoginRemember,
-} from '../components/PremiumLoginShell'
+import FabricMark from '../components/FabricMark'
+import { AuthShell } from '../components/auth/AuthShell'
+import { AuthArrowSubmit, AuthCheckbox, AuthError, FloatingInput } from '../components/auth/AuthFields'
 
 type LoginStep = 'identify' | 'password'
 
@@ -132,25 +117,8 @@ export default function SignIn() {
     }
   }, [])
 
-  const pills = useMemo(() => {
-    const base = [
-      { label: 'Zyvor', tone: 'orange' as const },
-      { label: 'KVM', tone: 'emerald' as const },
-      { label: 'FluxVM', tone: 'violet' as const },
-      { label: 'CLI + Web', tone: 'sky' as const },
-    ]
-    if (instance?.kubernetes) {
-      return [{ label: 'Kubernetes', tone: 'sky' as const }, ...base]
-    }
-    return [{ label: 'Bare metal', tone: 'amber' as const }, ...base]
-  }, [instance?.kubernetes])
-
   if (!loading && isAuthenticated) {
     return <Navigate to="/app" replace />
-  }
-
-  const scrollToForm = () => {
-    document.getElementById('login-sign-in')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   const handleContinue = (e: FormEvent) => {
@@ -187,237 +155,115 @@ export default function SignIn() {
     }
   }
 
-  const instanceMeta = instance ? (
-    <>
-      <span className="login-instance-chip" data-kind="product">
-        <strong>{instance.product}</strong>
-      </span>
-      <span className="login-instance-chip" title="Host">
-        {instance.hostname}
-      </span>
-      <span
-        className="login-instance-chip"
-        data-kind={instance.kubernetes ? 'k8s' : undefined}
-        title="Deploy mode"
-      >
-        {instance.deploy_label}
-      </span>
-      {instance.kubernetes_namespace ? (
-        <span className="login-instance-chip" data-kind="k8s" title="Namespace">
-          ns/{instance.kubernetes_namespace}
-        </span>
-      ) : null}
-      {instance.version ? (
-        <span className="login-instance-chip" title="Version">
-          v{instance.version}
-        </span>
-      ) : null}
-    </>
+  const aside = instance ? (
+    <details>
+      <summary>About this system</summary>
+      <dl>
+        <dt>Project</dt>
+        <dd>{instance.product}</dd>
+        <dt>System</dt>
+        <dd>
+          {instance.hostname}
+          {instance.listen ? ` · ${instance.listen}` : ''}
+        </dd>
+        <dt>Deploy</dt>
+        <dd>
+          {instance.deploy_label}
+          {instance.kubernetes_namespace ? ` · ${instance.kubernetes_namespace}` : ''}
+        </dd>
+        {instance.version ? (
+          <>
+            <dt>Version</dt>
+            <dd>v{instance.version}</dd>
+          </>
+        ) : null}
+      </dl>
+      <p>
+        {instance.kubernetes ? (
+          <>
+            Password: Secret <code>zyvor-fabric-secrets</code> (<code>kubectl get secret … -o jsonpath=…</code>).
+          </>
+        ) : (
+          <>
+            Password: <code>/var/lib/zyvor-fabricd/.admin_password</code>
+          </>
+        )}
+      </p>
+    </details>
   ) : null
-
-  const formInstance = instance ? (
-    <dl className="login-form-instance">
-      <dt>Project</dt>
-      <dd>{instance.product}</dd>
-      <dt>System</dt>
-      <dd>
-        {instance.hostname}
-        {instance.listen ? ` · ${instance.listen}` : ''}
-      </dd>
-      <dt>Deploy</dt>
-      <dd>
-        {instance.deploy_label}
-        {instance.kubernetes_namespace ? ` · ${instance.kubernetes_namespace}` : ''}
-      </dd>
-    </dl>
-  ) : null
-
-  const storeCta = (
-    <>
-      <a
-        href="#login-sign-in"
-        className="login-cta-primary"
-        onClick={(e) => {
-          e.preventDefault()
-          scrollToForm()
-        }}
-      >
-        Sign in
-      </a>
-      <Link to="/" className="login-cta-secondary">
-        Learn more
-      </Link>
-    </>
-  )
-
-  const panelSubtitle =
-    step === 'password' ? (
-      <>
-        Enter the password for <span className="login-apple-host">{username.trim()}</span>
-      </>
-    ) : (
-      'Sign in to Zyvor Fabric'
-    )
-
-  const chapterNote = instance
-    ? `${instance.product} · ${instance.deploy_label} · ${instance.hostname}`
-    : 'Zyvor Fabric · sign in to continue'
 
   return (
-    <PremiumLoginShell
+    <AuthShell
       logo={
-        <a
-          href="https://zyvor.dev"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="login-zyvor-mark"
-          aria-label="zyvor.dev"
-          title="zyvor.dev"
-        >
-          <span className="inline-flex items-center gap-2">
-            <ZyvorLockup
-              markClassName="w-9 h-9"
-              wordmarkClassName="text-[1.35rem] text-[var(--zf-ink)]"
-            />
-            <span className="text-[1.15rem] font-medium text-[var(--zf-muted)] tracking-[-0.02em] leading-none">
-              Fabric
-            </span>
-          </span>
+        <a href="https://zyvor.dev" target="_blank" rel="noopener noreferrer" aria-label="zyvor.dev" className="inline-flex items-center gap-2">
+          <FabricMark className="w-8 h-8" />
+          <span className="text-[1.05rem] font-semibold text-[var(--zf-ink)] tracking-[-0.02em]">Zyvor Fabric</span>
         </a>
       }
-      productName="Zyvor Fabric"
-      productWordmark=""
-      heroTitle="Private cloud. One daemon."
-      heroSubheadline="VMs, networking, storage, and security — driven by FluxVM on Linux KVM."
-      accent="sky"
-      pills={pills}
-      instanceMeta={instanceMeta}
-      heroCta={storeCta}
-      backdrop={<LiveFabric vms={SAMPLE_FLEET} decorative />}
-      chapterNote={chapterNote}
-      panelSubtitle={panelSubtitle}
-      panelHint={
-        step === 'identify' ? (
-          instance?.kubernetes ? (
-            <>
-              Signing into <span className="font-mono">{instance.product}</span> on Kubernetes
-              {instance.kubernetes_namespace ? (
-                <>
-                  {' '}
-                  (<span className="font-mono">ns/{instance.kubernetes_namespace}</span>)
-                </>
-              ) : null}
-              . Retrieve password from Secret{' '}
-              <span className="font-mono">zyvor-fabric-secrets</span>
-              {' '}
-              (<span className="font-mono">kubectl get secret … -o jsonpath=…</span>).
-            </>
-          ) : (
-            <>
-              Signing into <span className="font-mono">{instance?.product ?? 'Zyvor Fabric'}</span> on
-              this host. Retrieve password from{' '}
-              <span className="font-mono">/var/lib/zyvor-fabricd/.admin_password</span>
-              {instance?.deploy_mode === 'host' ? (
-                <>
-                  {' '}
-                  (<span className="font-mono">sudo cat /var/lib/zyvor-fabricd/.admin_password</span>).
-                </>
-              ) : null}
-            </>
-          )
-        ) : null
+      title={step === 'password' ? 'Enter your password' : 'Sign in to Zyvor Fabric'}
+      subtitle={
+        step === 'password' ? (
+          <>
+            for <strong>{username.trim()}</strong>
+          </>
+        ) : (
+          'Private cloud. One daemon.'
+        )
       }
-      footer={
-        <p className="login-hint" style={{ marginTop: 0, marginBottom: '1.25rem' }}>
-          © 2026 Zyvor ·{' '}
-          <a
-            href="https://zyvor.dev"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="login-zyvor-link"
-          >
-            zyvor.dev
-          </a>
-        </p>
-      }
-      showSignInChapter
+      aside={aside}
     >
       {step === 'identify' ? (
-        <form
-          key="identify"
-          onSubmit={handleContinue}
-          autoComplete="on"
-          aria-label="Account"
-          className="login-apple-step text-left"
-          noValidate
-        >
-          {formInstance}
-          {error ? <LoginError message={error} /> : null}
-          <div className="login-apple-fields">
-            <LoginField label="Username" id="username">
-              <User className="login-field-icon" />
-              <input
-                id="username"
-                name="username"
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="login-input"
-                placeholder="admin"
-                autoComplete="username"
-                autoFocus
-                required
-              />
-            </LoginField>
-          </div>
-          <LoginSubmit loading={false} disabled={!username.trim()}>
-            <span>Continue</span>
-            <ArrowRight className="h-4 w-4" />
-          </LoginSubmit>
+        <form key="identify" onSubmit={handleContinue} autoComplete="on" aria-label="Account" noValidate>
+          {error ? <AuthError message={error} /> : null}
+          <FloatingInput
+            id="username"
+            name="username"
+            type="text"
+            label="Username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            autoComplete="username"
+            autoFocus
+            required
+            trailing={<AuthArrowSubmit label="Continue" disabled={!username.trim()} />}
+          />
         </form>
       ) : (
-        <form
-          key="password"
-          onSubmit={onSubmit}
-          autoComplete="on"
-          aria-label="Password"
-          className="login-apple-step text-left"
-          noValidate
-        >
-          <button type="button" onClick={handleBack} className="login-apple-identity" aria-label="Change account">
-            <ChevronLeft aria-hidden className="h-4 w-4 shrink-0" />
-            <span className="truncate">{username.trim()}</span>
-          </button>
-          <input type="text" name="username" value={username} autoComplete="username" readOnly hidden />
-          {formInstance}
-          {error ? <LoginError message={error} /> : null}
-          <div className="login-apple-fields">
-            <LoginField label="Password" id="password">
-              <Lock className="login-field-icon" />
-              <input
-                id="password"
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="login-input pr-11"
-                placeholder="Password"
-                autoComplete="current-password"
-                autoFocus
-                required
-                disabled={submitting}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-0 top-1/2 -translate-y-1/2 grid h-11 w-11 place-items-center text-[var(--zf-muted)] hover:text-[var(--zf-ink)] transition-colors"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </LoginField>
+        <form key="password" onSubmit={onSubmit} autoComplete="on" aria-label="Password" noValidate>
+          <div className="auth-identity-wrap">
+            <button type="button" onClick={handleBack} className="auth-identity" aria-label="Change account">
+              <ChevronLeft aria-hidden className="h-4 w-4 shrink-0" />
+              <span className="truncate">{username.trim()}</span>
+            </button>
           </div>
-          <LoginRemember
+          <input type="text" name="username" value={username} autoComplete="username" readOnly hidden />
+          {error ? <AuthError message={error} /> : null}
+          <FloatingInput
+            id="password"
+            name="password"
+            type={showPassword ? 'text' : 'password'}
+            label="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+            autoFocus
+            required
+            disabled={submitting}
+            trailing={
+              <>
+                <button
+                  type="button"
+                  className="auth-reveal"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+                <AuthArrowSubmit label="Sign in" loading={submitting} disabled={!password} />
+              </>
+            }
+          />
+          <AuthCheckbox
             checked={rememberMe}
             onChange={(checked) => {
               setRememberMe(checked)
@@ -425,21 +271,8 @@ export default function SignIn() {
             }}
             label="Remember me on this device"
           />
-          <LoginSubmit loading={submitting} disabled={!password}>
-            {submitting ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Signing in…</span>
-              </>
-            ) : (
-              <>
-                <span>Sign In</span>
-                <ArrowRight className="h-4 w-4" />
-              </>
-            )}
-          </LoginSubmit>
         </form>
       )}
-    </PremiumLoginShell>
+    </AuthShell>
   )
 }
