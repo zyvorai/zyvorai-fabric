@@ -1,33 +1,69 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react'
+import {
+  THEME_STORAGE_KEY,
+  nextPreference,
+  parsePreference,
+  resolveTheme,
+  type ResolvedTheme,
+  type ThemePreference,
+} from '../lib/theme'
 
-export type AppTheme = 'light' | 'dark'
-
-const STORAGE_KEY = 'zyvor-fabricd-theme'
+/** Kept for callers that only know light and dark. */
+export type AppTheme = ResolvedTheme
 
 interface ThemeContextType {
-  theme: AppTheme
+  /** What the person chose: system, light or dark. */
+  preference: ThemePreference
+  /** What is painted right now (system resolved against the OS). */
+  theme: ResolvedTheme
+  setPreference: (p: ThemePreference) => void
+  /** Advance system, light, dark, system. */
+  cyclePreference: () => void
+  /** Flip the painted theme to an explicit light or dark choice. */
   toggleTheme: () => void
-  setTheme: (t: AppTheme) => void
+  setTheme: (t: ResolvedTheme) => void
 }
 
 const ThemeContext = createContext<ThemeContextType>({
+  preference: 'system',
   theme: 'light',
+  setPreference: () => {},
+  cyclePreference: () => {},
   toggleTheme: () => {},
   setTheme: () => {},
 })
 
-function initialTheme(): AppTheme {
-  if (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark') {
-    return 'dark'
+const DARK_QUERY = '(prefers-color-scheme: dark)'
+
+function systemPrefersDark(): boolean {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(DARK_QUERY).matches
+}
+
+function storedPreference(): ThemePreference {
+  try {
+    return parsePreference(localStorage.getItem(THEME_STORAGE_KEY))
+  } catch {
+    return 'system'
   }
-  return 'light'
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<AppTheme>(initialTheme)
+  const [preference, setPreferenceState] = useState<ThemePreference>(storedPreference)
+  const [systemDark, setSystemDark] = useState<boolean>(systemPrefersDark)
+
+  // Track the operating-system setting so "System" follows it live.
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
+    const mq = window.matchMedia(DARK_QUERY)
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  const theme = resolveTheme(preference, systemDark)
 
   useEffect(() => {
     const root = document.documentElement
@@ -36,17 +72,26 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     } else {
       root.removeAttribute('data-theme')
     }
-    try {
-      localStorage.setItem(STORAGE_KEY, theme)
-    } catch {
-      // localStorage unavailable (private mode, etc.) — theme just won't persist
-    }
   }, [theme])
 
-  const setTheme = useCallback((t: AppTheme) => setThemeState(t), [])
-  const toggleTheme = useCallback(() => setThemeState((t) => (t === 'dark' ? 'light' : 'dark')), [])
+  useEffect(() => {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, preference)
+    } catch {
+      // localStorage unavailable (private mode, etc.): the choice just won't persist
+    }
+  }, [preference])
 
-  return <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>{children}</ThemeContext.Provider>
+  const setPreference = useCallback((p: ThemePreference) => setPreferenceState(p), [])
+  const cyclePreference = useCallback(() => setPreferenceState((p) => nextPreference(p)), [])
+  const setTheme = useCallback((t: ResolvedTheme) => setPreferenceState(t), [])
+  const toggleTheme = useCallback(() => setPreferenceState(theme === 'dark' ? 'light' : 'dark'), [theme])
+
+  const value = useMemo(
+    () => ({ preference, theme, setPreference, cyclePreference, toggleTheme, setTheme }),
+    [preference, theme, setPreference, cyclePreference, toggleTheme, setTheme],
+  )
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }
 
 export function useTheme() {
