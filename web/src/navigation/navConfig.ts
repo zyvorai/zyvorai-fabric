@@ -27,6 +27,8 @@ export interface NavGroup {
   barIcon: LucideIcon
   items?: NavItem[]
   sections?: NavSection[]
+  /** Hosts, VMs, network and storage: the layer agents run on. Shown collapsed under the agent groups. */
+  infra?: boolean
 }
 
 export function flattenNavGroup(g: NavGroup): NavItem[] {
@@ -55,13 +57,13 @@ function dedupeNavPaths(items: NavItem[]): NavItem[] {
   })
 }
 
-export const NAV_GROUPS: NavGroup[] = [
+const INFRA_GROUPS: NavGroup[] = [
   {
     name: 'Core',
     compact: 'Core',
     barIcon: Home,
     items: [
-      { label: 'Dashboard', path: '/app', icon: Home },
+      { label: 'Infrastructure overview', path: '/app/infrastructure', icon: Home },
       { label: 'Favorites', path: '/app/favorites', icon: Star },
       { label: 'Virtual Machines', path: '/app/vms', icon: Server },
       { label: 'Warm Pools', path: '/app/vm-pools', icon: PackageCheck },
@@ -117,9 +119,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: 'Container Groups', path: '/app/container-groups', icon: Boxes },
       { label: 'AI Workloads', path: '/app/ai', icon: Bot },
       { label: 'AI Improve', path: '/app/ai/improve', icon: FlaskConical },
-      { label: 'Merion', path: '/app/merion', icon: Shield },
-      { label: 'Agents', path: '/app/agents', icon: Bot },
-      { label: 'Sessions', path: '/app/sessions', icon: Activity },
       { label: 'Quotas', path: '/app/quotas', icon: Shield },
       { label: 'Lifecycle', path: '/app/lifecycle', icon: PackageCheck },
       { label: 'Bulk Operations', path: '/app/bulk-operations', icon: Layers },
@@ -215,6 +214,38 @@ export const NAV_GROUPS: NavGroup[] = [
       },
     ],
   },
+]
+
+const AGENT_GROUPS: NavGroup[] = [
+  {
+    name: 'Agents',
+    compact: 'Agents',
+    barIcon: Bot,
+    items: [
+      { label: 'Overview', path: '/app', icon: Home },
+      { label: 'Launch an agent', path: '/app/merion', icon: Zap },
+      { label: 'Runs', path: '/app/merion/history', icon: Activity },
+      { label: 'Live sessions', path: '/app/sessions', icon: Radio },
+      { label: 'Registry', path: '/app/agents', icon: Bot },
+    ],
+  },
+  {
+    name: 'Governance',
+    compact: 'Governance',
+    barIcon: Shield,
+    items: [
+      { label: 'Audit trail', path: '/app/audit', icon: FileText },
+      { label: 'Access control', path: '/app/access-control', icon: Users },
+      { label: 'Quotas', path: '/app/quotas', icon: Shield },
+      { label: 'Compliance', path: '/app/compliance', icon: CheckCircle },
+      { label: 'Webhooks', path: '/app/webhooks', icon: Globe },
+    ],
+  },
+]
+
+export const NAV_GROUPS: NavGroup[] = [
+  ...AGENT_GROUPS,
+  ...INFRA_GROUPS.map((g) => ({ ...g, infra: true })),
 ]
 
 export const ALL_NAV_ITEMS: NavItem[] = dedupeNavPaths([

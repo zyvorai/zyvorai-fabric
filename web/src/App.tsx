@@ -20,6 +20,7 @@ import MerionPage from './pages/marketing/MerionPage'
 import SecurityPage from './pages/marketing/Security'
 
 const Dashboard = lazy(() => import('./pages/Dashboard'))
+const AgentsOverview = lazy(() => import('./pages/AgentsOverview'))
 const VMList = lazy(() => import('./pages/VMList'))
 const VMDetails = lazy(() => import('./pages/VMDetails'))
 const CreateVM = lazy(() => import('./pages/CreateVM'))
@@ -147,7 +148,8 @@ function ConsoleRoutes() {
       <PageErrorBoundary>
         <Suspense fallback={<PageSkeleton />}>
           <Routes>
-            <Route index element={<Dashboard />} />
+            <Route index element={<AgentsOverview />} />
+            <Route path="infrastructure" element={<Dashboard />} />
             <Route path="vms" element={<VMList />} />
             <Route path="vms/:name" element={<VMDetails />} />
             <Route path="vms/:name/console" element={<Console />} />
