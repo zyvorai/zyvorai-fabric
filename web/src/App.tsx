@@ -26,6 +26,8 @@ const RunDetail = lazy(() => import('./pages/RunDetail'))
 const Approvals = lazy(() => import('./pages/Approvals'))
 const AgentAudit = lazy(() => import('./pages/AgentAudit'))
 const Usage = lazy(() => import('./pages/Usage'))
+const Registry = lazy(() => import('./pages/Registry'))
+const Tools = lazy(() => import('./pages/Tools'))
 const VMList = lazy(() => import('./pages/VMList'))
 const VMDetails = lazy(() => import('./pages/VMDetails'))
 const CreateVM = lazy(() => import('./pages/CreateVM'))
@@ -38,7 +40,6 @@ const Settings = lazy(() => import('./pages/Settings'))
 const Templates = lazy(() => import('./pages/Templates'))
 const Quotas = lazy(() => import('./pages/Quotas'))
 const ContainerGroups = lazy(() => import('./pages/ContainerGroups'))
-const Agents = lazy(() => import('./pages/Agents'))
 const AiWorkloads = lazy(() => import('./pages/AiWorkloads'))
 const AiImprove = lazy(() => import('./pages/AiImprove'))
 const Sessions = lazy(() => import('./pages/Sessions'))
@@ -172,7 +173,8 @@ function ConsoleRoutes() {
             <Route path="container-groups" element={<ContainerGroups />} />
             <Route path="ai" element={<AiWorkloads />} />
             <Route path="ai/improve" element={<AiImprove />} />
-            <Route path="agents" element={<Agents />} />
+            <Route path="agents" element={<Registry />} />
+            <Route path="tools" element={<Tools />} />
             <Route path="sessions" element={<Sessions />} />
             <Route path="sessions/:id" element={<Sessions />} />
             <Route path="ui-kit" element={<UiKit />} />

@@ -228,6 +228,7 @@ const AGENT_GROUPS: NavGroup[] = [
       { label: 'Approvals', path: '/app/approvals', icon: CheckCircle },
       { label: 'Live sessions', path: '/app/sessions', icon: Radio },
       { label: 'Registry', path: '/app/agents', icon: Bot },
+      { label: 'Tools', path: '/app/tools', icon: Wrench },
     ],
   },
   {
