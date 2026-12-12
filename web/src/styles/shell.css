@@ -1441,6 +1441,7 @@
   min-width: 0;
   flex: 1 1 14rem;
   overflow-wrap: anywhere;
+}
 .sn-threads {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
@@ -1490,6 +1491,7 @@
 }
 .sn-transcript p {
   margin: 0.15rem 0 0;
+}
 .sn-pickbar {
   display: flex;
   align-items: center;
