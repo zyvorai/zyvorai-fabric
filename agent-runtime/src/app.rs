@@ -527,6 +527,10 @@ pub fn public_router(state: Arc<AppState>) -> Router {
         )
         .route("/v1/mcp/servers", get(crate::mcp_gateway::list_servers))
         .route(
+            "/v1/mcp/servers/{name}/dry-run",
+            get(crate::mcp_gateway::dry_run_report),
+        )
+        .route(
             "/v1/mcp/servers/{name}",
             get(crate::mcp_gateway::get_server)
                 .put(crate::mcp_gateway::put_server)

@@ -203,6 +203,10 @@ pub(crate) fn classify(method: &Method, rest: &str) -> Option<Rule> {
         (["tool-servers", name], "GET") if valid_skill_name(name) => {
             Some(rule(format!("/v1/mcp/servers/{name}"), Access::Admin))
         }
+        (["tool-servers", name, "dry-run"], "GET") if valid_skill_name(name) => Some(rule(
+            format!("/v1/mcp/servers/{name}/dry-run"),
+            Access::Admin,
+        )),
         (["tool-servers", name], "PUT" | "DELETE") if valid_skill_name(name) => {
             Some(rule(format!("/v1/mcp/servers/{name}"), Access::Admin))
         }
@@ -524,6 +528,10 @@ mod tests {
             Access::Admin
         );
         assert_eq!(get("tool-servers").unwrap().access, Access::Admin);
+        assert_eq!(
+            get("tool-servers/files/dry-run").unwrap().upstream,
+            "/v1/mcp/servers/files/dry-run"
+        );
         assert_eq!(get("model-usage").unwrap().access, Access::Admin);
         assert_eq!(
             classify(&Method::PUT, "tool-servers/x").unwrap().access,
