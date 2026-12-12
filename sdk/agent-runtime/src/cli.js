@@ -10,6 +10,7 @@ import { runPackCommand } from "./pack-cli.js";
 
 function usage(exitCode = 0) {
   console.log(`fabric-agent deploy <agent.ts> --name <name> --template <fluxvm-template> [options]
+fabric-agent init <agent.ts> [echo|interactive|model]
 fabric-agent build <agent.ts> [--out <file>]
 fabric-agent pack deploy <dir> [--run] [--test] [--dry-run]   deploy a pack.json use case or agent
 fabric-agent pack bundle <dir> [--out <file>]                 write a signed <name>.merionpack.json for the console
@@ -58,6 +59,37 @@ locally.`);
 
 const args = process.argv.slice(2);
 const command = args[0];
+if (command === "init") {
+  const [, file, template = "echo"] = args;
+  const starters = {
+    echo: "  return { received: ctx.input };",
+    interactive: `  ctx.emit("progress", { message: "Waiting for instructions" });
+  const reply = await ctx.nextSteer({ timeoutMs: 60000 });
+  return { reply };`,
+    model: `  if (!ctx.model.configured) throw new Error("Configure model_socket before running");
+  if (typeof ctx.input !== "string") throw new Error("Expected a text prompt");
+  const result = await ctx.model.chat([{ role: "user", content: ctx.input }]);
+  return result.text;`,
+  };
+  if (!file || !/\.(ts|js|mjs)$/.test(file) || args.length > 3 || !Object.hasOwn(starters, template)) {
+    console.error("Usage: fabric-agent init <agent.ts|agent.js|agent.mjs> [echo|interactive|model]");
+    process.exit(1);
+  }
+  const source = `import { defineAgent } from "@zyvor/fabric-agent";
+
+export default defineAgent(async (ctx) => {
+${starters[template]}
+});
+`;
+  try {
+    await writeFile(file, source, { flag: "wx" });
+  } catch (error) {
+    console.error(error.code === "EEXIST" ? "Refusing to overwrite " + file : error.message);
+    process.exit(1);
+  }
+  console.log("Created", file);
+  process.exit(0);
+}
 if (command === "pack") {
   await runPackCommand(args.slice(1));
   process.exit(0);
