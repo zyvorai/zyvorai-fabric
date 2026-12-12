@@ -2,8 +2,7 @@
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-# Render docs/social/sentra-hero-dark.html to sentra-hero-dark.jpg (2400x1260): README hero and GitHub social preview.
-# Needs Google Chrome and macOS `sips`; nothing is installed.
+# Render docs/social/sentra-card.html (dark) to sentra-hero-dark.jpg (2400x1260): README hero and GitHub social preview.
 #   ./docs/social/build-hero-dark.sh
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -12,6 +11,6 @@ CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/hero.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 "$CHROME" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \
-  --window-size=1200,630 --screenshot="$TMP/card.png" "file://$HERE/sentra-hero-dark.html" >/dev/null 2>&1
-sips -s format jpeg -s formatOptions 90 "$TMP/card.png" --out "$HERE/sentra-hero-dark.jpg" >/dev/null
+  --window-size=1200,630 --screenshot="$TMP/card.png" "file://$HERE/sentra-card.html?theme=dark" >/dev/null 2>&1
+sips -s format jpeg -s formatOptions 92 "$TMP/card.png" --out "$HERE/sentra-hero-dark.jpg" >/dev/null
 echo "wrote docs/social/sentra-hero-dark.jpg"

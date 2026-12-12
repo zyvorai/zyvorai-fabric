@@ -1,34 +1,28 @@
 # Social assets
 
-| File | What it is | Rebuild |
-|---|---|---|
-| `sentra-share-card.html` / `.png` | 1200×630 light card: README hero (light theme) and the website Open Graph image (`website/static/img/social-card.png`, kept byte-identical) | `./docs/social/build-social-card.sh` |
-| `sentra-share-card-dark.html` / `.png` | 1200×630 dark twin, used by the README `<picture>` on dark themes. **Not** copied to the website | same script |
-| `sentra-social-card.html` / `.jpg` | 1600×900 (16:9) card for LinkedIn and X, in the suite brochure look: install → create → network → secure → operate | same script |
+One source, `sentra-card.html`, renders every card (`?theme=light|dark`, `&h=<px>`). Nothing else to edit.
 
-Needs Google Chrome and macOS `sips` (nothing to install). Override the browser with `CHROME=/path/to/chrome`.
+| Output | What it is | Rebuild |
+|---|---|---|
+| `sentra-share-card.png` | 1200×630 light: README (light theme) and the website Open Graph image (`website/static/img/social-card.png`, kept byte-identical) | `./docs/social/build-social-card.sh` |
+| `sentra-share-card-dark.png` | 1200×630 dark twin for the README `<picture>`. **Not** copied to the website | same script |
+| `sentra-social-card.jpg` | 1600×900 (16:9) dark card for LinkedIn and X | same script |
+| `sentra-hero-dark.jpg` | 2400×1260 dark hero, also the GitHub social preview upload | `./docs/social/build-hero-dark.sh` |
+
+Needs Google Chrome and macOS `sips`. Override the browser with `CHROME=/path/to/chrome`.
 
 ```bash
 ./docs/social/build-social-card.sh
 cmp docs/social/sentra-share-card.png website/static/img/social-card.png   # must be identical
 ```
 
-## Palette (apple.com blue / white)
+## Palette
 
-| Role | Light | Dark |
-|---|---|---|
-| Background | `#ffffff` → `#f5f5f7`, subtle blue radial wash | `#000000` → `#0b0b0f`, blue wash |
-| Text | ink `#1d1d1f`, secondary `#6e6e73` | `#f5f5f7`, `#a1a1a6` |
-| Blue | `#0071e3` → `#2997ff` (accent text `#0066cc`) | `#0a84ff` → `#64b0ff` |
-| Cards / hairline | white, `#d2d2d7`, soft blue-tinted shadow | `#1d1d1f`, `#2c2c2e` |
+The cards use the Sentra mark's gradient (`#ff5a15` → `#ff2d78` → `#7a5cff`) for the wordmark accent and the background wash,
+and the console's blue (`#0a84ff` dark, `#0071e3` light) for the primary action. Light text `#1d1d1f`, dark text `#f5f5f7`.
+Type is SF Pro / Helvetica Neue with Menlo for labels. The run and approval cards are illustrative, not a screenshot.
 
-Orange `#ff6a2a` appears exactly once per card: the dot on the AI node (share cards) and beside "AI" in the last step
-(brochure card). The brochure card uses an inline blue Zyvor mark instead of the orange favicon so no other orange is
-introduced. Type is Helvetica Neue with Menlo for labels.
-
-Copy follows [docs/POSITIONING.md](../POSITIONING.md) and the project README. The version string (`v0.3.0`) matches
-`backend/Cargo.toml` and the `zyvor-fabric/v0.3.0` tag; update it in all three HTML files when releasing. Licence
-wording follows `LICENSE` (Zyvor Production Licence v2.0).
+Copy follows [docs/POSITIONING.md](../POSITIONING.md) and the project README.
 
 ## GitHub social preview
 
