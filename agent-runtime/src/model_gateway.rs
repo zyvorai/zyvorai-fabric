@@ -349,7 +349,7 @@ impl Prices {
 }
 
 /// The cost of one journaled `model.call` row: known only with a price for its model and reported tokens.
-fn call_cost(prices: Option<&Prices>, r: &crate::audit::AuditEntry) -> Option<f64> {
+pub(crate) fn call_cost(prices: Option<&Prices>, r: &crate::audit::AuditEntry) -> Option<f64> {
     let n = |k: &str| r.detail.get(k).and_then(Value::as_u64);
     let model = r.detail.get("model").and_then(Value::as_str)?;
     prices?.cost(model, n("prompt_tokens")?, n("completion_tokens")?)
