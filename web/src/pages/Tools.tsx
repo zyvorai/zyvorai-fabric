@@ -7,6 +7,8 @@ import { listToolServers, type ToolServer } from '../api/agentGateway'
 import { useAuth } from '../contexts/AuthContext'
 import { formatUserError } from '../utils/apiError'
 import { Notice, Pill } from '../components/ui'
+import { policySummary } from '../lib/toolRules'
+import ToolPolicy from './ToolPolicy'
 
 function hostOf(url: string): string {
   try {
@@ -23,6 +25,7 @@ export default function Tools() {
   const [servers, setServers] = useState<ToolServer[]>([])
   const [error, setError] = useState<string | null>(null)
   const [loaded, setLoaded] = useState(false)
+  const [editing, setEditing] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     const [s, t] = await Promise.allSettled([listSkills(), isAdmin ? listToolServers() : Promise.resolve({ items: [] as ToolServer[] })])
@@ -66,6 +69,7 @@ export default function Tools() {
                   <th>Tools agents may call</th>
                   <th>Secret</th>
                   <th>Rate limit</th>
+                  <th>Policy</th>
                 </tr>
               </thead>
               <tbody>
@@ -86,6 +90,10 @@ export default function Tools() {
                     </td>
                     <td>{s.credential ? <code>{s.credential}</code> : 'none'}</td>
                     <td>{s.max_calls_per_minute ? `${s.max_calls_per_minute}/min` : 'no limit'}</td>
+                    <td>
+                      {policySummary(s)}{' '}
+                      <button type="button" className="zf-btn zf-btn-ghost zf-btn-sm" aria-label={`Edit rules for ${s.name}`} onClick={() => setEditing(s.name)}>Edit</button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -93,6 +101,15 @@ export default function Tools() {
           </div>
         )}
       </section>
+
+      {isAdmin && editing && servers.find((s) => s.name === editing) ? (
+        <ToolPolicy
+          key={editing}
+          server={servers.find((s) => s.name === editing)!}
+          onSaved={() => void load()}
+          onClose={() => setEditing(null)}
+        />
+      ) : null}
 
       <section className="glass-panel p-6">
         <h2 className="sn-section">Skills</h2>

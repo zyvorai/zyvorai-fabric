@@ -91,6 +91,23 @@ export interface ToolServer {
   /** Tool names a call may use. Empty means none can be called. */
   tools: string[]
   max_calls_per_minute?: number | null
+  /** Per-tool rules on top of `tools`. */
+  rules?: ToolRule[]
+  /** When true the rules only record what they would have refused. */
+  dry_run?: boolean
+}
+
+export type ToolRuleAction = 'deny' | 'require_justification'
+export interface ToolRule {
+  /** A tool name, or a prefix ending in `*`. */
+  tool: string
+  action: ToolRuleAction
+}
+export interface DryRunReport {
+  server: string
+  would_have_blocked: number
+  by_tool: Record<string, number>
+  items: { at: string; session_id?: string | null; tool?: string | null; would?: string | null }[]
 }
 
 export interface UsageView {
@@ -303,6 +320,11 @@ export const startShadowRun = (agent: string, version: string, limit?: number) =
   apiPost<ShadowRun>(agentPath('agents', agent, 'shadow'), limit ? { version, limit } : { version })
 export const listShadowRuns = (agent?: string) =>
   apiGet<{ items: ShadowRun[] }>(agentPath('shadow-runs') + (agent ? `?agent=${encodeURIComponent(agent)}` : ''))
+
+/** Admin: replace a tool server's registration. The body is the whole server (url, credential, tools, limits, rules). */
+export const putToolServer = (name: string, server: Omit<ToolServer, 'name'>) =>
+  apiPut<ToolServer>(agentPath('tool-servers', name), server)
+export const getToolDryRun = (name: string) => apiGet<DryRunReport>(agentPath('tool-servers', name, 'dry-run'))
 
 export async function pinMemory(id: string, pinned: boolean) {
   const result = await apiFetch(agentPath('memory', id), {
