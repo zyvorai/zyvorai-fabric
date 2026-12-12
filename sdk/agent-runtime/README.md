@@ -1,6 +1,10 @@
 # @zyvor/fabric-agent
 
 Model-independent TypeScript/JavaScript SDK for the Sentra Agent Runtime.
+## Start an agent locally
+
+Run `fabric-agent init demo.ts` and then `fabric-agent build demo.ts`. The default echo starter returns the input. Use `fabric-agent init chat.ts interactive` to wait up to a minute for a steering message, or `fabric-agent init ask.ts model` for a text prompt that requires a configured model_socket at runtime. The CLI accepts .ts, .js and .mjs files in existing directories, refuses overwrites and makes no deployment requests.
+
 
 ```ts
 import { defineAgent } from "@zyvor/fabric-agent";
