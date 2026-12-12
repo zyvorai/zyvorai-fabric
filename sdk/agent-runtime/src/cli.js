@@ -10,6 +10,9 @@ import { runPackCommand } from "./pack-cli.js";
 
 function usage(exitCode = 0) {
   console.log(`fabric-agent deploy <agent.ts> --name <name> --template <fluxvm-template> [options]
+fabric-agent workflow validate <plan.json>
+fabric-agent workflow run|resume <plan.json> <checkpoint.json>
+fabric-agent workflow status <checkpoint.json>
 fabric-agent init <agent.ts> [echo|interactive|model]
 fabric-agent build <agent.ts> [--out <file>]
 fabric-agent pack deploy <dir> [--run] [--test] [--dry-run]   deploy a pack.json use case or agent
@@ -59,6 +62,17 @@ locally.`);
 
 const args = process.argv.slice(2);
 const command = args[0];
+if (command === "workflow") {
+  const { workflowCommand } = await import("./workflow-cli.js");
+  try {
+    process.exitCode = await workflowCommand(args.slice(1));
+  } catch (error) {
+    console.error("workflow:", error.message);
+    process.exitCode = 1;
+  }
+  await new Promise(resolve => process.stdout.write("", resolve));
+  process.exit(process.exitCode);
+}
 if (command === "init") {
   const [, file, template = "echo"] = args;
   const starters = {
