@@ -58,6 +58,9 @@ export interface ThreadMessage {
 }
 
 export interface MemoryEntry {
+  pinned?: boolean
+  expires_at?: string | null
+  tainted?: boolean
   id: string
   text: string
   status?: string
@@ -65,6 +68,7 @@ export interface MemoryEntry {
 }
 
 export interface MemoryView {
+  proposals?: MemoryEntry[]
   enabled: boolean
   items?: MemoryEntry[]
   entries?: MemoryEntry[]
@@ -120,6 +124,8 @@ export const deleteThread = (id: string) => apiDelete(agentPath('threads', id))
 
 // Memory
 export const getMemory = () => apiGet<MemoryView>(agentPath('memory'))
+export const saveKnowledgeNote = (text: string, pinned: boolean, days: number) =>
+  apiPost<MemoryEntry>(agentPath("memory"), { text, kind: "note", pinned, expires_in_days: days })
 export const setMemoryEnabled = (enabled: boolean) => apiPut<MemoryView>(agentPath('memory', 'settings'), { enabled })
 export const acceptMemory = (id: string) => apiPost<MemoryView>(agentPath('memory', id, 'accept'))
 export const rejectMemory = (id: string) => apiPost<MemoryView>(agentPath('memory', id, 'reject'))
@@ -297,3 +303,11 @@ export const startShadowRun = (agent: string, version: string, limit?: number) =
   apiPost<ShadowRun>(agentPath('agents', agent, 'shadow'), limit ? { version, limit } : { version })
 export const listShadowRuns = (agent?: string) =>
   apiGet<{ items: ShadowRun[] }>(agentPath('shadow-runs') + (agent ? `?agent=${encodeURIComponent(agent)}` : ''))
+
+export async function pinMemory(id: string, pinned: boolean) {
+  const result = await apiFetch(agentPath('memory', id), {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pinned }),
+  })
+  if (!result.ok) throw new Error('Memory update failed (HTTP ' + result.status + ')')
+  return parseJsonResponse<MemoryEntry>(result)
+}
