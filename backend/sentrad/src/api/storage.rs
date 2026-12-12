@@ -313,7 +313,7 @@ pub async fn stop_pool(
 /// GET /api/storage/pools/:name/health - Get pool health.
 ///
 /// NFS: a live mount/reachability check. Ceph: proxied from Atlas, since
-/// zyvor-fabricd has no direct Ceph driver of its own -- calling
+/// sentrad has no direct Ceph driver of its own -- calling
 /// `get_nfs_health` for a Ceph pool would always 404 (it only ever looks in
 /// the NFS pool map), which is what happened here before this branch existed.
 pub async fn get_pool_health(
@@ -634,7 +634,7 @@ pub async fn create_ceph_pool(
 
 // ============================================================================
 // RBD images (Ceph pools only, proxied through the Atlas storage control
-// plane -- zyvor-fabricd has no direct Ceph/RBD driver of its own).
+// plane -- sentrad has no direct Ceph/RBD driver of its own).
 // ============================================================================
 
 fn atlas_url(base: &str, segments: &[&str]) -> Result<reqwest::Url, (StatusCode, String)> {
@@ -658,7 +658,7 @@ fn atlas_url(base: &str, segments: &[&str]) -> Result<reqwest::Url, (StatusCode,
     Ok(url)
 }
 
-/// Resolve a zyvor-fabric storage pool name to its Ceph pool_name, and
+/// Resolve a sentra storage pool name to its Ceph pool_name, and
 /// confirm Atlas is configured to talk to on its behalf.
 async fn resolve_ceph_pool(
     state: &Arc<AppState>,

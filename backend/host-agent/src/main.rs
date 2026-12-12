@@ -20,11 +20,11 @@ use uuid::Uuid;
 
 #[derive(Parser, Debug)]
 #[command(
-    name = "zyvor-fabricd-agent",
-    about = "Lightweight host agent for zyvor-fabricd – runs on each hypervisor host and communicates with the central controller"
+    name = "sentrad-agent",
+    about = "Lightweight host agent for sentrad – runs on each hypervisor host and communicates with the central controller"
 )]
 struct AgentConfig {
-    /// URL of the central zyvor-fabricd controller (e.g. http://controller:8080)
+    /// URL of the central sentrad controller (e.g. http://controller:8080)
     #[arg(long)]
     controller_url: String,
 
@@ -37,7 +37,7 @@ struct AgentConfig {
     heartbeat_interval: u64,
 
     /// Path to the file that persists this host's unique ID across restarts
-    #[arg(long, default_value = "/var/lib/zyvor-fabricd/host-id")]
+    #[arg(long, default_value = "/var/lib/sentrad/host-id")]
     host_id_file: PathBuf,
 
     /// Base URL of the local FluxVM daemon this host's VMs run under
@@ -739,7 +739,7 @@ async fn main() -> Result<()> {
         )
         .init();
 
-    info!("zyvor-fabricd-agent starting");
+    info!("sentrad-agent starting");
 
     // Load or generate the persistent host ID.
     let host_id = load_or_generate_host_id(&config.host_id_file)?;

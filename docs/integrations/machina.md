@@ -63,7 +63,7 @@ Use the in-repo SDK for early prototypes:
 
 ```toml
 # machina/Cargo.toml (future)
-sentra-sdk = { path = "../zyvor-fabric/backend/sentra-sdk" }
+sentra-sdk = { path = "../sentra/backend/sentra-sdk" }
 ```
 
 Or HTTP directly against [OpenAPI](../../backend/api-docs/openapi.yaml).

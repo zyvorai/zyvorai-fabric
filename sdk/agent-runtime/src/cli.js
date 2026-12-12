@@ -103,7 +103,7 @@ if (command === "init") {
     console.error("Usage: fabric-agent init <agent.ts|agent.js|agent.mjs> [echo|interactive|model]");
     process.exit(1);
   }
-  const source = `import { defineAgent } from "@zyvor/fabric-agent";
+  const source = `import { defineAgent } from "@zyvor/sentra-agent";
 
 export default defineAgent(async (ctx) => {
 ${starters[template]}

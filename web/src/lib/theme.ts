@@ -6,7 +6,7 @@ export type ThemePreference = 'system' | 'light' | 'dark'
 /** What is actually painted. */
 export type ResolvedTheme = 'light' | 'dark'
 
-export const THEME_STORAGE_KEY = 'zyvor-fabricd-theme'
+export const THEME_STORAGE_KEY = 'sentrad-theme'
 
 /** A stored value is trusted only if it is one of the three choices; anything else means "system". */
 export function parsePreference(raw: string | null | undefined): ThemePreference {

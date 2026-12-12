@@ -13,9 +13,9 @@ Usage:
   upgrade-rollback.sh list      [--backup-root DIR]
 
 Defaults:
-  state-dir    /var/lib/zyvor-fabricd
-  config-dir   /etc/zyvor-fabricd
-  backup-root  /var/lib/zyvor-fabricd/upgrade-snapshots
+  state-dir    /var/lib/sentrad
+  config-dir   /etc/sentrad
+  backup-root  /var/lib/sentrad/upgrade-snapshots
   base-url     http://127.0.0.1:9095
 EOF
 }
@@ -24,9 +24,9 @@ cmd="${1:-}"
 shift || true
 
 TAG=""
-STATE_DIR="${ZYVOR_STATE_DIR:-/var/lib/zyvor-fabricd}"
-CONFIG_DIR="${ZYVOR_CONFIG_DIR:-/etc/zyvor-fabricd}"
-BACKUP_ROOT="${ZYVOR_UPGRADE_BACKUP_ROOT:-/var/lib/zyvor-fabricd/upgrade-snapshots}"
+STATE_DIR="${ZYVOR_STATE_DIR:-/var/lib/sentrad}"
+CONFIG_DIR="${ZYVOR_CONFIG_DIR:-/etc/sentrad}"
+BACKUP_ROOT="${ZYVOR_UPGRADE_BACKUP_ROOT:-/var/lib/sentrad/upgrade-snapshots}"
 BASE_URL="${FABRIC_URL:-http://127.0.0.1:9095}"
 TIMEOUT="${ZYVOR_VERIFY_TIMEOUT:-2}"
 

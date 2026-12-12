@@ -22,7 +22,7 @@ Sign-in screen for Sentra. Authenticates against the local admin account or a co
 1. Enter a **username** and click **Continue**.
 2. Enter your **password** and sign in — a failed attempt shows an inline error.
 3. On success you are taken to `/app` (dashboard).
-4. Two common ways to sign in: **local admin** — username `admin`, password from `./sentrad-ctl password` or `/var/lib/zyvor-fabricd/.admin_password` — or your own **system user** account when PAM/OIDC is configured.
+4. Two common ways to sign in: **local admin** — username `admin`, password from `./sentrad-ctl password` or `/var/lib/sentrad/.admin_password` — or your own **system user** account when PAM/OIDC is configured.
 
 **Empty / fail:** Inline error on bad credentials, or the page never loads — confirm `sentrad` is reachable on `:9095` and that you have the current admin password ([Admin basics](../../admin-basics.md)).
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
-# Local / CI deploy: kubectl apply k8s/base for zyvor-fabric.
-# Credentials come from Kubernetes Secret zyvor-fabric-secrets.
+# Local / CI deploy: kubectl apply k8s/base for sentra.
+# Credentials come from Kubernetes Secret sentra-secrets.
 # Env:
 #   BUILD_IMAGES=true  — build images first
 #   IMAGE_TAG=local
@@ -14,7 +14,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-NAMESPACE="zyvor-fabric"
+NAMESPACE="sentra"
 IMAGE_TAG="${IMAGE_TAG:-local}"
 NODE_PORT="${NODE_PORT:-30095}"
 
@@ -25,11 +25,11 @@ echo "Deploying Sentra to Kubernetes (namespace=${NAMESPACE})..."
 kubectl apply -f k8s/base/namespace.yaml
 kubectl apply -f k8s/base/fabricd-configmap.yaml
 
-if [ "${FORCE_SECRET:-}" = "1" ] || ! kubectl get secret zyvor-fabric-secrets -n "${NAMESPACE}" &>/dev/null; then
+if [ "${FORCE_SECRET:-}" = "1" ] || ! kubectl get secret sentra-secrets -n "${NAMESPACE}" &>/dev/null; then
   FABRIC_ADMIN_USERNAME="${FABRIC_ADMIN_USERNAME:-admin}" \
     ./scripts/k8s-set-admin-secret.sh --apply
 else
-  echo "Secret zyvor-fabric-secrets already exists (set FORCE_SECRET=1 to replace)"
+  echo "Secret sentra-secrets already exists (set FORCE_SECRET=1 to replace)"
 fi
 
 if [ "${BUILD_IMAGES:-}" = "true" ]; then
@@ -50,7 +50,7 @@ kubectl apply -f k8s/base/fabricd-service.yaml
 
 echo "Waiting for DaemonSets..."
 kubectl rollout status daemonset/fluxvm -n "${NAMESPACE}" --timeout=180s || \
-  echo "WARN: fluxvm DaemonSet not ready (need /dev/kvm + zyvor-fabric-fluxvm:${IMAGE_TAG})"
+  echo "WARN: fluxvm DaemonSet not ready (need /dev/kvm + sentra-fluxvm:${IMAGE_TAG})"
 kubectl rollout status daemonset/sentrad -n "${NAMESPACE}" --timeout=180s
 
 echo ""
@@ -58,11 +58,11 @@ echo "Status:"
 kubectl get pods,svc,secret -n "${NAMESPACE}"
 echo ""
 if [[ "${FABRIC_LAB_DEFAULTS:-}" == "1" ]] && [[ -z "${FABRIC_ADMIN_PASSWORD:-}" ]] && [[ -z "${SENTRAD_ADMIN_PASSWORD:-}" ]]; then
-  echo "Login: admin / Admin@321  (FABRIC_LAB_DEFAULTS=1 · Secret zyvor-fabric-secrets)"
+  echo "Login: admin / Admin@321  (FABRIC_LAB_DEFAULTS=1 · Secret sentra-secrets)"
 else
-  echo "Login: admin / (from Secret zyvor-fabric-secrets)"
+  echo "Login: admin / (from Secret sentra-secrets)"
   echo "Retrieve password:"
-  echo "  kubectl -n ${NAMESPACE} get secret zyvor-fabric-secrets -o jsonpath='{.data.admin-password}' | base64 -d; echo"
+  echo "  kubectl -n ${NAMESPACE} get secret sentra-secrets -o jsonpath='{.data.admin-password}' | base64 -d; echo"
 fi
 echo "Access:"
 echo "  NodePort: http://<node-ip>:${NODE_PORT}/health"

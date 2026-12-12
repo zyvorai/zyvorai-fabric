@@ -1,13 +1,13 @@
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
-"""Python SDK client for zyvor-fabricd REST API."""
+"""Python SDK client for sentrad REST API."""
 
 import requests
 from typing import Optional, List, Dict, Any
 
 
 class ZyvorFabricClient:
-    """Python SDK client for zyvor-fabricd REST API.
+    """Python SDK client for sentrad REST API.
 
     Provides methods for managing VMs, datacenters, clusters, hosts,
     resource pools, DRS, storage, encryption, networking, fault tolerance,
@@ -15,7 +15,7 @@ class ZyvorFabricClient:
     certificates, and system settings.
 
     Args:
-        base_url: Base URL of the zyvor-fabricd API server.
+        base_url: Base URL of the sentrad API server.
         token: Optional bearer token for authentication.
     """
 

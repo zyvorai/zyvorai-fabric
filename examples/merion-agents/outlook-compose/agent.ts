@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { defineAgent } from "@zyvor/fabric-agent";
+import { defineAgent } from "@zyvor/sentra-agent";
 
 // Writes a plain-text mail as an Outlook DRAFT, or sends it. Either way the request waits for the person: the credential needs an approval
 // decided with the phone key, and the approval shows the recipients, subject and text as the HOST read them out of the request (not as this

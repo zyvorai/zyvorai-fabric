@@ -10,13 +10,13 @@ listen = "127.0.0.1:9095"
 
 [storage]
 # Path to store VM state
-path = "/var/lib/zyvor-fabricd"
+path = "/var/lib/sentrad"
 # Path to store VM images
-image_path = "/var/lib/zyvor-fabricd/images"
+image_path = "/var/lib/sentrad/images"
 
 [backup]
 # Backup storage directory
-backup_dir = "/var/lib/zyvor-fabricd/backups"
+backup_dir = "/var/lib/sentrad/backups"
 # Days to retain backups before automatic cleanup (default: 7)
 # retention_days = 7
 # Default backup type: "full" or "incremental" (default: "full")
@@ -51,13 +51,13 @@ bridge = "br0"
 [auth]
 # Enable JWT-based authentication (default: true)
 enabled = true
-# JWT signing secret: auto-generated and persisted to /var/lib/zyvor-fabricd/.jwt_secret
+# JWT signing secret: auto-generated and persisted to /var/lib/sentrad/.jwt_secret
 # if not set here or via SENTRAD_JWT_SECRET env var.
 # jwt_secret = "..."
 # SQLite user database path
-# db_path = "/var/lib/zyvor-fabricd/auth.db"
+# db_path = "/var/lib/sentrad/auth.db"
 # Token lifetime in hours (default: 24)
 # token_expiration_hours = 24
-# Admin password: auto-generated and written to /var/lib/zyvor-fabricd/.admin_password
+# Admin password: auto-generated and written to /var/lib/sentrad/.admin_password
 # if not set here or via SENTRAD_ADMIN_PASSWORD env var. Only used on first startup.
 # default_admin_password = "..."

@@ -118,7 +118,7 @@ sudo apt install swtpm swtpm-tools    # Debian/Ubuntu
 ### Usage
 
 ```rust
-let tpm_manager = TPMManager::new("/var/lib/zyvor-fabricd/tpm")?;
+let tpm_manager = TPMManager::new("/var/lib/sentrad/tpm")?;
 let tpm_dir = tpm_manager.create_vtpm(&config).await?;
 let pid = tpm_manager.start_swtpm("myvm", TPMVersion::TPM20).await?;
 ```
@@ -126,7 +126,7 @@ let pid = tpm_manager.start_swtpm("myvm", TPMVersion::TPM20).await?;
 ### QEMU Integration
 
 ```bash
--chardev socket,id=chrtpm,path=/var/lib/zyvor-fabricd/tpm/myvm/swtpm-sock
+-chardev socket,id=chrtpm,path=/var/lib/sentrad/tpm/myvm/swtpm-sock
 -tpmdev emulator,id=tpm0,chardev=chrtpm
 -device tpm-tis,tpmdev=tpm0
 ```
@@ -193,12 +193,12 @@ Declarative VM provisioning via HashiCorp Terraform.
 ```hcl
 provider "Sentra" {
   url   = "http://localhost:9095"
-  token = var.zyvor_fabricd_token
+  token = var.sentrad_token
 }
 
 resource "sentra_vm" "web" {
   name   = "web-server"
-  image  = "/var/lib/zyvor-fabricd/images/ubuntu-22.04.qcow2"
+  image  = "/var/lib/sentrad/images/ubuntu-22.04.qcow2"
   cpus   = 4
   memory = 4096
 
@@ -227,14 +227,14 @@ See [terraform-provider/README.md](../terraform-provider/README.md) for full doc
 
 | Metric | Description |
 |--------|-------------|
-| `zyvor_fabricd_vms_total` | Total VM count |
-| `zyvor_fabricd_vms_running` | Running VM count |
-| `zyvor_fabricd_vms_stopped` | Stopped VM count |
-| `zyvor_fabricd_vm_starts_total` | Total VM start operations |
-| `zyvor_fabricd_vm_stops_total` | Total VM stop operations |
-| `zyvor_fabricd_vm_creates_total` | Total VM create operations |
-| `zyvor_fabricd_vm_deletes_total` | Total VM delete operations |
-| `zyvor_fabricd_vms_by_state{state}` | VM count per state (`running`, `stopped`, `paused`, `starting`, `stopping`, `failed`, `unknown`; always all seven, zero included) |
+| `sentrad_vms_total` | Total VM count |
+| `sentrad_vms_running` | Running VM count |
+| `sentrad_vms_stopped` | Stopped VM count |
+| `sentrad_vm_starts_total` | Total VM start operations |
+| `sentrad_vm_stops_total` | Total VM stop operations |
+| `sentrad_vm_creates_total` | Total VM create operations |
+| `sentrad_vm_deletes_total` | Total VM delete operations |
+| `sentrad_vms_by_state{state}` | VM count per state (`running`, `stopped`, `paused`, `starting`, `stopping`, `failed`, `unknown`; always all seven, zero included) |
 
 The VM gauges (`vms_total`, `vms_running`, `vms_stopped`, `vms_by_state`) are recomputed from the
 VM store on every `/metrics` scrape and by the 60-second background collector, so they reflect
@@ -247,8 +247,8 @@ Recorded by a middleware over every route (including `/metrics` itself).
 
 | Metric | Labels | Description |
 |--------|--------|-------------|
-| `zyvor_fabricd_http_requests_total` | `method`, `route`, `status_class` | Requests handled |
-| `zyvor_fabricd_http_request_duration_seconds` | `method`, `route` | Latency histogram (buckets 5 ms to 60 s) |
+| `sentrad_http_requests_total` | `method`, `route`, `status_class` | Requests handled |
+| `sentrad_http_request_duration_seconds` | `method`, `route` | Latency histogram (buckets 5 ms to 60 s) |
 
 Label cardinality is bounded: `route` is the matched route template (for example
 `/api/vms/{name}`), never the raw path, so VM names and IDs never become label values. Requests
@@ -268,8 +268,8 @@ per_vm_max = 50      # default 50: cap on labelled VMs
 
 | Metric | Labels | Description |
 |--------|--------|-------------|
-| `zyvor_fabricd_vm_cpu_usage_percent` | `vm` | CPU usage percent of a running VM |
-| `zyvor_fabricd_vm_memory_usage_percent` | `vm` | Memory usage as percent of the VM's allocation |
+| `sentrad_vm_cpu_usage_percent` | `vm` | CPU usage percent of a running VM |
+| `sentrad_vm_memory_usage_percent` | `vm` | Memory usage as percent of the VM's allocation |
 
 Only running VMs are exported, refreshed every 60 seconds by the metrics collector. At most
 `per_vm_max` VMs are labelled (alphabetically first by name); the rest are omitted, and series of

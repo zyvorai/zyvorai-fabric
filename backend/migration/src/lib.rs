@@ -125,7 +125,7 @@ impl MigrationManager {
             .args([
                 "mkdir",
                 "-p",
-                &format!("/var/lib/zyvor-fabricd/vms/{}", config.vm_name),
+                &format!("/var/lib/sentrad/vms/{}", config.vm_name),
             ])
             .output()?;
 
@@ -141,9 +141,9 @@ impl MigrationManager {
     async fn copy_vm_data(&self, config: &MigrationConfig) -> Result<()> {
         tracing::info!("Copying VM data to target node");
 
-        let source_path = format!("/var/lib/zyvor-fabricd/vms/{}/", config.vm_name);
+        let source_path = format!("/var/lib/sentrad/vms/{}/", config.vm_name);
         let target_path = format!(
-            "{}:/var/lib/zyvor-fabricd/vms/{}/",
+            "{}:/var/lib/sentrad/vms/{}/",
             config.target_node, config.vm_name
         );
 

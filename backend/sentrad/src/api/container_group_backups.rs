@@ -43,7 +43,7 @@ use security::{RequireRead, RequireWrite};
 /// shouldn't be mixed into the same directory tree.
 static BACKUP_DIR: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
     std::env::var("CONTAINER_GROUP_BACKUP_DIR")
-        .unwrap_or_else(|_| "/var/lib/zyvor-fabricd/container-group-backups".to_string())
+        .unwrap_or_else(|_| "/var/lib/sentrad/container-group-backups".to_string())
 });
 
 fn default_retention_days() -> u32 {

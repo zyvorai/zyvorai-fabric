@@ -1,6 +1,6 @@
 [Unit]
 Description=sentrad - Virtual Machine Management Daemon
-Documentation=https://github.com/zyvorai/fabric
+Documentation=https://github.com/zyvorai/sentra
 After=network-online.target systemd-networkd.service
 Wants=network-online.target
 
@@ -15,15 +15,15 @@ RestartSec=5s
 
 # Environment
 Environment=SENTRAD_LOG_LEVEL=info
-EnvironmentFile=-/etc/zyvor-fabricd/zyvor-fabricd.env
+EnvironmentFile=-/etc/sentrad/sentrad.env
 
 # Credentials
 User=root
 Group=root
 
 # Filesystem access
-ReadWritePaths=/var/lib/zyvor-fabricd
-ReadWritePaths=/etc/zyvor-fabricd
+ReadWritePaths=/var/lib/sentrad
+ReadWritePaths=/etc/sentrad
 ReadWritePaths=/etc/systemd/network
 ReadWritePaths=/tmp
 # /var/lib/fluxvm: VM disks FluxVM actually manages (see

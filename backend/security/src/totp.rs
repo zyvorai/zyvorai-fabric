@@ -37,7 +37,7 @@ pub fn verify_code(secret_base32: &str, code: &str) -> Result<bool> {
         .with_skew(1)
         .with_step_duration(30)
         .with_secret(secret.as_bytes().to_vec())
-        .with_issuer(Some("zyvor-fabricd".to_string()))
+        .with_issuer(Some("sentrad".to_string()))
         .with_account_name("user".to_string())
         .build()
         .map_err(|e| anyhow!("totp build: {e}"))?;
@@ -51,7 +51,7 @@ mod tests {
 
     #[test]
     fn test_generate_and_verify() {
-        let (secret, url) = generate_secret("testuser", "zyvor-fabricd").unwrap();
+        let (secret, url) = generate_secret("testuser", "sentrad").unwrap();
         assert!(!secret.is_empty());
         assert!(url.contains("otpauth://"));
         let _ = verify_code(&secret, "000000").unwrap();

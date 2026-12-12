@@ -57,13 +57,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     procps \
     && rm -rf /var/lib/apt/lists/*
 
-RUN mkdir -p /var/lib/zyvor-fabricd/images /var/lib/zyvor-fabricd/storage /etc/zyvor-fabricd \
-    /usr/share/zyvor-fabricd/web
+RUN mkdir -p /var/lib/sentrad/images /var/lib/sentrad/storage /etc/sentrad \
+    /usr/share/sentrad/web
 
 COPY --from=rust-builder /build/target/release/sentrad /usr/local/bin/
 COPY --from=rust-builder /build/target/release/sentractl /usr/local/bin/
-COPY --from=web-builder /build/web/dist/ /usr/share/zyvor-fabricd/web/
-COPY configs/zyvor-fabricd-docker.toml /etc/zyvor-fabricd/zyvor-fabricd.toml
+COPY --from=web-builder /build/web/dist/ /usr/share/sentrad/web/
+COPY configs/sentrad-docker.toml /etc/sentrad/sentrad.toml
 
 EXPOSE 9095
 

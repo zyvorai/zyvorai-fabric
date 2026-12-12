@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { defineAgent } from "@zyvor/fabric-agent";
+import { defineAgent } from "@zyvor/sentra-agent";
 
 // A proactive finder that connects to something other than mail or calendar (docs/merion/connectors/README.md's "a plain API-key
 // connector"): checks each tracked item's current price against the target you set, and proposes a suggestion when it has dropped to

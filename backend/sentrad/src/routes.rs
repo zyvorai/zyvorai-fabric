@@ -373,7 +373,7 @@ pub async fn delete_vm(
     // Tell the driver to actually destroy the machine -- it stops the VM
     // if still running and reclaims its real disk/storage (LVM thin
     // snapshot, qemu-nbd export, Ceph RBD clone, ...). Previously this only
-    // removed zyvor-fabricd's own store record and guessed at a disk file
+    // removed sentrad's own store record and guessed at a disk file
     // to unlink by naming convention, which never reached FluxVM at all:
     // every deleted VM left its full instance (disk, and if it was still
     // running, the live QEMU process) permanently orphaned. A VM that was
@@ -1618,7 +1618,7 @@ pub(crate) fn resolve_image_source(state: &AppState, image: &str) -> std::path::
         return from_config;
     }
     for prefix in [
-        "/var/lib/zyvor-fabricd/images",
+        "/var/lib/sentrad/images",
         "/var/lib/fluxvm/images",
         "/var/lib/machines",
     ] {

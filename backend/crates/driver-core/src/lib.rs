@@ -66,7 +66,7 @@ pub type LogStream = Pin<Box<dyn Stream<Item = LogEntry> + Send>>;
 //
 // These use `#[async_trait]` (boxed futures) rather than native RPITIT
 // (`impl Future<...> + Send`) specifically so `VmDriver` below is
-// dyn-compatible — `zyvor-fabricd`'s `AppState.driver` holds an
+// dyn-compatible — `sentrad`'s `AppState.driver` holds an
 // `FluxVmDriver` behind `Arc<dyn VmDriver>`, and RPITIT traits cannot be
 // turned into trait objects. This also matches the convention FluxVM's
 // own `VmBackend` trait already uses.
@@ -815,7 +815,7 @@ pub trait ConsoleDriver: Send + Sync {
     async fn open_console(&self, name: &str, cols: u16, rows: u16) -> Result<ConsoleSession>;
 }
 
-/// Umbrella trait letting `zyvor-fabricd` hold one `Arc<dyn VmDriver>` covering
+/// Umbrella trait letting `sentrad` hold one `Arc<dyn VmDriver>` covering
 /// every driver capability, instead of nine separate trait objects. Blanket
 /// `impl`'d for anything implementing the component traits — backends only
 /// need to implement those, never this trait directly.

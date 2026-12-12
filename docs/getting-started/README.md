@@ -51,7 +51,7 @@ If you want to skip the detailed guides and get running immediately:
 
 ```bash
 git clone <repository-url>
-cd zyvor-fabric
+cd sentra
 
 # One-command deployment (auto-sudo)
 ./sentrad-ctl deploy

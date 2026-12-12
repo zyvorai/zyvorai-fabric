@@ -136,7 +136,7 @@ mod tests {
         let pool = StoragePool::new(
             "test-pool".to_string(),
             StoragePoolType::Local,
-            PathBuf::from("/var/lib/zyvor-fabricd/storage"),
+            PathBuf::from("/var/lib/sentrad/storage"),
         );
 
         assert_eq!(pool.name, "test-pool");

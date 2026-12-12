@@ -32,14 +32,14 @@ Both are auto-generated (cryptographically random) on first start if unset, and 
 
 | Env var | Default when unset | Persisted at |
 |---------|---------------------|--------------|
-| `SENTRAD_JWT_SECRET` | Random, once | `/var/lib/zyvor-fabricd/.jwt_secret` (mode 0600) |
-| `SENTRAD_ADMIN_PASSWORD` | Random, once — never defaults to `admin` | `/var/lib/zyvor-fabricd/.admin_password` |
+| `SENTRAD_JWT_SECRET` | Random, once | `/var/lib/sentrad/.jwt_secret` (mode 0600) |
+| `SENTRAD_ADMIN_PASSWORD` | Random, once — never defaults to `admin` | `/var/lib/sentrad/.admin_password` |
 
 Retrieve or manage the password with the ctl:
 
 ```bash
 ./sentrad-ctl password          # show
-sudo cat /var/lib/zyvor-fabricd/.admin_password
+sudo cat /var/lib/sentrad/.admin_password
 ./sentrad-ctl password --lab-reset [PASSWORD]   # reseed (lab only)
 ```
 
@@ -66,7 +66,7 @@ Useful ctl commands after install: `status`, `logs`, `verify`, `doctor`, `restar
 ./sentrad-ctl tls    # generate self-signed server cert (auto-sudo)
 ```
 
-Enable the paths the ctl prints in `/etc/zyvor-fabricd/zyvor-fabricd.toml` (typically under `/etc/zyvor-fabricd/tls/`). Browsers will warn on self-signed certs in lab — replace with a real cert for production. For local HTTP-only testing, `http://127.0.0.1:9095` is fine when TLS is off.
+Enable the paths the ctl prints in `/etc/sentrad/sentrad.toml` (typically under `/etc/sentrad/tls/`). Browsers will warn on self-signed certs in lab — replace with a real cert for production. For local HTTP-only testing, `http://127.0.0.1:9095` is fine when TLS is off.
 
 ## FluxVM dependency
 
@@ -74,7 +74,7 @@ Fabric does **not** run QEMU itself. It orchestrates VMs through a local [FluxVM
 
 - Dashboard **VM driver** / readiness must show FluxVM reachable (`fluxvm.ok` on `/readyz`).
 - VM Dataplane (schema v4) and Edge Maglev Services (Service Fabric v6) require FluxVM dataplane features enabled — see [VM Dataplane](pages/infrastructure/dataplane.md) and [Edge Dataplane](pages/infrastructure/edge-dataplane.md).
-- If FluxVM auth is enabled, set `driver.fluxvm_token` in `zyvor-fabricd.toml`.
+- If FluxVM auth is enabled, set `driver.fluxvm_token` in `sentrad.toml`.
 
 Sibling checkouts of FluxVM (and GuestKit for image tooling) are expected for full image builds; see the product [README](../../README.md).
 

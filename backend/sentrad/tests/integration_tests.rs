@@ -133,9 +133,9 @@ async fn test_firmware_capabilities() {
 async fn test_storage_pool_lifecycle() {
     let app = common::create_test_app().await;
 
-    let tmp = std::path::PathBuf::from("/var/lib/zyvor-fabricd/images/test-pool");
+    let tmp = std::path::PathBuf::from("/var/lib/sentrad/images/test-pool");
     if std::fs::create_dir_all(&tmp).is_err() {
-        eprintln!("Skipping test_storage_pool_lifecycle: cannot create /var/lib/zyvor-fabricd/images (requires root)");
+        eprintln!("Skipping test_storage_pool_lifecycle: cannot create /var/lib/sentrad/images (requires root)");
         return;
     }
 

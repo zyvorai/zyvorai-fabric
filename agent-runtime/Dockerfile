@@ -13,9 +13,9 @@ RUN cargo build --locked --release --bin sentra-agent-runtime
 FROM debian:trixie-slim
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
     && rm -rf /var/lib/apt/lists/* \
-    && mkdir -p /var/lib/zyvor-fabric-agent /var/lib/fluxvm/agent-snapshots
+    && mkdir -p /var/lib/sentra-agent /var/lib/fluxvm/agent-snapshots
 COPY --from=build /build/target/release/sentra-agent-runtime /usr/local/bin/
-ENV ZYVOR_AGENT_STATE_DIR=/var/lib/zyvor-fabric-agent
+ENV ZYVOR_AGENT_STATE_DIR=/var/lib/sentra-agent
 EXPOSE 9096 18082 18083
 HEALTHCHECK --interval=30s --timeout=5s CMD curl -fsS "http://${ZYVOR_AGENT_LISTEN:-127.0.0.1:9096}/healthz" || exit 1
 ENTRYPOINT ["/usr/local/bin/sentra-agent-runtime"]

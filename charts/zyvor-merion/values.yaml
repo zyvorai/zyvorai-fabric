@@ -7,7 +7,7 @@ nameOverride: ""
 fullnameOverride: ""
 
 ## The Keep runtime does not start FluxVM. It talks to the FluxVM on the same node, so install
-## the zyvor-fabric chart (or run FluxVM some other way) on every node this runs on. Nodes need /dev/kvm.
+## the sentra chart (or run FluxVM some other way) on every node this runs on. Nodes need /dev/kvm.
 runtime:
   image:
     repository: sentra-agent-runtime
@@ -23,7 +23,7 @@ runtime:
   proxyListen: "0.0.0.0:18083"
   fluxvmUrl: "http://127.0.0.1:7788"
   ## Journal, sessions and agents live here. Keep it on local disk, not a shared volume.
-  stateHostPath: /var/lib/zyvor-fabric-agent
+  stateHostPath: /var/lib/sentra-agent
   snapshotHostPath: /var/lib/fluxvm/agent-snapshots
   ## Any further ZYVOR_AGENT_* settings, as a list of {name, value}.
   extraEnv: []

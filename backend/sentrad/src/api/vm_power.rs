@@ -79,7 +79,7 @@ pub async fn hibernate_vm(
             tracing::warn!("Failed to quit VM after hibernate: {}", e);
         }
 
-        // Tell FluxVM itself the VM stopped, not just zyvor-fabricd's own
+        // Tell FluxVM itself the VM stopped, not just sentrad's own
         // store below -- found live: a raw QMP `quit` kills the QEMU
         // process but FluxVM's own VmRecord.status has no way to learn
         // that on its own until its next reconcile() tick, so it kept
@@ -88,7 +88,7 @@ pub async fn hibernate_vm(
         // fluxvm-scheduler::VmManager::start_impl) then short-circuited
         // on that stale status and never actually relaunched anything --
         // resume_hibernate looked like it succeeded, but only
-        // zyvor-fabricd's own store had changed. The process here is
+        // sentrad's own store had changed. The process here is
         // already dead (`quit` above), so this is just a bookkeeping sync,
         // not a real second shutdown -- `poweroff`'s underlying
         // `process_alive` check skips straight past its kill logic.
@@ -286,7 +286,7 @@ pub async fn migrate_storage(
     );
 
     // Determine target path based on pool
-    let target_dir = format!("/var/lib/zyvor-fabricd/pools/{pool}");
+    let target_dir = format!("/var/lib/sentrad/pools/{pool}");
     tokio::fs::create_dir_all(&target_dir).await.map_err(|e| {
         crate::api_error::json_error(
             StatusCode::INTERNAL_SERVER_ERROR,

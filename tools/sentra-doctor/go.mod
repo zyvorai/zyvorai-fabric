@@ -1,3 +1,3 @@
-module github.com/zyvorai/fabric/tools/sentra-doctor
+module github.com/zyvorai/sentra/tools/sentra-doctor
 
 go 1.22

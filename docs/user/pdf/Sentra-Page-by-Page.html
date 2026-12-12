@@ -481,7 +481,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 <li>Enter a <strong>username</strong> and click <strong>Continue</strong>.</li>
 <li>Enter your <strong>password</strong> and sign in — a failed attempt shows an inline error.</li>
 <li>On success you are taken to <code>/app</code> (dashboard).</li>
-<li>Two common ways to sign in: <strong>local admin</strong> — username <code>admin</code>, password from <code>./sentrad-ctl password</code> or <code>/var/lib/zyvor-fabricd/.admin_password</code> — or your own <strong>system user</strong> account when PAM/OIDC is configured.</li>
+<li>Two common ways to sign in: <strong>local admin</strong> — username <code>admin</code>, password from <code>./sentrad-ctl password</code> or <code>/var/lib/sentrad/.admin_password</code> — or your own <strong>system user</strong> account when PAM/OIDC is configured.</li>
 </ol>
 <p><strong>Empty / fail:</strong> Inline error on bad credentials, or the page never loads — confirm <code>sentrad</code> is reachable on <code>:9095</code> and that you have the current admin password (<a href="../../admin-basics.md">Admin basics</a>).</p>
 <p><strong>Success:</strong> You land on <code>/app</code> with the console nav visible.</p>
@@ -2164,7 +2164,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <h2>Backup Scheduler</h2>
 <h3>Purpose</h3>
 <p>Backup Scheduler — create and manage recurring, automated backup jobs that snapshot one or more VMs&#39; disks to a directory on a schedule, with retention and format controls.</p>
-<p>Companion to one-off <a href="../operations/backups.md">Backups</a>. Schedules land under a host directory (default <code>/var/lib/zyvor-fabricd/backups</code>).</p>
+<p>Companion to one-off <a href="../operations/backups.md">Backups</a>. Schedules land under a host directory (default <code>/var/lib/sentrad/backups</code>).</p>
 <h3>When to use it</h3>
 <ul>
 <li>To set up nightly or weekly backups for a group of VMs instead of exporting disks by hand</li>
@@ -2184,7 +2184,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <ul>
 <li><strong>Schedule Name</strong> (e.g. <code>nightly-backup</code>)</li>
 <li><strong>Frequency</strong> — Daily 2 AM, Weekly Sun 3 AM, Every 6h, or Custom cron (plain-English readout)</li>
-<li><strong>Output Directory</strong> (default <code>/var/lib/zyvor-fabricd/backups</code>)</li>
+<li><strong>Output Directory</strong> (default <code>/var/lib/sentrad/backups</code>)</li>
 <li><strong>Retention (keep last N)</strong> — 1–365</li>
 <li><strong>Format</strong> — QCOW2, RAW, or VMDK</li>
 <li><strong>Enable compression</strong> toggle</li>
@@ -2953,7 +2953,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li><a href="sessions.md">Sessions</a></li>
 <li>Operator walkthrough: <a href="../../../tutorials/11-agent-runtime-quickstart.md">Agent Runtime Quickstart</a></li>
 <li>Daemon docs: <a href="../../../../agent-runtime/README.md">agent-runtime/README.md</a></li>
-<li>Config: <code>[agent_runtime] base_url</code> in <code>configs/zyvor-fabricd.toml</code></li>
+<li>Config: <code>[agent_runtime] base_url</code> in <code>configs/sentrad.toml</code></li>
 <li><a href="../../PAGE_INDEX.md">Page index</a></li>
 </ul>
 <hr>
@@ -3269,7 +3269,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 </ul>
 <h3>Operate from the console (UX)</h3>
 <p><strong>1. Source</strong> — choose <strong>Local File</strong> (disk image path, e.g. <code>/path/to/disk.vmdk</code>) or <strong>Remote Host</strong> (<code>user@hostname:/path</code> over SSH).</p>
-<p><strong>2. Configure</strong> — new VM name, target format (QCOW2, RAW, or VMDK), vCPUs (1–64), memory (MB, 256 MB steps), output directory (defaults to <code>/var/lib/zyvor-fabricd/images</code>), and whether to auto-start when done.</p>
+<p><strong>2. Configure</strong> — new VM name, target format (QCOW2, RAW, or VMDK), vCPUs (1–64), memory (MB, 256 MB steps), output directory (defaults to <code>/var/lib/sentrad/images</code>), and whether to auto-start when done.</p>
 <p><strong>3. Review &amp; Submit</strong> — summary of choices, then <strong>Submit Migration</strong>. Success or failure shows inline (with hints on failure); you can&#39;t resubmit once it succeeds. Use <strong>Back</strong> before submit to revisit earlier steps.</p>
 <p>After submit, watch progress on <a href="../more-images-migrations-managers/pipeline.md">Pipeline</a> / <a href="../more-images-migrations-managers/job-monitor.md">Job Monitor</a>, then confirm the VM on <a href="../core/vms.md">Virtual Machines</a>. For format-only conversion without creating a VM, use <a href="../more-images-migrations-managers/disk-converter.md">Disk Converter</a>.</p>
 <p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>

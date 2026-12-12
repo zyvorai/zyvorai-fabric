@@ -183,8 +183,8 @@ impl Default for AutostartConfig {
 /// Prometheus `/metrics` options.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MetricsConfig {
-    /// Export per-VM CPU/memory series (`zyvor_fabricd_vm_cpu_usage_percent`,
-    /// `zyvor_fabricd_vm_memory_usage_percent`, label `vm`). Off by default
+    /// Export per-VM CPU/memory series (`sentrad_vm_cpu_usage_percent`,
+    /// `sentrad_vm_memory_usage_percent`, label `vm`). Off by default
     /// because it adds one label value per VM.
     #[serde(default)]
     pub per_vm: bool,
@@ -275,7 +275,7 @@ pub struct TlsConfig {
     pub enabled: bool,
     /// If missing at startup and `enabled`, a self-signed cert is
     /// generated here automatically — matches the path
-    /// `zyvor-fabricd-ctl tls` already writes to.
+    /// `sentrad-ctl tls` already writes to.
     #[serde(default = "default_tls_cert_path")]
     pub cert_path: String,
     #[serde(default = "default_tls_key_path")]
@@ -296,10 +296,10 @@ fn default_tls_enabled() -> bool {
     true
 }
 fn default_tls_cert_path() -> String {
-    "/etc/zyvor-fabricd/tls/server.crt".to_string()
+    "/etc/sentrad/tls/server.crt".to_string()
 }
 fn default_tls_key_path() -> String {
-    "/etc/zyvor-fabricd/tls/server.key".to_string()
+    "/etc/sentrad/tls/server.key".to_string()
 }
 
 /// Configures the `driver-core::VmDriver` (`Arc<dyn VmDriver>`) that
@@ -378,7 +378,7 @@ pub struct StorageConfig {
     pub image_path: String,
     /// Base URL of the Atlas storage control plane's API (e.g.
     /// "http://localhost:5110/api/atlas/v1"), used to proxy Ceph RBD image
-    /// operations for `Ceph`-typed storage pools. zyvor-fabricd has no
+    /// operations for `Ceph`-typed storage pools. sentrad has no
     /// direct Ceph/RBD driver of its own -- Atlas is the system of record
     /// for distributed storage. Unset means RBD image endpoints are
     /// unavailable (503) rather than silently no-op'ing.
@@ -404,11 +404,11 @@ fn default_networkd_config_dir() -> String {
 }
 
 fn default_networkd_file_prefix() -> String {
-    "50-zyvor-fabricd-".to_string()
+    "50-sentrad-".to_string()
 }
 
 fn default_image_path() -> String {
-    "/var/lib/zyvor-fabricd/images".to_string()
+    "/var/lib/sentrad/images".to_string()
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -455,7 +455,7 @@ fn default_jwt_secret() -> String {
         Err(_) => {
             // Generate a random secret and persist it so tokens survive restarts
             let secret = generate_random_secret();
-            let secret_path = "/var/lib/zyvor-fabricd/.jwt_secret";
+            let secret_path = "/var/lib/sentrad/.jwt_secret";
             // Try to load a previously persisted secret first
             if let Ok(persisted) = std::fs::read_to_string(secret_path) {
                 let trimmed = persisted.trim().to_string();
@@ -502,7 +502,7 @@ pub const MIN_JWT_SECRET_BYTES: usize = 16;
 /// k8s manifests and examples (keep in step with the Helm chart). A token signed with any of these can be forged
 /// by anyone, so the daemon refuses them unless dev mode is explicit.
 pub const KNOWN_PLACEHOLDER_JWT_SECRETS: &[&str] = &[
-    "zyvor-fabric-lab-jwt-change-me",
+    "sentra-lab-jwt-change-me",
     "change-me-to-a-long-random-string",
     "REPLACE_ME",
     "change-me",
@@ -551,14 +551,14 @@ fn generate_random_secret() -> String {
 }
 
 fn default_auth_db_path() -> String {
-    "/var/lib/zyvor-fabricd/auth.db".to_string()
+    "/var/lib/sentrad/auth.db".to_string()
 }
 
 fn default_admin_password() -> String {
     // Use env var or generate a secure random password (never default to "admin")
     std::env::var("SENTRAD_ADMIN_PASSWORD").unwrap_or_else(|_| {
         // Check if a password was already persisted from a previous run
-        let pw_path = "/var/lib/zyvor-fabricd/.admin_password";
+        let pw_path = "/var/lib/sentrad/.admin_password";
         if let Ok(existing) = std::fs::read_to_string(pw_path) {
             let trimmed = existing.trim().to_string();
             if !trimmed.is_empty() {
@@ -577,10 +577,10 @@ fn default_admin_password() -> String {
             "Set SENTRAD_ADMIN_PASSWORD or auth.default_admin_password in config."
         );
         tracing::warn!(
-            "Generated admin password has been written to /var/lib/zyvor-fabricd/.admin_password"
+            "Generated admin password has been written to /var/lib/sentrad/.admin_password"
         );
         // Persist to a file instead of logging the password
-        let pw_path = "/var/lib/zyvor-fabricd/.admin_password";
+        let pw_path = "/var/lib/sentrad/.admin_password";
         if let Some(parent) = std::path::Path::new(pw_path).parent() {
             if let Err(e) = std::fs::create_dir_all(parent) {
                 tracing::warn!("Failed to create directory for admin password: {}", e);
@@ -674,9 +674,9 @@ impl Config {
         }
 
         let paths = vec![
-            "/etc/zyvor-fabricd/zyvor-fabricd.toml",
-            "configs/zyvor-fabricd.toml",
-            "zyvor-fabricd.toml",
+            "/etc/sentrad/sentrad.toml",
+            "configs/sentrad.toml",
+            "sentrad.toml",
         ];
 
         for path in paths {
@@ -695,8 +695,8 @@ impl Config {
                 public_url: None,
             },
             storage: StorageConfig {
-                path: "/var/lib/zyvor-fabricd".to_string(),
-                image_path: "/var/lib/zyvor-fabricd/images".to_string(),
+                path: "/var/lib/sentrad".to_string(),
+                image_path: "/var/lib/sentrad/images".to_string(),
                 atlas_base_url: None,
             },
             network: NetworkConfig {
@@ -799,7 +799,7 @@ mod tests {
             assert!(check_jwt_secret(p, false).is_err(), "{p}");
             assert!(check_jwt_secret(p, true).is_ok(), "{p}");
         }
-        assert!(check_jwt_secret(" zyvor-fabric-lab-jwt-change-me\n", false).is_err());
+        assert!(check_jwt_secret(" sentra-lab-jwt-change-me\n", false).is_err());
         assert!(check_jwt_secret("", true).is_err());
         for documented in [
             "your-64-char-secret-here",

@@ -10,7 +10,7 @@
     - name: Ensure CI VM exists and is started
       sentra_vm:
         name: web-ansible
-        image: /var/lib/zyvor-fabricd/images/ubuntu-22.04.qcow2
+        image: /var/lib/sentrad/images/ubuntu-22.04.qcow2
         cpus: 2
         memory: 2048
         state: started

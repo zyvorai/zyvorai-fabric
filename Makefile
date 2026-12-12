@@ -18,7 +18,7 @@ DATADIR     = $(PREFIX)/share
 # drops the unit files in place for operators who choose to run under it.
 UNITDIR     = $(PREFIX)/lib/systemd/system
 MODULESDIR  = $(SYSCONFDIR)/modules-load.d
-LIBEXECDIR  = $(PREFIX)/libexec/zyvor-fabricd
+LIBEXECDIR  = $(PREFIX)/libexec/sentrad
 
 all: build
 
@@ -44,13 +44,13 @@ install-bin:
 # with the right ownership/mode from first boot, without depending on
 # systemd-tmpfiles.
 install-conf:
-	install -d $(DESTDIR)$(SYSCONFDIR)/zyvor-fabricd
-	install -m 0644 configs/zyvor-fabricd.toml $(DESTDIR)$(SYSCONFDIR)/zyvor-fabricd/zyvor-fabricd.toml
-	install -m 0644 configs/zyvor-fabricd.env  $(DESTDIR)$(SYSCONFDIR)/zyvor-fabricd/zyvor-fabricd.env
-	install -d $(DESTDIR)/var/lib/zyvor-fabricd/images
-	install -d -m 0750 $(DESTDIR)/var/lib/zyvor-fabricd/state
-	install -d $(DESTDIR)/var/log/zyvor-fabricd
-	install -d $(DESTDIR)/run/zyvor-fabricd
+	install -d $(DESTDIR)$(SYSCONFDIR)/sentrad
+	install -m 0644 configs/sentrad.toml $(DESTDIR)$(SYSCONFDIR)/sentrad/sentrad.toml
+	install -m 0644 configs/sentrad.env  $(DESTDIR)$(SYSCONFDIR)/sentrad/sentrad.env
+	install -d $(DESTDIR)/var/lib/sentrad/images
+	install -d -m 0750 $(DESTDIR)/var/lib/sentrad/state
+	install -d $(DESTDIR)/var/log/sentrad
+	install -d $(DESTDIR)/run/sentrad
 
 # Optional: unit files for operators who choose to run sentrad under
 # systemd. Installing them here does not enable, start, or otherwise wire
@@ -66,14 +66,14 @@ install-libexec:
 	install -m 0755 scripts/health-check  $(DESTDIR)$(LIBEXECDIR)/health-check
 
 install-web:
-	install -d $(DESTDIR)$(DATADIR)/zyvor-fabricd/web
-	cp -r web/dist/* $(DESTDIR)$(DATADIR)/zyvor-fabricd/web/
+	install -d $(DESTDIR)$(DATADIR)/sentrad/web
+	cp -r web/dist/* $(DESTDIR)$(DATADIR)/sentrad/web/
 
 install-modules:
 	install -d $(DESTDIR)$(MODULESDIR)
-	install -m 0644 configs/modules-load.d/zyvor-fabricd.conf $(DESTDIR)$(MODULESDIR)/zyvor-fabricd.conf
+	install -m 0644 configs/modules-load.d/sentrad.conf $(DESTDIR)$(MODULESDIR)/sentrad.conf
 	install -d $(DESTDIR)/etc/logrotate.d
-	install -m 0644 configs/logrotate.d/zyvor-fabricd $(DESTDIR)/etc/logrotate.d/zyvor-fabricd
+	install -m 0644 configs/logrotate.d/sentrad $(DESTDIR)/etc/logrotate.d/sentrad
 	install -d $(DESTDIR)/etc/bash_completion.d
 	install -m 0644 completions/sentractl.bash $(DESTDIR)/etc/bash_completion.d/sentractl
 	rm -f  $(DESTDIR)/etc/bash_completion.d/zyvorctl
@@ -83,11 +83,11 @@ uninstall:
 	rm -f  $(DESTDIR)$(BINDIR)/sentractl $(DESTDIR)$(BINDIR)/zyvorctl
 	rm -f  $(DESTDIR)$(UNITDIR)/sentrad.service
 	rm -f  $(DESTDIR)$(UNITDIR)/vm@.service
-	rm -f  $(DESTDIR)/etc/logrotate.d/zyvor-fabricd
+	rm -f  $(DESTDIR)/etc/logrotate.d/sentrad
 	rm -f  $(DESTDIR)/etc/bash_completion.d/sentractl $(DESTDIR)/etc/bash_completion.d/zyvorctl
 	rm -rf $(DESTDIR)$(LIBEXECDIR)
-	rm -rf $(DESTDIR)$(DATADIR)/zyvor-fabricd
-	rm -rf $(DESTDIR)$(SYSCONFDIR)/zyvor-fabricd
+	rm -rf $(DESTDIR)$(DATADIR)/sentrad
+	rm -rf $(DESTDIR)$(SYSCONFDIR)/sentrad
 
 run:
 	cd backend && SENTRAD_LOG_LEVEL=info cargo run --bin sentrad
@@ -161,14 +161,14 @@ k8s-deploy:
 	./scripts/deploy-k8s.sh
 
 k8s-undeploy:
-	kubectl delete namespace zyvor-fabric --wait=false || true
+	kubectl delete namespace sentra --wait=false || true
 
 helm-lint:
-	helm lint ./charts/zyvor-fabric
+	helm lint ./charts/sentra
 
 helm-template:
-	helm template zyvor-fabric ./charts/zyvor-fabric \
-		--namespace zyvor-fabric \
+	helm template sentra ./charts/sentra \
+		--namespace sentra \
 		--set security.adminUsername=admin \
 		--set security.adminPassword=eval-admin-only \
 		--set security.jwtSecret="$$(openssl rand -base64 32)"
@@ -200,8 +200,8 @@ help:
 	@echo "  docker-up       - Start with Docker/Podman Compose"
 	@echo "  docker-down     - Stop Docker/Podman Compose"
 	@echo "  k8s-deploy      - Apply k8s/base manifests (local kubectl)"
-	@echo "  k8s-undeploy    - Delete zyvor-fabric namespace"
-	@echo "  helm-lint       - Lint charts/zyvor-fabric"
+	@echo "  k8s-undeploy    - Delete sentra namespace"
+	@echo "  helm-lint       - Lint charts/sentra"
 	@echo "  helm-template   - Render Helm chart (eval secrets)"
 	@echo ""
 	@echo "Variables:"

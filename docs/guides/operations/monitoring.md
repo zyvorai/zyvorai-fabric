@@ -44,7 +44,7 @@ for readiness every 30-60 seconds:
 ```yaml
 # Prometheus blackbox exporter example
 modules:
-  zyvor_fabricd_health:
+  sentrad_health:
     prober: http
     http:
       valid_http_versions: ["HTTP/1.1", "HTTP/2"]
@@ -123,17 +123,17 @@ Useful per-VM metrics:
 #!/bin/bash
 # collect-metrics.sh -- Run via cron every minute
 HOST="http://localhost:3000"
-TOKEN="$(cat /etc/zyvor-fabricd/api-token)"
+TOKEN="$(cat /etc/sentrad/api-token)"
 AUTH="Authorization: Bearer $TOKEN"
 
 # Host stats
 curl -s "$HOST/api/system/resource-stats" -H "$AUTH" \
-  >> /var/log/zyvor-fabricd/host-metrics.jsonl
+  >> /var/log/sentrad/host-metrics.jsonl
 
 # Per-VM stats
 for vm in $(curl -s "$HOST/api/vms" -H "$AUTH" | jq -r '.items[].name'); do
   echo "{\"timestamp\":\"$(date -Is)\",\"vm\":\"$vm\",\"metrics\":$(curl -s "$HOST/api/vms/$vm/metrics" -H "$AUTH")}" \
-    >> /var/log/zyvor-fabricd/vm-metrics.jsonl
+    >> /var/log/sentrad/vm-metrics.jsonl
 done
 ```
 

@@ -8,7 +8,7 @@ cp ../clusters.example.yaml ~/.machina/clusters.yaml
 cargo build --release
 
 export SENTRA_USER=admin
-export SENTRA_PASSWORD="$(sudo cat /var/lib/zyvor-fabricd/.admin_password)"
+export SENTRA_PASSWORD="$(sudo cat /var/lib/sentrad/.admin_password)"
 
 ./target/release/machina-fabric health
 ./target/release/machina-fabric vms

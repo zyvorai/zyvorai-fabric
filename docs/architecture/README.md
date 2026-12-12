@@ -132,7 +132,7 @@ structured as an Axum web server running on Tokio with the following subsystems:
 
 The `state-store` crate provides persistent storage using atomic JSON file writes:
 
-- **VM state**: Each VM is serialized as a JSON file under `/var/lib/zyvor-fabricd/vms/`
+- **VM state**: Each VM is serialized as a JSON file under `/var/lib/sentrad/vms/`
 - **Entity storage**: Generic `save_entity` / `get_entity` / `list_entities` functions
   for all domain objects (snapshots, backups, templates, policies, etc.)
 - **Atomic writes**: Uses write-to-temp + rename pattern to prevent corruption
@@ -184,7 +184,7 @@ FluxVM `CreateVmRequest` rather than a `systemd-vmspawn` CLI invocation:
 The driver layer is a trait boundary (`VmDriver`, in `driver-core`) between the API
 handlers and FluxVM, the sole VM backend -- `AppState.driver` is one
 `Arc<dyn VmDriver>`, backed by `FluxVmDriver` and configured via `driver.fluxvm_url`/
-`driver.fluxvm_token` in `zyvor-fabricd.toml`. `VmDriver` is a blanket implementation
+`driver.fluxvm_token` in `sentrad.toml`. `VmDriver` is a blanket implementation
 over several component traits:
 
 ```
@@ -383,9 +383,9 @@ State transitions:
 3. Handler validates resource limits (CPUs 1-256, Memory 64MB-1TB, Disk 1GB-64TB)
 4. Handler checks quota availability (if quotas configured)
 5. VM model is created with state=Stopped, timestamps set
-6. State persisted to /var/lib/zyvor-fabricd/vms/{name}.json
+6. State persisted to /var/lib/sentrad/vms/{name}.json
 7. Cloud-init ISO generated if hostname/user-data provided
-8. Prometheus counter incremented (zyvor_fabricd_vm_creates_total)
+8. Prometheus counter incremented (sentrad_vm_creates_total)
 9. SSE event emitted: { type: "vm_created", name: "..." }
 10. JSON response returned with full VM object
 ```
@@ -412,7 +412,7 @@ State transitions:
 ### File System Layout
 
 ```
-/var/lib/zyvor-fabricd/
+/var/lib/sentrad/
   |
   +-- vms/                     # VM state JSON files
   |   +-- web-server.json
@@ -436,8 +436,8 @@ State transitions:
   +-- .jwt_secret              # Persisted JWT signing secret (mode 0600)
   +-- .admin_password          # Generated admin password (mode 0600)
 
-/etc/zyvor-fabricd/
-  +-- zyvor-fabricd.toml            # Primary configuration file
+/etc/sentrad/
+  +-- sentrad.toml            # Primary configuration file
 ```
 
 Host networking (bridges, VLANs, taps, bonds, VXLANs) is applied directly via netlink,
@@ -618,9 +618,9 @@ to detect and correct configuration drift:
 ### Security Hardening
 
 - **JWT secret persistence**: Secret is auto-generated and stored at
-  `/var/lib/zyvor-fabricd/.jwt_secret` (mode 0600) so tokens survive daemon restarts
+  `/var/lib/sentrad/.jwt_secret` (mode 0600) so tokens survive daemon restarts
 - **Admin password**: Never hardcoded; auto-generated and written to
-  `/var/lib/zyvor-fabricd/.admin_password` (mode 0600)
+  `/var/lib/sentrad/.admin_password` (mode 0600)
 - **Input validation**: All VM names, entity names, and IDs are validated with
   strict regex patterns to prevent command injection and path traversal
 - **Error sanitization**: File paths and internal details are stripped from

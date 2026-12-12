@@ -18,12 +18,12 @@ Sentra supports multiple storage backends and provides a unified API for volume 
 ### Configuration
 
 ```toml
-# /etc/zyvor-fabricd/zyvor-fabricd.toml
+# /etc/sentrad/sentrad.toml
 
 # Local (default)
 [storage]
 backend = "local"
-path = "/var/lib/zyvor-fabricd/volumes"
+path = "/var/lib/sentrad/volumes"
 
 # NFS
 [storage]

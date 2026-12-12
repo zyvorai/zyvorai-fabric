@@ -5,7 +5,7 @@
  * Customer deployment pack — readiness / health probe + FABRIC_DOCTOR checklist.
  * Does not run privileged install on the host; proposes commands in the artifact.
  */
-import { defineAgent } from "@zyvor/fabric-agent";
+import { defineAgent } from "@zyvor/sentra-agent";
 import { FabricClient, fabricBaseFromInput } from "../_fabric/client.js";
 
 export type DeployOpInput = {

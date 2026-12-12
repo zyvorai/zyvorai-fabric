@@ -6,7 +6,7 @@ sidebar_position: 10
 
 ![Solvor: drop a file, get answers, see the proof](../assets/merion/solvor-home.png)
 
-Solvor is a native macOS app (SwiftUI, macOS 26 and later, built on Liquid Glass with the system accent colour) for using Merion from a Mac. Source: [`integrations/macos-merion`](https://github.com/zyvorai/fabric/tree/main/integrations/macos-merion).
+Solvor is a native macOS app (SwiftUI, macOS 26 and later, built on Liquid Glass with the system accent colour) for using Merion from a Mac. Source: [`integrations/macos-merion`](https://github.com/zyvorai/sentra/tree/main/integrations/macos-merion).
 
 **What it is.** A client. You choose or drop a file; the app uploads it to a Merion host you run; the host reads it in a sealed cell that has
 no network; the summary comes back and is kept in a history. Every use case the host lists is available: the built-ins, the

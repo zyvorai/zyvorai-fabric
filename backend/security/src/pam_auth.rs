@@ -5,10 +5,10 @@ use anyhow::{Context, Result};
 
 /// Authenticate a user against PAM.
 ///
-/// Uses the "zyvor-fabricd" PAM service if available, falling back to "login".
+/// Uses the "sentrad" PAM service if available, falling back to "login".
 pub fn authenticate(username: &str, password: &str) -> Result<()> {
-    let service = if std::path::Path::new("/etc/pam.d/zyvor-fabricd").exists() {
-        "zyvor-fabricd"
+    let service = if std::path::Path::new("/etc/pam.d/sentrad").exists() {
+        "sentrad"
     } else {
         "login"
     };

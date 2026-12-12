@@ -190,7 +190,7 @@ if [[ "$SKIP_VERIFY" -eq 1 ]]; then
   echo ""
   echo "########## skip-verify ##########"
   echo "Dashboard  ${FABRIC_URL}"
-  echo "Password   $([ "$PROD" -eq 1 ] && echo '(from FABRIC_ADMIN_PASSWORD)' || echo 'lab Admin@321 or sudo cat /var/lib/zyvor-fabricd/.admin_password')"
+  echo "Password   $([ "$PROD" -eq 1 ] && echo '(from FABRIC_ADMIN_PASSWORD)' || echo 'lab Admin@321 or sudo cat /var/lib/sentrad/.admin_password')"
   exit 0
 fi
 
@@ -210,7 +210,7 @@ resolve_password_remote() {
   # Prefer remote file, then lab default
   local remote_pw
   remote_pw="$(ssh -o BatchMode=yes -o ConnectTimeout=10 "$SSH_TARGET" \
-    'sudo cat /var/lib/zyvor-fabricd/.admin_password 2>/dev/null | tr -d "\n"' || true)"
+    'sudo cat /var/lib/sentrad/.admin_password 2>/dev/null | tr -d "\n"' || true)"
   if [[ -n "$remote_pw" ]]; then
     printf '%s' "$remote_pw"
     return
@@ -230,7 +230,7 @@ PASSWORD="$(resolve_password_remote)" || {
 # Ensure readiness scripts exist on remote (rsync just shipped sources)
 ssh -o BatchMode=yes "$SSH_TARGET" 'bash -s' <<REMOTE
 set -euo pipefail
-chmod +x ~/zyvor-fabric/scripts/test-production-readiness.sh 2>/dev/null || true
+chmod +x ~/sentra/scripts/test-production-readiness.sh 2>/dev/null || true
 chmod +x ~/.deployments/fluxvm/scripts/test-production-readiness.sh 2>/dev/null || true
 
 # Fabric readiness against local HTTPS
@@ -242,7 +242,7 @@ test -n "\$TOKEN"
 
 echo "=== Fabric production readiness ==="
 FABRIC_URL=https://127.0.0.1:9095 FLUXVM_URL=http://127.0.0.1:7788 FABRIC_TOKEN="\$TOKEN" \\
-  ~/zyvor-fabric/scripts/test-production-readiness.sh
+  ~/sentra/scripts/test-production-readiness.sh
 
 echo "=== FluxVM production readiness ==="
 FABRIC_URL=https://127.0.0.1:9095 FLUXVM_URL=http://127.0.0.1:7788 \\

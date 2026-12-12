@@ -92,7 +92,7 @@ pub async fn get_firmware_status(
     tracing::info!("Getting firmware status for VM '{}'", vm_name);
 
     let config_dir =
-        std::env::var("VM_CONFIG_DIR").unwrap_or_else(|_| "/var/lib/zyvor-fabricd/vms".to_string());
+        std::env::var("VM_CONFIG_DIR").unwrap_or_else(|_| "/var/lib/sentrad/vms".to_string());
     let vm_config = load_or_init_vm_config(&config_dir, &vm_name).await?;
 
     // Extract firmware status based on configuration
@@ -146,7 +146,7 @@ pub async fn enable_uefi(
     );
 
     let config_dir =
-        std::env::var("VM_CONFIG_DIR").unwrap_or_else(|_| "/var/lib/zyvor-fabricd/vms".to_string());
+        std::env::var("VM_CONFIG_DIR").unwrap_or_else(|_| "/var/lib/sentrad/vms".to_string());
     let config_path = std::path::Path::new(&config_dir)
         .join(&vm_name)
         .join("config.json");
@@ -209,7 +209,7 @@ pub async fn enable_secureboot(
 
     // Update VM configuration to enable Secure Boot
     let config_dir =
-        std::env::var("VM_CONFIG_DIR").unwrap_or_else(|_| "/var/lib/zyvor-fabricd/vms".to_string());
+        std::env::var("VM_CONFIG_DIR").unwrap_or_else(|_| "/var/lib/sentrad/vms".to_string());
     let config_path = std::path::Path::new(&config_dir)
         .join(&vm_name)
         .join("config.json");
@@ -247,7 +247,7 @@ pub async fn disable_secureboot(
 
     // Update VM configuration to disable Secure Boot
     let config_dir =
-        std::env::var("VM_CONFIG_DIR").unwrap_or_else(|_| "/var/lib/zyvor-fabricd/vms".to_string());
+        std::env::var("VM_CONFIG_DIR").unwrap_or_else(|_| "/var/lib/sentrad/vms".to_string());
     let config_path = std::path::Path::new(&config_dir)
         .join(&vm_name)
         .join("config.json");
@@ -285,7 +285,7 @@ pub async fn reset_nvram(
 
     // Reset OVMF NVRAM variables to template defaults
     let config_dir =
-        std::env::var("VM_CONFIG_DIR").unwrap_or_else(|_| "/var/lib/zyvor-fabricd/vms".to_string());
+        std::env::var("VM_CONFIG_DIR").unwrap_or_else(|_| "/var/lib/sentrad/vms".to_string());
     let vm_config = load_or_init_vm_config(&config_dir, &vm_name).await?;
 
     // 2. Get OvmfConfig if using UEFI

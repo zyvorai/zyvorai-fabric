@@ -12,8 +12,8 @@ FABRIC_URL="${FABRIC_URL:-https://127.0.0.1:9095}"
 JANUS_URL="${JANUS_URL:-http://127.0.0.1:30818}"
 USER="${FABRIC_USER:-admin}"
 PASS="${FABRIC_PASS:-}"
-if [[ -z "$PASS" && -f /var/lib/zyvor-fabricd/.admin_password ]]; then
-  PASS="$(sudo cat /var/lib/zyvor-fabricd/.admin_password)"
+if [[ -z "$PASS" && -f /var/lib/sentrad/.admin_password ]]; then
+  PASS="$(sudo cat /var/lib/sentrad/.admin_password)"
 fi
 PASS="${PASS:?set FABRIC_PASS or admin password file}"
 ADMIT="${FLUXVM_AI_ADMIT_TOKEN:-}"

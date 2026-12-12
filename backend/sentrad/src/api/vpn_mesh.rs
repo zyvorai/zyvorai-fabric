@@ -238,7 +238,7 @@ pub async fn delete_vpn_tunnel(
             return (
                 StatusCode::BAD_REQUEST,
                 Json(json!({
-                    "error": "This WireGuard tunnel exists on the host and is not managed by zyvor-fabricd"
+                    "error": "This WireGuard tunnel exists on the host and is not managed by sentrad"
                 })),
             )
                 .into_response();
@@ -288,7 +288,7 @@ pub async fn adopt_vpn_tunnel(
             StatusCode::CONFLICT,
             Json(json!({
                 "error": format!(
-                    "WireGuard interface '{}' is already managed by zyvor-fabricd",
+                    "WireGuard interface '{}' is already managed by sentrad",
                     host.interface_name
                 )
             })),

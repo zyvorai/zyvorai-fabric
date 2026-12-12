@@ -18,7 +18,7 @@ pub async fn configure_cloud_init(
     Path(vm_name): Path<String>,
     Json(config): Json<CloudInitConfig>,
 ) -> impl IntoResponse {
-    let generator = match CloudInitGenerator::new("/var/lib/zyvor-fabricd/cloud-init") {
+    let generator = match CloudInitGenerator::new("/var/lib/sentrad/cloud-init") {
         Ok(gen) => gen,
         Err(e) => {
             return (

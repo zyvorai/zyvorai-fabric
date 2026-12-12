@@ -11,7 +11,7 @@ This guide covers **running fabricd + FluxVM on Kubernetes**. The separate [oper
 ## Architecture
 
 ```text
-┌─ node (privileged PSS namespace: zyvor-fabric) ─────────────────────┐
+┌─ node (privileged PSS namespace: sentra) ─────────────────────┐
 │                                                                     │
 │  DaemonSet fluxvm          hostNetwork · /dev/kvm · :7788           │
 │       ▲                                                             │
@@ -28,7 +28,7 @@ This guide covers **running fabricd + FluxVM on Kubernetes**. The separate [oper
 | `sentrad` | DaemonSet, `hostNetwork` | nftables/rtnetlink on the real host; reach FluxVM on loopback |
 | `fluxvm` | DaemonSet, `hostNetwork`, privileged | KVM + cgroup/netns like compose |
 | Service | NodePort **30095** → 9095 | Lab UI/API (avoids Ragnarok 30061/30062) |
-| Secret | `zyvor-fabric-secrets` | `admin-username`, `admin-password`, `jwt-secret` (K8s Secret — not systemd files) |
+| Secret | `sentra-secrets` | `admin-username`, `admin-password`, `jwt-secret` (K8s Secret — not systemd files) |
 
 Web UI is **baked into** the `sentrad` image (no separate frontend pod).
 
@@ -87,7 +87,7 @@ Admin login for **new** Kubernetes deployments (from Secret):
 Retrieve:
 
 ```bash
-kubectl -n zyvor-fabric get secret zyvor-fabric-secrets \
+kubectl -n sentra get secret sentra-secrets \
   -o jsonpath='{.data.admin-password}' | base64 -d; echo
 ```
 
@@ -112,7 +112,7 @@ BUILD_IMAGES=true ./scripts/deploy-k8s.sh
 Creates namespace, ConfigMap, secret (if missing), both DaemonSets, and the NodePort Service.
 
 ```bash
-make k8s-undeploy    # delete namespace zyvor-fabric
+make k8s-undeploy    # delete namespace sentra
 ```
 
 ### C. Helm
@@ -121,26 +121,26 @@ make k8s-undeploy    # delete namespace zyvor-fabric
 make helm-lint
 make helm-template
 
-helm upgrade --install zyvor-fabric ./charts/zyvor-fabric \
-  --namespace zyvor-fabric --create-namespace \
+helm upgrade --install sentra ./charts/sentra \
+  --namespace sentra --create-namespace \
   --set security.adminUsername=admin \
   --set security.jwtSecret="$(openssl rand -base64 32)" \
   --set fabricd.image.tag=local \
   --set fluxvm.image.tag=local
 # Leave security.adminPassword empty → chart generates a random password.
 # Do not --set security.adminPassword=Admin@321 (install fails).
-# Retrieve: kubectl -n zyvor-fabric get secret zyvor-fabric-secrets \
+# Retrieve: kubectl -n sentra get secret sentra-secrets \
 #   -o jsonpath='{.data.admin-password}' | base64 -d; echo
 ```
 
-Useful values (see [charts/zyvor-fabric/values.yaml](../charts/zyvor-fabric/values.yaml)):
+Useful values (see [charts/sentra/values.yaml](../charts/sentra/values.yaml)):
 
 | Value | Default | Purpose |
 |-------|---------|---------|
 | `fabricd.image.repository` / `tag` | `sentrad` / `local` | Control-plane image |
-| `fluxvm.image.repository` / `tag` | `zyvor-fabric-fluxvm` / `local` | FluxVM image |
+| `fluxvm.image.repository` / `tag` | `sentra-fluxvm` / `local` | FluxVM image |
 | `fabricd.service.nodePort` | `30095` | Lab NodePort |
-| `fabricd.hostPath` | `/var/lib/zyvor-fabricd` | Persistent data on node |
+| `fabricd.hostPath` | `/var/lib/sentrad` | Persistent data on node |
 | `security.adminUsername` | `admin` | Seeded admin username |
 | `security.adminPassword` | `""` (random) | Empty → `randAlphaNum`; `Admin@321` is rejected |
 | `security.existingSecret` | `""` | Use a pre-created Secret instead |
@@ -149,9 +149,9 @@ Useful values (see [charts/zyvor-fabric/values.yaml](../charts/zyvor-fabric/valu
 
 ## Credentials (Kubernetes Secret)
 
-Fabric on Kubernetes **does not** use systemd’s `/var/lib/zyvor-fabricd/.admin_password` file
+Fabric on Kubernetes **does not** use systemd’s `/var/lib/sentrad/.admin_password` file
 by default (bare-metal systemd deploys still write that file).
-The DaemonSet reads credentials from Secret `zyvor-fabric-secrets`:
+The DaemonSet reads credentials from Secret `sentra-secrets`:
 
 | Key | Default (new deploy) |
 |-----|----------------------|
@@ -167,7 +167,7 @@ The DaemonSet reads credentials from Secret `zyvor-fabric-secrets`:
 kubectl apply -f k8s/base/secret.yaml
 
 # Retrieve password
-kubectl -n zyvor-fabric get secret zyvor-fabric-secrets \
+kubectl -n sentra get secret sentra-secrets \
   -o jsonpath='{.data.admin-password}' | base64 -d; echo
 ```
 
@@ -175,8 +175,8 @@ Password is seeded into `auth.db` only when the DB has **no users**. After chang
 Secret password in lab, wipe the hostPath DB then restart:
 
 ```bash
-sudo rm -f /var/lib/zyvor-fabricd/auth.db
-kubectl -n zyvor-fabric rollout restart daemonset/sentrad
+sudo rm -f /var/lib/sentrad/auth.db
+kubectl -n sentra rollout restart daemonset/sentrad
 ```
 
 ---
@@ -189,7 +189,7 @@ kubectl -n zyvor-fabric rollout restart daemonset/sentrad
 | `SENTRAD_ADMIN_PASSWORD` | Same as above (alternate env name) |
 | `FABRIC_LAB_DEFAULTS=1` | Use convenient lab password `Admin@321` (never silent without this) |
 | `FABRIC_ADMIN_USERNAME` | Admin username for Secret (default **admin**) |
-| `FORCE_SECRET=1` | Recreate `zyvor-fabric-secrets` on deploy |
+| `FORCE_SECRET=1` | Recreate `sentra-secrets` on deploy |
 | `FABRIC_SKIP_FLUXVM=1` | Skip FluxVM image sync/DaemonSet |
 | `FLUXVM_DIR` / `GUESTKIT_DIR` | Paths to siblings for image build |
 | `IMAGE_TAG` | Image tag (default `local`) |
@@ -203,8 +203,8 @@ kubectl -n zyvor-fabric rollout restart daemonset/sentrad
 ## Verify
 
 ```bash
-kubectl -n zyvor-fabric get pods,svc,ds
-kubectl -n zyvor-fabric logs -l app=sentrad --tail=50
+kubectl -n sentra get pods,svc,ds
+kubectl -n sentra logs -l app=sentrad --tail=50
 
 curl -sf http://NODE_IP:30095/health
 curl -sf http://NODE_IP:30095/readyz | jq '{ok, store, fluxvm_ok: .fluxvm.ok}'
@@ -235,7 +235,7 @@ curl -sf http://127.0.0.1:7788/v1/vms
 
 | Install | Location | Role |
 |---------|----------|------|
-| **Platform** | `k8s/base/`, `charts/zyvor-fabric` | Runs fabricd + FluxVM |
+| **Platform** | `k8s/base/`, `charts/sentra` | Runs fabricd + FluxVM |
 | **Operator** | `operator/charts/sentra-operator` | CRD → Fabric REST API |
 
 Operator env:
@@ -245,7 +245,7 @@ SENTRAD_URL=http://NODE_IP:30095
 # same node: http://127.0.0.1:9095
 ```
 
-`http://sentrad.zyvor-fabric.svc:9095` is **not** a reliable cross-node address when pods use `hostNetwork`. Prefer NodePort or the node IP.
+`http://sentrad.sentra.svc:9095` is **not** a reliable cross-node address when pods use `hostNetwork`. Prefer NodePort or the node IP.
 
 ---
 
@@ -255,9 +255,9 @@ Both DaemonSets use:
 
 - `hostNetwork: true`
 - `privileged: true` (plus capability list matching compose)
-- `hostPath` for `/var/lib/zyvor-fabricd`, `/var/lib/fluxvm`, `/run/fluxvm`, `/run/netns`, `/dev/kvm`
+- `hostPath` for `/var/lib/sentrad`, `/var/lib/fluxvm`, `/run/fluxvm`, `/run/netns`, `/dev/kvm`
 
-Do **not** enforce restricted PSS on `zyvor-fabric`.
+Do **not** enforce restricted PSS on `sentra`.
 
 ---
 
@@ -282,7 +282,7 @@ k8s/base/
   fluxvm-daemonset.yaml
   fabricd-daemonset.yaml
   fabricd-service.yaml
-charts/zyvor-fabric/
+charts/sentra/
   Chart.yaml
   values.yaml
   templates/
@@ -301,7 +301,7 @@ Makefile targets: `k8s-deploy`, `k8s-undeploy`, `helm-lint`, `helm-template`.
 |---------|--------|
 | `fluxvm` CrashLoop / ImagePullBackOff | Image imported? `/dev/kvm` present? Build with FluxVM+guestkit siblings |
 | `fabricd` can't reach FluxVM | Both must be `hostNetwork` on the **same** node; URL `http://127.0.0.1:7788` |
-| Health 000 on NodePort | `kubectl -n zyvor-fabric get svc,pods -o wide`; try host `:9095` |
+| Health 000 on NodePort | `kubectl -n sentra get svc,pods -o wide`; try host `:9095` |
 | PSS / admission errors | Namespace must be privileged |
 | Port clash with Ragnarok | Fabric uses **30095**; Ragnarok uses 30061/30062 |
 

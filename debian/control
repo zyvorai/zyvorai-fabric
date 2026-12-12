@@ -8,13 +8,13 @@ Build-Depends: debhelper-compat (= 13),
                nodejs,
                npm
 Standards-Version: 4.6.2
-Homepage: https://github.com/zyvorai/fabric
+Homepage: https://github.com/zyvorai/sentra
 
 Package: sentrad
 Architecture: any
-Replaces: zyvor-fabricd
-Conflicts: zyvor-fabricd
-Provides: zyvor-fabricd
+Replaces: sentrad
+Conflicts: sentrad
+Provides: sentrad
 Depends: ${shlibs:Depends},
          ${misc:Depends}
 Recommends: systemd-container,
@@ -22,7 +22,7 @@ Recommends: systemd-container,
             wireguard-tools
 Description: Virtual Machine Management Daemon
  sentrad is a daemon for managing virtual machines via FluxVM
- (see driver.backend in zyvor-fabricd.toml). Provides REST API, WebSocket
+ (see driver.backend in sentrad.toml). Provides REST API, WebSocket
  console, VNC proxy, and comprehensive VM lifecycle management. Runs under
  systemd or any other supervisor — nothing in this package requires it.
  .
@@ -30,9 +30,9 @@ Description: Virtual Machine Management Daemon
 
 Package: sentrad-web
 Architecture: all
-Replaces: zyvor-fabricd-web
-Conflicts: zyvor-fabricd-web
-Provides: zyvor-fabricd-web
+Replaces: sentrad-web
+Conflicts: sentrad-web
+Provides: sentrad-web
 Depends: ${misc:Depends},
          sentrad (= ${binary:Version})
 Description: Web UI for sentrad

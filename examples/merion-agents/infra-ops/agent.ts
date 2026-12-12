@@ -5,7 +5,7 @@
  * Infrastructure operations pack — Fabric-facing (not in-guest healthcheck).
  * Reads alerts / VMs / lifecycle; proposes restarts behind approval.
  */
-import { defineAgent } from "@zyvor/fabric-agent";
+import { defineAgent } from "@zyvor/sentra-agent";
 import { FabricClient, fabricBaseFromInput } from "../_fabric/client.js";
 
 export type InfraOpsInput = {

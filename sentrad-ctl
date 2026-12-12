@@ -377,8 +377,8 @@ cmd_uninstall() {
     ok "sentrad uninstalled"
 
     echo ""
-    warn "State data preserved at /var/lib/zyvor-fabricd"
-    warn "To remove all data: ${BOLD}sudo rm -rf /var/lib/zyvor-fabricd${NC}"
+    warn "State data preserved at /var/lib/sentrad"
+    warn "To remove all data: ${BOLD}sudo rm -rf /var/lib/sentrad${NC}"
 }
 
 # ── test: Run test suite ────────────────────────────────────────────────
@@ -430,7 +430,7 @@ cmd_verify() {
 
     # 3. Check authentication
     info "Checking authentication..."
-    local pw_file="/var/lib/zyvor-fabricd/.admin_password"
+    local pw_file="/var/lib/sentrad/.admin_password"
     if [[ -f "$pw_file" ]]; then
         local password token
         password=$(sudo cat "$pw_file" 2>/dev/null || cat "$pw_file" 2>/dev/null)
@@ -464,7 +464,7 @@ cmd_verify() {
             create_code=$(curl -skf -o /dev/null -w "%{http_code}" "$API_URL/api/vms" \
                 -H "Authorization: Bearer $token" \
                 -H "Content-Type: application/json" \
-                -d "{\"name\":\"$test_name\",\"image\":\"/var/lib/zyvor-fabricd/images/test.qcow2\",\"cpus\":1,\"memory\":512}" \
+                -d "{\"name\":\"$test_name\",\"image\":\"/var/lib/sentrad/images/test.qcow2\",\"cpus\":1,\"memory\":512}" \
                 --max-time 5 2>/dev/null) || create_code="000"
 
             if [[ "$create_code" =~ ^(200|201)$ ]]; then
@@ -552,7 +552,7 @@ cmd_deploy() {
     step "Deployment Complete"
     echo ""
     echo -e "  ${BOLD}API:${NC}        ${CYAN}$API_URL${NC}"
-    echo -e "  ${BOLD}Password:${NC}   ${CYAN}sudo cat /var/lib/zyvor-fabricd/.admin_password${NC}"
+    echo -e "  ${BOLD}Password:${NC}   ${CYAN}sudo cat /var/lib/sentrad/.admin_password${NC}"
     echo -e "  ${BOLD}Status:${NC}     ${CYAN}./sentrad-ctl status${NC}"
     echo -e "  ${BOLD}Demo:${NC}       ${CYAN}./sentrad-ctl demo${NC}"
     echo -e "  ${BOLD}Logs:${NC}       ${CYAN}sudo journalctl -u sentrad -f${NC}"
@@ -606,8 +606,8 @@ cmd_backup() {
         now)
             need_root
             step "Running VM backup now"
-            if [[ -x /usr/libexec/zyvor-fabricd/backup-vms ]]; then
-                /usr/libexec/zyvor-fabricd/backup-vms
+            if [[ -x /usr/libexec/sentrad/backup-vms ]]; then
+                /usr/libexec/sentrad/backup-vms
             elif [[ -x "$SCRIPT_DIR/scripts/backup-vms" ]]; then
                 "$SCRIPT_DIR/scripts/backup-vms"
             else
@@ -629,13 +629,13 @@ cmd_backup() {
                 warn "sentrad is not running under systemd — scheduled backups only run while the daemon is up"
             fi
             echo ""
-            info "Backup directory: ${BOLD}/var/lib/zyvor-fabricd/backups${NC}"
-            if [[ -d /var/lib/zyvor-fabricd/backups ]]; then
+            info "Backup directory: ${BOLD}/var/lib/sentrad/backups${NC}"
+            if [[ -d /var/lib/sentrad/backups ]]; then
                 local count
-                count=$(find /var/lib/zyvor-fabricd/backups -name "*.qcow2" 2>/dev/null | wc -l)
+                count=$(find /var/lib/sentrad/backups -name "*.qcow2" 2>/dev/null | wc -l)
                 info "Backup files: $count"
                 local size
-                size=$(du -sh /var/lib/zyvor-fabricd/backups 2>/dev/null | cut -f1)
+                size=$(du -sh /var/lib/sentrad/backups 2>/dev/null | cut -f1)
                 info "Total size: ${size:-0}"
             fi
             ;;
@@ -650,8 +650,8 @@ cmd_backup() {
 
 # ── health: Deep health check ───────────────────────────────────────────
 cmd_health() {
-    if [[ -x /usr/libexec/zyvor-fabricd/health-check ]]; then
-        /usr/libexec/zyvor-fabricd/health-check
+    if [[ -x /usr/libexec/sentrad/health-check ]]; then
+        /usr/libexec/sentrad/health-check
     elif [[ -x "$SCRIPT_DIR/scripts/health-check" ]]; then
         "$SCRIPT_DIR/scripts/health-check"
     else
@@ -684,7 +684,7 @@ cmd_tls() {
     need_root
     step "TLS Certificate Setup"
 
-    local cert_dir="/etc/zyvor-fabricd/tls"
+    local cert_dir="/etc/sentrad/tls"
     local cert_file="$cert_dir/server.crt"
     local key_file="$cert_dir/server.key"
 
@@ -725,7 +725,7 @@ cmd_tls() {
     info "Key:  $key_file"
     info "Valid: 365 days"
     echo ""
-    info "To enable TLS, add to /etc/zyvor-fabricd/zyvor-fabricd.toml:"
+    info "To enable TLS, add to /etc/sentrad/sentrad.toml:"
     echo ""
     echo "  [daemon]"
     echo "  tls_cert = \"$cert_file\""
@@ -792,7 +792,7 @@ cmd_logs() {
 
 # ── password: Show or reset admin password ──────────────────────────────
 cmd_password() {
-    local pw_file="/var/lib/zyvor-fabricd/.admin_password"
+    local pw_file="/var/lib/sentrad/.admin_password"
     local action="${1:-show}"
     case "$action" in
         show|"")
@@ -807,8 +807,8 @@ cmd_password() {
             local new_pw="${2:-Admin@321}"
             info "Resetting admin to lab password and reseeding auth.db…"
             sudo systemctl stop sentrad 2>/dev/null || true
-            local env_file=/etc/zyvor-fabricd/zyvor-fabricd.env
-            sudo mkdir -p /etc/zyvor-fabricd
+            local env_file=/etc/sentrad/sentrad.env
+            sudo mkdir -p /etc/sentrad
             sudo touch "$env_file"
             if sudo grep -q '^SENTRAD_ADMIN_PASSWORD=' "$env_file" 2>/dev/null; then
                 sudo sed -i "s|^SENTRAD_ADMIN_PASSWORD=.*|SENTRAD_ADMIN_PASSWORD=${new_pw}|" "$env_file"
@@ -817,9 +817,9 @@ cmd_password() {
             fi
             printf '%s' "$new_pw" | sudo tee "$pw_file" >/dev/null
             sudo chmod 600 "$pw_file"
-            sudo rm -f /var/lib/zyvor-fabricd/auth.db \
-                /var/lib/zyvor-fabricd/auth.db-wal \
-                /var/lib/zyvor-fabricd/auth.db-shm
+            sudo rm -f /var/lib/sentrad/auth.db \
+                /var/lib/sentrad/auth.db-wal \
+                /var/lib/sentrad/auth.db-shm
             sudo systemctl start sentrad
             ok "Admin reseeded — login: admin / ${new_pw}"
             ;;
@@ -920,7 +920,7 @@ cmd_doctor() {
 # ── API helpers ─────────────────────────────────────────────────────────
 api_login() {
     local password
-    password=$(sudo cat /var/lib/zyvor-fabricd/.admin_password 2>/dev/null) || {
+    password=$(sudo cat /var/lib/sentrad/.admin_password 2>/dev/null) || {
         err "Cannot read admin password. Is sentrad running?"
         return 1
     }

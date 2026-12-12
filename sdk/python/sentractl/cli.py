@@ -1,6 +1,6 @@
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
-"""fabricctl CLI - command-line interface for zyvor-fabricd."""
+"""sentractl CLI - command-line interface for sentrad."""
 
 import argparse
 import json
@@ -47,12 +47,12 @@ def _print_result(result, output_format="json"):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="fabricctl - CLI for zyvor-fabricd"
+        description="sentractl - CLI for sentrad"
     )
     parser.add_argument(
         "--url",
         default="http://127.0.0.1:9095",
-        help="zyvor-fabricd API URL (default: http://127.0.0.1:9095)",
+        help="sentrad API URL (default: http://127.0.0.1:9095)",
     )
     parser.add_argument("--token", help="Authentication token")
     parser.add_argument(

@@ -232,7 +232,7 @@ export default function MerionPage(): ReactNode {
               Extractive: no model reads the file, and the office packs list and count rather than add up. The Windows samples follow the commands’ documented layouts and are
               not yet checked against a real Windows export. The output can name hosts, accounts and software, and the
               evidence class is software-test.{' '}
-              <a href="https://github.com/zyvorai/fabric/blob/main/docs/merion/SCENARIOS.md#mac-and-windows-packs">
+              <a href="https://github.com/zyvorai/sentra/blob/main/docs/merion/SCENARIOS.md#mac-and-windows-packs">
                 Details and commands
               </a>
               .

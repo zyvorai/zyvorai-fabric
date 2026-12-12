@@ -215,7 +215,7 @@ pub async fn delete_profile(
             return (
                 StatusCode::BAD_REQUEST,
                 Json(json!({
-                    "error": "This firewall profile reflects host nftables and is not managed by zyvor-fabricd"
+                    "error": "This firewall profile reflects host nftables and is not managed by sentrad"
                 })),
             )
                 .into_response();
@@ -259,7 +259,7 @@ pub async fn adopt_profile(
         return (
             StatusCode::CONFLICT,
             Json(json!({
-                "error": format!("Profile '{}' is already managed by zyvor-fabricd", host.name)
+                "error": format!("Profile '{}' is already managed by sentrad", host.name)
             })),
         )
             .into_response();
@@ -422,7 +422,7 @@ pub async fn adopt_zone(
         return (
             StatusCode::CONFLICT,
             Json(json!({
-                "error": format!("Zone '{}' is already managed by zyvor-fabricd", host.name)
+                "error": format!("Zone '{}' is already managed by sentrad", host.name)
             })),
         )
             .into_response();

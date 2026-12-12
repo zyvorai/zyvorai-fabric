@@ -32,10 +32,10 @@ source "${SCRIPT_DIR}/lib/deploy-common.sh"
 
 SSH_PORT="${SSH_PORT:-22}"
 IMAGE_TAG="${IMAGE_TAG:-local}"
-NAMESPACE="zyvor-fabric"
+NAMESPACE="sentra"
 NODE_PORT="${NODE_PORT:-30095}"
 FABRIC_IMAGE="sentrad:${IMAGE_TAG}"
-FLUXVM_IMAGE="zyvor-fabric-fluxvm:${IMAGE_TAG}"
+FLUXVM_IMAGE="sentra-fluxvm:${IMAGE_TAG}"
 
 QUICK=false
 UNINSTALL=false
@@ -88,9 +88,9 @@ REMOTE_DIR="$(fabric_remote_dir_for_user "$USER")"
 # Prefer a dedicated K8s checkout under .deployment when DEPLOY_DIR unset
 if [[ -z "${DEPLOY_DIR:-}" && -z "${REMOTE_DIR_OVERRIDE:-}" ]]; then
   if [[ "$USER" == "root" ]]; then
-    REMOTE_DIR="/root/.deployment/zyvor-fabric"
+    REMOTE_DIR="/root/.deployment/sentra"
   else
-    REMOTE_DIR="/home/${USER}/.deployment/zyvor-fabric"
+    REMOTE_DIR="/home/${USER}/.deployment/sentra"
   fi
 fi
 SUDO="$(fabric_sudo_prefix_for_user "$USER")"
@@ -310,17 +310,17 @@ _ssh "
 
   # Credentials: Kubernetes Secret only (never systemd .admin_password).
   # Preserve existing Secret unless FORCE_SECRET=1.
-  if [ \"${FORCE_SECRET:-}\" = \"1\" ] || ! ${SUDO} kubectl get secret zyvor-fabric-secrets -n ${NAMESPACE} >/dev/null 2>&1; then
+  if [ \"${FORCE_SECRET:-}\" = \"1\" ] || ! ${SUDO} kubectl get secret sentra-secrets -n ${NAMESPACE} >/dev/null 2>&1; then
     JWT_SECRET=\$(openssl rand -base64 32 2>/dev/null || head -c 32 /dev/urandom | base64)
-    ${SUDO} kubectl create secret generic zyvor-fabric-secrets \\
+    ${SUDO} kubectl create secret generic sentra-secrets \\
       --from-literal=admin-username='${ADMIN_USER}' \\
       --from-literal=admin-password='${ADMIN_PASS}' \\
       --from-literal=jwt-secret=\"\$JWT_SECRET\" \\
       -n ${NAMESPACE} \\
       --dry-run=client -o yaml | ${SUDO} kubectl apply -f -
-    echo '[k8s] Applied Secret zyvor-fabric-secrets'
+    echo '[k8s] Applied Secret sentra-secrets'
   else
-    echo '[k8s] Keeping existing Secret zyvor-fabric-secrets (FORCE_SECRET=1 to replace)'
+    echo '[k8s] Keeping existing Secret sentra-secrets (FORCE_SECRET=1 to replace)'
   fi
 
   if [ \"${FABRIC_SKIP_FLUXVM:-}\" = \"1\" ]; then
@@ -341,7 +341,7 @@ _ssh "
 
   ${SUDO} kubectl rollout status daemonset/sentrad -n ${NAMESPACE} --timeout=300s || true
   ${SUDO} kubectl get pods,svc,secret -n ${NAMESPACE} || true
-  echo \"Login: ${ADMIN_USER} / (Secret zyvor-fabric-secrets key admin-password)\"
+  echo \"Login: ${ADMIN_USER} / (Secret sentra-secrets key admin-password)\"
 " 2>&1 | sed -e 's/^/  [k8s] /'
 end_phase
 
@@ -358,12 +358,12 @@ elapsed=$(( $(now_epoch) - RUN_STARTED_AT ))
 echo ""
 deploy_ui_kv "💚" "UI / API" "http://${HOST}:${NODE_PORT}/  (also :9095)"
 if [[ "${FABRIC_LAB_DEFAULTS:-}" == "1" ]] && [[ -z "${FABRIC_ADMIN_PASSWORD:-}" ]] && [[ -z "${SENTRAD_ADMIN_PASSWORD:-}" ]]; then
-  deploy_ui_kv "🔑" "Login" "${ADMIN_USER} / Admin@321 (FABRIC_LAB_DEFAULTS=1 · Secret zyvor-fabric-secrets)"
+  deploy_ui_kv "🔑" "Login" "${ADMIN_USER} / Admin@321 (FABRIC_LAB_DEFAULTS=1 · Secret sentra-secrets)"
 elif $GENERATED_ADMIN_PASS; then
-  deploy_ui_kv "🔑" "Login" "${ADMIN_USER} / (generated · Secret zyvor-fabric-secrets)"
-  echo "  Retrieve: kubectl -n ${NAMESPACE} get secret zyvor-fabric-secrets -o jsonpath='{.data.admin-password}' | base64 -d; echo"
+  deploy_ui_kv "🔑" "Login" "${ADMIN_USER} / (generated · Secret sentra-secrets)"
+  echo "  Retrieve: kubectl -n ${NAMESPACE} get secret sentra-secrets -o jsonpath='{.data.admin-password}' | base64 -d; echo"
 else
-  deploy_ui_kv "🔑" "Login" "${ADMIN_USER} / (from env · Secret zyvor-fabric-secrets)"
+  deploy_ui_kv "🔑" "Login" "${ADMIN_USER} / (from env · Secret sentra-secrets)"
 fi
 deploy_ui_kv "⏱" "Total" "$(format_duration "${elapsed}")"
 if [[ "${code_np}" == "200" || "${code_hn}" == "200" ]]; then

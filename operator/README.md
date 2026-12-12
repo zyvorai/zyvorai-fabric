@@ -33,7 +33,7 @@ helm upgrade --install sentra-operator ./operator/charts/sentra-operator \
 #   --set admissionWebhook.enabled=true \
 #   --set admissionWebhook.token="$FLUXVM_AI_ADMIT_TOKEN" \
 #   --set admissionWebhook.fabricdUrl=https://NODE_IP:9095 \
-#   --set admissionWebhook.caBundle="$(base64 -w0 /etc/zyvor-fabricd/tls/server.crt)"
+#   --set admissionWebhook.caBundle="$(base64 -w0 /etc/sentrad/tls/server.crt)"
 # Lab k3s can install CRDs + webhook with replicaCount=0 so only admission
 # runs against fabricd on the host (no operator pod required for that check).
 ```
@@ -43,12 +43,12 @@ helm upgrade --install sentra-operator ./operator/charts/sentra-operator \
 Define a `VirtualMachine` resource (see [examples/vm-example.yaml](examples/vm-example.yaml)):
 
 ```yaml
-apiVersion: zyvor-fabricd.io/v1alpha1
+apiVersion: sentrad.io/v1alpha1
 kind: VirtualMachine
 metadata:
   name: my-vm
 spec:
-  image: /var/lib/zyvor-fabricd/images/ubuntu-22.04.qcow2
+  image: /var/lib/sentrad/images/ubuntu-22.04.qcow2
   cpus: 2
   memory: 2048
   cloudInit:

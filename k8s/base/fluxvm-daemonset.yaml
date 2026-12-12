@@ -5,10 +5,10 @@ apiVersion: apps/v1
 kind: DaemonSet
 metadata:
   name: fluxvm
-  namespace: zyvor-fabric
+  namespace: sentra
   labels:
     app: fluxvm
-    app.kubernetes.io/name: zyvor-fabric
+    app.kubernetes.io/name: sentra
     app.kubernetes.io/component: fluxvm
 spec:
   selector:
@@ -20,7 +20,7 @@ spec:
     metadata:
       labels:
         app: fluxvm
-        app.kubernetes.io/name: zyvor-fabric
+        app.kubernetes.io/name: sentra
         app.kubernetes.io/component: fluxvm
     spec:
       hostNetwork: true
@@ -28,7 +28,7 @@ spec:
       dnsPolicy: ClusterFirstWithHostNet
       containers:
       - name: fluxvm
-        image: zyvor-fabric-fluxvm:local
+        image: sentra-fluxvm:local
         imagePullPolicy: IfNotPresent
         command: ["fluxvm", "--config", "/etc/fluxvm.toml", "serve"]
         ports:
@@ -113,10 +113,10 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: fluxvm-config
-  namespace: zyvor-fabric
+  namespace: sentra
   labels:
     app: fluxvm
-    app.kubernetes.io/name: zyvor-fabric
+    app.kubernetes.io/name: sentra
     app.kubernetes.io/component: fluxvm
 data:
   fluxvm.toml: |

@@ -18,7 +18,7 @@ project, from setting up your development environment to submitting pull request
 
 ```bash
 # Clone the repository
-git clone https://github.com/zyvorai/fabric.git
+git clone https://github.com/zyvorai/sentra.git
 cd fabric
 
 # Build all backend crates
@@ -39,7 +39,7 @@ sudo ./backend/target/debug/sentrad
 ## Repository Structure
 
 ```
-zyvor-fabric/
+sentra/
   |
   +-- backend/                 # Rust workspace
   |   +-- sentrad/          # Main daemon binary
@@ -135,7 +135,7 @@ interface for VM lifecycle, cgroup resource control, log streaming, image
 management, shell exec, and the interactive console. `FluxVmDriver` is
 the only implementation — it talks to a separate
 [FluxVM](https://github.com/zyvorai/fluxvm) process over its REST
-API (`driver.fluxvm_url` in `zyvor-fabricd.toml`); no systemd
+API (`driver.fluxvm_url` in `sentrad.toml`); no systemd
 dependency at all.
 
 This trait boundary is what makes testing with mock drivers possible.

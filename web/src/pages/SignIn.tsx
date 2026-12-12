@@ -22,7 +22,7 @@ export type FabricInstanceInfo = {
   listen?: string | null
 }
 
-const SAVE_KEY = 'zyvor-fabric-saved-login'
+const SAVE_KEY = 'sentra-saved-login'
 
 function inferDeployFromBrowser(): Pick<
   FabricInstanceInfo,
@@ -59,7 +59,7 @@ async function fetchInstance(): Promise<FabricInstanceInfo> {
     const data = (await res.json()) as Partial<FabricInstanceInfo>
     return {
       product: data.product || 'Sentra',
-      product_id: data.product_id || 'zyvor-fabric',
+      product_id: data.product_id || 'sentra',
       version: data.version || '',
       hostname: data.hostname || fallbackHost,
       deploy_mode: data.deploy_mode || inferred.deploy_mode,
@@ -71,7 +71,7 @@ async function fetchInstance(): Promise<FabricInstanceInfo> {
   } catch {
     return {
       product: 'Sentra',
-      product_id: 'zyvor-fabric',
+      product_id: 'sentra',
       version: '',
       hostname: fallbackHost,
       ...inferred,
@@ -164,11 +164,11 @@ export default function SignIn() {
       <p>
         {instance.kubernetes ? (
           <>
-            Password: Secret <code>zyvor-fabric-secrets</code> (<code>kubectl get secret … -o jsonpath=…</code>).
+            Password: Secret <code>sentra-secrets</code> (<code>kubectl get secret … -o jsonpath=…</code>).
           </>
         ) : (
           <>
-            Password: <code>/var/lib/zyvor-fabricd/.admin_password</code>
+            Password: <code>/var/lib/sentrad/.admin_password</code>
           </>
         )}
       </p>

@@ -4,12 +4,12 @@ kind: ValidatingWebhookConfiguration
 metadata:
   name: sentrad-inference
 webhooks:
-  - name: inference.zyvor-fabricd.io
+  - name: inference.sentrad.io
     failurePolicy: Fail
     sideEffects: None
     admissionReviewVersions: ["v1"]
     rules:
-      - apiGroups: ["zyvor-fabricd.io"]
+      - apiGroups: ["sentrad.io"]
         apiVersions: ["v1alpha1"]
         operations: ["CREATE", "UPDATE"]
         resources: ["inferencedeployments"]

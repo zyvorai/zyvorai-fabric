@@ -520,7 +520,7 @@ pub async fn fork_vm(
             Json(json!({ "error": "invalid VM name" })),
         )
     );
-    let fork_image = format!("/var/lib/zyvor-fabricd/images/{new_name}.qcow2");
+    let fork_image = format!("/var/lib/sentrad/images/{new_name}.qcow2");
 
     if let Some(parent) = std::path::Path::new(&fork_image).parent() {
         if let Err(e) = tokio::fs::create_dir_all(parent).await {

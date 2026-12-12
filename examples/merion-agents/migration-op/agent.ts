@@ -5,7 +5,7 @@
  * Migration operator — Fabric /api/migrations + GuestKit inspect/rescue.
  * Transiva / hypersdk inventory is out-of-band until wired separately.
  */
-import { defineAgent } from "@zyvor/fabric-agent";
+import { defineAgent } from "@zyvor/sentra-agent";
 import { FabricClient, fabricBaseFromInput } from "../_fabric/client.js";
 
 export type MigrationOpInput = {

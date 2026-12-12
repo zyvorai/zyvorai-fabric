@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-//! Unified cgroup v2 management for zyvor-fabricd.
+//! Unified cgroup v2 management for sentrad.
 //!
 //! Provides a clean API for all cgroup v2 controllers with consistent path handling.
 //!

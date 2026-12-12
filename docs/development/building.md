@@ -261,7 +261,7 @@ cargo test -p sentrad --test '*'
 ### Development Build
 
 ```bash
-cd zyvor-fabric/web
+cd sentra/web
 
 # Install dependencies
 npm install
@@ -276,7 +276,7 @@ API requests to `http://127.0.0.1:9095`.
 ### Production Build
 
 ```bash
-cd zyvor-fabric/web
+cd sentra/web
 
 # Type-check and build for production
 npm run build
@@ -288,7 +288,7 @@ serves directly via `tower-http::ServeDir`.
 ### Linting and Testing
 
 ```bash
-cd zyvor-fabric/web
+cd sentra/web
 
 # Run ESLint
 npm run lint
@@ -324,14 +324,14 @@ sudo ./target/debug/sentrad
 ### Terminal 2: Frontend
 
 ```bash
-cd zyvor-fabric/web
+cd sentra/web
 npm run dev
 ```
 
 ### Configuration for Development
 
-Create `backend/configs/zyvor-fabricd.toml` (the daemon checks this
-path before `/etc/zyvor-fabricd/zyvor-fabricd.toml`):
+Create `backend/configs/sentrad.toml` (the daemon checks this
+path before `/etc/sentrad/sentrad.toml`):
 
 ```toml
 [daemon]

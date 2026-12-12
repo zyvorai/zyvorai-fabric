@@ -87,8 +87,8 @@ export async function newConsolePage(browser, theme, [width, height], override) 
     req.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
   })
   await page.evaluateOnNewDocument((t) => {
-    localStorage.setItem('zyvor_fabric_token', 'mock-token')
-    localStorage.setItem('zyvor-fabricd-theme', t)
+    localStorage.setItem('sentra_token', 'mock-token')
+    localStorage.setItem('sentrad-theme', t)
   }, theme)
   return page
 }

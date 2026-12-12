@@ -53,7 +53,7 @@ pub struct AppSettings {
 }
 
 fn default_daemon_name() -> String {
-    "zyvor-fabricd-01".to_string()
+    "sentrad-01".to_string()
 }
 fn default_log_level() -> String {
     "info".to_string()

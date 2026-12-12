@@ -550,7 +550,7 @@ function CreatePoolDialog({ onClose, onCreated }: CreatePoolDialogProps) {
               value={path}
               onChange={(e) => setPath(e.target.value)}
               className="input-field font-mono"
-              placeholder="/var/lib/zyvor-fabricd/storage"
+              placeholder="/var/lib/sentrad/storage"
               required
             />
           </div>

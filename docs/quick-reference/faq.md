@@ -25,7 +25,7 @@ supervisor.
 ### What VM driver is Sentra built on?
 
 VM lifecycle is handled entirely by [FluxVM](https://github.com/zyvorai/fluxvm),
-reached over its REST API (`driver.fluxvm_url` in `zyvor-fabricd.toml`).
+reached over its REST API (`driver.fluxvm_url` in `sentrad.toml`).
 This covers VM lifecycle, cgroup resource control, log streaming, hotplug,
 image management, shell exec, file copy, SSH info, and interactive console --
 all through the same sentrad API. Tar-format images are the one
@@ -111,7 +111,7 @@ The state store uses atomic JSON file writes (write to `.tmp` file, then
 `rename()`) for crash safety. VM state is also cached in an
 `Arc<RwLock<HashMap>>` for fast reads. Entity IDs are validated to prevent path
 traversal. Each entity type is stored in its own subdirectory under
-`/var/lib/zyvor-fabricd/`.
+`/var/lib/sentrad/`.
 
 ---
 
@@ -138,14 +138,14 @@ There are three roles:
 
 JWT tokens are signed with a secret that is either set explicitly via the
 `SENTRAD_JWT_SECRET` environment variable or auto-generated and persisted to
-`/var/lib/zyvor-fabricd/.jwt_secret` (file permissions 0600). Tokens include a unique
+`/var/lib/sentrad/.jwt_secret` (file permissions 0600). Tokens include a unique
 JTI (JWT ID) that enables per-token revocation. The default expiration is 24 hours.
 
 ### How are passwords stored?
 
 User passwords are hashed with bcrypt before storage in the SQLite database. The
 admin password is either set via the `SENTRAD_ADMIN_PASSWORD` environment variable
-or auto-generated and written to `/var/lib/zyvor-fabricd/.admin_password` (file
+or auto-generated and written to `/var/lib/sentrad/.admin_password` (file
 permissions 0600). Passwords are never logged.
 
 ### How is input validation handled?
@@ -442,9 +442,9 @@ fencing_timeout_seconds = 30
 ### Where does Sentra look for its config file?
 
 Sentra checks the following paths in order, using the first one found:
-1. `/etc/zyvor-fabricd/zyvor-fabricd.toml`
-2. `configs/zyvor-fabricd.toml` (relative to working directory)
-3. `zyvor-fabricd.toml` (relative to working directory)
+1. `/etc/sentrad/sentrad.toml`
+2. `configs/sentrad.toml` (relative to working directory)
+3. `sentrad.toml` (relative to working directory)
 
 If no config file is found, default values are used.
 
@@ -456,7 +456,7 @@ network.
 
 ### How do I change the listen address?
 
-Set `daemon.listen` in `zyvor-fabricd.toml`, or export `SENTRAD_LISTEN`:
+Set `daemon.listen` in `sentrad.toml`, or export `SENTRAD_LISTEN`:
 
 ```toml
 [daemon]
@@ -481,10 +481,10 @@ Follow [Tutorial 08](../tutorials/08-openstack-clients.md). Short version: set
 
 ### How do I configure CORS for the web UI?
 
-Set `daemon.cors_origins` in `zyvor-fabricd.toml`:
+Set `daemon.cors_origins` in `sentrad.toml`:
 ```toml
 [daemon]
-cors_origins = ["https://zyvor-fabric.example.com", "http://localhost:5173"]
+cors_origins = ["https://sentra.example.com", "http://localhost:5173"]
 ```
 
 ---
@@ -493,7 +493,7 @@ cors_origins = ["https://zyvor-fabric.example.com", "http://localhost:5173"]
 
 ### Sentra fails to start with "Failed to initialize FluxVM driver"
 
-This means `driver.fluxvm_url` in `zyvor-fabricd.toml` doesn't point at a
+This means `driver.fluxvm_url` in `sentrad.toml` doesn't point at a
 reachable `fluxvm serve` instance (wrong URL, FluxVM not started yet, or
 a firewall blocking the connection). Confirm FluxVM itself is up:
 ```bash
@@ -518,7 +518,7 @@ sudo usermod -aG kvm sentrad
 If the JWT secret was not persisted (file write failed), tokens from the previous
 session are invalid. Either:
 - Set `SENTRAD_JWT_SECRET` explicitly in the environment
-- Ensure `/var/lib/zyvor-fabricd/.jwt_secret` is writable
+- Ensure `/var/lib/sentrad/.jwt_secret` is writable
 
 ### Web UI shows "Network Error" or CORS errors
 

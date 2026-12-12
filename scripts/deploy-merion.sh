@@ -103,11 +103,11 @@ if [[ "$DRY" == "1" ]]; then
   [[ "$SKIP_FABRIC" == "1" ]] || say "  1. ./scripts/deploy-remote.sh $TARGET --quick   (fabricd + console + sources)"
   say "  2. on the host: check FluxVM at 127.0.0.1:7788, build agent-runtime, install the systemd unit"
   if [[ "$DEV" == "1" ]]; then
-    say "  3. write /etc/zyvor-fabricd/zyvor-fabric-agent.env (API token generated on the host; dev mode, no signer)"
+    say "  3. write /etc/sentrad/sentra-agent.env (API token generated on the host; dev mode, no signer)"
   else
-    say "  3. write /etc/zyvor-fabricd/zyvor-fabric-agent.env (API token generated on the host; Keep mode, trusted signer $PUBKEY)"
+    say "  3. write /etc/sentrad/sentra-agent.env (API token generated on the host; Keep mode, trusted signer $PUBKEY)"
   fi
-  say "  4. add [agent_runtime] to zyvor-fabricd.toml if fabricd is installed; restart the runtime (and fabricd if present)"
+  say "  4. add [agent_runtime] to sentrad.toml if fabricd is installed; restart the runtime (and fabricd if present)"
   say "  5. smoke test: merion-demo.sh csv-clean on the host"
   exit 0
 fi
@@ -123,9 +123,9 @@ step "Keep runtime on ${TARGET#*@}"
 if [[ "$TARGET" == local ]]; then
   REMOTE_DIR="$REPO_DIR"
 elif [[ "$REMOTE_USER" == "root" ]]; then
-  REMOTE_DIR="/root/zyvor-fabric"
+  REMOTE_DIR="/root/sentra"
 else
-  REMOTE_DIR="/home/$REMOTE_USER/zyvor-fabric"
+  REMOTE_DIR="/home/$REMOTE_USER/sentra"
 fi
 
 # Run the install script on the host: over ssh, or straight on this machine for `local`.
@@ -156,10 +156,10 @@ command -v cargo >/dev/null || die "cargo (Rust) is not installed for $(id -un);
 ( cd "$DIR/agent-runtime" && cargo build --release 2>&1 | tail -3 )
 $SUDO install -m 0755 "$DIR/agent-runtime/target/release/sentra-agent-runtime" /usr/bin/sentra-agent-runtime
 $SUDO install -m 0644 "$DIR/systemd/sentra-agent-runtime.service" /etc/systemd/system/sentra-agent-runtime.service
-$SUDO install -d /etc/zyvor-fabricd /var/lib/zyvor-fabric-agent /var/lib/fluxvm/agent-snapshots
+$SUDO install -d /etc/sentrad /var/lib/sentra-agent /var/lib/fluxvm/agent-snapshots
 ok "agent-runtime installed"
 
-ENV=/etc/zyvor-fabricd/zyvor-fabric-agent.env
+ENV=/etc/sentrad/sentra-agent.env
 if ! $SUDO test -f "$ENV"; then
   TOKEN=$(openssl rand -hex 32)
   printf 'ZYVOR_AGENT_LISTEN=127.0.0.1:9096\nZYVOR_AGENT_FLUXVM_URL=http://127.0.0.1:7788\nZYVOR_AGENT_API_TOKEN=%s\n' "$TOKEN" \
@@ -197,12 +197,12 @@ else
 fi
 
 # Point fabricd at the runtime.
-CONF=/etc/zyvor-fabricd/zyvor-fabricd.toml
+CONF=/etc/sentrad/sentrad.toml
 if $SUDO test -f "$CONF" && ! $SUDO grep -q '^\[agent_runtime\]' "$CONF"; then
   printf '\n[agent_runtime]\nbase_url = "http://127.0.0.1:9096"\n' | $SUDO tee -a "$CONF" >/dev/null
   ok "added [agent_runtime] to $CONF"
 fi
-FENV=/etc/zyvor-fabricd/zyvor-fabricd.env
+FENV=/etc/sentrad/sentrad.env
 $SUDO touch "$FENV"; $SUDO chmod 600 "$FENV"
 $SUDO sed -i '/^SENTRAD_AGENT_RUNTIME_TOKEN=/d' "$FENV"
 printf 'SENTRAD_AGENT_RUNTIME_TOKEN=%s\n' "$TOKEN" | $SUDO tee -a "$FENV" >/dev/null
@@ -233,7 +233,7 @@ if MERION_API=http://127.0.0.1:9096 MERION_TOKEN="$TOKEN" "$DIR/scripts/merion-d
   ok "csv-clean ran in a sealed cell with 0 CONNECT"
 else
   tail -5 /tmp/keep-smoke.log | sed 's/^/    /'
-  die "the smoke test failed. Usually the '${ZYVOR_DEMO_TEMPLATE:-node22-agent}' template is missing or its guest agent is not answering: bake it on the host with ~/zyvor-fabric/scripts/merion-bake-node22-agent.sh (--dry-run shows what is missing), or set ZYVOR_DEMO_TEMPLATE in $ENV to a template that boots, then re-run this command." 3
+  die "the smoke test failed. Usually the '${ZYVOR_DEMO_TEMPLATE:-node22-agent}' template is missing or its guest agent is not answering: bake it on the host with ~/sentra/scripts/merion-bake-node22-agent.sh (--dry-run shows what is missing), or set ZYVOR_DEMO_TEMPLATE in $ENV to a template that boots, then re-run this command." 3
 fi
 # The PDF demos also need pdftotext (poppler) in the template. Report, do not fail.
 if MERION_API=http://127.0.0.1:9096 MERION_TOKEN="$TOKEN" "$DIR/scripts/merion-demo.sh" pdf-brief >/tmp/keep-smoke-pdf.log 2>&1; then

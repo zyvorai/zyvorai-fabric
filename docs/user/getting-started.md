@@ -6,7 +6,7 @@ Your first hour on a fresh Fabric install: open the UI, sign in, read the dashbo
 
 - A host running `sentrad` (see [Admin basics](admin-basics.md) for ports, auth, deploy, TLS, and the FluxVM dependency)
 - Browser access to `https://<host>:9095` (or `http://127.0.0.1:9095` on the host itself)
-- Admin credentials — retrieve with `./sentrad-ctl password` or `sudo cat /var/lib/zyvor-fabricd/.admin_password`
+- Admin credentials — retrieve with `./sentrad-ctl password` or `sudo cat /var/lib/sentrad/.admin_password`
 
 Never hardcode lab IPs in docs or scripts; use `<host>` or `127.0.0.1`.
 

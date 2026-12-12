@@ -69,7 +69,7 @@ curl -sf http://localhost:19095/readyz | jq .
 This is backed by a real env var the daemon itself reads, `SENTRAD_LISTEN`
 (`backend/sentrad/src/config.rs`), which overrides whatever `daemon.listen` the loaded TOML
 config sets. The same variable works for a bare-metal install too -- set it in
-`/etc/zyvor-fabricd/zyvor-fabricd.env`, which `systemd/sentrad.service`'s `EnvironmentFile=`
+`/etc/sentrad/sentrad.env`, which `systemd/sentrad.service`'s `EnvironmentFile=`
 already loads, no unit file change needed.
 
 If you change the published port (or sit behind a hostname/ingress), also set
@@ -78,20 +78,20 @@ catalog advertises the URL clients actually call — for example
 `http://localhost:19095` when using `SENTRAD_PORT=19095`. See
 [openstack-compat.md](openstack-compat.md).
 
-Auth and TLS are both off in this profile (`configs/zyvor-fabricd-docker.toml`) -- it's for local
+Auth and TLS are both off in this profile (`configs/sentrad-docker.toml`) -- it's for local
 dev only, don't expose it beyond localhost. Open `http://localhost:9095/app` for the console.
 
 ## Run (production)
 
 ```bash
 cp docker-compose.prod.example.yml docker-compose.prod.yml
-cp configs/zyvor-fabricd-prod.toml.example configs/zyvor-fabricd-prod.toml
+cp configs/sentrad-prod.toml.example configs/sentrad-prod.toml
 # edit secrets, then:
 REGISTRY=... TAG=v1.0.0 docker compose -f docker-compose.prod.yml up -d
 ```
 
 This profile requires `SENTRAD_ADMIN_PASSWORD` and `SENTRAD_JWT_SECRET`, enables auth and
-TLS (self-signed by default -- replace `/etc/zyvor-fabricd/tls/{server.crt,server.key}` with a real
+TLS (self-signed by default -- replace `/etc/sentrad/tls/{server.crt,server.key}` with a real
 cert for anything beyond an internal network), and expects pre-built, pinned images rather than
 building locally.
 
@@ -109,7 +109,7 @@ mirrors the capability grants the bare-metal systemd deployment already has.
 - **Guest-agent injection into VM images doesn't work yet.** `/vendor/zyvor-guest-agent`
   (served by the daemon for a VM's cloud-init to fetch) is a vendor binary this repo's own build
   doesn't produce -- run `scripts/build-vendor-binaries.sh` separately and mount the result into
-  `/var/lib/zyvor-fabricd/vendor/` if you need this.
+  `/var/lib/sentrad/vendor/` if you need this.
 
 ## Kubernetes
 

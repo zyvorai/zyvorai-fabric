@@ -48,10 +48,10 @@ section "FluxVM catch-up (stub)"
 
 # Capabilities
 CAPS=$(get_body /api/runtime/capabilities)
-if echo "$CAPS" | grep -q 'zyvor-fabric'; then
+if echo "$CAPS" | grep -q 'sentra'; then
   pass "GET /api/runtime/capabilities (orchestrationOwner)"
 else
-  fail "GET /api/runtime/capabilities (orchestrationOwner)" "zyvor-fabric" "$CAPS"
+  fail "GET /api/runtime/capabilities (orchestrationOwner)" "sentra" "$CAPS"
 fi
 
 api GET /api/capabilities "" 200 "GET /api/capabilities"

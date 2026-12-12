@@ -2,14 +2,14 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: sentrad-config
-  namespace: zyvor-fabric
+  namespace: sentra
   labels:
-    app: zyvor-fabric
+    app: sentra
     app.kubernetes.io/component: fabricd
 data:
-  zyvor-fabricd.toml: |
+  sentrad.toml: |
     # Lab / in-cluster profile — TLS off (terminate at Ingress if needed).
-    # Auth stays on; admin password comes from Secret zyvor-fabric-secrets
+    # Auth stays on; admin password comes from Secret sentra-secrets
     # via SENTRAD_ADMIN_PASSWORD. Prefer scripts that generate a random
     # secret, or FABRIC_LAB_DEFAULTS=1 for lab Admin@321.
     [daemon]
@@ -17,8 +17,8 @@ data:
     cors_origins = ["*"]
 
     [storage]
-    path = "/var/lib/zyvor-fabricd"
-    image_path = "/var/lib/zyvor-fabricd/images"
+    path = "/var/lib/sentrad"
+    image_path = "/var/lib/sentrad/images"
 
     [network]
     bridge = "br0"

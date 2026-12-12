@@ -345,7 +345,7 @@ pub async fn start_sync(
     // Perform the actual sync in a background task. Resolve the VM's
     // actual, live disk (a single qcow2 file, not a naming-convention
     // guess at a directory) via the driver -- real (FluxVM-managed) VMs
-    // are almost never stored at /var/lib/zyvor-fabricd/images/<name>, so
+    // are almost never stored at /var/lib/sentrad/images/<name>, so
     // the old guess found nothing for virtually every real VM, and even
     // when something existed there it was treated as a directory
     // (read_dir) when disks are files.
@@ -374,7 +374,7 @@ pub async fn start_sync(
             }
             rsync_args.push(source_path.clone());
             rsync_args.push(format!(
-                "{}:/var/lib/zyvor-fabricd/images/{}.qcow2",
+                "{}:/var/lib/sentrad/images/{}.qcow2",
                 target_address, vm_name
             ));
 

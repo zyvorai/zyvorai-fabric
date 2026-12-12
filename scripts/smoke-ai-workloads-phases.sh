@@ -9,8 +9,8 @@ set -euo pipefail
 FABRIC_URL="${FABRIC_URL:-https://127.0.0.1:8443}"
 USER="${FABRIC_USER:-admin}"
 PASS="${FABRIC_PASS:-}"
-if [[ -z "$PASS" && -f /var/lib/zyvor-fabricd/.admin_password ]]; then
-  PASS="$(cat /var/lib/zyvor-fabricd/.admin_password)"
+if [[ -z "$PASS" && -f /var/lib/sentrad/.admin_password ]]; then
+  PASS="$(cat /var/lib/sentrad/.admin_password)"
 fi
 PASS="${PASS:?set FABRIC_PASS or admin password file}"
 

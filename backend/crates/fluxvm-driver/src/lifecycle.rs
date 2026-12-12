@@ -136,9 +136,9 @@ impl VMDriver for FluxVmDriver {
     async fn enable(&self, _name: &str) -> Result<()> {
         // "Enable at boot" doesn't belong in FluxVM (a disposable-VM
         // engine, not a service manager) — per the migration plan this
-        // becomes an `autostart` flag in zyvor-fabricd's own StateStore plus a
+        // becomes an `autostart` flag in sentrad's own StateStore plus a
         // startup reconciliation pass, not yet wired up. No-op for now
-        // rather than erroring, since nothing in zyvor-fabricd calls this yet.
+        // rather than erroring, since nothing in sentrad calls this yet.
         Ok(())
     }
 

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 # Bash completion for sentrad-ctl
-_zyvor_fabricd_ctl() {
+_sentrad_ctl() {
     local cur prev commands
     COMPREPLY=()
     cur="${COMP_WORDS[COMP_CWORD]}"
@@ -29,5 +29,5 @@ _zyvor_fabricd_ctl() {
         COMPREPLY=( $(compgen -W "$commands" -- "$cur") )
     fi
 }
-complete -F _zyvor_fabricd_ctl sentrad-ctl
-complete -F _zyvor_fabricd_ctl ./sentrad-ctl
+complete -F _sentrad_ctl sentrad-ctl
+complete -F _sentrad_ctl ./sentrad-ctl

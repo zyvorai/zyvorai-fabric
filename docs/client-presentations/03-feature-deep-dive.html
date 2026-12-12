@@ -227,9 +227,9 @@ runcmd:
     </div>
     <div>
       <h3>Backup Configuration</h3>
-      <pre><code># In zyvor-fabricd.toml
+      <pre><code># In sentrad.toml
 [backup]
-dir = "/var/lib/zyvor-fabricd/backups"
+dir = "/var/lib/sentrad/backups"
 retain = 7
 type = "full"
 
@@ -536,13 +536,13 @@ zyvorctl config myvm \
 zyvorctl tls
 
 # Certificate files created:
-#   /etc/zyvor-fabricd/tls/cert.pem
-#   /etc/zyvor-fabricd/tls/key.pem
+#   /etc/sentrad/tls/cert.pem
+#   /etc/sentrad/tls/key.pem
 
 # Enable HTTPS in config
 [tls]
-cert = "/etc/zyvor-fabricd/tls/cert.pem"
-key = "/etc/zyvor-fabricd/tls/key.pem"</code></pre>
+cert = "/etc/sentrad/tls/cert.pem"
+key = "/etc/sentrad/tls/key.pem"</code></pre>
     </div>
     <div>
       <h3>Encryption at Rest</h3>

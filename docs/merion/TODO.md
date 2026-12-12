@@ -52,7 +52,7 @@ trust, and easy to talk about ([ROADMAP.md](ROADMAP.md) has the product side).
 
 - **Posting publicly.** Launch drafts live in [`docs/merion/launch/`](launch/); nothing is posted by tooling. Decide when, where and under which account.
 - **`zyvor-web` and `docs/merion/marketing.json`.** Shared with the marketing site; changed only on request.
-- **Old branches on your personal mirror** (`ssahani/zyvor-fabric`, about 60, mostly Dependabot) and the unmerged local branches `fix-pr-*`, `review/agent-runtime-v3`, `try-devops`.
+- **Old branches on your personal mirror** (`ssahani/sentra`, about 60, mostly Dependabot) and the unmerged local branches `fix-pr-*`, `review/agent-runtime-v3`, `try-devops`.
 - **Major-version Dependabot bumps** in other zyvorai repos (`relay-edge#12`, `atlas#32`, and the crate bumps) and `zorvia#28`, which needs a required review.
 
 ## Known and unresolved

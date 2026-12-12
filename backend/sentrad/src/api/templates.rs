@@ -371,7 +371,7 @@ pub async fn deploy_template(
                 Json(json!({ "error": "invalid image extension" })),
             )
         );
-        let target_image = format!("/var/lib/zyvor-fabricd/images/{vm_name}.{ext}");
+        let target_image = format!("/var/lib/sentrad/images/{vm_name}.{ext}");
 
         if let Some(parent) = std::path::Path::new(&target_image).parent() {
             if let Err(e) = tokio::fs::create_dir_all(parent).await {

@@ -830,7 +830,7 @@ ok "merion-chat: a browser message reaches the echo agent through the proxy (age
 echo "demos-ci: goal worker (a goal that runs its own plan)"
 FAILPACK="$WORK/fail-agent"; mkdir -p "$FAILPACK"
 cat > "$FAILPACK/agent.ts" <<'TS'
-import { defineAgent } from "@zyvor/fabric-agent";
+import { defineAgent } from "@zyvor/sentra-agent";
 export default defineAgent({ async run() { throw new Error("boom on purpose"); } });
 TS
 cat > "$FAILPACK/pack.json" <<'JSON'
@@ -919,7 +919,7 @@ ok "a goal without autorun is left alone, switching it on runs it, and pausing s
 # 5. cancelling the goal cancels the step's running session
 WAITPACK="$WORK/wait-agent"; mkdir -p "$WAITPACK"
 cat > "$WAITPACK/agent.ts" <<'TS'
-import { defineAgent } from "@zyvor/fabric-agent";
+import { defineAgent } from "@zyvor/sentra-agent";
 export default defineAgent({ async run(ctx) { await ctx.nextSteer({ timeoutMs: 120000 }); return "woke"; } });
 TS
 cat > "$WAITPACK/pack.json" <<'JSON'
@@ -1005,7 +1005,7 @@ wait_http "$MERION_BASE/healthz" || fail "keep-mode runtime did not start"
 export MERION_TOKEN="$MERION_TOKEN_VALUE"
 PACK="$WORK/my-agent"; mkdir -p "$PACK"
 cat > "$PACK/agent.ts" <<'TS'
-import { defineAgent } from "@zyvor/fabric-agent";
+import { defineAgent } from "@zyvor/sentra-agent";
 export default defineAgent({ async run(ctx) { ctx.emit("hello", { text: "hi" }); return { ok: true }; } });
 TS
 cat > "$PACK/pack.json" <<'JSON'
@@ -1302,7 +1302,7 @@ ok "a calendar event waits for the phone and shows who is invited and that they 
 # A chat client sees the held approval, with the host's preview, while the agent waits (AG-UI), and the decision when it comes.
 PROBE="$G/chat-probe"; mkdir -p "$PROBE"
 cat > "$PROBE/agent.ts" <<TS
-import { defineAgent } from "@zyvor/fabric-agent";
+import { defineAgent } from "@zyvor/sentra-agent";
 export default defineAgent({ async run(ctx) {
   const raw = Buffer.from("To: ana@example.com\r\nSubject: From chat\r\n\r\nHello from the chat", "utf8").toString("base64url");
   try {
@@ -1569,7 +1569,7 @@ CAROL=$(mint carol)
 # a signed "waiter" agent that takes two steers (each decision steers it), started as carol.
 WPACK="$WORK/waiter"; mkdir -p "$WPACK"
 cat > "$WPACK/agent.ts" <<'TS'
-import { defineAgent } from "@zyvor/fabric-agent";
+import { defineAgent } from "@zyvor/sentra-agent";
 export default defineAgent({ async run(ctx) {
   const seen = [];
   for (let i = 0; i < 2; i++) seen.push(await ctx.nextSteer({ timeoutMs: 120000 }));

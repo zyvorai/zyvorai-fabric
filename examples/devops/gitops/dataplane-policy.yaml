@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 # GitOps shape for VM-edge policy. Fabric applies via
 # POST /api/vms/{name}/dataplane/policy — not a Cilium CEP.
-apiVersion: zyvor-fabricd.io/v1alpha1
+apiVersion: sentrad.io/v1alpha1
 kind: FluxVmNetworkPolicy
 metadata:
   name: web-gitops
@@ -18,7 +18,7 @@ spec:
   sampleRate: 1
   auditMode: false
 ---
-apiVersion: zyvor-fabricd.io/v1alpha1
+apiVersion: sentrad.io/v1alpha1
 kind: PacketFlowWatch
 metadata:
   name: web-drops

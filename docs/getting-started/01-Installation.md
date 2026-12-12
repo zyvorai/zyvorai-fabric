@@ -1,6 +1,6 @@
 # Installation Guide
 
-This guide covers installing Sentra on a Linux system, along with QEMU/KVM for virtual machine execution. Sentra's VM lifecycle is entirely owned by [FluxVM](https://github.com/zyvorai/fluxvm) (`driver.fluxvm_url` in `zyvor-fabricd.toml`), which has no systemd version requirement at all. Sentra itself (the daemon) doesn't require systemd either — it can run under systemd or as a plain process.
+This guide covers installing Sentra on a Linux system, along with QEMU/KVM for virtual machine execution. Sentra's VM lifecycle is entirely owned by [FluxVM](https://github.com/zyvorai/fluxvm) (`driver.fluxvm_url` in `sentrad.toml`), which has no systemd version requirement at all. Sentra itself (the daemon) doesn't require systemd either — it can run under systemd or as a plain process.
 
 ---
 
@@ -78,7 +78,7 @@ ls -la /dev/kvm
 
 ```bash
 git clone <repository-url>
-cd zyvor-fabric
+cd sentra
 
 # One-command deployment
 ./sentrad-ctl deploy
@@ -138,7 +138,7 @@ sudo modprobe kvm_amd     # AMD
 
 ```bash
 git clone <repository-url>
-cd zyvor-fabric
+cd sentra
 ./sentrad-ctl deploy
 ```
 
@@ -165,7 +165,7 @@ The minimum supported Rust version is 1.75.
 
 ```bash
 git clone <repository-url>
-cd zyvor-fabric
+cd sentra
 ```
 
 ### 3. Build the Workspace
@@ -201,12 +201,12 @@ sudo cp backend/target/release/sentrad /usr/local/bin/
 sudo cp backend/target/release/sentractl /usr/local/bin/
 
 # Create config directory
-sudo mkdir -p /etc/zyvor-fabricd
+sudo mkdir -p /etc/sentrad
 
 # Create state directory
-sudo mkdir -p /var/lib/zyvor-fabricd/images
-sudo mkdir -p /var/lib/zyvor-fabricd/storage
-sudo mkdir -p /var/lib/zyvor-fabricd/cloud-init
+sudo mkdir -p /var/lib/sentrad/images
+sudo mkdir -p /var/lib/sentrad/storage
+sudo mkdir -p /var/lib/sentrad/cloud-init
 ```
 
 ### 6. Install the systemd Service (Optional)
@@ -273,7 +273,7 @@ On first start, Sentra generates a random admin password:
 ./sentrad-ctl password
 
 # Or read directly
-sudo cat /var/lib/zyvor-fabricd/.admin_password
+sudo cat /var/lib/sentrad/.admin_password
 ```
 
 ### 4. Run the Smoke Test
@@ -298,7 +298,7 @@ This performs a deep check of API availability, disk space, database integrity, 
 
 ### Cannot connect to FluxVM
 
-VM operations will fail if `fluxvm serve` isn't running or isn't reachable at the URL configured in `zyvor-fabricd.toml` (`driver.fluxvm_url`, default `http://127.0.0.1:7788`):
+VM operations will fail if `fluxvm serve` isn't running or isn't reachable at the URL configured in `sentrad.toml` (`driver.fluxvm_url`, default `http://127.0.0.1:7788`):
 
 ```bash
 curl -sf http://127.0.0.1:7788/healthz
@@ -330,8 +330,8 @@ Change the listen address in the config file (any free port — example uses
 `19095`). Also set `public_url` if OpenStack clients should see the same port:
 
 ```bash
-sudo mkdir -p /etc/zyvor-fabricd
-sudo tee /etc/zyvor-fabricd/zyvor-fabricd.toml > /dev/null << 'EOF'
+sudo mkdir -p /etc/sentrad
+sudo tee /etc/sentrad/sentrad.toml > /dev/null << 'EOF'
 [daemon]
 listen = "127.0.0.1:19095"
 public_url = "https://127.0.0.1:19095"

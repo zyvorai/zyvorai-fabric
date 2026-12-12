@@ -8,13 +8,13 @@ use crate::models::{PortForwardConfig, Protocol};
 
 /// Manages nftables rules for VM port forwarding (DNAT/masquerade).
 ///
-/// All rules live in `table ip zyvor-fabricd` with `prerouting` and `postrouting`
+/// All rules live in `table ip sentrad` with `prerouting` and `postrouting`
 /// chains so they are isolated from other firewall rules.
 pub struct NftManager;
 
-const TABLE_NAME: &str = "zyvor-fabricd";
+const TABLE_NAME: &str = "sentrad";
 const TABLE_FAMILY: &str = "ip";
-const TABLE_NAME_V6: &str = "zyvor-fabricd6";
+const TABLE_NAME_V6: &str = "sentrad6";
 const TABLE_FAMILY_V6: &str = "ip6";
 
 impl Default for NftManager {
@@ -28,7 +28,7 @@ impl NftManager {
         Self
     }
 
-    /// Create `table ip zyvor-fabricd` and `table ip6 zyvor-fabricd6` if they do not already exist.
+    /// Create `table ip sentrad` and `table ip6 sentrad6` if they do not already exist.
     pub fn ensure_table(&self) -> Result<()> {
         // `add table` is idempotent in nftables — it won't fail if the table
         // already exists.
@@ -169,7 +169,7 @@ impl NftManager {
         Ok(())
     }
 
-    /// Discover DNAT rules in the zyvor-fabricd prerouting chain (live nftables).
+    /// Discover DNAT rules in the sentrad prerouting chain (live nftables).
     pub fn discover_dnat_rules(&self) -> Result<Vec<PortForwardConfig>> {
         let json = self.list_rules()?;
         Ok(parse_dnat_rules_from_table_json(&json))
@@ -199,7 +199,7 @@ impl NftManager {
         serde_json::from_slice(&output.stdout).context("Failed to parse nft ruleset JSON")
     }
 
-    /// Return the JSON output of `nft -j list table ip zyvor-fabricd`.
+    /// Return the JSON output of `nft -j list table ip sentrad`.
     pub fn list_rules(&self) -> Result<serde_json::Value> {
         let output = Command::new("nft")
             .args(["-j", "list", "table", TABLE_FAMILY, TABLE_NAME])
@@ -353,7 +353,7 @@ struct DnatDiscoverMeta {
     description: &'static str,
 }
 
-/// Parse DNAT port-forward rules from `nft -j list table ip zyvor-fabricd`.
+/// Parse DNAT port-forward rules from `nft -j list table ip sentrad`.
 fn parse_dnat_rules_from_table_json(json: &serde_json::Value) -> Vec<PortForwardConfig> {
     let Some(items) = json.get("nftables").and_then(|v| v.as_array()) else {
         return Vec::new();
@@ -379,7 +379,7 @@ fn parse_dnat_rules_from_table_json(json: &serde_json::Value) -> Vec<PortForward
         partial,
         DnatDiscoverMeta {
             id_prefix: "host:nft",
-            description: "Live nftables DNAT rule (zyvor-fabricd table)",
+            description: "Live nftables DNAT rule (sentrad table)",
         },
     )
 }
@@ -635,7 +635,7 @@ fn find_rule_handles(json: &serde_json::Value, chain: &str, comment_needle: &str
             // `nft -j` puts a rule's comment as a field of the rule object
             // itself, alongside `chain`/`handle`/`expr` -- NOT nested inside
             // any `expr[]` element (verified live: `nft -j list table ip
-            // zyvor-fabricd` on a rule added with `comment "pf-regr-test"`
+            // sentrad` on a rule added with `comment "pf-regr-test"`
             // shows `{"rule": {..., "handle": 5, "comment": "pf-regr-test",
             // "expr": [...]}}`). Looking for it under `expr[].comment`
             // instead meant this NEVER matched anything, so every port
@@ -762,7 +762,7 @@ mod tests {
         assert_eq!(args[0], "add");
         assert_eq!(args[1], "rule");
         assert_eq!(args[2], "ip");
-        assert_eq!(args[3], "zyvor-fabricd");
+        assert_eq!(args[3], "sentrad");
         assert_eq!(args[4], "prerouting");
         assert_eq!(args[5], "tcp");
         assert_eq!(args[6], "dport");

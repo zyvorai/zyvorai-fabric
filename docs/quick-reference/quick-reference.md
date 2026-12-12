@@ -457,7 +457,7 @@ curl -s -X DELETE http://127.0.0.1:9095/api/v1/vms/my-vm/usb/DEVICE_ID \
 
 ## Configuration Quick Reference
 
-### zyvor-fabricd.toml
+### sentrad.toml
 
 ```toml
 [daemon]
@@ -466,8 +466,8 @@ listen = "127.0.0.1:9095"       # Bind address
 cors_origins = ["http://..."]    # Allowed CORS origins
 
 [storage]
-path = "/var/lib/zyvor-fabricd"       # State directory
-image_path = "/var/lib/zyvor-fabricd/images"  # VM images
+path = "/var/lib/sentrad"       # State directory
+image_path = "/var/lib/sentrad/images"  # VM images
 
 [network]
 bridge = "br0"                   # Default bridge
@@ -477,7 +477,7 @@ bridge = "br0"                   # Default bridge
 
 [auth]
 enabled = true                   # Enable authentication
-db_path = "/var/lib/zyvor-fabricd/auth.db"
+db_path = "/var/lib/sentrad/auth.db"
 token_expiration_hours = 24      # JWT lifetime
 
 [controller]
@@ -510,7 +510,7 @@ sudo systemctl status sentrad
 journalctl -u sentrad -n 50
 
 # Check config file syntax
-cat /etc/zyvor-fabricd/zyvor-fabricd.toml | toml-lint  # or just try to start
+cat /etc/sentrad/sentrad.toml | toml-lint  # or just try to start
 ```
 
 ### VM will not start
@@ -536,13 +536,13 @@ journalctl -u sentrad --since "5 min ago" | grep -i error
 
 ```bash
 # Read the auto-generated admin password
-sudo cat /var/lib/zyvor-fabricd/.admin_password
+sudo cat /var/lib/sentrad/.admin_password
 
 # Verify JWT secret exists
-sudo ls -la /var/lib/zyvor-fabricd/.jwt_secret
+sudo ls -la /var/lib/sentrad/.jwt_secret
 
 # Check auth config
-grep -A5 '\[auth\]' /etc/zyvor-fabricd/zyvor-fabricd.toml
+grep -A5 '\[auth\]' /etc/sentrad/sentrad.toml
 ```
 
 ### Network issues

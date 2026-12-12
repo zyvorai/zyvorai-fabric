@@ -183,7 +183,7 @@ pub async fn delete_service(
             return (
                 StatusCode::BAD_REQUEST,
                 Json(json!({
-                    "error": "This service is a host listener and is not managed by zyvor-fabricd"
+                    "error": "This service is a host listener and is not managed by sentrad"
                 })),
             )
                 .into_response();
@@ -226,7 +226,7 @@ pub async fn adopt_service(
         return (
             StatusCode::CONFLICT,
             Json(json!({
-                "error": format!("Service '{}' is already managed by zyvor-fabricd", host.name)
+                "error": format!("Service '{}' is already managed by sentrad", host.name)
             })),
         )
             .into_response();

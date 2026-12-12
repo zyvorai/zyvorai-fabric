@@ -1,19 +1,19 @@
 terraform {
   required_providers {
-    zyvor-fabricd = {
-      source  = "zyvorai/zyvor-fabricd"
+    sentrad = {
+      source  = "zyvorai/sentrad"
       version = "~> 0.1"
     }
   }
 }
 
-provider "zyvor-fabricd" {
+provider "sentrad" {
   endpoint = "http://localhost:9095"
 }
 
-resource "zyvor_fabric_vm" "example" {
+resource "sentra_vm" "example" {
   name   = "terraform-vm"
-  image  = "/var/lib/zyvor-fabricd/images/ubuntu-22.04.qcow2"
+  image  = "/var/lib/sentrad/images/ubuntu-22.04.qcow2"
   cpus   = 4
   memory = 4096
 
@@ -41,9 +41,9 @@ resource "zyvor_fabric_vm" "example" {
 }
 
 output "vm_name" {
-  value = zyvor_fabric_vm.example.name
+  value = sentra_vm.example.name
 }
 
 output "vm_state" {
-  value = zyvor_fabric_vm.example.state
+  value = sentra_vm.example.state
 }

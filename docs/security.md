@@ -17,13 +17,13 @@ JWT auth and from SCIM; treat it as a dialect adapter until it is wired to
 
 ### Configuration
 
-Authentication is configured in `/etc/zyvor-fabricd/zyvor-fabricd.toml`:
+Authentication is configured in `/etc/sentrad/sentrad.toml`:
 
 ```toml
 [auth]
 enabled = true                          # Enable/disable authentication
 # jwt_secret = "..."                    # Optional: auto-generated if omitted
-# db_path = "/var/lib/zyvor-fabricd/auth.db" # SQLite user database
+# db_path = "/var/lib/sentrad/auth.db" # SQLite user database
 # token_expiration_hours = 24           # JWT token lifetime
 # default_admin_password = "..."        # Optional: auto-generated if omitted
 ```
@@ -33,13 +33,13 @@ enabled = true                          # Enable/disable authentication
 On first startup with authentication enabled, Sentra:
 
 1. **Creates an `admin` user** with a randomly generated password
-2. **Writes the password** to `/var/lib/zyvor-fabricd/.admin_password` (mode `0600`, root-only readable)
-3. **Generates a JWT signing secret** and persists it to `/var/lib/zyvor-fabricd/.jwt_secret` (mode `0600`)
+2. **Writes the password** to `/var/lib/sentrad/.admin_password` (mode `0600`, root-only readable)
+3. **Generates a JWT signing secret** and persists it to `/var/lib/sentrad/.jwt_secret` (mode `0600`)
 
 To retrieve the admin password:
 
 ```bash
-sudo cat /var/lib/zyvor-fabricd/.admin_password
+sudo cat /var/lib/sentrad/.admin_password
 ```
 
 To set a custom admin password before first startup:
@@ -50,7 +50,7 @@ export SENTRAD_ADMIN_PASSWORD="your-strong-password"
 sudo systemctl start sentrad
 
 # Option 2: Config file
-# Add to /etc/zyvor-fabricd/zyvor-fabricd.toml:
+# Add to /etc/sentrad/sentrad.toml:
 # [auth]
 # default_admin_password = "your-strong-password"
 ```
@@ -79,7 +79,7 @@ auth DB (`UPDATE users SET tenant = 'acme' WHERE username = '…'`) then re-logi
 
 ```bash
 # Read the generated password
-PASSWORD=$(sudo cat /var/lib/zyvor-fabricd/.admin_password)
+PASSWORD=$(sudo cat /var/lib/sentrad/.admin_password)
 
 # Login
 curl -X POST http://localhost:9095/api/auth/login \
@@ -174,7 +174,7 @@ curl -X DELETE http://localhost:9095/api/auth/users/<user-id> \
 
 ## Credential Files
 
-Sentra stores sensitive credentials in `/var/lib/zyvor-fabricd/` with restricted permissions:
+Sentra stores sensitive credentials in `/var/lib/sentrad/` with restricted permissions:
 
 | File | Purpose | Permissions |
 |------|---------|-------------|
@@ -189,19 +189,19 @@ Sentra stores sensitive credentials in `/var/lib/zyvor-fabricd/` with restricted
 ### Enable TLS
 
 ```toml
-# /etc/zyvor-fabricd/zyvor-fabricd.toml
+# /etc/sentrad/sentrad.toml
 [daemon]
 listen = "0.0.0.0:8443"
-tls_cert = "/etc/zyvor-fabricd/cert.pem"
-tls_key = "/etc/zyvor-fabricd/key.pem"
+tls_cert = "/etc/sentrad/cert.pem"
+tls_key = "/etc/sentrad/key.pem"
 ```
 
 ### Generate a Self-Signed Certificate
 
 ```bash
 openssl req -x509 -newkey rsa:4096 \
-  -keyout /etc/zyvor-fabricd/key.pem \
-  -out /etc/zyvor-fabricd/cert.pem \
+  -keyout /etc/sentrad/key.pem \
+  -out /etc/sentrad/cert.pem \
   -days 365 -nodes \
   -subj "/CN=Sentra"
 ```
@@ -240,7 +240,7 @@ Audit logs can be exported as JSON or CSV for compliance and analysis.
 Protect against abuse with configurable rate limits:
 
 ```toml
-# /etc/zyvor-fabricd/zyvor-fabricd.toml
+# /etc/sentrad/sentrad.toml
 [security]
 rate_limit_per_minute = 60
 max_concurrent_requests = 100

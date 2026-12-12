@@ -400,10 +400,10 @@ pub async fn start_storage_migration(
 
     tokio::task::spawn_blocking(move || {
         let source_path = format!(
-            "/var/lib/zyvor-fabricd/storage/{}/{}.qcow2",
+            "/var/lib/sentrad/storage/{}/{}.qcow2",
             source_pool_id, vm_name
         );
-        let dest_dir = format!("/var/lib/zyvor-fabricd/storage/{}", target_pool_id);
+        let dest_dir = format!("/var/lib/sentrad/storage/{}", target_pool_id);
         let dest_path = format!("{}/{}.qcow2", dest_dir, vm_name);
         if source_path.contains("..") {
             tracing::error!("rejected unsafe storage migration path");

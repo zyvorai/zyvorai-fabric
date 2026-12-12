@@ -11,7 +11,7 @@ or the Janus lab stand-in when the host has no GPU.
 **Prerequisites:**
 
 - `sentrad` reachable at `https://127.0.0.1:9095` (or your host URL)
-- Admin credentials (`/var/lib/zyvor-fabricd/.admin_password`)
+- Admin credentials (`/var/lib/sentrad/.admin_password`)
 - `sentractl`, `curl`, `jq`
 - One of:
   - **Path A — Janus lab:** `FLUXVM_AI_JANUS_URL` set (for example
@@ -37,7 +37,7 @@ or the Janus lab stand-in when the host has no GPU.
 export FABRIC_URL="${FABRIC_URL:-https://127.0.0.1:9095}"
 export SENTRA_URL="$FABRIC_URL"
 
-PASS="$(sudo cat /var/lib/zyvor-fabricd/.admin_password)"
+PASS="$(sudo cat /var/lib/sentrad/.admin_password)"
 export SENTRA_TOKEN="$(
   curl -sk -X POST "$FABRIC_URL/api/auth/login" \
     -H 'content-type: application/json' \

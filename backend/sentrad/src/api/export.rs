@@ -17,7 +17,7 @@ use crate::server::AppState;
 pub struct ExportRequest {
     /// Path to the disk image (qcow2). If omitted, auto-detected from VM config.
     pub disk_path: Option<String>,
-    /// Output directory. Defaults to /var/lib/zyvor-fabricd/exports/.
+    /// Output directory. Defaults to /var/lib/sentrad/exports/.
     pub output_dir: Option<String>,
 }
 
@@ -78,7 +78,7 @@ pub async fn export_vm(
     // Determine output directory — restrict to safe prefix
     let output_dir = req
         .output_dir
-        .unwrap_or_else(|| "/var/lib/zyvor-fabricd/exports".to_string());
+        .unwrap_or_else(|| "/var/lib/sentrad/exports".to_string());
     crate::validation::validate_host_path(&output_dir)
         .map_err(|(s, m)| (s, Json(serde_json::json!({"error": m}))))?;
 

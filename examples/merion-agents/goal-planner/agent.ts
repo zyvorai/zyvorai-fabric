@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { defineAgent } from "@zyvor/fabric-agent";
+import { defineAgent } from "@zyvor/sentra-agent";
 
 // Proposes the steps of a goal. The runtime starts this agent when a person asks for a plan (`POST /v1/goals/{id}/plan`), giving it the goal's
 // title and description. It asks the model socket for a short list and emits it as `goal.plan_proposed`. That is a PROPOSAL: nothing runs

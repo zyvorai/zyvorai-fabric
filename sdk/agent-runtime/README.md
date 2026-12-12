@@ -1,4 +1,4 @@
-# @zyvor/fabric-agent
+# @zyvor/sentra-agent
 
 Model-independent TypeScript/JavaScript SDK for the Sentra Agent Runtime.
 ## GitHub issue workflow
@@ -19,7 +19,7 @@ Run `fabric-agent init demo.ts` and then `fabric-agent build demo.ts`. The defau
 
 
 ```ts
-import { defineAgent } from "@zyvor/fabric-agent";
+import { defineAgent } from "@zyvor/sentra-agent";
 
 export default defineAgent(async (ctx) => {
   const r = await ctx.fetch("https://api.openai.com/v1/responses", {
@@ -41,7 +41,7 @@ restricted to its own sessions and needs the `approve` scope to decide an approv
 An agent's sandbox token cannot call these operator routes.
 
 ```ts
-import { Fabric } from "@zyvor/fabric-agent";
+import { Fabric } from "@zyvor/sentra-agent";
 
 const keep = new Fabric({ baseUrl: "https://keep.example", token: process.env.MERION_API_TOKEN });
 const session = await keep.agent("research").run({ question: "Investigate this issue" },
@@ -112,10 +112,10 @@ Capture runs over several HTTP calls rather than one atomic snapshot; its
 `captured_from` and `captured_until` fields show that interval. For long-lived
 retention, schedule periodic exports before the windows fill.
 
-The Node API is available from `@zyvor/fabric-agent/evidence`:
+The Node API is available from `@zyvor/sentra-agent/evidence`:
 
 ```ts
-import { collectEvidence, verifyEvidence } from "@zyvor/fabric-agent/evidence";
+import { collectEvidence, verifyEvidence } from "@zyvor/sentra-agent/evidence";
 const bundle = await collectEvidence(keep, { sessionId, exportToken });
 const result = verifyEvidence(bundle); // local checksum and shape only
 ```
@@ -170,7 +170,7 @@ Each case starts a real session and can incur model costs. Create a set once,
 then reuse its ID across deployments. The run records the live agent version.
 
 ```ts
-import { Fabric } from "@zyvor/fabric-agent";
+import { Fabric } from "@zyvor/sentra-agent";
 
 const client = new Fabric({ token: process.env.FABRIC_AGENT_TOKEN });
 const set = await client.evals.create({

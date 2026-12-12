@@ -1,7 +1,7 @@
 terraform {
   required_providers {
     sentrad = {
-      source  = "zyvorai/zyvor-fabricd"
+      source  = "zyvorai/sentrad"
       version = "~> 0.1"
     }
   }
@@ -20,7 +20,7 @@ variable "token" {
 
 variable "image" {
   type    = string
-  default = "/var/lib/zyvor-fabricd/images/ubuntu-22.04.qcow2"
+  default = "/var/lib/sentrad/images/ubuntu-22.04.qcow2"
 }
 
 provider "sentrad" {
@@ -28,7 +28,7 @@ provider "sentrad" {
   token    = var.token
 }
 
-resource "zyvor-fabricd_vm" "web" {
+resource "sentrad_vm" "web" {
   name   = "web-tf"
   image  = var.image
   cpus   = 2
@@ -36,5 +36,5 @@ resource "zyvor-fabricd_vm" "web" {
 }
 
 output "vm_name" {
-  value = zyvor-fabricd_vm.web.name
+  value = sentrad_vm.web.name
 }

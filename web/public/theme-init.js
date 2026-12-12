@@ -10,7 +10,7 @@
   try {
     var stored = null;
     try {
-      stored = localStorage.getItem('zyvor-fabricd-theme');
+      stored = localStorage.getItem('sentrad-theme');
     } catch (_e) {
       /* storage unavailable: follow the system */
     }

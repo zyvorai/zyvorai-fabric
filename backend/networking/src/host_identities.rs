@@ -64,11 +64,7 @@ fn discover_nft_set_identities() -> Result<Vec<DiscoveredHostIdentity>> {
 fn skip_table(table: &str) -> bool {
     matches!(
         table,
-        "zyvor-fabricd"
-            | "zyvor-fabricd6"
-            | "zyvor-fabricd_policy"
-            | "zyvor-fabricd_nat"
-            | "zyvor-fabricd_dnat"
+        "sentrad" | "sentrad6" | "sentrad_policy" | "sentrad_nat" | "sentrad_dnat"
     )
 }
 
@@ -245,12 +241,12 @@ mod tests {
     }
 
     #[test]
-    fn skips_zyvor_fabricd_sets() {
+    fn skips_sentrad_sets() {
         let json: serde_json::Value = serde_json::json!({
             "nftables": [{
                 "set": {
                     "family": "ip",
-                    "table": "zyvor-fabricd_policy",
+                    "table": "sentrad_policy",
                     "name": "identity_256",
                     "type": "ipv4_addr",
                     "elem": ["10.0.0.5"]

@@ -21,7 +21,7 @@
       "label": "Run the checks",
       "note": "No KVM needed.",
       "commands": [
-        "git clone https://github.com/zyvorai/fabric && cd fabric",
+        "git clone https://github.com/zyvorai/sentra && cd fabric",
         "cargo test --manifest-path agent-runtime/Cargo.toml --lib",
         "./scripts/merion-e2e.sh"
       ]

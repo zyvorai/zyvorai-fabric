@@ -26,4 +26,4 @@ sentractl ai key create demo-key --endpoint demo-qwen-openai
 # → POST $FABRIC_URL/api/ai/openai/demo-qwen-openai/v1/chat/completions
 ```
 
-**Guides:** [Tutorial 15 — how to use](tutorials/15-ai-workloads.md) · [Full reference](ai-workloads.md) · [Website tutorial](https://zyvor.dev/docs/zyvor-fabric-manual/ai-workloads) · Lab smoke: `./scripts/smoke-ai-janus-lab.sh`
+**Guides:** [Tutorial 15 — how to use](tutorials/15-ai-workloads.md) · [Full reference](ai-workloads.md) · [Website tutorial](https://zyvor.dev/docs/sentra-manual/ai-workloads) · Lab smoke: `./scripts/smoke-ai-janus-lab.sh`

@@ -14,7 +14,7 @@ use sentrad::server::{AppState, QuotaCache};
 /// A loopback URL nothing is listening on, for tests that need the FluxVM
 /// driver to fail fast with a real connection error rather than actually
 /// reach a server. NOT FluxVM's real default port (7788): a host that has
-/// ever run the actual `zyvor-fabricd` + FluxVM stack (any dev/lab/CI box
+/// ever run the actual `sentrad` + FluxVM stack (any dev/lab/CI box
 /// reused across runs) can have a real, auth-enabled FluxVM daemon still
 /// listening there, so a test expecting an unauthenticated "connection
 /// refused" would instead get a genuine 401 from production FluxVM. Asking
@@ -88,8 +88,7 @@ async fn build_test_app_tagged(
     } else {
         String::new()
     };
-    let tmp_dir =
-        std::env::temp_dir().join(format!("zyvor-fabricd-test-{}{suffix}", std::process::id()));
+    let tmp_dir = std::env::temp_dir().join(format!("sentrad-test-{}{suffix}", std::process::id()));
     let store_dir = tmp_dir.join("store");
     let storage_dir = tmp_dir.join("storage");
 
@@ -112,7 +111,7 @@ async fn build_test_app_tagged(
         network: NetworkConfig {
             bridge: "br-test".to_string(),
             networkd_config_dir: tmp_dir.join("networkd").to_string_lossy().to_string(),
-            networkd_file_prefix: "50-zyvor-fabricd-".to_string(),
+            networkd_file_prefix: "50-sentrad-".to_string(),
             hubble_ui_url: None,
         },
         controller: ControllerConfig::default(),
@@ -193,7 +192,7 @@ async fn build_test_app_tagged(
 pub async fn create_test_app_with_role(role: security::Role) -> Router {
     let audit = sentrad::config::AuditConfig::default();
     let tmp_dir = std::env::temp_dir().join(format!(
-        "zyvor-fabricd-test-rbac-{}-{:?}",
+        "sentrad-test-rbac-{}-{:?}",
         std::process::id(),
         role
     ));
@@ -219,7 +218,7 @@ pub async fn create_test_app_with_role(role: security::Role) -> Router {
         network: NetworkConfig {
             bridge: "br-test".to_string(),
             networkd_config_dir: tmp_dir.join("networkd").to_string_lossy().to_string(),
-            networkd_file_prefix: "50-zyvor-fabricd-".to_string(),
+            networkd_file_prefix: "50-sentrad-".to_string(),
             hubble_ui_url: None,
         },
         controller: ControllerConfig::default(),

@@ -31,13 +31,13 @@ func New(version string) func() provider.Provider {
 }
 
 func (p *fabricdProvider) Metadata(_ context.Context, _ provider.MetadataRequest, resp *provider.MetadataResponse) {
-	resp.TypeName = "zyvor-fabricd"
+	resp.TypeName = "sentrad"
 	resp.Version = p.version
 }
 
 func (p *fabricdProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *provider.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		Description: "Sentra control plane (zyvor-fabricd REST API).",
+		Description: "Sentra control plane (sentrad REST API).",
 		Attributes: map[string]schema.Attribute{
 			"endpoint": schema.StringAttribute{
 				Required:    true,

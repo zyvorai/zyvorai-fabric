@@ -8,7 +8,7 @@
 # Auth for edge e2e (first match wins):
 #   FABRIC_TOKEN / SENTRA_TOKEN
 #   FABRIC_PASSWORD / SENTRAD_ADMIN_PASSWORD
-#   /var/lib/zyvor-fabricd/.admin_password (if readable)
+#   /var/lib/sentrad/.admin_password (if readable)
 #   lab default Admin@321 (when auth.db was seeded with FABRIC_LAB_DEFAULTS)
 #
 #   ./scripts/test-lab-verify.sh
@@ -37,7 +37,7 @@ resolve_password() {
     printf '%s' "$SENTRAD_ADMIN_PASSWORD"
     return
   fi
-  local f="/var/lib/zyvor-fabricd/.admin_password"
+  local f="/var/lib/sentrad/.admin_password"
   if [[ -r "$f" ]]; then
     tr -d '\n' <"$f"
     return

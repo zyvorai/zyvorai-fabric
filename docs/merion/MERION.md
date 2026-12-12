@@ -1,6 +1,6 @@
 # Merion
 
-> New here? Start with the [Merion README](https://github.com/zyvorai/fabric/blob/main/docs/merion/README.md). This page is the full spec.
+> New here? Start with the [Merion README](https://github.com/zyvorai/sentra/blob/main/docs/merion/README.md). This page is the full spec.
 
 **Pitch:** *the agent gets a real computer; you keep the keys, the policy, and the right to leave.*
 

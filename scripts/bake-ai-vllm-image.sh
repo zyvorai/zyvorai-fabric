@@ -7,7 +7,7 @@
 #
 # Usage:
 #   ./scripts/bake-ai-vllm-image.sh /var/lib/libvirt/images/ubuntu-24.04-cloud.qcow2 \
-#       /var/lib/zyvor-fabricd/images/vllm-cuda.qcow2
+#       /var/lib/sentrad/images/vllm-cuda.qcow2
 set -euo pipefail
 
 SRC="${1:?source cloud qcow2}"

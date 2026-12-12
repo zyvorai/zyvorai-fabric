@@ -1137,7 +1137,7 @@ Backup types: `full`, `incremental`.
   "compressed": true,
   "created": "2026-04-12T10:00:00Z",
   "status": "completed",
-  "storage_location": "/var/lib/zyvor-fabricd/backups/my-vm/550e8400.tar.zst",
+  "storage_location": "/var/lib/sentrad/backups/my-vm/550e8400.tar.zst",
   "retention_days": 30,
   "expires_at": "2026-05-12T10:00:00Z"
 }
@@ -1780,7 +1780,7 @@ curl -s http://localhost:3000/api/storage/pools \
 
 Create a local directory-based storage pool. Creates the pool state directory under
 `{storage.path}/storage` if missing; pool `path` itself must be writable on the host
-(e2e uses `/var/lib/zyvor-fabricd/e2e-pool`, not `/tmp`).
+(e2e uses `/var/lib/sentrad/e2e-pool`, not `/tmp`).
 
 **Auth level:** Admin only
 
@@ -1789,7 +1789,7 @@ Create a local directory-based storage pool. Creates the pool state directory un
 ```json
 {
   "name": "fast-storage",
-  "path": "/var/lib/zyvor-fabricd/images",
+  "path": "/var/lib/sentrad/images",
   "auto_start": true
 }
 ```
@@ -1800,7 +1800,7 @@ Create a local directory-based storage pool. Creates the pool state directory un
 curl -s -X POST http://localhost:3000/api/storage/pools/local \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"name":"fast-storage","path":"/var/lib/zyvor-fabricd/images","auto_start":true}' | jq
+  -d '{"name":"fast-storage","path":"/var/lib/sentrad/images","auto_start":true}' | jq
 ```
 
 ---
@@ -2184,7 +2184,7 @@ Generate a cloud-init ISO for an existing VM. The ISO is saved to `<storage.path
 ```json
 {
   "status": "created",
-  "iso_path": "/var/lib/zyvor-fabricd/cloud-init/my-vm/my-vm/cloud-init.iso"
+  "iso_path": "/var/lib/sentrad/cloud-init/my-vm/my-vm/cloud-init.iso"
 }
 ```
 
@@ -2776,22 +2776,22 @@ Export a VM to OVA format. The VM should be stopped before exporting for consist
 
 ```json
 {
-  "disk_path": "/var/lib/zyvor-fabricd/images/my-vm.qcow2",
-  "output_dir": "/var/lib/zyvor-fabricd/exports"
+  "disk_path": "/var/lib/sentrad/images/my-vm.qcow2",
+  "output_dir": "/var/lib/sentrad/exports"
 }
 ```
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `disk_path` | string | null | Path to the disk image (auto-detected if omitted) |
-| `output_dir` | string | `/var/lib/zyvor-fabricd/exports` | Directory for the exported OVA file |
+| `output_dir` | string | `/var/lib/sentrad/exports` | Directory for the exported OVA file |
 
 **Response (200):**
 
 ```json
 {
   "status": "exported",
-  "ova_path": "/var/lib/zyvor-fabricd/exports/my-vm.ova",
+  "ova_path": "/var/lib/sentrad/exports/my-vm.ova",
   "size_bytes": 2147483648
 }
 ```
@@ -2810,7 +2810,7 @@ curl -s -X POST http://localhost:3000/api/vms/my-vm/export \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "disk_path": "/var/lib/zyvor-fabricd/images/my-vm.qcow2",
+    "disk_path": "/var/lib/sentrad/images/my-vm.qcow2",
     "output_dir": "/tmp/exports"
   }' | jq
 ```

@@ -3,7 +3,7 @@
 
 //! Phase 1 harness test (see the systemd-removal plan): boots a real
 //! `fluxvm serve` process from the sibling FluxVM checkout and exercises
-//! the wire contract `zyvor-fabric-fluxvm-client` depends on.
+//! the wire contract `sentra-fluxvm-client` depends on.
 //!
 //! This intentionally does NOT create a real VM (that needs a QEMU/Cloud
 //! Hypervisor/Firecracker binary and a base disk image — heavier
@@ -41,7 +41,7 @@ fn find_fluxvm_binary() -> Option<PathBuf> {
         let path = PathBuf::from(path);
         return path.exists().then_some(path);
     }
-    // Sibling checkout: .../zyvor-fabric/backend/crates/fluxvm-client -> .../tt/FluxVM
+    // Sibling checkout: .../sentra/backend/crates/fluxvm-client -> .../tt/FluxVM
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let candidate = manifest_dir
         .join("../../../../FluxVM/target/debug/fluxvm")

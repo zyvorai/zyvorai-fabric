@@ -5,7 +5,7 @@ sidebar_position: 9
 # Recipes: calling Merion from the tools you already use
 
 Merion already has the ways in: the HTTP API with user tokens, signed webhook and folder triggers, and the `POST /mcp`
-endpoint ([TENANCY.md](TENANCY.md), [TRIGGERS.md](TRIGGERS.md), the [runtime README](https://github.com/zyvorai/fabric/blob/main/agent-runtime/README.md)). There is
+endpoint ([TENANCY.md](TENANCY.md), [TRIGGERS.md](TRIGGERS.md), the [runtime README](https://github.com/zyvorai/sentra/blob/main/agent-runtime/README.md)). There is
 no Siri, Mac or Windows connector, and none is needed: a tool that can send an HTTP request with a file can run a use case.
 These recipes show how, using the same two calls every time.
 

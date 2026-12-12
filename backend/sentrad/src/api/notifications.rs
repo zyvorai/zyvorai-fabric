@@ -571,10 +571,7 @@ pub async fn test_channel(
         })?;
 
     // Send test notification based on channel type
-    let test_message = format!(
-        "Test notification from zyvor-fabricd - Channel: {}",
-        channel.name
-    );
+    let test_message = format!("Test notification from sentrad - Channel: {}", channel.name);
     match send_notification(
         &state.http_client,
         &channel,
@@ -1113,7 +1110,7 @@ async fn send_slack_notification(
     // Prepare Slack message payload
     let payload = serde_json::json!({
         "text": format!("*{}*\n{}", subject, message),
-        "username": "zyvor-fabricd",
+        "username": "sentrad",
         "icon_emoji": ":robot_face:",
     });
 
@@ -1163,7 +1160,7 @@ async fn send_webhook_notification(
         "subject": subject,
         "message": message,
         "timestamp": Utc::now().to_rfc3339(),
-        "source": "zyvor-fabricd",
+        "source": "sentrad",
     });
 
     // Send HTTP POST to webhook

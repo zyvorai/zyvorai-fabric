@@ -125,7 +125,7 @@ pub async fn update_zone(
             return (
                 StatusCode::BAD_REQUEST,
                 Json(json!({
-                    "error": "This DNS zone exists on the host and is not managed by zyvor-fabricd"
+                    "error": "This DNS zone exists on the host and is not managed by sentrad"
                 })),
             )
                 .into_response();
@@ -172,7 +172,7 @@ pub async fn delete_zone(
             return (
                 StatusCode::BAD_REQUEST,
                 Json(json!({
-                    "error": "This DNS zone exists on the host and is not managed by zyvor-fabricd"
+                    "error": "This DNS zone exists on the host and is not managed by sentrad"
                 })),
             )
                 .into_response();
@@ -211,7 +211,7 @@ pub async fn adopt_zone(
         return (
             StatusCode::CONFLICT,
             Json(json!({
-                "error": format!("DNS zone '{}' is already managed by zyvor-fabricd", host.name)
+                "error": format!("DNS zone '{}' is already managed by sentrad", host.name)
             })),
         )
             .into_response();
@@ -391,7 +391,7 @@ pub async fn delete_policy(
             return (
                 StatusCode::BAD_REQUEST,
                 Json(json!({
-                    "error": "This DNS policy reflects host resolver config and is not managed by zyvor-fabricd"
+                    "error": "This DNS policy reflects host resolver config and is not managed by sentrad"
                 })),
             )
                 .into_response();
@@ -437,7 +437,7 @@ pub async fn adopt_policy(
         return (
             StatusCode::CONFLICT,
             Json(json!({
-                "error": format!("DNS policy '{}' is already managed by zyvor-fabricd", host.name)
+                "error": format!("DNS policy '{}' is already managed by sentrad", host.name)
             })),
         )
             .into_response();

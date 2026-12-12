@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{bail, Context, Result};
 
 /// What one bridge's DHCP server should hand out. Mirrors
-/// `zyvor-fabricd::api::network_cloud::DhcpServerConfig` but lives here so
+/// `sentrad::api::network_cloud::DhcpServerConfig` but lives here so
 /// this crate doesn't depend back on the daemon crate.
 #[derive(Debug, Clone)]
 pub struct DhcpConfig {
@@ -88,13 +88,13 @@ impl DnsmasqManager {
 
         let output = tokio::process::Command::new("dnsmasq")
             // dnsmasq drops privileges to `nobody` by default after
-            // binding its sockets. zyvor-fabricd's own systemd unit sets
+            // binding its sockets. sentrad's own systemd unit sets
             // RestrictSUIDSGID=yes (it already runs as root and doesn't
             // need setuid/setgid itself), which blocks that same syscall
             // family for every child process too — dnsmasq's privilege
             // drop then fails and it exits immediately (observed exit
             // status 3/5 depending on version). Telling it to stay root
-            // (zyvor-fabricd already runs as root, so this isn't a
+            // (sentrad already runs as root, so this isn't a
             // privilege escalation) avoids the drop entirely.
             .arg("--user=root")
             .arg("--group=root")
@@ -240,7 +240,7 @@ fn render_config(cfg: &DhcpConfig, pid_path: &Path, lease_path: &Path) -> Result
     }
     out.push_str(&format!("pid-file={}\n", pid_path.display()));
     // dnsmasq's default lease file (/var/lib/misc/dnsmasq.leases) sits
-    // outside every path zyvor-fabricd's systemd unit lists in
+    // outside every path sentrad's systemd unit lists in
     // ReadWritePaths= under ProtectSystem=strict, so it must be pointed at
     // our own writable run directory instead.
     out.push_str(&format!("dhcp-leasefile={}\n", lease_path.display()));
@@ -301,14 +301,14 @@ mod tests {
     #[test]
     fn test_render_config_with_zone_hosts_dir_serves_dns_instead_of_port_zero() {
         let mut c = cfg();
-        c.zone_hosts_dir = Some(PathBuf::from("/etc/zyvor-fabricd/dns"));
+        c.zone_hosts_dir = Some(PathBuf::from("/etc/sentrad/dns"));
         let out = render_config(
             &c,
             Path::new("/run/x/br0.pid"),
             Path::new("/run/x/br0.leases"),
         )
         .unwrap();
-        assert!(out.contains("hostsdir=/etc/zyvor-fabricd/dns"));
+        assert!(out.contains("hostsdir=/etc/sentrad/dns"));
         assert!(!out.contains("port=0"));
     }
 

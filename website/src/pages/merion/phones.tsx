@@ -339,7 +339,7 @@ export default function PhoneVendorPage(): ReactNode {
                 </Link>
               </li>
               <li>
-                <a href="https://github.com/zyvorai/fabric/tree/main/reference/vendor-gateway">
+                <a href="https://github.com/zyvorai/sentra/tree/main/reference/vendor-gateway">
                   <b>4. Reference gateway</b>
                   <span>Login, placement by region, token minting and a push relay, as tested reference code.</span>
                 </a>

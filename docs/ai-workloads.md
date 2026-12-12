@@ -15,7 +15,7 @@ Do not treat this as GA.
 Step-by-step operator walkthrough (Janus lab GPU **or** real NVIDIA):
 
 - **In-repo tutorial:** [tutorials/15-ai-workloads.md](tutorials/15-ai-workloads.md)
-- **Website tutorial:** https://zyvor.dev/docs/zyvor-fabric-manual/ai-workloads
+- **Website tutorial:** https://zyvor.dev/docs/sentra-manual/ai-workloads
 - **Blog intro:** https://zyvor.dev/blog/fabric-ai-workloads-tutorial
 - **Lab smoke:** `FABRIC_URL=https://127.0.0.1:9095 ./scripts/smoke-ai-janus-lab.sh`
 
@@ -236,38 +236,38 @@ chunks instead of one buffered completion.
 | 5 | `site_local` / `cost_optimized` / `energy_optimized` routing, preferred/allowed sites |
 | 6 | Agent Runtime `kind: fabric` credentials + `SENTRA_INFERENCE_BASE` shim |
 | Harden | OpenAI API-key gateway, `/ai/capacity` + `/ai/events`, console keys/autoscale, golden-image bake script |
-| GitOps | Terraform `zyvor-fabricd_{model_artifact,inference_profile,inference_deployment,inference_endpoint,ai_site}` plus operator CRDs. The operator watches each installed AI kind and skips a missing CRD. Installed kinds post to the existing fabricd routes. |
+| GitOps | Terraform `sentrad_{model_artifact,inference_profile,inference_deployment,inference_endpoint,ai_site}` plus operator CRDs. The operator watches each installed AI kind and skips a missing CRD. Installed kinds post to the existing fabricd routes. |
 | Correctness | Exclusive GPU/VIP create, health replacement after three failures, Maglev-before-VIP delete, CIDR network/broadcast skipped, bounded reconcile retry. Still **Preview** |
 
 ## Terraform
 
 ```hcl
-resource "zyvor-fabricd_model_artifact" "qwen" {
+resource "sentrad_model_artifact" "qwen" {
   name   = "qwen3-8b"
   source = "hf://Qwen/Qwen3-8B"
   format = "safetensors"
 }
 
-resource "zyvor-fabricd_inference_profile" "edge" {
+resource "sentrad_inference_profile" "edge" {
   name             = "edge-24g"
   minimum_vram_gib = 24
   cpu              = 8
   memory_gib       = 32
 }
 
-resource "zyvor-fabricd_inference_deployment" "qwen" {
+resource "sentrad_inference_deployment" "qwen" {
   name     = "qwen3-8b"
-  model    = zyvor-fabricd_model_artifact.qwen.name
-  profile  = zyvor-fabricd_inference_profile.edge.name
+  model    = sentrad_model_artifact.qwen.name
+  profile  = sentrad_inference_profile.edge.name
   replicas = 2
 }
 
-resource "zyvor-fabricd_inference_endpoint" "qwen" {
+resource "sentrad_inference_endpoint" "qwen" {
   name       = "qwen3-8b-openai"
-  deployment = zyvor-fabricd_inference_deployment.qwen.name
+  deployment = sentrad_inference_deployment.qwen.name
 }
 
-resource "zyvor-fabricd_ai_site" "pune" {
+resource "sentrad_ai_site" "pune" {
   id        = "pune-1"
   residency = "india"
 }
@@ -478,8 +478,8 @@ Helper (needs `virt-customize` / libguestfs-tools on a GPU host):
 ```bash
 ./scripts/bake-ai-vllm-image.sh \
   /var/lib/libvirt/images/ubuntu-24.04-cloud.qcow2 \
-  /var/lib/zyvor-fabricd/images/vllm-cuda.qcow2
-# then: FLUXVM_AI_IMAGE=/var/lib/zyvor-fabricd/images/vllm-cuda.qcow2
+  /var/lib/sentrad/images/vllm-cuda.qcow2
+# then: FLUXVM_AI_IMAGE=/var/lib/sentrad/images/vllm-cuda.qcow2
 ```
 
 Manual path:
@@ -487,7 +487,7 @@ Manual path:
 1. Start from an Ubuntu cloud image with NVIDIA driver + CUDA matching the host.
 2. Install vLLM into a venv (or system path) and verify `vllm serve --help`.
 3. Install the FluxVM guest agent.
-4. Snapshot as `/var/lib/zyvor-fabricd/images/vllm-cuda.qcow2`.
+4. Snapshot as `/var/lib/sentrad/images/vllm-cuda.qcow2`.
 5. Set `FLUXVM_AI_IMAGE` to that path on the fabricd host.
 
 Cloud-init only writes `/etc/systemd/system/vllm.service` pointing at the

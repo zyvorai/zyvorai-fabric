@@ -6,9 +6,9 @@ Issue #16. Contract implemented by [`scripts/upgrade-rollback.sh`](../../scripts
 
 | Area | Snapshot | Rollback |
 |------|----------|----------|
-| State store (`/var/lib/zyvor-fabricd/`) | tar.gz | unpack |
+| State store (`/var/lib/sentrad/`) | tar.gz | unpack |
 | SQLite / JSON files in state | included in state tar | included |
-| Config (`/etc/zyvor-fabricd/`) | copied | restored |
+| Config (`/etc/sentrad/`) | copied | restored |
 | Auth secrets (`.jwt_secret`, `.admin_password`) | copied with mode 0600 | restored |
 | Helm values / CRDs | recorded as versions file | operator must `helm rollback` separately |
 | FluxVM binary / images | version pin recorded | **not** auto-rolled; see notes |

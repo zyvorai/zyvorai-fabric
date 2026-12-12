@@ -6,7 +6,7 @@
 # ============================================================================
 # Usage:
 #   sudo ./uninstall.sh              # Remove binaries, services, config
-#   sudo ./uninstall.sh --keep-data  # Keep /var/lib/zyvor-fabricd
+#   sudo ./uninstall.sh --keep-data  # Keep /var/lib/sentrad
 #   sudo ./uninstall.sh --purge      # Remove everything including data
 # ============================================================================
 
@@ -29,7 +29,7 @@ while [[ $# -gt 0 ]]; do
         --help|-h)
             echo "Usage: sudo $0 [--keep-data|--purge]"
             echo ""
-            echo "  --keep-data  Keep /var/lib/zyvor-fabricd (default)"
+            echo "  --keep-data  Keep /var/lib/sentrad (default)"
             echo "  --purge      Remove everything including VM data"
             exit 0
             ;;
@@ -85,12 +85,12 @@ for bin in sentrad sentractl zyvorctl; do
 done
 
 # Remove libexec helpers
-rm -rf /usr/libexec/zyvor-fabricd 2>/dev/null
-rm -rf /usr/local/libexec/zyvor-fabricd 2>/dev/null
+rm -rf /usr/libexec/sentrad 2>/dev/null
+rm -rf /usr/local/libexec/sentrad 2>/dev/null
 
 # Remove web dashboard
 step "Removing web dashboard"
-for dir in /usr/share/zyvor-fabricd /usr/local/share/zyvor-fabricd; do
+for dir in /usr/share/sentrad /usr/local/share/sentrad; do
     if [[ -d "$dir" ]]; then
         rm -rf "$dir"
         info "Removed $dir"
@@ -99,22 +99,22 @@ done
 
 # Remove config
 step "Removing configuration"
-rm -rf /etc/zyvor-fabricd 2>/dev/null && info "Removed /etc/zyvor-fabricd" || true
-rm -f /etc/modules-load.d/zyvor-fabricd.conf 2>/dev/null
-rm -f /etc/logrotate.d/zyvor-fabricd 2>/dev/null
+rm -rf /etc/sentrad 2>/dev/null && info "Removed /etc/sentrad" || true
+rm -f /etc/modules-load.d/sentrad.conf 2>/dev/null
+rm -f /etc/logrotate.d/sentrad 2>/dev/null
 rm -f /etc/bash_completion.d/sentractl /etc/bash_completion.d/zyvorctl 2>/dev/null
 
 # Remove data
 if $PURGE; then
     step "Purging data"
-    rm -rf /var/lib/zyvor-fabricd 2>/dev/null && info "Removed /var/lib/zyvor-fabricd" || true
-    rm -rf /var/log/zyvor-fabricd 2>/dev/null && info "Removed /var/log/zyvor-fabricd" || true
-    rm -rf /run/zyvor-fabricd 2>/dev/null
-    getent group zyvor-fabricd &>/dev/null && groupdel zyvor-fabricd 2>/dev/null && info "Removed zyvor-fabricd group" || true
+    rm -rf /var/lib/sentrad 2>/dev/null && info "Removed /var/lib/sentrad" || true
+    rm -rf /var/log/sentrad 2>/dev/null && info "Removed /var/log/sentrad" || true
+    rm -rf /run/sentrad 2>/dev/null
+    getent group sentrad &>/dev/null && groupdel sentrad 2>/dev/null && info "Removed sentrad group" || true
 elif $MERION_DATA; then
     step "Keeping data"
-    info "/var/lib/zyvor-fabricd preserved (use --purge to remove)"
-    info "/var/log/zyvor-fabricd preserved"
+    info "/var/lib/sentrad preserved (use --purge to remove)"
+    info "/var/log/sentrad preserved"
 fi
 
 echo ""
@@ -123,8 +123,8 @@ echo "  🎉 sentrad uninstalled"
 echo "  ════════════════════════════════════════════════════"
 echo ""
 if $MERION_DATA; then
-    echo "  📁 Kept: /var/lib/zyvor-fabricd (VM images and state)"
-    echo "  📁 Kept: /var/log/zyvor-fabricd (logs)"
+    echo "  📁 Kept: /var/lib/sentrad (VM images and state)"
+    echo "  📁 Kept: /var/log/sentrad (logs)"
     echo ""
     echo "  To remove data: sudo ./uninstall.sh --purge"
 fi

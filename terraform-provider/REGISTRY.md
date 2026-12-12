@@ -1,13 +1,13 @@
 # Publishing to the Terraform Registry
 
-Provider type: **`zyvor-fabricd`**  
-Registry namespace: **`zyvorai/zyvor-fabricd`**  
-Product: **Sentra** (`zyvor-fabricd` daemon)
+Provider type: **`sentrad`**  
+Registry namespace: **`zyvorai/sentrad`**  
+Product: **Sentra** (`sentrad` daemon)
 
 ## Prerequisites
 
 1. [HashiCorp Terraform Registry](https://registry.terraform.io/) account linked to GitHub `zyvorai`
-2. Public [`zyvorai/fabric`](https://github.com/zyvorai/fabric) repository
+2. Public [`zyvorai/fabric`](https://github.com/zyvorai/sentra) repository
 3. GPG key (optional; recommended for signed checksums in production releases)
 
 ## Release flow
@@ -21,8 +21,8 @@ git push origin terraform-provider/v0.1.0
 
 GitHub Actions (`.github/workflows/terraform-provider-release.yml`) runs GoReleaser and uploads:
 
-- Multi-platform `terraform-provider-zyvor-fabricd` binaries
-- Terraform Registry provider manifest (`registry.terraform.io/zyvorai/zyvor-fabricd`)
+- Multi-platform `terraform-provider-sentrad` binaries
+- Terraform Registry provider manifest (`registry.terraform.io/zyvorai/sentrad`)
 
 ## Local install (development)
 
@@ -36,14 +36,14 @@ make tidy build install
 ```hcl
 terraform {
   required_providers {
-    zyvor-fabricd = {
-      source  = "zyvorai/zyvor-fabricd"
+    sentrad = {
+      source  = "zyvorai/sentrad"
       version = "~> 0.1"
     }
   }
 }
 
-provider "zyvor-fabricd" {
+provider "sentrad" {
   endpoint = "https://fabric.example.com:9095"
   token    = var.fabric_token
 }
@@ -51,7 +51,7 @@ provider "zyvor-fabricd" {
 
 ## Future alias: `zyvorai/fabric`
 
-The provider **type name** stays `zyvor-fabricd` for compatibility. A second registry namespace can mirror the same binaries once published:
+The provider **type name** stays `sentrad` for compatibility. A second registry namespace can mirror the same binaries once published:
 
 ```hcl
 source = "zyvorai/fabric"  # planned mirror
@@ -80,10 +80,10 @@ ls -la dist/
 
 ### Acceptance smoke (live daemon)
 
-After `scripts/ci-api-audit.sh` or with a running `zyvor-fabricd`:
+After `scripts/ci-api-audit.sh` or with a running `sentrad`:
 
 ```bash
 chmod +x scripts/acceptance-smoke.sh
-ZYVOR_FABRICD_ADMIN_PASSWORD=... ./scripts/acceptance-smoke.sh
+SENTRAD_ADMIN_PASSWORD=... ./scripts/acceptance-smoke.sh
 ```
 

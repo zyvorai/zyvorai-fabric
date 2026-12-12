@@ -108,7 +108,7 @@ the VM via `POST /api/vms/{name}/start` on the target Sentra API.
 ## Prometheus Metrics
 
 > **Not yet implemented.** The daemon's Prometheus exporter currently only exports VM-count and
-> lifecycle metrics (`zyvor_fabricd_vms_total`, `_vms_running`, `_vms_stopped`,
+> lifecycle metrics (`sentrad_vms_total`, `_vms_running`, `_vms_stopped`,
 > `_vm_{starts,stops,creates,deletes}_total`) -- no migration-specific series exist yet. Poll
 > `GET /api/migrations` for live progress in the meantime (see the JSON example above).
 
@@ -120,6 +120,6 @@ the VM via `POST /api/vms/{name}/start` on the target Sentra API.
 |---------|----------|
 | Migration fails at the pre-check step | Confirm `ssh <target_host> echo ok` works non-interactively (key-based, `BatchMode=yes`) |
 | Migration fails during sync | Check `journalctl -u sentrad`, verify `rsync` is installed on both hosts |
-| Insufficient disk space | Check `df -h /var/lib/zyvor-fabricd` on the target node |
+| Insufficient disk space | Check `df -h /var/lib/sentrad` on the target node |
 | VM won't start on the target after cutover | See [Known Gap](#known-gap-target-side-start-rsync-path) above -- this step isn't driver-generic yet |
 | Native prepare/start fails | Confirm FluxVM receivers API, shared/identical disks, and preview status in the boundary doc |

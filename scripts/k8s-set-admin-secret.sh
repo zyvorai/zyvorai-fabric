@@ -16,8 +16,8 @@
 #   ./scripts/k8s-set-admin-secret.sh --apply --restart
 set -euo pipefail
 
-NAMESPACE="${NAMESPACE:-zyvor-fabric}"
-SECRET_NAME="${SECRET_NAME:-zyvor-fabric-secrets}"
+NAMESPACE="${NAMESPACE:-sentra}"
+SECRET_NAME="${SECRET_NAME:-sentra-secrets}"
 ADMIN_USER="${FABRIC_ADMIN_USERNAME:-admin}"
 APPLY=false
 RESTART=false

@@ -618,7 +618,7 @@ Expected response:
    their shared `/24`; the bridge's own gateway is assumed to be that
    subnet's `.1` (e.g. `192.168.100.1` for the example above).
 2. Sentra writes a small `dnsmasq` config to
-   `/run/zyvor-fabricd/dnsmasq/<bridge>.conf` and starts (or restarts) a
+   `/run/sentrad/dnsmasq/<bridge>.conf` and starts (or restarts) a
    `dnsmasq` process scoped to that one bridge interface, with its own DNS
    listener disabled (`port=0` — it only serves DHCP leases plus a DNS-server
    option pushed to clients, not a resolver of its own).

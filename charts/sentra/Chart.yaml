@@ -1,5 +1,5 @@
 apiVersion: v2
-name: zyvor-fabric
+name: sentra
 description: Sentra control plane (sentrad + FluxVM) on Kubernetes
 type: application
 version: 0.1.0
@@ -11,6 +11,6 @@ keywords:
   - virtual-machine
 maintainers:
   - name: Zyvor
-home: https://github.com/zyvorai/fabric
+home: https://github.com/zyvorai/sentra
 sources:
-  - https://github.com/zyvorai/fabric
+  - https://github.com/zyvorai/sentra

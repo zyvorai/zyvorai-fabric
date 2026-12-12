@@ -69,17 +69,17 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 <tbody><tr>
 <td><code>SENTRAD_JWT_SECRET</code></td>
 <td>Random, once</td>
-<td><code>/var/lib/zyvor-fabricd/.jwt_secret</code> (mode 0600)</td>
+<td><code>/var/lib/sentrad/.jwt_secret</code> (mode 0600)</td>
 </tr>
 <tr>
 <td><code>SENTRAD_ADMIN_PASSWORD</code></td>
 <td>Random, once — never defaults to <code>admin</code></td>
-<td><code>/var/lib/zyvor-fabricd/.admin_password</code></td>
+<td><code>/var/lib/sentrad/.admin_password</code></td>
 </tr>
 </tbody></table>
 <p>Retrieve or manage the password with the ctl:</p>
 <pre><code class="language-bash">./sentrad-ctl password          # show
-sudo cat /var/lib/zyvor-fabricd/.admin_password
+sudo cat /var/lib/sentrad/.admin_password
 ./sentrad-ctl password --lab-reset [PASSWORD]   # reseed (lab only)
 </code></pre>
 <p>Set <code>SENTRAD_ADMIN_PASSWORD</code> (or <code>FABRIC_ADMIN_PASSWORD</code>) <strong>before first start</strong> if you want a known value from day one — once persisted, the file wins even if the env var is later unset.</p>
@@ -114,13 +114,13 @@ sudo cat /var/lib/zyvor-fabricd/.admin_password
 <h2>TLS</h2>
 <pre><code class="language-bash">./sentrad-ctl tls    # generate self-signed server cert (auto-sudo)
 </code></pre>
-<p>Enable the paths the ctl prints in <code>/etc/zyvor-fabricd/zyvor-fabricd.toml</code> (typically under <code>/etc/zyvor-fabricd/tls/</code>). Browsers will warn on self-signed certs in lab — replace with a real cert for production. For local HTTP-only testing, <code>http://127.0.0.1:9095</code> is fine when TLS is off.</p>
+<p>Enable the paths the ctl prints in <code>/etc/sentrad/sentrad.toml</code> (typically under <code>/etc/sentrad/tls/</code>). Browsers will warn on self-signed certs in lab — replace with a real cert for production. For local HTTP-only testing, <code>http://127.0.0.1:9095</code> is fine when TLS is off.</p>
 <h2>FluxVM dependency</h2>
 <p>Fabric does <strong>not</strong> run QEMU itself. It orchestrates VMs through a local <a href="https://github.com/zyvorai/fluxvm">FluxVM</a> instance on <code>127.0.0.1:7788</code> (lifecycle, disks, console/VNC, cgroups, per-VM netns, Network Fabric eBPF).</p>
 <ul>
 <li>Dashboard <strong>VM driver</strong> / readiness must show FluxVM reachable (<code>fluxvm.ok</code> on <code>/readyz</code>).</li>
 <li>VM Dataplane (schema v4) and Edge Maglev Services (Service Fabric v6) require FluxVM dataplane features enabled — see <a href="pages/infrastructure/dataplane.md">VM Dataplane</a> and <a href="pages/infrastructure/edge-dataplane.md">Edge Dataplane</a>.</li>
-<li>If FluxVM auth is enabled, set <code>driver.fluxvm_token</code> in <code>zyvor-fabricd.toml</code>.</li>
+<li>If FluxVM auth is enabled, set <code>driver.fluxvm_token</code> in <code>sentrad.toml</code>.</li>
 </ul>
 <p>Sibling checkouts of FluxVM (and GuestKit for image tooling) are expected for full image builds; see the product <a href="../../README.md">README</a>.</p>
 <h2>Install sketch</h2>

@@ -1,10 +1,10 @@
-apiVersion: zyvor-fabricd.io/v1alpha1
+apiVersion: sentrad.io/v1alpha1
 kind: VirtualMachine
 metadata:
   name: ubuntu-vm
   namespace: default
 spec:
-  image: /var/lib/zyvor-fabricd/images/ubuntu-22.04.qcow2
+  image: /var/lib/sentrad/images/ubuntu-22.04.qcow2
   cpus: 4
   memory: 4096
   cloudInit:

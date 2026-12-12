@@ -187,7 +187,7 @@ pub async fn delete_monitor_policy(
             return (
                 StatusCode::BAD_REQUEST,
                 Json(json!({
-                    "error": "This monitor policy reflects host traffic control and is not managed by zyvor-fabricd"
+                    "error": "This monitor policy reflects host traffic control and is not managed by sentrad"
                 })),
             )
                 .into_response();
@@ -230,7 +230,7 @@ pub async fn adopt_monitor_policy(
         return (
             StatusCode::CONFLICT,
             Json(json!({
-                "error": format!("Monitor policy '{}' is already managed by zyvor-fabricd", host.name)
+                "error": format!("Monitor policy '{}' is already managed by sentrad", host.name)
             })),
         )
             .into_response();

@@ -41,7 +41,7 @@ For HTTPS, generate a TLS certificate with `./sentrad-ctl tls`.
 ## Sign-in
 
 1. Open `/sign-in` (or click **Sign in** on the marketing site).
-2. Username `admin`; password from `./sentrad-ctl password` or `/var/lib/zyvor-fabricd/.admin_password`.
+2. Username `admin`; password from `./sentrad-ctl password` or `/var/lib/sentrad/.admin_password`.
 3. After login you land on `/app`.
 
 JWT sessions last `auth.token_expiration_hours` (default 24h). Expired sessions redirect to `/sign-in`.

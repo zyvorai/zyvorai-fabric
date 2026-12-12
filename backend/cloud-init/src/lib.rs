@@ -229,7 +229,7 @@ impl CloudInitGenerator {
     }
 }
 
-/// `agent_url` is the guest-reachable URL for zyvor-fabricd's own
+/// `agent_url` is the guest-reachable URL for sentrad's own
 /// `/vendor/zyvor-guest-agent` route (see server.rs) -- there's no distro
 /// package for GuestKit's in-guest agent (unlike qemu-guest-agent), so
 /// installing it means curling the binary from somewhere. Pass `None` to

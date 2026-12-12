@@ -424,14 +424,14 @@ The REST API is organized into the following endpoint groups:
 | Item | Default |
 |------|---------|
 | API listen address | `127.0.0.1:9095` |
-| Config file | `/etc/zyvor-fabricd/zyvor-fabricd.toml` |
-| State directory | `/var/lib/zyvor-fabricd/` |
-| Image directory | `/var/lib/zyvor-fabricd/images/` |
-| Auth database | `/var/lib/zyvor-fabricd/auth.db` |
-| Cloud-init directory | `/var/lib/zyvor-fabricd/cloud-init/` |
-| Storage pools | `/var/lib/zyvor-fabricd/storage/` |
-| JWT secret file | `/var/lib/zyvor-fabricd/.jwt_secret` |
-| Admin password file | `/var/lib/zyvor-fabricd/.admin_password` |
+| Config file | `/etc/sentrad/sentrad.toml` |
+| State directory | `/var/lib/sentrad/` |
+| Image directory | `/var/lib/sentrad/images/` |
+| Auth database | `/var/lib/sentrad/auth.db` |
+| Cloud-init directory | `/var/lib/sentrad/cloud-init/` |
+| Storage pools | `/var/lib/sentrad/storage/` |
+| JWT secret file | `/var/lib/sentrad/.jwt_secret` |
+| Admin password file | `/var/lib/sentrad/.admin_password` |
 | networkd config dir | `/etc/systemd/network/` |
 | networkd file prefix | `50-Sentra-` |
 | Network bridge | `br0` |

@@ -4,7 +4,7 @@
 
 Backup Scheduler — create and manage recurring, automated backup jobs that snapshot one or more VMs' disks to a directory on a schedule, with retention and format controls.
 
-Companion to one-off [Backups](../operations/backups.md). Schedules land under a host directory (default `/var/lib/zyvor-fabricd/backups`).
+Companion to one-off [Backups](../operations/backups.md). Schedules land under a host directory (default `/var/lib/sentrad/backups`).
 
 ## When to use it
 
@@ -27,7 +27,7 @@ Companion to one-off [Backups](../operations/backups.md). Schedules land under a
 
 - **Schedule Name** (e.g. `nightly-backup`)
 - **Frequency** — Daily 2 AM, Weekly Sun 3 AM, Every 6h, or Custom cron (plain-English readout)
-- **Output Directory** (default `/var/lib/zyvor-fabricd/backups`)
+- **Output Directory** (default `/var/lib/sentrad/backups`)
 - **Retention (keep last N)** — 1–365
 - **Format** — QCOW2, RAW, or VMDK
 - **Enable compression** toggle

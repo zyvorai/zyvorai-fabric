@@ -22,7 +22,7 @@ for (const route of ROUTES) {
       await page.setRequestInterception(true)
       page.on('request', (r) => (new URL(r.url()).pathname.startsWith('/api/')
         ? r.respond({ status: 200, contentType: 'application/json', body: '{}' }) : r.continue()))
-      await page.evaluateOnNewDocument((t) => { try { localStorage.setItem('zyvor-fabricd-theme', t) } catch {} }, theme)
+      await page.evaluateOnNewDocument((t) => { try { localStorage.setItem('sentrad-theme', t) } catch {} }, theme)
       await page.goto(`http://localhost:3113${route}`, { waitUntil: 'load', timeout: 30000 })
       await new Promise((r) => setTimeout(r, 1500))
       await page.evaluate(axeSource)

@@ -22,25 +22,25 @@ use crate::{
 pub struct Context {
     pub client: Client,
     pub http: reqwest::Client,
-    pub zyvor_fabricd_url: String,
-    pub zyvor_fabricd_token: Option<String>,
+    pub sentrad_url: String,
+    pub sentrad_token: Option<String>,
 }
 
 pub async fn run(client: Client) -> Result<()> {
     let vms = Api::<VirtualMachine>::all(client.clone());
     let container_groups = Api::<ContainerGroup>::all(client.clone());
 
-    let zyvor_fabricd_url =
-        std::env::var("SENTRAD_URL").unwrap_or_else(|_| "http://zyvor-fabricd:9095".to_string());
-    let zyvor_fabricd_token = std::env::var("SENTRAD_TOKEN")
+    let sentrad_url =
+        std::env::var("SENTRAD_URL").unwrap_or_else(|_| "http://sentrad:9095".to_string());
+    let sentrad_token = std::env::var("SENTRAD_TOKEN")
         .ok()
         .filter(|s| !s.is_empty());
 
     let context = Arc::new(Context {
         client: client.clone(),
         http: reqwest::Client::new(),
-        zyvor_fabricd_url,
-        zyvor_fabricd_token,
+        sentrad_url,
+        sentrad_token,
     });
 
     let vm_controller = Controller::new(vms, Config::default())
@@ -87,9 +87,8 @@ pub async fn run(client: Client) -> Result<()> {
 }
 
 async fn crd_installed(client: &Client, plural: &str) -> bool {
-    let path = format!(
-        "/apis/apiextensions.k8s.io/v1/customresourcedefinitions/{plural}.zyvor-fabricd.io"
-    );
+    let path =
+        format!("/apis/apiextensions.k8s.io/v1/customresourcedefinitions/{plural}.sentrad.io");
     let request = match http::Request::builder()
         .method("GET")
         .uri(&path)
@@ -105,7 +104,7 @@ async fn crd_installed(client: &Client, plural: &str) -> bool {
         Ok(_) => true,
         Err(err) => {
             tracing::warn!(
-                "AI CRD {plural}.zyvor-fabricd.io is not installed; skipping its controller: {err}"
+                "AI CRD {plural}.sentrad.io is not installed; skipping its controller: {err}"
             );
             false
         }

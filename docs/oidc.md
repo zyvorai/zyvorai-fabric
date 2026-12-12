@@ -39,7 +39,7 @@ HTTPS destinations only).
   "default_role": "viewer",
   "config": {
     "issuer_url": "https://idp.example.com/realms/fabric",
-    "client_id": "zyvor-fabric",
+    "client_id": "sentra",
     "client_secret": "<secret>",
     "redirect_uri": "https://fabric.example.com/auth/oidc/callback",
     "scopes": ["openid", "profile", "email"],

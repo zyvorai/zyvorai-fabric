@@ -1,4 +1,4 @@
-# zyvor-fabric User Stories
+# sentra User Stories
 
 **Product:** private cloud control plane with VM lifecycle handled by FluxVM (no systemd dependency)
 

@@ -42,7 +42,7 @@ phase() { deploy_ui_phase "$@"; }
 REMOTE="${1:-}"
 [[ -z "$REMOTE" ]] && die "Usage: $0 user@host"
 
-VENDOR_DIR="/var/lib/zyvor-fabricd/vendor"
+VENDOR_DIR="/var/lib/sentrad/vendor"
 
 deploy_ui_banner "Build vendor binaries → ${REMOTE}" "guestkit-agent-cli · zyvor-guest-agent · fluxvm-guest-agent"
 

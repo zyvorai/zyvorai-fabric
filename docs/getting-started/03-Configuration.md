@@ -10,9 +10,9 @@ Sentra searches for its configuration file in the following order:
 
 | Priority | Path | Use Case |
 |----------|------|----------|
-| 1 | `/etc/zyvor-fabricd/zyvor-fabricd.toml` | Production deployment |
-| 2 | `configs/zyvor-fabricd.toml` | Development (relative to working directory) |
-| 3 | `zyvor-fabricd.toml` | Development (current directory) |
+| 1 | `/etc/sentrad/sentrad.toml` | Production deployment |
+| 2 | `configs/sentrad.toml` | Development (relative to working directory) |
+| 3 | `sentrad.toml` | Development (current directory) |
 
 If no config file is found, Sentra uses built-in defaults and logs a warning.
 
@@ -27,8 +27,8 @@ listen = "127.0.0.1:9095"
 cors_origins = ["http://127.0.0.1:9095"]
 
 [storage]
-path = "/var/lib/zyvor-fabricd"
-image_path = "/var/lib/zyvor-fabricd/images"
+path = "/var/lib/sentrad"
+image_path = "/var/lib/sentrad/images"
 
 [network]
 bridge = "br0"
@@ -37,7 +37,7 @@ networkd_file_prefix = "50-Sentra-"
 
 [auth]
 enabled = true
-db_path = "/var/lib/zyvor-fabricd/auth.db"
+db_path = "/var/lib/sentrad/auth.db"
 token_expiration_hours = 24
 
 [controller]
@@ -124,13 +124,13 @@ Controls where VM state, disk images, and storage pools are located.
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| `path` | String | `"/var/lib/zyvor-fabricd"` | Root directory for state data |
-| `image_path` | String | `"/var/lib/zyvor-fabricd/images"` | Directory for VM disk images |
+| `path` | String | `"/var/lib/sentrad"` | Root directory for state data |
+| `image_path` | String | `"/var/lib/sentrad/images"` | Directory for VM disk images |
 
 ```toml
 [storage]
-path = "/var/lib/zyvor-fabricd"
-image_path = "/var/lib/zyvor-fabricd/images"
+path = "/var/lib/sentrad"
+image_path = "/var/lib/sentrad/images"
 ```
 
 The `path` directory stores:
@@ -144,7 +144,7 @@ The `image_path` directory stores:
 - Downloaded cloud images
 - ISO files
 
-Storage pool data is stored under `/var/lib/zyvor-fabricd/storage/` by default.
+Storage pool data is stored under `/var/lib/sentrad/storage/` by default.
 
 ---
 
@@ -156,13 +156,13 @@ Controls the default network bridge and optional discovery of host-managed syste
 |-----|------|---------|-------------|
 | `bridge` | String | `"br0"` | Default network bridge for VMs |
 | `networkd_config_dir` | String | `"/etc/systemd/network"` | Directory scanned to *discover* pre-existing, host-managed systemd-networkd files (read-only) |
-| `networkd_file_prefix` | String | `"50-zyvor-fabricd-"` | Prefix historically used to distinguish sentrad-managed files from manually created ones |
+| `networkd_file_prefix` | String | `"50-sentrad-"` | Prefix historically used to distinguish sentrad-managed files from manually created ones |
 
 ```toml
 [network]
 bridge = "br0"
 networkd_config_dir = "/etc/systemd/network"
-networkd_file_prefix = "50-zyvor-fabricd-"
+networkd_file_prefix = "50-sentrad-"
 ```
 
 Sentra creates and configures bridges, VLANs, bonds, TAP/macvtap devices, VXLANs, and addresses directly via netlink (`rtnetlink`) — it does not write `.netdev`/`.network` files and needs no `networkctl reload` step. `networkd_config_dir` is only used to *discover* `.netdev`/`.network`/`.link` files that a host's own independent systemd-networkd setup already manages, so they can be shown (read-only) alongside sentrad-managed devices in the network API; it plays no role in how sentrad itself configures networking.
@@ -177,14 +177,14 @@ Controls authentication and authorization.
 |-----|------|---------|-------------|
 | `enabled` | Bool | `true` | Enable JWT authentication |
 | `jwt_secret` | String | Auto-generated | Secret key for signing JWT tokens |
-| `db_path` | String | `"/var/lib/zyvor-fabricd/auth.db"` | Path to the SQLite user database |
+| `db_path` | String | `"/var/lib/sentrad/auth.db"` | Path to the SQLite user database |
 | `default_admin_password` | String | Auto-generated | Initial admin password |
 | `token_expiration_hours` | Integer | `24` | JWT token validity period in hours |
 
 ```toml
 [auth]
 enabled = true
-db_path = "/var/lib/zyvor-fabricd/auth.db"
+db_path = "/var/lib/sentrad/auth.db"
 token_expiration_hours = 24
 ```
 
@@ -195,7 +195,7 @@ token_expiration_hours = 24
 The JWT signing secret is resolved in the following order:
 
 1. **Environment variable** `SENTRAD_JWT_SECRET` (highest priority)
-2. **Persisted file** `/var/lib/zyvor-fabricd/.jwt_secret` (survives restarts)
+2. **Persisted file** `/var/lib/sentrad/.jwt_secret` (survives restarts)
 3. **Auto-generated** random 64-character string (written to the persisted file)
 
 The persisted file is created with `0600` permissions (owner-only read/write).
@@ -211,7 +211,7 @@ export SENTRAD_JWT_SECRET="your-secure-random-string-at-least-64-chars"
 The default admin password follows the same resolution order:
 
 1. **Environment variable** `SENTRAD_ADMIN_PASSWORD` (highest priority)
-2. **Persisted file** `/var/lib/zyvor-fabricd/.admin_password` (survives restarts)
+2. **Persisted file** `/var/lib/sentrad/.admin_password` (survives restarts)
 3. **Auto-generated** random 64-character string (written to the persisted file)
 
 The password file is created with `0600` permissions. If permissions cannot be set, the file is deleted for security.
@@ -219,7 +219,7 @@ The password file is created with `0600` permissions. If permissions cannot be s
 Read the current admin password:
 
 ```bash
-sudo cat /var/lib/zyvor-fabricd/.admin_password
+sudo cat /var/lib/sentrad/.admin_password
 # Or using sentractl
 ./sentrad-ctl password
 ```
@@ -323,9 +323,9 @@ Sentra creates several files with restrictive permissions:
 
 | File | Permissions | Contents |
 |------|-------------|----------|
-| `/var/lib/zyvor-fabricd/.jwt_secret` | `0600` | JWT signing key |
-| `/var/lib/zyvor-fabricd/.admin_password` | `0600` | Admin password |
-| `/var/lib/zyvor-fabricd/auth.db` | `0600` | User database (bcrypt hashes) |
+| `/var/lib/sentrad/.jwt_secret` | `0600` | JWT signing key |
+| `/var/lib/sentrad/.admin_password` | `0600` | Admin password |
+| `/var/lib/sentrad/auth.db` | `0600` | User database (bcrypt hashes) |
 
 These files should only be readable by the user running the Sentra process (typically root).
 

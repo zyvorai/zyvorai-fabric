@@ -11,7 +11,7 @@ export type Cell = {t: string; l: Level};
 
 export const cell = (t: string, l: Level = 'yes'): Cell => ({t, l});
 
-const GH_DOCS = 'https://github.com/zyvorai/fabric/tree/main/docs/merion';
+const GH_DOCS = 'https://github.com/zyvorai/sentra/tree/main/docs/merion';
 
 /* ------------------------------------------------------------ 1. profiles */
 /* Source: docs/merion/MERION.md "Security profiles", docs/merion/MERION-0.2.md. */

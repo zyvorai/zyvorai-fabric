@@ -584,7 +584,7 @@ mod tests {
             managed: true,
             operational_state: None,
         };
-        let out = vlan_parent_network(&cfg, "50-zyvor-fabricd-");
+        let out = vlan_parent_network(&cfg, "50-sentrad-");
         assert!(out.contains("Name=eth0\n"));
         assert!(out.contains("VLAN=vlan100\n"));
     }

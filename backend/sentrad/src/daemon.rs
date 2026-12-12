@@ -21,19 +21,16 @@ impl Daemon {
     }
 
     pub async fn start(self) -> Result<()> {
-        tracing::info!(
-            "zyvor-fabricd daemon starting on {}",
-            self.config.daemon.listen
-        );
+        tracing::info!("sentrad daemon starting on {}", self.config.daemon.listen);
 
         let server = Server::new(self.state, self.config).await?;
         server.run().await
     }
 }
 
-/// Create the directories zyvor-fabricd needs at startup, in place of what
+/// Create the directories sentrad needs at startup, in place of what
 /// systemd-tmpfiles previously provisioned before every boot (systemd-removal
-/// migration plan, Phase 6). `/var/lib/zyvor-fabricd` itself is created
+/// migration plan, Phase 6). `/var/lib/sentrad` itself is created
 /// separately by `StateStore::new`; the rest — including `/run/...`, which
 /// is tmpfs and would otherwise vanish on every reboot with no init system
 /// to recreate it — are handled here. Best-effort: a permission failure
@@ -42,9 +39,9 @@ impl Daemon {
 fn ensure_runtime_dirs(config: &Config) {
     let dirs = [
         config.storage.image_path.as_str(),
-        "/var/lib/zyvor-fabricd/state",
-        "/run/zyvor-fabricd",
-        "/var/log/zyvor-fabricd",
+        "/var/lib/sentrad/state",
+        "/run/sentrad",
+        "/var/log/sentrad",
     ];
     for dir in dirs {
         if let Err(e) = std::fs::create_dir_all(dir) {

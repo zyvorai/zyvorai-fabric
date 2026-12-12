@@ -81,7 +81,7 @@ fn http_error_empty_body_uses_status_label() {
 fn http_error_html_body_points_at_the_daemon() {
     let m = format_http_error_body(502, "Bad Gateway", "<!doctype html><html>nginx</html>");
     assert!(
-        m.contains("HTTP 502 Bad Gateway") && m.contains("zyvor-fabricd"),
+        m.contains("HTTP 502 Bad Gateway") && m.contains("sentrad"),
         "{m}"
     );
     let m = format_http_error_body(503, "", "  <html><body>x</body></html>");

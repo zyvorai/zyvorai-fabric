@@ -43,7 +43,7 @@ Sentra uses JWT authentication. First, retrieve the admin password:
 ./sentrad-ctl password
 
 # Or read the file directly
-sudo cat /var/lib/zyvor-fabricd/.admin_password
+sudo cat /var/lib/sentrad/.admin_password
 ```
 
 Log in to get a JWT token:
@@ -80,7 +80,7 @@ curl -s -X POST http://127.0.0.1:9095/api/images/cloud/download \
 Copy a qcow2 image to the images directory:
 
 ```bash
-sudo cp /path/to/your-image.qcow2 /var/lib/zyvor-fabricd/images/
+sudo cp /path/to/your-image.qcow2 /var/lib/sentrad/images/
 ```
 
 ---

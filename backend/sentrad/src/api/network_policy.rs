@@ -203,7 +203,7 @@ pub async fn delete_policy(
             return (
                 StatusCode::BAD_REQUEST,
                 Json(json!({
-                    "error": "This network policy reflects host nftables and is not managed by zyvor-fabricd"
+                    "error": "This network policy reflects host nftables and is not managed by sentrad"
                 })),
             )
                 .into_response();
@@ -246,7 +246,7 @@ pub async fn adopt_policy(
         return (
             StatusCode::CONFLICT,
             Json(json!({
-                "error": format!("Network policy '{}' is already managed by zyvor-fabricd", host.name)
+                "error": format!("Network policy '{}' is already managed by sentrad", host.name)
             })),
         )
             .into_response();
@@ -354,7 +354,7 @@ pub async fn adopt_identity(
         return (
             StatusCode::CONFLICT,
             Json(json!({
-                "error": "An identity with these labels is already managed by zyvor-fabricd"
+                "error": "An identity with these labels is already managed by sentrad"
             })),
         )
             .into_response();

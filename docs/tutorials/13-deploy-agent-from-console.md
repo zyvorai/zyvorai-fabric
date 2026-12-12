@@ -45,7 +45,7 @@ npm install --no-audit --no-fund
 
 Each command prints the output path and bundle size, e.g.
 `Built /tmp/research-agent.bundle.mjs (4213 bytes)`. Both bundles are
-self-contained ESM — the `@zyvor/fabric-agent` SDK helpers are inlined, same
+self-contained ESM — the `@zyvor/sentra-agent` SDK helpers are inlined, same
 as `fabric-agent deploy` produces.
 
 ---
@@ -118,7 +118,7 @@ For `ops-agent`, it's the structured disk/memory/uptime report emitted by
 | "Select a bundle file to upload" on submit | You closed/cleared the file picker — click **Choose bundle file…** again |
 | Deploy fails with an HTTP 413 or a body-too-large style error | Your bundle (base64-encoded) exceeds the 2MB request cap — rebuild without extra bundled dependencies, or raise `DefaultBodyLimit` server-side if you control the deployment |
 | Deploy fails with a validation error mentioning `template` | The FluxVM template name doesn't exist yet — complete Tutorial 11 Steps 1-2 first |
-| "Failed to deploy agent" toast with a 503-style message | `agent_runtime.base_url` isn't configured in `zyvor-fabricd.toml`, or the `agent-runtime` process isn't running |
+| "Failed to deploy agent" toast with a 503-style message | `agent_runtime.base_url` isn't configured in `sentrad.toml`, or the `agent-runtime` process isn't running |
 | Session never leaves `creating` | Same FluxVM sandbox-boot limitation documented in [Tutorial 11](11-agent-runtime-quickstart.md) — not specific to console-based deploys |
 
 ---

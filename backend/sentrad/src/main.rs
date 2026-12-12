@@ -49,7 +49,7 @@ async fn main() -> Result<()> {
     // tracing::info!/warn!/error! call in any of them was silently
     // dropped in production. Found live: a `tracing::info!` added to
     // networking::lib.rs to debug a bridge STP issue never appeared in
-    // `journalctl -u zyvor-fabricd` at all, at any level. Default to
+    // `journalctl -u sentrad` at all, at any level. Default to
     // `{level}` with no target prefix (applies workspace-wide, matching
     // every first-party crate without having to enumerate them), and
     // dial down the known-noisiest transport/runtime dependencies
@@ -69,7 +69,7 @@ async fn main() -> Result<()> {
         .with(tracing_subscriber::fmt::layer())
         .init();
 
-    tracing::info!("Starting zyvor-fabricd");
+    tracing::info!("Starting sentrad");
     tracing::info!("Press Ctrl+C to quit");
     tracing::debug!("Debug logging enabled");
 

@@ -12,7 +12,7 @@
 # the same host, or to avoid a clash): SENTRAD_PORT=19095 docker
 # compose up -d. Backed by the SENTRAD_LISTEN env var the daemon
 # itself reads (backend/sentrad/src/config.rs) -- the same override
-# a bare-metal install can set in /etc/zyvor-fabricd/zyvor-fabricd.env.
+# a bare-metal install can set in /etc/sentrad/sentrad.env.
 services:
   sentrad:
     build: .
@@ -26,8 +26,8 @@ services:
       # Eval-only, deliberately fixed and documented -- not a real secret.
       SENTRAD_ADMIN_PASSWORD: ${SENTRAD_ADMIN_PASSWORD:-eval-admin-only}
     volumes:
-      - sentrad-data:/var/lib/zyvor-fabricd
-      - sentrad-etc:/etc/zyvor-fabricd
+      - sentrad-data:/var/lib/sentrad
+      - sentrad-etc:/etc/sentrad
     cap_add:
       - NET_ADMIN
       - SYS_ADMIN
@@ -50,7 +50,7 @@ services:
   # context, which this compose file's build: key can't express portably
   # across Docker Compose and Podman Compose versions.
   fluxvm:
-    image: zyvor-fabric-fluxvm:local
+    image: sentra-fluxvm:local
     container_name: fluxvm
     network_mode: host
     cgroup: host

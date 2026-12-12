@@ -10,9 +10,9 @@ It targets the gap between two extremes: **manual QEMU/KVM + shell scripts** (no
 
 Fabric doesn't implement VM execution itself — that's a deliberate design choice, not a gap. It's the orchestration, API, auth, and UX layer on top of two independent sibling projects: **[FluxVM](https://github.com/zyvorai/fluxvm)** (the VM engine) and **[GuestKit](https://github.com/zyvorai/guestkit)** (offline disk tooling). Each is independently useful and separately adoptable.
 
-> **Naming:** the product is **Sentra**; the daemon/unit/paths stay `sentrad`. Canonical repo: [zyvorai/fabric](https://github.com/zyvorai/fabric). See [docs/NAMING.md](NAMING.md) and [docs/POSITIONING.md](POSITIONING.md).
+> **Naming:** the product is **Sentra**; the daemon/unit/paths stay `sentrad`. Canonical repo: [zyvorai/fabric](https://github.com/zyvorai/sentra). See [docs/NAMING.md](NAMING.md) and [docs/POSITIONING.md](POSITIONING.md).
 
-**Feature guides:** **[User Feature Guide](zyvor-fabric-user-feature-guide.md)** — 55 features across 9 areas (also [PDF](zyvor-fabric-user-feature-guide.pdf)) · **[User manual](user/README.md)** — every console surface, page by page.
+**Feature guides:** **[User Feature Guide](sentra-user-feature-guide.md)** — 55 features across 9 areas (also [PDF](sentra-user-feature-guide.pdf)) · **[User manual](user/README.md)** — every console surface, page by page.
 
 ---
 

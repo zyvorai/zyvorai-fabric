@@ -10,7 +10,7 @@ CycloneDX, SPDX or SARIF JSON in → `summary.md` out: component or package coun
 | Script | `./scripts/merion-demo.sh sbom-summary [file.json]` |
 | Runtime API | `POST /v1/demos/sbom-summary` (multipart field `file`, optional) |
 | fabricd proxy | `POST /api/demos/sbom-summary` (JWT) |
-| Pack | [`examples/merion-agents/sbom-summary/`](https://github.com/zyvorai/fabric/tree/main/examples/merion-agents/sbom-summary) |
+| Pack | [`examples/merion-agents/sbom-summary/`](https://github.com/zyvorai/sentra/tree/main/examples/merion-agents/sbom-summary) |
 
 ## Pass bar
 

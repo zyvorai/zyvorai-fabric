@@ -13,6 +13,6 @@ This repository’s system architecture lives in the docs tree:
 | [docs/tutorials/08-openstack-clients.md](docs/tutorials/08-openstack-clients.md) | Tutorial: `openstack` CLI against Fabric |
 | [docs/TIME-MACHINE-API.md](docs/TIME-MACHINE-API.md) | Config snapshot & event retention APIs |
 
-**Runtime:** `sentrad` daemon · **Product:** Sentra · **Repo:** [github.com/zyvorai/fabric](https://github.com/zyvorai/fabric)
+**Runtime:** `sentrad` daemon · **Product:** Sentra · **Repo:** [github.com/zyvorai/sentra](https://github.com/zyvorai/sentra)
 
-Canonical clone: `https://github.com/zyvorai/fabric.git`.
+Canonical clone: `https://github.com/zyvorai/sentra.git`.

@@ -10,8 +10,8 @@ Two modules ship today, under `sdk/ansible/plugins/modules/` (not `ansible/plugi
 sdk/ansible/
   plugins/
     modules/
-      zyvor_fabric_vm.py          # Create/delete/start/stop/restart VMs
-      zyvor_fabric_datacenter.py  # Manage datacenter resources
+      sentra_vm.py          # Create/delete/start/stop/restart VMs
+      sentra_datacenter.py  # Manage datacenter resources
 ```
 
 Snapshot, networking, image, and template modules are not implemented yet.
@@ -26,22 +26,22 @@ at `sdk/ansible/plugins/modules/` or copy the modules into your playbook's local
 - hosts: localhost
   tasks:
     - name: Create a web server VM
-      zyvor_fabric_vm:
+      sentra_vm:
         name: web-server
-        image: /var/lib/zyvor-fabricd/images/ubuntu-22.04.qcow2
+        image: /var/lib/sentrad/images/ubuntu-22.04.qcow2
         cpus: 4
         memory: 4096
         disk: 40
         state: started
         api_url: http://localhost:9095
-        api_token: "{{ zyvor_fabricd_token }}"
+        api_token: "{{ sentrad_token }}"
 
     - name: Stop the VM
-      zyvor_fabric_vm:
+      sentra_vm:
         name: web-server
         state: stopped
         api_url: http://localhost:9095
-        api_token: "{{ zyvor_fabricd_token }}"
+        api_token: "{{ sentrad_token }}"
 ```
 
 ## Development

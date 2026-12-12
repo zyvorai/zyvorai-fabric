@@ -10,7 +10,7 @@
 #   sudo ./setup.sh                          # Full setup + start
 #   sudo ./setup.sh --no-start              # Don't start daemon
 #   sudo ./setup.sh --dev                   # Also install dev tools
-#   sudo ./setup.sh --prefix /opt/zyvor-fabricd  # Custom install path
+#   sudo ./setup.sh --prefix /opt/sentrad  # Custom install path
 
 set -euo pipefail
 
@@ -179,17 +179,17 @@ install_rust() {
 # ---------------------------------------------------------------------------
 # 3. Build sentrad
 # ---------------------------------------------------------------------------
-build_zyvor_fabricd() {
+build_sentrad() {
     step "Building Sentra binaries (sentrad, sentractl)"
 
     local src_dir="${SCRIPT_DIR}"
-    [[ -f "${src_dir}/backend/Cargo.toml" ]] || die "Cargo.toml not found in ${src_dir}/backend/. Run from zyvor-fabric source directory."
+    [[ -f "${src_dir}/backend/Cargo.toml" ]] || die "Cargo.toml not found in ${src_dir}/backend/. Run from sentra source directory."
 
     cd "${src_dir}/backend"
 
     info "Building release binaries (this may take a few minutes)"
     local build_log
-    build_log="$(mktemp /tmp/zyvor-fabric-build.XXXXXX)"
+    build_log="$(mktemp /tmp/sentra-build.XXXXXX)"
     if ! cargo build --release > "${build_log}" 2>&1; then
         grep -A15 -m3 '^error' "${build_log}" >&2 || tail -30 "${build_log}" >&2
         die "cargo build failed; the full log is in ${build_log}"
@@ -262,21 +262,21 @@ install_binaries() {
 install_config() {
     step "Installing configuration"
 
-    install -d /etc/zyvor-fabricd
-    install -d /var/lib/zyvor-fabricd/images
-    install -d /var/lib/zyvor-fabricd/state
-    install -d /var/log/zyvor-fabricd
-    install -d /run/zyvor-fabricd
+    install -d /etc/sentrad
+    install -d /var/lib/sentrad/images
+    install -d /var/lib/sentrad/state
+    install -d /var/log/sentrad
+    install -d /run/sentrad
 
-    if [[ ! -f /etc/zyvor-fabricd/zyvor-fabricd.toml ]] && [[ -f "${SCRIPT_DIR}/configs/zyvor-fabricd.toml" ]]; then
-        install -m 0644 "${SCRIPT_DIR}/configs/zyvor-fabricd.toml" /etc/zyvor-fabricd/zyvor-fabricd.toml
-        info "Installed config at /etc/zyvor-fabricd/zyvor-fabricd.toml"
+    if [[ ! -f /etc/sentrad/sentrad.toml ]] && [[ -f "${SCRIPT_DIR}/configs/sentrad.toml" ]]; then
+        install -m 0644 "${SCRIPT_DIR}/configs/sentrad.toml" /etc/sentrad/sentrad.toml
+        info "Installed config at /etc/sentrad/sentrad.toml"
     else
-        info "/etc/zyvor-fabricd/zyvor-fabricd.toml already exists, skipping"
+        info "/etc/sentrad/sentrad.toml already exists, skipping"
     fi
 
-    if [[ -f "${SCRIPT_DIR}/configs/zyvor-fabricd.env" ]]; then
-        install -m 0640 "${SCRIPT_DIR}/configs/zyvor-fabricd.env" /etc/zyvor-fabricd/zyvor-fabricd.env
+    if [[ -f "${SCRIPT_DIR}/configs/sentrad.env" ]]; then
+        install -m 0640 "${SCRIPT_DIR}/configs/sentrad.env" /etc/sentrad/sentrad.env
     fi
 
     success "Configuration installed"
@@ -292,7 +292,7 @@ install_systemd() {
     # daemon also creates its runtime directories defensively at startup
     # (see backend/sentrad/src/daemon.rs::ensure_runtime_dirs), but
     # doing it here too gets ownership/mode right from first boot.
-    getent group zyvor-fabricd &>/dev/null || groupadd -r zyvor-fabricd
+    getent group sentrad &>/dev/null || groupadd -r sentrad
 
     # Optional: unit files for operators who choose to run sentrad
     # under systemd. Installing them here does not enable, start, or
@@ -310,7 +310,7 @@ install_systemd() {
     # in-process scheduler inside sentrad itself (no systemd timer
     # needed), but still live here since that's where it looks for them.
     if [[ -d "${SCRIPT_DIR}/scripts" ]]; then
-        local libexec_dir="${INSTALL_PREFIX}/libexec/zyvor-fabricd"
+        local libexec_dir="${INSTALL_PREFIX}/libexec/sentrad"
         install -d "${libexec_dir}"
         for helper in backup-vms cleanup-store health-check; do
             if [[ -f "${SCRIPT_DIR}/scripts/${helper}" ]]; then
@@ -329,9 +329,9 @@ install_web() {
     step "Installing web dashboard"
 
     if [[ -d "${SCRIPT_DIR}/web/dist" ]]; then
-        install -d "${INSTALL_PREFIX}/share/zyvor-fabricd/web"
-        cp -r "${SCRIPT_DIR}/web/dist/"* "${INSTALL_PREFIX}/share/zyvor-fabricd/web/"
-        success "Web dashboard installed to ${INSTALL_PREFIX}/share/zyvor-fabricd/web/"
+        install -d "${INSTALL_PREFIX}/share/sentrad/web"
+        cp -r "${SCRIPT_DIR}/web/dist/"* "${INSTALL_PREFIX}/share/sentrad/web/"
+        success "Web dashboard installed to ${INSTALL_PREFIX}/share/sentrad/web/"
     else
         warn "web/dist not found — skipping dashboard install"
     fi
@@ -384,11 +384,11 @@ print_summary() {
     echo "✅ ================================================================"
     echo ""
     echo "  Binaries:        ${INSTALL_PREFIX}/bin/sentrad, sentractl,"
-    echo "  Config:          /etc/zyvor-fabricd/zyvor-fabricd.toml"
-    echo "  Data:            /var/lib/zyvor-fabricd/"
-    echo "  Logs:            /var/log/zyvor-fabricd/"
+    echo "  Config:          /etc/sentrad/sentrad.toml"
+    echo "  Data:            /var/lib/sentrad/"
+    echo "  Logs:            /var/log/sentrad/"
     echo "  Service:         sentrad.service"
-    echo "  Web dashboard:   ${INSTALL_PREFIX}/share/zyvor-fabricd/web/"
+    echo "  Web dashboard:   ${INSTALL_PREFIX}/share/sentrad/web/"
     echo ""
     echo "  Installed binaries:"
     for bin in "${INSTALL_PREFIX}/bin/vm"*; do
@@ -430,7 +430,7 @@ main() {
 
     install_system_deps
     install_rust
-    build_zyvor_fabricd
+    build_sentrad
     build_web
     [[ "${RUN_TESTS}" == true ]] && run_tests
     install_binaries

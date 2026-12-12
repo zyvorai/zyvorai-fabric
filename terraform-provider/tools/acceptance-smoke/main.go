@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-// Package main runs client smoke checks against a live zyvor-fabricd (see scripts/acceptance-smoke.sh).
+// Package main runs client smoke checks against a live sentrad (see scripts/acceptance-smoke.sh).
 package main
 
 import (
@@ -9,14 +9,14 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/zyvorai/terraform-provider-zyvor-fabricd/internal/provider"
+	"github.com/zyvorai/terraform-provider-sentrad/internal/provider"
 )
 
 func main() {
-	endpoint := os.Getenv("ZYVOR_FABRICD_ENDPOINT")
-	token := os.Getenv("ZYVOR_FABRICD_TOKEN")
+	endpoint := os.Getenv("SENTRAD_ENDPOINT")
+	token := os.Getenv("SENTRAD_TOKEN")
 	if endpoint == "" || token == "" {
-		fmt.Fprintln(os.Stderr, "ZYVOR_FABRICD_ENDPOINT and ZYVOR_FABRICD_TOKEN required")
+		fmt.Fprintln(os.Stderr, "SENTRAD_ENDPOINT and SENTRAD_TOKEN required")
 		os.Exit(1)
 	}
 	client := provider.NewClient(endpoint, token)

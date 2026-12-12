@@ -156,8 +156,7 @@ async fn start_rejects_unsupported_backend_options_with_clear_4xx() {
 // ─── Auth ────────────────────────────────────────────────────────────────────
 
 async fn jwt_app() -> (Router, Arc<security::JwtConfig>) {
-    let tmp_dir =
-        std::env::temp_dir().join(format!("zyvor-fabricd-test-pf-jwt-{}", std::process::id()));
+    let tmp_dir = std::env::temp_dir().join(format!("sentrad-test-pf-jwt-{}", std::process::id()));
     let store_dir = tmp_dir.join("store");
     let storage_dir = tmp_dir.join("storage");
     std::fs::create_dir_all(&store_dir).unwrap();
@@ -178,7 +177,7 @@ async fn jwt_app() -> (Router, Arc<security::JwtConfig>) {
         network: NetworkConfig {
             bridge: "br-test".to_string(),
             networkd_config_dir: tmp_dir.join("networkd").to_string_lossy().to_string(),
-            networkd_file_prefix: "50-zyvor-fabricd-".to_string(),
+            networkd_file_prefix: "50-sentrad-".to_string(),
             hubble_ui_url: None,
         },
         controller: ControllerConfig::default(),

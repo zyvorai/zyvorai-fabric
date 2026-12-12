@@ -2146,7 +2146,7 @@ mod tests {
             "e30.{}.e30",
             base64::Engine::encode(
                 &base64::engine::general_purpose::URL_SAFE_NO_PAD,
-                br#"{"aud":"zyvor-fabricd"}"#
+                br#"{"aud":"sentrad"}"#
             )
         );
         assert!(inference_audience(&inference));

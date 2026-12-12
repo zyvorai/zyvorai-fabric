@@ -30,11 +30,11 @@ use std::path::PathBuf;
 use std::process::Command;
 
 /// Run an async netlink call from `NetworkdManager`'s synchronous public API.
-/// Every caller today (`zyvor-fabricd/src/api/networkd.rs`) invokes these
+/// Every caller today (`sentrad/src/api/networkd.rs`) invokes these
 /// methods inline from an async axum handler already running on tokio's
 /// multi-threaded runtime, so `block_in_place` (moves the blocking wait off
 /// the async scheduler onto a dedicated thread) is safe here — it would
-/// panic on a current-thread runtime, but `zyvor-fabricd` never uses one
+/// panic on a current-thread runtime, but `sentrad` never uses one
 /// (`#[tokio::main]` with no `flavor` override defaults to multi-threaded).
 /// Keeping the public methods synchronous avoids threading `.await` through
 /// the ~60 call sites in that file.
@@ -472,7 +472,7 @@ impl NetworkdManager {
     }
 
     /// No-op: retained only so the ~60 existing call sites in
-    /// `zyvor-fabricd/src/api/networkd.rs` (each following `apply_X(...)`
+    /// `sentrad/src/api/networkd.rs` (each following `apply_X(...)`
     /// with a `reload()`) don't need touching. Netlink writes above already
     /// apply immediately — there's nothing left to reload.
     pub fn reload(&self) -> Result<()> {
@@ -667,21 +667,21 @@ mod tests {
 
     fn tmp_manager() -> (NetworkdManager, tempfile::TempDir) {
         let dir = tempfile::tempdir().unwrap();
-        let mgr = NetworkdManager::new(dir.path(), "50-zyvor-fabricd-");
+        let mgr = NetworkdManager::new(dir.path(), "50-sentrad-");
         (mgr, dir)
     }
 
     #[test]
     fn test_list_managed_files() {
         let (mgr, dir) = tmp_manager();
-        fs::write(dir.path().join("50-zyvor-fabricd-br0.netdev"), "test").unwrap();
-        fs::write(dir.path().join("50-zyvor-fabricd-br0.network"), "test").unwrap();
+        fs::write(dir.path().join("50-sentrad-br0.netdev"), "test").unwrap();
+        fs::write(dir.path().join("50-sentrad-br0.network"), "test").unwrap();
         fs::write(dir.path().join("99-other.network"), "unrelated").unwrap();
 
         let files = mgr.list_managed_files().unwrap();
         assert_eq!(files.len(), 2);
-        assert!(files.contains(&"50-zyvor-fabricd-br0.netdev".to_string()));
-        assert!(files.contains(&"50-zyvor-fabricd-br0.network".to_string()));
+        assert!(files.contains(&"50-sentrad-br0.netdev".to_string()));
+        assert!(files.contains(&"50-sentrad-br0.network".to_string()));
     }
 
     #[test]

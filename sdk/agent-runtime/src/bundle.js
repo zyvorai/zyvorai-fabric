@@ -22,7 +22,7 @@ export async function buildBundle(entryPath) {
     // checkout's own source -- the deployed bundle only ever needs the
     // ctx helpers inlined, and requiring a real npm publish before anyone
     // can deploy an agent would make the documented workflow unusable.
-    alias: { "@zyvor/fabric-agent": resolve(dirname(fileURLToPath(import.meta.url)), "index.js") },
+    alias: { "@zyvor/sentra-agent": resolve(dirname(fileURLToPath(import.meta.url)), "index.js") },
   });
   return { entry: entryPath, bundle: output.outputFiles[0].contents };
 }

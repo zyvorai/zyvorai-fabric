@@ -350,7 +350,7 @@ reason.
 
 | What you see | What it means |
 |---|---|
-| Console Agents page is empty and deploy returns 503 | `[agent_runtime]` is missing in `zyvor-fabricd.toml`, or the runtime is not listening on `base_url` |
+| Console Agents page is empty and deploy returns 503 | `[agent_runtime]` is missing in `sentrad.toml`, or the runtime is not listening on `base_url` |
 | `missing or invalid bearer token` from `$AGENT_URL` | Set `Authorization: Bearer $AGENT_TOKEN`, or the runtime was started without `ZYVOR_AGENT_API_TOKEN` |
 | Session stays `creating`, then `failed` | The sandbox did not boot, or the guest never opened its port. On FluxVM, the template must be Node 20+ and `--cpus 1` |
 | `hello-go` session `failed` | `go` is not on `PATH` in the guest, or another session still holds that agent's `runtime_port` |

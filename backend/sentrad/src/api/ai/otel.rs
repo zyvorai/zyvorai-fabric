@@ -16,7 +16,7 @@ pub fn span_body(endpoint: &str, status: u16, tokens: u64) -> Value {
     json!({
         "resourceSpans": [{
             "scopeSpans": [{
-                "scope": { "name": "zyvor-fabricd-ai" },
+                "scope": { "name": "sentrad-ai" },
                 "spans": [{
                     "traceId": hex_id(16),
                     "spanId": hex_id(8),

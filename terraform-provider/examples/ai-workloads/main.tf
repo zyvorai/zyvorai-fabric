@@ -4,14 +4,14 @@
 
 terraform {
   required_providers {
-    zyvor-fabricd = {
-      source  = "zyvorai/zyvor-fabricd"
+    sentrad = {
+      source  = "zyvorai/sentrad"
       version = "~> 0.1"
     }
   }
 }
 
-provider "zyvor-fabricd" {
+provider "sentrad" {
   endpoint = var.endpoint
   token    = var.token
 }
@@ -26,13 +26,13 @@ variable "token" {
   sensitive = true
 }
 
-resource "zyvor-fabricd_model_artifact" "qwen" {
+resource "sentrad_model_artifact" "qwen" {
   name   = "qwen3-8b"
   source = "hf://Qwen/Qwen3-8B"
   format = "safetensors"
 }
 
-resource "zyvor-fabricd_inference_profile" "edge" {
+resource "sentrad_inference_profile" "edge" {
   name             = "edge-24g"
   runtime          = "vllm"
   vendor           = "nvidia"
@@ -42,23 +42,23 @@ resource "zyvor-fabricd_inference_profile" "edge" {
   memory_gib       = 32
 }
 
-resource "zyvor-fabricd_inference_deployment" "qwen" {
+resource "sentrad_inference_deployment" "qwen" {
   name     = "qwen3-8b"
-  model    = zyvor-fabricd_model_artifact.qwen.name
-  profile  = zyvor-fabricd_inference_profile.edge.name
+  model    = sentrad_model_artifact.qwen.name
+  profile  = sentrad_inference_profile.edge.name
   replicas = 2
 }
 
-resource "zyvor-fabricd_inference_endpoint" "qwen" {
+resource "sentrad_inference_endpoint" "qwen" {
   name             = "qwen3-8b-openai"
-  deployment       = zyvor-fabricd_inference_deployment.qwen.name
+  deployment       = sentrad_inference_deployment.qwen.name
   routing_strategy = "least_queue"
 }
 
 output "gateway_path" {
-  value = zyvor-fabricd_inference_endpoint.qwen.gateway_path
+  value = sentrad_inference_endpoint.qwen.gateway_path
 }
 
 output "phase" {
-  value = zyvor-fabricd_inference_deployment.qwen.phase
+  value = sentrad_inference_deployment.qwen.phase
 }
