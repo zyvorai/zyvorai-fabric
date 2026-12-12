@@ -37,6 +37,17 @@ Recordings are built on request, not stored. They can only be as old as the reco
 `ZYVOR_AGENT_EVENT_RETENTION_DAYS` bounds the event part. Each export is journaled as `merion.recording.export` with a
 step count only.
 
+## Scheduled evidence packs
+
+The evidence pack (`GET /v1/evidence`, same signature and format check) can also be written on a schedule, so a pack exists
+for each period without anyone downloading it. Set `ZYVOR_AGENT_EVIDENCE_DIR` (needs the recording key too; either missing
+means off). Every `ZYVOR_AGENT_EVIDENCE_EVERY_HOURS` (default 24, `0` turns it off) the runtime writes
+`evidence-<end of period>.json` there, written whole and then renamed. Packs run back to back: each starts where the
+newest file ended, and the first covers the last interval. After a long outage the next pack covers at most 366 days, so
+the gap is not hidden by a pack that fails to build. Files whose period ended more than `ZYVOR_AGENT_EVIDENCE_KEEP_DAYS`
+(default 90, `0` keeps all) ago are deleted. Each pack is journaled as `evidence.export`, as for a download. The check
+runs every 15 minutes, so a pack can be up to that late.
+
 ## Not done
 
 - A richer replay view. The Merion session page has a Replay card (load, check the signature, scrub, download); it shows steps as lines, not a video.

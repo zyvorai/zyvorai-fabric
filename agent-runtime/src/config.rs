@@ -74,6 +74,12 @@ pub struct Config {
     /// 32-byte Ed25519 seed, hex (`ZYVOR_AGENT_RECORDING_KEY`). Off when unset: no session recording can be exported, because an
     /// unsigned recording would prove nothing. Held by the host only; the agent never sees it.
     pub recording_key: Option<[u8; 32]>,
+    /// Where scheduled evidence packs are written (`ZYVOR_AGENT_EVIDENCE_DIR`). Off when unset, and also off without a recording key.
+    pub evidence_dir: Option<PathBuf>,
+    /// Hours between scheduled packs (`ZYVOR_AGENT_EVIDENCE_EVERY_HOURS`, default 24, 0 turns the schedule off).
+    pub evidence_every_hours: u64,
+    /// Scheduled packs older than this many days are deleted (`ZYVOR_AGENT_EVIDENCE_KEEP_DAYS`, default 90, 0 keeps them all).
+    pub evidence_keep_days: u64,
     pub idle_scan_interval_ms: u64,
     pub warm_pool_reconcile_interval_ms: u64,
     pub warm_pool_max_create_per_tick: usize,
@@ -151,6 +157,9 @@ impl Config {
             planner_agent: env_opt("ZYVOR_AGENT_PLANNER_AGENT"),
             event_retention_days: env_days("ZYVOR_AGENT_EVENT_RETENTION_DAYS")?,
             recording_key: recording_key_from_env()?,
+            evidence_dir: env_opt("ZYVOR_AGENT_EVIDENCE_DIR").map(PathBuf::from),
+            evidence_every_hours: env_parse("ZYVOR_AGENT_EVIDENCE_EVERY_HOURS", "24")?,
+            evidence_keep_days: env_parse("ZYVOR_AGENT_EVIDENCE_KEEP_DAYS", "90")?,
             receipt_retention_days: env_days("ZYVOR_AGENT_RECEIPT_RETENTION_DAYS")?,
             memory_proposal_retention_days: env_days("ZYVOR_AGENT_MEMORY_PROPOSAL_RETENTION_DAYS")?,
             suggestion_retention_days: env_days("ZYVOR_AGENT_SUGGESTION_RETENTION_DAYS")?,

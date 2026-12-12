@@ -46,6 +46,7 @@ async fn main() -> Result<()> {
 
     sentra_agent_runtime::evals::close_interrupted(&state).await;
     tokio::spawn(sentra_agent_runtime::evals::nightly_loop(state.clone()));
+    tokio::spawn(sentra_agent_runtime::evidence::schedule_loop(state.clone()));
     tokio::spawn(app::sync_loop(state.clone()));
     tokio::spawn(app::auto_hibernate_loop(state.clone()));
     tokio::spawn(app::expiry_loop(state.clone()));

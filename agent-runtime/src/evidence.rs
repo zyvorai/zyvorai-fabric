@@ -271,6 +271,17 @@ pub(crate) async fn get_evidence(
     };
     let now = Utc::now();
     let (from, to) = period(&q, now).map_err(ApiError::bad_request)?;
+    Ok(Json(signed_pack(&state, &seed, from, to, now).await?))
+}
+
+/// The signed pack for `from..to`, and an `evidence.export` audit row. Shared by the endpoint and the schedule.
+pub(crate) async fn signed_pack(
+    state: &AppState,
+    seed: &[u8; 32],
+    from: DateTime<Utc>,
+    to: DateTime<Utc>,
+    now: DateTime<Utc>,
+) -> Result<Value, ApiError> {
     let sessions = state.store.list_sessions().await;
     let approvals = state.store.list_approvals().await;
     let audit = state
@@ -321,7 +332,96 @@ pub(crate) async fn get_evidence(
             json!({ "from": rfc(from), "to": rfc(to) }),
         )
         .await;
-    Ok(Json(crate::recording::sign(bundle, &seed)))
+    Ok(crate::recording::sign(bundle, seed))
+}
+
+/// `evidence-20260301T000000Z.json`: the end of the period a scheduled pack covers, so the next one starts there.
+fn file_name(to: DateTime<Utc>) -> String {
+    format!("evidence-{}.json", to.format("%Y%m%dT%H%M%SZ"))
+}
+
+fn parse_name(name: &str) -> Option<DateTime<Utc>> {
+    let stamp = name.strip_prefix("evidence-")?.strip_suffix(".json")?;
+    chrono::NaiveDateTime::parse_from_str(stamp, "%Y%m%dT%H%M%SZ")
+        .ok()
+        .map(|t| t.and_utc())
+}
+
+/// The period of the next scheduled pack, or `None` when it is not due. Packs are back to back: a new one starts where the
+/// newest file ended (`existing` holds each file's end), or `every_hours` before `now` for the first. A gap longer than a
+/// pack may cover (a long outage) starts at the longest allowed period, so a pack is always valid.
+fn next_period(
+    existing: &[DateTime<Utc>],
+    now: DateTime<Utc>,
+    every_hours: u64,
+) -> Option<(DateTime<Utc>, DateTime<Utc>)> {
+    if every_hours == 0 {
+        return None;
+    }
+    let every = Duration::hours(every_hours.min(MAX_DAYS as u64 * 24) as i64);
+    let from = existing.iter().max().copied().unwrap_or(now - every);
+    if now - from < every {
+        return None;
+    }
+    Some((from.max(now - Duration::days(MAX_DAYS)), now))
+}
+
+/// Files whose period ended more than `keep_days` ago. `keep_days == 0` keeps everything.
+fn expired(existing: &[DateTime<Utc>], now: DateTime<Utc>, keep_days: u64) -> Vec<DateTime<Utc>> {
+    if keep_days == 0 {
+        return Vec::new();
+    }
+    existing
+        .iter()
+        .copied()
+        .filter(|t| now - *t > Duration::days(keep_days.min(36500) as i64))
+        .collect()
+}
+
+async fn scheduled_once(
+    state: &Arc<AppState>,
+    seed: &[u8; 32],
+    dir: &std::path::Path,
+) -> anyhow::Result<()> {
+    tokio::fs::create_dir_all(dir).await?;
+    let mut existing = Vec::new();
+    let mut entries = tokio::fs::read_dir(dir).await?;
+    while let Some(entry) = entries.next_entry().await? {
+        if let Some(t) = parse_name(&entry.file_name().to_string_lossy()) {
+            existing.push(t);
+        }
+    }
+    let now = Utc::now();
+    if let Some((from, to)) = next_period(&existing, now, state.config.evidence_every_hours) {
+        let pack = signed_pack(state, seed, from, to, now)
+            .await
+            .map_err(|e| anyhow::anyhow!("{}", e.message()))?;
+        let bytes = serde_json::to_vec_pretty(&pack)?;
+        crate::store::atomic_write(dir.join(file_name(to)), &bytes).await?;
+        existing.push(to);
+    }
+    for old in expired(&existing, now, state.config.evidence_keep_days) {
+        let _ = tokio::fs::remove_file(dir.join(file_name(old))).await;
+    }
+    Ok(())
+}
+
+/// Writes a signed pack into `ZYVOR_AGENT_EVIDENCE_DIR` every `ZYVOR_AGENT_EVIDENCE_EVERY_HOURS` and deletes ones older than
+/// `ZYVOR_AGENT_EVIDENCE_KEEP_DAYS`. Does nothing without the directory and a recording key.
+pub async fn schedule_loop(state: Arc<AppState>) {
+    let (Some(dir), Some(seed)) = (
+        state.config.evidence_dir.clone(),
+        state.config.recording_key,
+    ) else {
+        return;
+    };
+    let mut tick = tokio::time::interval(std::time::Duration::from_secs(900));
+    loop {
+        tick.tick().await;
+        if let Err(error) = scheduled_once(&state, &seed, &dir).await {
+            tracing::warn!(%error, dir = %dir.display(), "scheduled evidence pack failed");
+        }
+    }
 }
 
 #[cfg(test)]
@@ -407,6 +507,51 @@ mod tests {
             None => json!({"model": model}),
         };
         e
+    }
+
+    #[test]
+    fn schedule_files_are_named_by_the_end_of_their_period_and_back_to_back() {
+        let to = t(48);
+        assert_eq!(parse_name(&file_name(to)), Some(to));
+        assert_eq!(parse_name("notes.json"), None);
+        assert_eq!(parse_name("evidence-garbage.json"), None);
+        // First pack covers the last interval; a second is not due until a full interval passed.
+        let (from, end) = next_period(&[], t(48), 24).unwrap();
+        assert_eq!((from, end), (t(24), t(48)));
+        assert_eq!(next_period(&[t(48)], t(60), 24), None);
+        assert_eq!(next_period(&[t(48)], t(72), 24), Some((t(48), t(72))));
+        assert_eq!(next_period(&[t(48)], t(100), 0), None);
+        // A gap longer than a pack may cover is cut to the longest period.
+        let late = t(48) + Duration::days(400);
+        let (from, to) = next_period(&[t(48)], late, 24).unwrap();
+        assert_eq!(to - from, Duration::days(MAX_DAYS));
+    }
+
+    #[test]
+    fn schedule_prunes_only_old_files_and_zero_keeps_all() {
+        let all = [t(0), t(24 * 40), t(24 * 100)];
+        let now = t(24 * 101);
+        assert_eq!(expired(&all, now, 90), vec![t(0)]);
+        assert!(expired(&all, now, 0).is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_scheduled_pack_is_written_signed_and_a_second_run_waits() {
+        let dir = std::env::temp_dir().join(format!("zyvor-ev-sched-{}", Uuid::new_v4()));
+        let seed = [7u8; 32];
+        let (state, _) = crate::egress::ask_tests::state_and_session_cfg(|_| {}).await;
+        scheduled_once(&state, &seed, &dir).await.unwrap();
+        let files: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().collect();
+        assert_eq!(files.len(), 1);
+        let pack: Value = serde_json::from_slice(&std::fs::read(files[0].path()).unwrap()).unwrap();
+        assert_eq!(pack["bundle"]["format"], FORMAT);
+        assert!(
+            crate::recording::verify(&pack).is_ok(),
+            "the file on disk must verify"
+        );
+        scheduled_once(&state, &seed, &dir).await.unwrap();
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1, "not due yet");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
