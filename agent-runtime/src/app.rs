@@ -833,6 +833,15 @@ async fn list_agent_versions(
 #[derive(Debug, serde::Deserialize)]
 struct PromoteRequest {
     version: String,
+    /// Refuse (409) a version with no eval result, or one more than `max_drop` points below the live one.
+    #[serde(default)]
+    require_eval: bool,
+    #[serde(default = "default_max_drop")]
+    max_drop: f64,
+}
+
+fn default_max_drop() -> f64 {
+    10.0
 }
 
 /// `POST /v1/agents/{name}/promote {"version": ...}`: make an existing version the live one. Rolling
@@ -847,6 +856,17 @@ async fn promote_agent(
         .get_agent(&name)
         .await
         .ok_or_else(|| ApiError::not_found("agent not found"))?;
+    if req.require_eval {
+        let runs = state.store.list_eval_runs(None).await;
+        crate::evals::promote_gate(
+            &runs,
+            &name,
+            &before.version,
+            req.version.trim(),
+            req.max_drop,
+        )
+        .map_err(|why| ApiError::conflict(format!("eval gate: {why}")))?;
+    }
     let record = state
         .store
         .promote_agent(&name, req.version.trim())
