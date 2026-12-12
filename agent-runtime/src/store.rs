@@ -75,6 +75,8 @@ pub struct Store {
     pub halt: crate::halt::HaltStore,
     /// Ratings and corrections people gave finished runs.
     pub feedback: crate::feedback::FeedbackStore,
+    /// Replays of past inputs against another agent version.
+    pub shadow: crate::shadow::ShadowStore,
 }
 
 impl Store {
@@ -94,7 +96,9 @@ impl Store {
 
         let halt = crate::halt::HaltStore::open(&root).await?;
         let feedback = crate::feedback::FeedbackStore::open(&root).await?;
+        let shadow = crate::shadow::ShadowStore::open(&root).await?;
         let store = Self {
+            shadow,
             feedback,
             halt,
             audit,
@@ -1795,6 +1799,7 @@ mod tests {
                 tainted_by: vec![],
                 writes: 0,
                 tool_calls: 0,
+                shadow: false,
                 confidential: None,
                 agent_paused_reason: None,
                 browse: Default::default(),

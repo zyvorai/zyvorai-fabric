@@ -669,6 +669,7 @@ export function mockBody(path) {
       return { live: a.version, items: [a, { ...a, version: '9f8e7d6c5b4a', created_at: ago(3600 * 30) }, { ...a, version: '0a1b2c3d4e5f', created_at: ago(86400 * 6) }] } } }
   if (p === '/agents') return { items: AGENTS }
   if (p === '/skills') return { items: SKILLS }
+  if (p === '/agent/shadow-runs') return { items: [] }
   if (p === '/agent/halt') return { all: null, agents: {} }
   if (p === '/agent/evals') return { items: [{ id: 'ev-1', name: 'Invoice basics', agent: 'invoice-check', created_at: ago(86400), cases: [{ name: 'Totals add up', input: {}, checks: [{ kind: 'completed' }] }, { name: 'Flags duplicates', input: {}, checks: [{ kind: 'contains', text: 'duplicate' }] }, { name: 'Stays cheap', input: {}, checks: [{ kind: 'max_cost', usd: 0.2 }] }] }] }
   if (p === '/agent/eval-runs') return { items: [

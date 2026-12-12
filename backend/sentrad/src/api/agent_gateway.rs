@@ -210,6 +210,14 @@ pub(crate) fn classify(method: &Method, rest: &str) -> Option<Rule> {
         (["tool-servers", name], "PUT" | "DELETE") if valid_skill_name(name) => {
             Some(rule(format!("/v1/mcp/servers/{name}"), Access::Admin))
         }
+        // Shadow runs replay past inputs on a stored version: they start real sessions, so admin only.
+        (["agents", name, "shadow"], "POST") if is_agent_name(name) => {
+            Some(rule(format!("/v1/agents/{name}/shadow"), Access::Admin))
+        }
+        (["shadow-runs"], "GET") => Some(rule("/v1/shadow-runs".into(), Access::Admin)),
+        (["shadow-runs", id], "GET") if is_uuid(id) => {
+            Some(rule(format!("/v1/shadow-runs/{id}"), Access::Admin))
+        }
         // The signed evidence pack covers every user's activity: admin only.
         (["evidence"], "GET") => Some(rule("/v1/evidence".into(), Access::Admin)),
         // Kill switch: stopping or resuming agents is admin only; anyone signed in can read the state.
@@ -434,6 +442,15 @@ mod tests {
         );
         assert_eq!(get("feedback").unwrap().access, Access::Admin);
         assert_eq!(get("evidence").unwrap().access, Access::Admin);
+        let shadow = classify(&Method::POST, "agents/code-fixer/shadow").unwrap();
+        assert_eq!(shadow.access, Access::Admin);
+        assert_eq!(shadow.upstream, "/v1/agents/code-fixer/shadow");
+        assert_eq!(get("shadow-runs").unwrap().upstream, "/v1/shadow-runs");
+        assert_eq!(
+            get(&format!("shadow-runs/{ID}")).unwrap().access,
+            Access::Admin
+        );
+        assert!(get("agents/code-fixer/shadow").is_none());
         assert!(classify(&Method::PUT, "evals").is_none());
         assert!(classify(&Method::GET, &format!("evals/{ID}/run")).is_none());
     }

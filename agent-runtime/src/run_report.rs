@@ -374,6 +374,7 @@ mod tests {
             tainted_by: vec![],
             writes: 0,
             tool_calls: 0,
+            shadow: false,
             confidential: None,
             agent_paused_reason: None,
             browse: Default::default(),

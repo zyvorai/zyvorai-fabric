@@ -267,3 +267,33 @@ export async function setEvalNightly(id: string, nightly: boolean): Promise<Eval
 /** Admin: the signed evidence pack for a period (RFC 3339 `from` and `to`). Verify it with `POST /api/recordings/verify`. */
 export const getEvidencePack = (from: string, to: string) =>
   apiGet<unknown>(`${agentPath('evidence')}?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
+
+export type ShadowVerdict = 'same' | 'changed' | 'regressed' | 'improved' | 'unchanged' | 'error'
+export interface ShadowItem {
+  baseline_session: string
+  baseline_version: string
+  baseline_status: string
+  baseline_cost: number
+  candidate_session?: string | null
+  candidate_status?: string | null
+  candidate_cost: number
+  verdict: ShadowVerdict
+  similarity?: number | null
+  cost_ratio?: number | null
+  note?: string | null
+}
+export interface ShadowRun {
+  id: string
+  agent: string
+  candidate_version: string
+  status: 'running' | 'done'
+  started_at: string
+  finished_at?: string | null
+  total: number
+  items: ShadowItem[]
+}
+/** Admin: replay the agent's recent finished runs (made on other versions) on `version`; writes are refused during the replay. */
+export const startShadowRun = (agent: string, version: string, limit?: number) =>
+  apiPost<ShadowRun>(agentPath('agents', agent, 'shadow'), limit ? { version, limit } : { version })
+export const listShadowRuns = (agent?: string) =>
+  apiGet<{ items: ShadowRun[] }>(agentPath('shadow-runs') + (agent ? `?agent=${encodeURIComponent(agent)}` : ''))
