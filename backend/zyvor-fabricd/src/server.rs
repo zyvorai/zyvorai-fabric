@@ -1302,7 +1302,10 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         )
         .route("/agents/{name}", get(api::agent_runtime::get_agent))
         // Goals, threads, memory, schedules, tool servers and usage: one gateway with its own allowlist and per-user rules.
-        .route("/agent/{*rest}", axum::routing::any(api::agent_gateway::gateway))
+        .route(
+            "/agent/{*rest}",
+            axum::routing::any(api::agent_gateway::gateway),
+        )
         .route(
             "/sessions",
             get(api::agent_runtime::list_sessions).post(api::agent_runtime::create_session),
