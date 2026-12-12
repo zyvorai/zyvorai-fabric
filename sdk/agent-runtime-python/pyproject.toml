@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sentra-agent-client"
+version = "0.1.0"
+description = "Python client for Sentra Agent Runtime sessions"
+requires-python = ">=3.10"
+license = {text = "LicenseRef-Zyvor-Production-2.0"}
+
+[tool.setuptools]
+py-modules = ["sentra_agent"]
