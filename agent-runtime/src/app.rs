@@ -601,6 +601,7 @@ pub fn public_router(state: Arc<AppState>) -> Router {
         .route("/v1/sessions/{id}/report", get(session_report))
         .route("/v1/sessions/{id}/recording", get(session_recording))
         .route("/v1/recordings/verify", post(verify_recording))
+        .route("/v1/evidence", get(crate::evidence::get_evidence))
         .route("/v1/export-tokens", post(mint_export_token))
         .route("/v1/vault/status", get(vault_status))
         .route("/v1/vault/unwrap-tokens", post(mint_unwrap_token))

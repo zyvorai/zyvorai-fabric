@@ -41,6 +41,7 @@ pub mod demos;
 pub mod devices;
 pub mod egress;
 pub mod evals;
+pub mod evidence;
 pub mod export_tokens;
 pub mod feedback;
 pub mod fluxvm;

@@ -133,7 +133,8 @@ pub fn sign(bundle: Value, seed: &[u8; 32]) -> Value {
 /// Check a signed recording; returns the signer's public key (hex). The caller decides whether to trust that signer.
 pub fn verify(signed: &Value) -> Result<String, &'static str> {
     let bundle = signed.get("bundle").ok_or("no bundle")?;
-    if bundle.get("format").and_then(Value::as_str) != Some(FORMAT) {
+    let format = bundle.get("format").and_then(Value::as_str);
+    if format != Some(FORMAT) && format != Some(crate::evidence::FORMAT) {
         return Err("unknown format");
     }
     let field = |name: &str| {

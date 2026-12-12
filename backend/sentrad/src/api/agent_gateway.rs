@@ -206,6 +206,8 @@ pub(crate) fn classify(method: &Method, rest: &str) -> Option<Rule> {
         (["tool-servers", name], "PUT" | "DELETE") if valid_skill_name(name) => {
             Some(rule(format!("/v1/mcp/servers/{name}"), Access::Admin))
         }
+        // The signed evidence pack covers every user's activity: admin only.
+        (["evidence"], "GET") => Some(rule("/v1/evidence".into(), Access::Admin)),
         // Kill switch: stopping or resuming agents is admin only; anyone signed in can read the state.
         (["halt"], "GET") => Some(rule("/v1/halt".into(), Access::Read)),
         (["halt"], "POST" | "DELETE") => Some(rule("/v1/halt".into(), Access::Admin)),
@@ -427,6 +429,7 @@ mod tests {
             (Access::Admin, format!("/v1/evals/{ID}").as_str())
         );
         assert_eq!(get("feedback").unwrap().access, Access::Admin);
+        assert_eq!(get("evidence").unwrap().access, Access::Admin);
         assert!(classify(&Method::PUT, "evals").is_none());
         assert!(classify(&Method::GET, &format!("evals/{ID}/run")).is_none());
     }
