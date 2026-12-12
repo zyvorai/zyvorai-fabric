@@ -207,6 +207,8 @@ pub fn user_route(method: &Method, path: &str) -> UserRoute {
         ["v1", "sessions", _, "host-recover", ..] => UserRoute::Denied,
         // Restoring the cell to a snapshot discards everything it did since: an operator action.
         ["v1", "sessions", _, "changesets", ..] => UserRoute::Denied,
+        // Turning a run into a regression case changes what evals measure: an operator action.
+        ["v1", "sessions", _, "save-as-eval"] => UserRoute::Denied,
         ["v1", "sessions", sid, ..] => match id(sid) {
             Some(sid) if read => UserRoute::Session(sid, Scope::Read),
             Some(sid) if write => UserRoute::Session(sid, Scope::Run),

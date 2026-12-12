@@ -669,6 +669,7 @@ export function mockBody(path) {
       return { live: a.version, items: [a, { ...a, version: '9f8e7d6c5b4a', created_at: ago(3600 * 30) }, { ...a, version: '0a1b2c3d4e5f', created_at: ago(86400 * 6) }] } } }
   if (p === '/agents') return { items: AGENTS }
   if (p === '/skills') return { items: SKILLS }
+  if (p === '/agent/halt') return { all: null, agents: {} }
   if (p === '/agent/evals') return { items: [{ id: 'ev-1', name: 'Invoice basics', agent: 'invoice-check', created_at: ago(86400), cases: [{ name: 'Totals add up', input: {}, checks: [{ kind: 'completed' }] }, { name: 'Flags duplicates', input: {}, checks: [{ kind: 'contains', text: 'duplicate' }] }, { name: 'Stays cheap', input: {}, checks: [{ kind: 'max_cost', usd: 0.2 }] }] }] }
   if (p === '/agent/eval-runs') return { items: [
     { id: 'er-2', eval_id: 'ev-1', agent: 'invoice-check', agent_version: '15ab785375eb', status: 'done', started_at: ago(3600), total: 3, results: [{ name: 'Totals add up', passed: true, cost: 0.04, checks: [] }, { name: 'Flags duplicates', passed: false, cost: 0.05, session_id: SESSIONS[0].id, checks: [{ check: { kind: 'contains', text: 'duplicate' }, passed: false, detail: 'the result does not contain it' }] }, { name: 'Stays cheap', passed: false, cost: 0.31, checks: [{ check: { kind: 'max_cost', usd: 0.2 }, passed: false, detail: 'cost was 0.3100' }] }] },
@@ -710,6 +711,7 @@ export function mockBody(path) {
       policy: { id: m[2], version: 2, paths: ['/work/out'], kinds: ['added'], max_files: 20, max_bytes: 1048576, deny_globs: ['*.env'] },
     }
   }
+  if (/^\/sessions\/[^/]+\/feedback$/.test(p)) return { items: [] }
   m = p.match(/^\/sessions\/([^/]+)\/recording$/)
   if (m) return RECORDING(SESSIONS.find((s) => s.id === m[1]) ?? SESSIONS[0])
   m = p.match(/^\/sessions\/([^/]+)\/report$/)

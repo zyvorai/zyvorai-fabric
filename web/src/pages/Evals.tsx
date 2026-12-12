@@ -11,6 +11,7 @@ import {
   listEvalRuns,
   listEvals,
   runEval,
+  setEvalNightly,
   type EvalRun,
   type EvalSet,
 } from '../api/agentGateway'
@@ -75,7 +76,7 @@ function NewEval({ agents, onCreated }: { agents: AgentRecord[]; onCreated: () =
   )
 }
 
-function EvalCard({ set, runs, onChanged }: { set: EvalSet; runs: EvalRun[]; onChanged: () => void }) {
+function EvalCard({ set, runs, isAdmin, onChanged }: { set: EvalSet; runs: EvalRun[]; isAdmin: boolean; onChanged: () => void }) {
   const toast = useToastContext()
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -92,6 +93,15 @@ function EvalCard({ set, runs, onChanged }: { set: EvalSet; runs: EvalRun[]; onC
       toastFailure(toast, 'Could not start the eval', e)
     } finally {
       setBusy(false)
+    }
+  }
+  const toggleNightly = async (on: boolean) => {
+    try {
+      await setEvalNightly(set.id, on)
+      toast.success(on ? 'This eval now runs about every 24 hours.' : 'Nightly runs are off.')
+      onChanged()
+    } catch (e) {
+      toastFailure(toast, 'Could not change the schedule', e)
     }
   }
   const remove = async () => {
@@ -141,6 +151,11 @@ function EvalCard({ set, runs, onChanged }: { set: EvalSet; runs: EvalRun[]; onC
           <button type="button" className="zf-btn zf-btn-ghost zf-btn-sm" aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? 'Hide results' : 'Results'}
           </button>
+        ) : null}
+        {isAdmin ? (
+          <label className="sn-card-sub">
+            <input type="checkbox" checked={!!set.nightly} onChange={e => void toggleNightly(e.target.checked)} /> Run nightly
+          </label>
         ) : null}
         <button type="button" className="zf-btn zf-btn-ghost zf-btn-sm" aria-label={`Delete ${set.name}`} onClick={() => void remove()}>
           <Trash2 className="w-4 h-4" aria-hidden />
@@ -240,7 +255,7 @@ export default function Evals() {
           ) : (
             <ul className="sn-cards">
               {sets.map((s) => (
-                <EvalCard key={s.id} set={s} runs={runs.filter((r) => r.eval_id === s.id)} onChanged={() => void load()} />
+                <EvalCard key={s.id} set={s} runs={runs.filter((r) => r.eval_id === s.id)} isAdmin={isAdmin} onChanged={() => void load()} />
               ))}
             </ul>
           )}

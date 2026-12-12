@@ -490,6 +490,68 @@ pub async fn session_cockpit(
     .await
 }
 
+/// Ratings of one run. Only the run's owner (or an admin) can read them.
+pub async fn session_feedback_get(
+    RequireRead(claims): RequireRead,
+    State(state): State<Arc<AppState>>,
+    Path(id): Path<String>,
+) -> Response {
+    if let Err(resp) = session_owned(&state, &claims, &id).await {
+        return resp;
+    }
+    proxy(
+        &state,
+        Method::GET,
+        &format!("/v1/sessions/{id}/feedback"),
+        None,
+        None,
+        None,
+    )
+    .await
+}
+
+/// Rate a finished run, with an optional note and a correction (text a good answer contains).
+pub async fn session_feedback_post(
+    RequireWrite(claims): RequireWrite,
+    State(state): State<Arc<AppState>>,
+    Path(id): Path<String>,
+    Json(mut body): Json<Value>,
+) -> Response {
+    if let Err(resp) = session_owned(&state, &claims, &id).await {
+        return resp;
+    }
+    if let Some(map) = body.as_object_mut() {
+        map.insert("user_id".into(), json!(session_user_id(&claims)));
+    }
+    proxy(
+        &state,
+        Method::POST,
+        &format!("/v1/sessions/{id}/feedback"),
+        None,
+        Some(body),
+        None,
+    )
+    .await
+}
+
+/// Copy a finished run into an eval set as a regression case. Admin only.
+pub async fn session_save_as_eval(
+    RequireAdmin(_claims): RequireAdmin,
+    State(state): State<Arc<AppState>>,
+    Path(id): Path<String>,
+    body: Option<Json<Value>>,
+) -> Response {
+    proxy(
+        &state,
+        Method::POST,
+        &format!("/v1/sessions/{id}/save-as-eval"),
+        None,
+        Some(body.map_or_else(|| json!({}), |Json(v)| v)),
+        None,
+    )
+    .await
+}
+
 /// The run report: what the session did, what the host checked and did not, what remains, how to roll back.
 pub async fn session_report(
     RequireRead(claims): RequireRead,

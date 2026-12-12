@@ -344,6 +344,9 @@ impl AgentManifest {
                 return Err("taint.trusted_hosts may not contain an empty host".into());
             }
         }
+        if self.sequence.as_ref().and_then(|s| s.max_tool_calls) == Some(0) {
+            return Err("sequence.max_tool_calls must be at least 1".into());
+        }
         if self.sequence.as_ref().and_then(|s| s.max_writes) == Some(0) {
             return Err("sequence.max_writes must be at least 1".into());
         }
@@ -555,6 +558,10 @@ pub struct SequencePolicy {
     /// for a person's decision. At least 1.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_writes: Option<u32>,
+    /// Circuit breaker: after this many brokered requests (every method, MCP calls included) in one session, each
+    /// further one is refused with 429 and recorded in the audit log. At least 1.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_tool_calls: Option<u32>,
 }
 
 /// Brokered browser controls (Keep). Model tools use the a11y driver; CONNECT
@@ -857,6 +864,9 @@ pub struct SessionRecord {
     /// Brokered writes this session has made (see [`SequencePolicy`]).
     #[serde(default)]
     pub writes: u32,
+    /// Brokered requests this session has made (see [`SequencePolicy::max_tool_calls`]).
+    #[serde(default)]
+    pub tool_calls: u32,
     /// How the sandbox was launched, when the agent asked for `confidential`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub confidential: Option<ConfidentialStatus>,
@@ -1372,6 +1382,7 @@ mod home_volume_tests {
         let mut m = manifest(None);
         m.sequence = Some(SequencePolicy {
             max_writes: Some(0),
+            ..Default::default()
         });
         assert!(m
             .validate_egress_policy()
@@ -1379,8 +1390,17 @@ mod home_volume_tests {
             .contains("max_writes"));
         m.sequence = Some(SequencePolicy {
             max_writes: Some(1),
+            ..Default::default()
         });
         assert!(m.validate_egress_policy().is_ok());
+        m.sequence = Some(SequencePolicy {
+            max_tool_calls: Some(0),
+            ..Default::default()
+        });
+        assert!(m
+            .validate_egress_policy()
+            .unwrap_err()
+            .contains("max_tool_calls"));
     }
 
     fn manifest(home: Option<HomeVolume>) -> AgentManifest {

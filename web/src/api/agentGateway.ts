@@ -177,6 +177,8 @@ export interface EvalSet {
   agent: string
   cases: EvalCase[]
   created_at: string
+  /** Runs again about every 24 hours against the live version. */
+  nightly?: boolean
 }
 
 export interface EvalCaseResult {
@@ -218,3 +220,46 @@ export const listAgentVersions = (name: string) => apiGet<AgentVersions>(agentPa
 /** `requireEval` makes the runtime refuse a version with no eval result or a clear drop (409 "eval gate: ..."). */
 export const promoteAgentVersion = (name: string, version: string, requireEval = false) =>
   apiPost<AgentRecord>(agentPath('agents', name, 'promote'), requireEval ? { version, require_eval: true } : { version })
+
+export interface HaltInfo { reason: string; at: string }
+/** `all` is set while every agent is stopped; `agents` holds the ones paused by name. */
+export interface HaltState { all: HaltInfo | null; agents: Record<string, HaltInfo> }
+interface HaltResult { halt: HaltState; cancelled: number }
+
+export const getHalt = () => apiGet<HaltState>(agentPath('halt'))
+/** Stops every agent: no new session starts, and (unless `cancelRunning` is false) running ones are cancelled. */
+export const haltAll = (reason: string, cancelRunning = true) =>
+  apiPost<HaltResult>(agentPath('halt'), { reason, cancel_running: cancelRunning })
+export const resumeAll = () => apiDelete(agentPath('halt'))
+export const pauseAgent = (name: string, reason: string, cancelRunning = true) =>
+  apiPost<HaltResult>(agentPath('agents', name, 'pause'), { reason, cancel_running: cancelRunning })
+export const resumeAgent = (name: string) => apiDelete(agentPath('agents', name, 'pause'))
+
+export type Rating = 'up' | 'down'
+export interface RunFeedback {
+  id: string
+  session_id: string
+  agent_version: string
+  rating: Rating
+  note?: string
+  correction?: string
+  user_id?: string
+  at: string
+}
+export const getRunFeedback = (sessionId: string) =>
+  apiGet<{ items: RunFeedback[] }>(`/api/sessions/${encodeURIComponent(sessionId)}/feedback`)
+/** Rate a finished run. `correction` is text a good answer contains; it becomes a check if the run is saved as an eval case. */
+export const rateRun = (sessionId: string, body: { rating: Rating; note?: string; correction?: string }) =>
+  apiPost<RunFeedback>(`/api/sessions/${encodeURIComponent(sessionId)}/feedback`, body)
+/** Admin: copy a finished run into an eval set (`eval_id`) or start a new set (`name`). */
+export const saveRunAsEval = (sessionId: string, body: { eval_id?: string; name?: string; case_name?: string }) =>
+  apiPost<EvalSet>(`/api/sessions/${encodeURIComponent(sessionId)}/save-as-eval`, body)
+export async function setEvalNightly(id: string, nightly: boolean): Promise<EvalSet> {
+  const res = await apiFetch(agentPath('evals', id), {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nightly }),
+  })
+  if (!res.ok) throw new Error(`eval update failed (${res.status})`)
+  return parseJsonResponse<EvalSet>(res)
+}

@@ -934,6 +934,7 @@ async fn run_demo_inner(
         user_id: user.clone(),
         tainted_by: vec![],
         writes: 0,
+        tool_calls: 0,
         confidential: sandbox.confidential.clone(),
         agent_paused_reason: None,
         browse: Default::default(),
