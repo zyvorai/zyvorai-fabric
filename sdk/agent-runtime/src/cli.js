@@ -10,6 +10,9 @@ import { runPackCommand } from "./pack-cli.js";
 
 function usage(exitCode = 0) {
   console.log(`fabric-agent deploy <agent.ts> --name <name> --template <fluxvm-template> [options]
+fabric-agent github prepare <config.json> <new-directory>
+fabric-agent github resume|review <directory>
+fabric-agent github publish <directory> --approve <digest>
 fabric-agent route explain <policy.json> <request.json>
 fabric-agent route simulate <policy.json> <trace.json>
 fabric-agent workflow validate <plan.json>
@@ -68,10 +71,13 @@ locally.`);
 
 const args = process.argv.slice(2);
 const command = args[0];
-if (command === "route" || command === "workflow") {
-  const run = command === "route"
-    ? (await import("./route-cli.js")).routeCommand
-    : (await import("./workflow-cli.js")).workflowCommand;
+const commands = {
+  route: async () => (await import("./route-cli.js")).routeCommand,
+  workflow: async () => (await import("./workflow-cli.js")).workflowCommand,
+  github: async () => (await import("./github-cli.js")).githubCommand,
+};
+if (Object.hasOwn(commands, command)) {
+  const run = await commands[command]();
   try {
     process.exitCode = await run(args.slice(1));
   } catch (error) {
