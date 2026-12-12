@@ -1,6 +1,10 @@
 # @zyvor/fabric-agent
 
 Model-independent TypeScript/JavaScript SDK for the Sentra Agent Runtime.
+## GitHub issue workflow
+
+[Prepare and review a draft pull request](GITHUB.md) with a pinned source snapshot, isolated Node tests, a separate reviewer and explicit publication approval.
+
 ## Route model calls
 
 [Preview a selection, simulate costs and deploy a routed agent](ROUTING.md) using the existing model socket and host broker.

@@ -1,0 +1,13 @@
+{
+  "repository": "example/calculator",
+  "issue": 42,
+  "base": "main",
+  "files": ["src/add.mjs"],
+  "tests": ["test/add.test.mjs"],
+  "agents": {
+    "plan": "issue-plan",
+    "implement": "issue-implement",
+    "test": "issue-test",
+    "review": "issue-review"
+  }
+}
