@@ -330,4 +330,15 @@ if stdout.strip()!="hello":
     sys.exit("hello-go stdout was %r" % stdout)
 print(json.dumps(found, indent=2))' || fail "hello-go did not return source and hello"
 
+echo "session-ci: resumable SDK workflow"
+cat >"$WORK/plan.json" <<'PLAN'
+{"steps":[{"id":"health","agent":"ops-agent","input":{}}]}
+PLAN
+timeout 90 node "$CLI" workflow run "$WORK/plan.json" "$WORK/run.json" >"$WORK/first.json" \
+  || fail "workflow did not finish"
+[[ "$(json_get jobs.0.status <"$WORK/first.json")" == "completed" ]] || fail "health task failed"
+timeout 15 node "$CLI" workflow resume "$WORK/plan.json" "$WORK/run.json" >"$WORK/resumed.json" \
+  || fail "workflow did not resume"
+cmp -s "$WORK/first.json" "$WORK/resumed.json" || fail "completed session changed on resume"
+
 echo "session-ci: ok"
