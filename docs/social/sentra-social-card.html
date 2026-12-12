@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fabric social card</title>
+<title>Sentra social card</title>
 <!--
   1600x900 (16:9) card for LinkedIn and X, in the suite brochure look.
   Palette: white / #f5f5f7, ink #1d1d1f, blue #0071e3 -> #2997ff, hairline #d2d2d7.
   Orange appears once, as the dot beside "AI" in the last step.
-  Build:  ./docs/social/build-social-card.sh   ->  fabric-social-card.jpg
+  Build:  ./docs/social/build-social-card.sh   ->  sentra-social-card.jpg
 -->
 <style>
   :root {
@@ -110,29 +110,29 @@
       <rect width="64" height="64" rx="15" fill="url(#z)"/>
       <path d="M18.5,20.5 45.5,20.5 18.5,43.5 45.5,43.5" fill="none" stroke="#fff" stroke-width="8.3" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
-    <b>Zyvor</b><span>&middot;</span><span>Fabric</span>
-    <span class="r">Private cloud &middot; Linux</span>
+    <b>Zyvor</b><span>&middot;</span><span>Sentra</span>
+    <span class="r">Agents &middot; Your infrastructure</span>
   </div>
 
-  <h1>One daemon. Four interfaces. A private cloud that <em>fits on a host</em>.</h1>
-  <p class="sub">VM lifecycle, networking, storage, security, and AI inference — CLI, Web, Kubernetes operator, and Terraform on the same API.</p>
+  <h1>Hand the work to an agent. <em>Review what changed.</em></h1>
+  <p class="sub">Sentra runs coding agents in sealed sandboxes on your own servers. You see every step and approve each change.</p>
 
   <div class="flow">
-    <div class="step"><span class="lane">INSTALL</span><span class="n">1</span>
-      <h3>Ship one binary</h3><p><b>zyvor-fabricd</b> in about five minutes. No extra stack to run.</p></div>
-    <div class="step"><span class="lane">CREATE</span><span class="n">2</span>
-      <h3>Stand up VMs</h3><p>CLI, console, or CRDs. FluxVM runs guests; GuestKit handles offline disks.</p></div>
-    <div class="step"><span class="lane">NETWORK</span><span class="n">3</span>
-      <h3>Wire the fabric</h3><p>Software-defined networking, Maglev load balancing, and edge dataplane.</p></div>
-    <div class="step"><span class="lane">SECURE</span><span class="n">4</span>
-      <h3>Policy and audit</h3><p>RBAC, network policy, and an audit trail on every action across tenants.</p></div>
-    <div class="step"><span class="lane">OPERATE</span><span class="n">5</span>
-      <h3>Day-2 and AI<span class="dot"></span></h3><p>Live migration, HA, GPU passthrough, and OpenAI-compatible inference.</p></div>
+    <div class="step"><span class="lane">LAUNCH</span><span class="n">1</span>
+      <h3>Brief an agent</h3><p>Pick a runtime, a repo and a task. Sentra checks the brief before it starts.</p></div>
+    <div class="step"><span class="lane">RUN</span><span class="n">2</span>
+      <h3>Sealed sandbox</h3><p>Each session gets its own FluxVM microVM. Secrets never enter it.</p></div>
+    <div class="step"><span class="lane">WATCH</span><span class="n">3</span>
+      <h3>Every step recorded</h3><p>Model calls, tool calls, egress and cost on one timeline, with replay.</p></div>
+    <div class="step"><span class="lane">APPROVE</span><span class="n">4</span>
+      <h3>You decide</h3><p>Changes wait for a person. Approve, deny, and keep a signed audit trail.</p></div>
+    <div class="step"><span class="lane">IMPROVE</span><span class="n">5</span>
+      <h3>Evals and budgets<span class="dot"></span></h3><p>Run an agent against known cases, compare versions, cap the spend.</p></div>
   </div>
 
   <div class="attr">
     <span class="tag">ONE API</span>
-    <span>CLI &nbsp;·&nbsp; Web console &nbsp;·&nbsp; Kubernetes operator &nbsp;·&nbsp; Terraform &nbsp;—&nbsp; nothing drifts</span>
+    <span>Console &nbsp;·&nbsp; API &nbsp;·&nbsp; CLI &nbsp;·&nbsp; Kubernetes &nbsp;—&nbsp; VMs, networks and storage sit underneath</span>
     <span class="why">Product</span>
   </div>
 
@@ -146,7 +146,7 @@
   </div>
 
   <div class="foot">
-    <span><b>zyvor.dev</b> &nbsp;·&nbsp; github.com/zyvorai/fabric</span>
+    <span><b>zyvor.dev</b> &nbsp;·&nbsp; github.com/zyvorai/sentra</span>
     <span class="r">v0.3.0 &middot; x86_64 &amp; arm64</span>
   </div>
 </div>

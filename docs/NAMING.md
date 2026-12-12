@@ -1,11 +1,11 @@
 # Naming and clone URL
 
-Zyvor Fabric is the product name. Technical identifiers use `zyvor-fabricd`.
+Sentra is the product name (formerly Zyvor Fabric). Technical identifiers keep the `zyvor-fabricd` names so existing installs, config files and environment variables keep working.
 
 | Item | Value |
 |------|-------|
-| Product | **Zyvor Fabric** |
-| GitHub | [zyvorai/zyvorai-fabric](https://github.com/zyvorai/zyvorai-fabric) (`zyvorai/fabric` redirects) |
+| Product | **Sentra** (formerly Zyvor Fabric) |
+| GitHub | [zyvorai/sentra](https://github.com/zyvorai/sentra) (`zyvorai/zyvorai-fabric` and `zyvorai/fabric` redirect) |
 | systemd unit | `zyvor-fabricd.service` |
 | Binary | `zyvor-fabricd`, `fabricctl` (was `zyvorctl` before 0.3.0), `zyvor-fabricd-ctl` |
 | Config | `/etc/zyvor-fabricd/zyvor-fabricd.toml` |
@@ -15,8 +15,8 @@ Zyvor Fabric is the product name. Technical identifiers use `zyvor-fabricd`.
 | API paths | `/api/*` |
 
 ```bash
-git clone https://github.com/zyvorai/zyvorai-fabric.git fabric
-cd fabric
+git clone https://github.com/zyvorai/sentra.git
+cd sentra
 ```
 
 `scripts/deploy-remote.sh` rsyncs to `~/zyvor-fabric` by default. Override with `DEPLOY_DIR` if needed.

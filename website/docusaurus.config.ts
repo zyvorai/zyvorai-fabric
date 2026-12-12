@@ -8,8 +8,8 @@ import type * as Preset from '@docusaurus/preset-classic';
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
 const config: Config = {
-  title: 'Zyvor Fabric',
-  tagline: 'Private cloud control plane for Linux — VMs, networking, storage, and security from one daemon.',
+  title: 'Sentra',
+  tagline: 'Run AI agents on your own infrastructure. Agents propose, people approve.',
   favicon: 'img/favicon.svg',
 
   future: {
@@ -17,10 +17,10 @@ const config: Config = {
   },
 
   url: 'https://zyvorai.github.io',
-  baseUrl: '/zyvorai-fabric/',
+  baseUrl: '/sentra/',
 
   organizationName: 'zyvorai',
-  projectName: 'zyvorai-fabric',
+  projectName: 'sentra',
 
   onBrokenLinks: 'warn',
 
@@ -83,7 +83,7 @@ const config: Config = {
           sidebarPath: './sidebars.ts',
           // "Last updated" under each page, from git history (CI must check out full history)
           showLastUpdateTime: true,
-          editUrl: 'https://github.com/zyvorai/zyvorai-fabric/tree/main/docs/',
+          editUrl: 'https://github.com/zyvorai/sentra/tree/main/docs/',
           // docs/merion/README.md is the GitHub landing page for Merion. The site
           // already has /keep and docs/merion/MERION.md (the folder index), so
           // keep the README out of the docs build to avoid a duplicate route.
@@ -110,9 +110,9 @@ const config: Config = {
       respectPrefersColorScheme: false,
     },
     navbar: {
-      title: 'Zyvor Fabric',
+      title: 'Sentra',
       logo: {
-        alt: 'Zyvor Fabric',
+        alt: 'Sentra',
         src: 'img/favicon.svg',
       },
       hideOnScroll: false,
@@ -131,11 +131,11 @@ const config: Config = {
           to: '/start',
           label: 'Docs',
           position: 'right',
-          activeBaseRegex: '^/(zyvorai-fabric/)?(start|docs)',
+          activeBaseRegex: '^/(sentra/)?(start|docs)',
         },
         {to: '/support', label: 'Support', position: 'right'},
         {
-          href: 'https://github.com/zyvorai/zyvorai-fabric',
+          href: 'https://github.com/zyvorai/sentra',
           label: 'GitHub',
           position: 'right',
         },
@@ -160,15 +160,15 @@ const config: Config = {
         {
           title: 'Project',
           items: [
-            {label: 'GitHub', href: 'https://github.com/zyvorai/zyvorai-fabric'},
+            {label: 'GitHub', href: 'https://github.com/zyvorai/sentra'},
             {label: 'Support', to: '/support'},
             {
               label: 'Changelog',
-              href: 'https://github.com/zyvorai/zyvorai-fabric/blob/main/CHANGELOG.md',
+              href: 'https://github.com/zyvorai/sentra/blob/main/CHANGELOG.md',
             },
             {
               label: 'License (Zyvor Production Licence v2.0)',
-              href: 'https://github.com/zyvorai/zyvorai-fabric/blob/main/LICENSE',
+              href: 'https://github.com/zyvorai/sentra/blob/main/LICENSE',
             },
           ],
         },

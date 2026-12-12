@@ -2,15 +2,15 @@
 
 | File | What it is | Rebuild |
 |---|---|---|
-| `fabric-share-card.html` / `.png` | 1200×630 light card: README hero (light theme) and the website Open Graph image (`website/static/img/social-card.png`, kept byte-identical) | `./docs/social/build-social-card.sh` |
-| `fabric-share-card-dark.html` / `.png` | 1200×630 dark twin, used by the README `<picture>` on dark themes. **Not** copied to the website | same script |
-| `fabric-social-card.html` / `.jpg` | 1600×900 (16:9) card for LinkedIn and X, in the suite brochure look: install → create → network → secure → operate | same script |
+| `sentra-share-card.html` / `.png` | 1200×630 light card: README hero (light theme) and the website Open Graph image (`website/static/img/social-card.png`, kept byte-identical) | `./docs/social/build-social-card.sh` |
+| `sentra-share-card-dark.html` / `.png` | 1200×630 dark twin, used by the README `<picture>` on dark themes. **Not** copied to the website | same script |
+| `sentra-social-card.html` / `.jpg` | 1600×900 (16:9) card for LinkedIn and X, in the suite brochure look: install → create → network → secure → operate | same script |
 
 Needs Google Chrome and macOS `sips` (nothing to install). Override the browser with `CHROME=/path/to/chrome`.
 
 ```bash
 ./docs/social/build-social-card.sh
-cmp docs/social/fabric-share-card.png website/static/img/social-card.png   # must be identical
+cmp docs/social/sentra-share-card.png website/static/img/social-card.png   # must be identical
 ```
 
 ## Palette (apple.com blue / white)
@@ -33,4 +33,4 @@ wording follows `LICENSE` (Zyvor Production Licence v2.0).
 ## GitHub social preview
 
 The repository's "Social preview" image (Settings → Social preview) cannot be set through the API or `gh`. After
-merging a redesign, upload `docs/social/fabric-share-card.png` there by hand.
+merging a redesign, upload `docs/social/sentra-share-card.png` there by hand.
