@@ -1,0 +1,26 @@
+{
+  "strategy": "cost",
+  "maxCostMicros": 20000,
+  "models": [
+    {
+      "id": "lab/small",
+      "contextTokens": 8192,
+      "outputLimit": 1024,
+      "inputMicrosPerK": 100,
+      "outputMicrosPerK": 300,
+      "quality": 70,
+      "latencyMs": 180,
+      "capabilities": ["chat", "summary"]
+    },
+    {
+      "id": "lab/large",
+      "contextTokens": 65536,
+      "outputLimit": 4096,
+      "inputMicrosPerK": 900,
+      "outputMicrosPerK": 2400,
+      "quality": 94,
+      "latencyMs": 850,
+      "capabilities": ["chat", "summary", "code"]
+    }
+  ]
+}

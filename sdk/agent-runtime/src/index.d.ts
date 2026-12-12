@@ -237,3 +237,5 @@ export declare class Fabric {
     revokeUserTokens(userId: string): Promise<{ user_id: string; not_before: string }>;
   };
 }
+
+export * from "./routing.js";

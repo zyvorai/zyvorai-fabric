@@ -1,6 +1,10 @@
 # @zyvor/fabric-agent
 
 Model-independent TypeScript/JavaScript SDK for the Sentra Agent Runtime.
+## Route model calls
+
+[Preview a selection, simulate costs and deploy a routed agent](ROUTING.md) using the existing model socket and host broker.
+
 ## Coordinate deployed agents
 
 Use [resumable workflows](WORKFLOWS.md) for priority scheduling, per-agent limits, selective output sharing and local recovery. Use [runTeam](TEAM.md) for in-memory JavaScript workflows.
