@@ -31,6 +31,7 @@ const Tools = lazy(() => import('./pages/Tools'))
 const Triggers = lazy(() => import('./pages/Triggers'))
 const Memory = lazy(() => import('./pages/Memory'))
 const Goals = lazy(() => import('./pages/Goals'))
+const RunCompare = lazy(() => import('./pages/RunCompare'))
 const Evals = lazy(() => import('./pages/Evals'))
 const Launch = lazy(() => import('./pages/Launch'))
 const VMList = lazy(() => import('./pages/VMList'))
@@ -162,6 +163,7 @@ function ConsoleRoutes() {
             <Route index element={<AgentsOverview />} />
             <Route path="infrastructure" element={<Dashboard />} />
             <Route path="runs" element={<Runs />} />
+            <Route path="runs/compare" element={<RunCompare />} />
             <Route path="runs/:id" element={<RunDetail />} />
             <Route path="approvals" element={<Approvals />} />
             <Route path="agent-audit" element={<AgentAudit />} />
