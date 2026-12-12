@@ -1,6 +1,6 @@
 # Production Deployment Guide
 
-This document provides a comprehensive guide for deploying Zyvor Fabric in a production
+This document provides a comprehensive guide for deploying Sentra in a production
 environment. It covers system requirements, installation, configuration, security
 hardening, backup strategy, and monitoring setup.
 
@@ -151,7 +151,7 @@ Create the main configuration file at `/etc/zyvor-fabricd/zyvor-fabricd.toml`:
 
 ```toml
 # =============================================================================
-# Zyvor Fabric Production Configuration
+# Sentra Production Configuration
 # =============================================================================
 
 [daemon]
@@ -211,7 +211,7 @@ mode = "standalone"
 | `ZYVOR_FABRICD_JWT_SECRET`     | JWT signing secret                      | Auto-generated       |
 | `ZYVOR_FABRICD_ADMIN_PASSWORD` | Initial admin user password             | Auto-generated       |
 | `ZYVOR_FABRICD_LOG_LEVEL`        | Log level (trace/debug/info/warn/error) | `info`               |
-| `RUST_LOG`                | Standard Rust log filter (fallback)     | `Zyvor Fabric=info`      |
+| `RUST_LOG`                | Standard Rust log filter (fallback)     | `Sentra=info`      |
 
 ---
 
@@ -219,7 +219,7 @@ mode = "standalone"
 
 ### Initial Admin Access
 
-On first startup with authentication enabled, Zyvor Fabric creates an `admin` user:
+On first startup with authentication enabled, Sentra creates an `admin` user:
 
 1. If `ZYVOR_FABRICD_ADMIN_PASSWORD` is set, that password is used
 2. Otherwise, a random password is generated and written to
@@ -255,7 +255,7 @@ curl -s http://127.0.0.1:9095/api/v1/auth/users \
 
 ### PAM Authentication
 
-Zyvor Fabric can authenticate against the system PAM stack. Create a PAM service file:
+Sentra can authenticate against the system PAM stack. Create a PAM service file:
 
 ```bash
 sudo tee /etc/pam.d/zyvor-fabricd << 'EOF'
@@ -264,14 +264,14 @@ account required    pam_unix.so
 EOF
 ```
 
-When this file exists, Zyvor Fabric will use the `Zyvor Fabric` PAM service for
+When this file exists, Sentra will use the `Sentra` PAM service for
 authentication. Otherwise, it falls back to the `login` PAM service.
 
 ---
 
 ## TLS Configuration
 
-Zyvor Fabric does not terminate TLS directly. Use a reverse proxy for TLS termination.
+Sentra does not terminate TLS directly. Use a reverse proxy for TLS termination.
 
 ### nginx Configuration
 
@@ -339,20 +339,20 @@ sudo systemctl enable --now zyvor-fabricd
 
 ### Journald Integration
 
-Zyvor Fabric logs to stdout/stderr, which systemd captures into the journal:
+Sentra logs to stdout/stderr, which systemd captures into the journal:
 
 ```bash
 # View live logs
-journalctl -u Zyvor Fabric -f
+journalctl -u Sentra -f
 
 # View logs since last boot
-journalctl -u Zyvor Fabric -b
+journalctl -u Sentra -b
 
 # View only errors
-journalctl -u Zyvor Fabric -p err
+journalctl -u Sentra -p err
 
 # Export logs for analysis
-journalctl -u Zyvor Fabric --since "1 hour ago" -o json > Zyvor Fabric-logs.json
+journalctl -u Sentra --since "1 hour ago" -o json > Sentra-logs.json
 ```
 
 ### Log Levels
@@ -370,7 +370,7 @@ systemd unit file or on the command line:
 
 ### Audit Logs
 
-Zyvor Fabric writes structured audit log entries for all state-changing operations.
+Sentra writes structured audit log entries for all state-changing operations.
 Query audit logs via the API:
 
 ```bash
@@ -396,7 +396,7 @@ curl -s http://127.0.0.1:9095/api/v1/audit/logs/export \
 - [ ] Bind to localhost only (`listen = "127.0.0.1:9095"`)
 - [ ] Use a reverse proxy with TLS for external access
 - [ ] Restrict CORS origins to your actual domain(s)
-- [ ] Create a dedicated system user for Zyvor Fabric
+- [ ] Create a dedicated system user for Sentra
 - [ ] Apply the systemd sandboxing options from [systemd-service.md](systemd-service.md)
 - [ ] Set restrictive file permissions on `/var/lib/zyvor-fabricd/` (mode 0700)
 - [ ] Rotate the JWT secret periodically
@@ -447,13 +447,13 @@ sudo nft add rule inet filter input tcp dport 9095 drop
 | `/var/lib/zyvor-fabricd/images/`    | High     | VM disk images (large)            |
 | `/var/lib/zyvor-fabricd/snapshots/` | Medium   | Snapshot metadata                 |
 | `/var/lib/zyvor-fabricd/certificates/` | Medium | TLS certificates and CAs       |
-| `/etc/systemd/network/50-Zyvor Fabric-*` | Low | Generated network configs (recreatable) |
+| `/etc/systemd/network/50-Sentra-*` | Low | Generated network configs (recreatable) |
 
 ### Backup Script Example
 
 ```bash
 #!/bin/bash
-# Zyvor Fabric-backup.sh - Daily backup script
+# Sentra-backup.sh - Daily backup script
 set -euo pipefail
 
 BACKUP_DIR="/backup/zyvor-fabricd/$(date +%Y-%m-%d)"
@@ -485,7 +485,7 @@ echo "Backup completed: $BACKUP_DIR"
 
 ### Automated Backup via API
 
-Zyvor Fabric provides a built-in backup API:
+Sentra provides a built-in backup API:
 
 ```bash
 # Create a backup
@@ -539,7 +539,7 @@ readiness (DaemonSet templates already probe `/readyz`; FluxVM uses `/healthz` +
 
 ### Prometheus Integration
 
-Zyvor Fabric exposes a Prometheus-compatible metrics endpoint:
+Sentra exposes a Prometheus-compatible metrics endpoint:
 
 ```bash
 curl http://127.0.0.1:9095/metrics
@@ -562,7 +562,7 @@ Available metrics:
 ```yaml
 # prometheus.yml
 scrape_configs:
-  - job_name: 'Zyvor Fabric'
+  - job_name: 'Sentra'
     scrape_interval: 15s
     static_configs:
       - targets: ['127.0.0.1:9095']
@@ -581,17 +581,17 @@ curl -sf http://127.0.0.1:9095/api/v1/vms > /dev/null && echo "OK" || echo "FAIL
 ### Alerting Rules (Prometheus)
 
 ```yaml
-# Zyvor Fabric-alerts.yml
+# Sentra-alerts.yml
 groups:
-  - name: Zyvor Fabric
+  - name: Sentra
     rules:
       - alert: ZyvorFabricdDown
-        expr: up{job="Zyvor Fabric"} == 0
+        expr: up{job="Sentra"} == 0
         for: 1m
         labels:
           severity: critical
         annotations:
-          summary: "Zyvor Fabric is unreachable"
+          summary: "Sentra is unreachable"
 
       - alert: HighVMCount
         expr: zyvor_fabricd_vms_running > 100

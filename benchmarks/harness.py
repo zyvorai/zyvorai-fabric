@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
-"""API / inventory / concurrency benchmark harness for Zyvor Fabric."""
+"""API / inventory / concurrency benchmark harness for Sentra."""
 
 from __future__ import annotations
 
@@ -139,7 +139,7 @@ def build_report(args: argparse.Namespace, offline: bool) -> dict[str, Any]:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Zyvor Fabric benchmark harness")
+    p = argparse.ArgumentParser(description="Sentra benchmark harness")
     p.add_argument("--base-url", default="http://127.0.0.1:9095")
     p.add_argument("--token", default=None)
     p.add_argument("--iterations", type=int, default=50)

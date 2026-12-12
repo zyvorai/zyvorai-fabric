@@ -1,4 +1,4 @@
-# Running Zyvor Fabric in Docker or Podman
+# Running Sentra in Docker or Podman
 
 Two containers: `zyvor-fabricd` (the daemon + web console) and `fluxvm` (the VM engine Fabric
 drives over REST at `127.0.0.1:7788`). Fabric alone can serve the API and console, but can't

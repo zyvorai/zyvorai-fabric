@@ -1,6 +1,6 @@
 # Contributing Guide
 
-Thank you for your interest in contributing to Zyvor Fabric. This document covers
+Thank you for your interest in contributing to Sentra. This document covers
 the development workflow, code style conventions, testing requirements, and
 pull request process.
 
@@ -110,7 +110,7 @@ cargo test test_create_vm
 cargo test -- --nocapture
 
 # Run integration tests only
-cargo test -p Zyvor Fabric --test '*'
+cargo test -p Sentra --test '*'
 ```
 
 ### Catch-up coverage (FluxVM boundary)
@@ -140,7 +140,7 @@ and Go. It does not need FluxVM. A push to `main` also runs
 
 ### Rust Conventions
 
-Zyvor Fabric follows standard Rust conventions with these specific preferences:
+Sentra follows standard Rust conventions with these specific preferences:
 
 **Formatting**: Use `rustfmt` with default settings. Run `cargo fmt` before
 committing.
@@ -202,8 +202,8 @@ When adding new functionality, follow the established pattern:
 2. **Implement business logic** in a domain crate (e.g., `encryption`,
    `network-policy`)
 3. **Add state persistence** via `StateStore::save_entity` / `get_entity`
-4. **Create API handlers** in a new module under `Zyvor Fabric/src/api/`
-5. **Register routes** in `Zyvor Fabric/src/server.rs` `build_router()`
+4. **Create API handlers** in a new module under `Sentra/src/api/`
+5. **Register routes** in `Sentra/src/server.rs` `build_router()`
 6. **Add auth extractors** (`RequireRead`, `RequireWrite`, `RequireAdmin`)
 7. **Write audit log entries** for state-changing operations
 8. **Emit SSE events** for real-time notifications
@@ -233,7 +233,7 @@ Step-by-step example: adding a `GET /api/v1/vms/{name}/health` endpoint.
 ### 1. Create or update the API module
 
 ```rust
-// Zyvor Fabric/src/api/vm_health.rs
+// Sentra/src/api/vm_health.rs
 use axum::{extract::{Path, State}, http::StatusCode, response::IntoResponse, Json};
 use serde_json::json;
 use std::sync::Arc;
@@ -258,21 +258,21 @@ pub async fn get_vm_health(
 ### 2. Register the module
 
 ```rust
-// Zyvor Fabric/src/api/mod.rs
+// Sentra/src/api/mod.rs
 pub mod vm_health;
 ```
 
 ### 3. Add the route
 
 ```rust
-// Zyvor Fabric/src/server.rs, inside build_router()
+// Sentra/src/server.rs, inside build_router()
 .route("/vms/{name}/health", get(api::vm_health::get_vm_health))
 ```
 
 ### 4. Add tests
 
 ```rust
-// Zyvor Fabric/tests/vm_health_test.rs
+// Sentra/tests/vm_health_test.rs
 #[tokio::test]
 async fn test_get_vm_health() {
     // Set up test AppState, make request, assert response
@@ -304,7 +304,7 @@ async fn test_get_vm_health() {
    anyhow.workspace = true
    ```
 
-4. Add it as a dependency to `Zyvor Fabric/Cargo.toml`:
+4. Add it as a dependency to `Sentra/Cargo.toml`:
    ```toml
    my-new-crate = { path = "../my-new-crate" }
    ```

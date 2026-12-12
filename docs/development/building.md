@@ -1,6 +1,6 @@
 # Build Guide
 
-This document covers how to build the Zyvor Fabric project from source, including
+This document covers how to build the Sentra project from source, including
 all backend crates and the React web UI.
 
 ---
@@ -122,7 +122,7 @@ cargo build --release
 ```
 
 The debug build produces binaries in `target/debug/`:
-- `Zyvor Fabric` -- the main daemon
+- `Sentra` -- the main daemon
 - `fabricctl` -- the CLI client
 
 The release build produces optimized binaries in `target/release/`.
@@ -162,7 +162,7 @@ cargo build -p vm-model
 cargo build -p state-store
 cargo build -p security
 cargo build -p zyvor-fabric-vm-driver
-cargo build -p Zyvor Fabric-driver-core
+cargo build -p Sentra-driver-core
 cargo build -p networking
 cargo build -p network-policy
 cargo build -p service-mesh
@@ -187,13 +187,13 @@ state-store (depends on vm-model)
 security (standalone)
     |
     v
-Zyvor Fabric-driver-core (depends on vm-model)
+Sentra-driver-core (depends on vm-model)
     |
     v
 zyvor-fabric-vm-driver (depends on vm-model)
     |
     v
-Zyvor Fabric (depends on everything)
+Sentra (depends on everything)
 ```
 
 ---
@@ -234,7 +234,7 @@ cargo test test_create_vm
 cargo test test_validate
 
 # Run tests in a specific module
-cargo test -p Zyvor Fabric routes::tests
+cargo test -p Sentra routes::tests
 
 # Run tests with stdout output visible
 cargo test -- --nocapture
@@ -282,7 +282,7 @@ cd zyvor-fabric/web
 npm run build
 ```
 
-The production build outputs static files to `web/dist/`, which Zyvor Fabric
+The production build outputs static files to `web/dist/`, which Sentra
 serves directly via `tower-http::ServeDir`.
 
 ### Linting and Testing

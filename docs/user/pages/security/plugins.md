@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Plugin Manager — enable, disable, and review the server extensions installed on Zyvor Fabric (storage, network, security, monitoring, and backup plugin types).
+Plugin Manager — enable, disable, and review the server extensions installed on Sentra (storage, network, security, monitoring, and backup plugin types).
 
 Enable/disable only — there is no install or configure-plugin flow on this page.
 

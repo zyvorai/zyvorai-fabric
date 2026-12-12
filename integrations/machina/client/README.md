@@ -1,6 +1,6 @@
 # machina-fabric
 
-Machina v0.1 CLI — probes Zyvor Fabric (`zyvor-fabricd`) clusters from macOS or Linux.
+Machina v0.1 CLI — probes Sentra (`zyvor-fabricd`) clusters from macOS or Linux.
 
 ```bash
 mkdir -p ~/.machina

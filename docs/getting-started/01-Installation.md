@@ -1,6 +1,6 @@
 # Installation Guide
 
-This guide covers installing Zyvor Fabric on a Linux system, along with QEMU/KVM for virtual machine execution. Zyvor Fabric's VM lifecycle is entirely owned by [FluxVM](https://github.com/zyvorai/fluxvm) (`driver.fluxvm_url` in `zyvor-fabricd.toml`), which has no systemd version requirement at all. Zyvor Fabric itself (the daemon) doesn't require systemd either — it can run under systemd or as a plain process.
+This guide covers installing Sentra on a Linux system, along with QEMU/KVM for virtual machine execution. Sentra's VM lifecycle is entirely owned by [FluxVM](https://github.com/zyvorai/fluxvm) (`driver.fluxvm_url` in `zyvor-fabricd.toml`), which has no systemd version requirement at all. Sentra itself (the daemon) doesn't require systemd either — it can run under systemd or as a plain process.
 
 ---
 
@@ -32,7 +32,7 @@ Since VM lifecycle has no systemd version requirement, any current Linux distrib
 
 ## Fedora Installation
 
-Fedora 41 and later ship with systemd 256+ and have full support for Zyvor Fabric.
+Fedora 41 and later ship with systemd 256+ and have full support for Sentra.
 
 ### 1. Install Dependencies
 
@@ -74,7 +74,7 @@ sudo modprobe kvm_amd     # AMD processors
 ls -la /dev/kvm
 ```
 
-### 4. Deploy Zyvor Fabric
+### 4. Deploy Sentra
 
 ```bash
 git clone <repository-url>
@@ -87,7 +87,7 @@ cd zyvor-fabric
 This command will:
 - Install any missing system dependencies
 - Build the Rust workspace (54 crates)
-- Install binaries (`Zyvor Fabric`, `fabricctl`) to `/usr/local/bin/`
+- Install binaries (`Sentra`, `fabricctl`) to `/usr/local/bin/`
 - Install the systemd service unit
 - Create configuration directories
 - Start the zyvor-fabricd service
@@ -134,7 +134,7 @@ sudo modprobe kvm_intel   # Intel
 sudo modprobe kvm_amd     # AMD
 ```
 
-### 4. Deploy Zyvor Fabric
+### 4. Deploy Sentra
 
 ```bash
 git clone <repository-url>
@@ -211,7 +211,7 @@ sudo mkdir -p /var/lib/zyvor-fabricd/cloud-init
 
 ### 6. Install the systemd Service (Optional)
 
-Zyvor Fabric doesn't require systemd — you can run the binary directly, or
+Sentra doesn't require systemd — you can run the binary directly, or
 under any other supervisor. If you'd rather run it under systemd, create
 the service unit file (the repo also ships one at `systemd/zyvor-fabricd.service`
 you can install as-is instead of typing this out):
@@ -219,7 +219,7 @@ you can install as-is instead of typing this out):
 ```bash
 sudo tee /etc/systemd/system/zyvor-fabricd.service > /dev/null << 'EOF'
 [Unit]
-Description=Zyvor Fabric VM Management Daemon
+Description=Sentra VM Management Daemon
 After=network-online.target
 Wants=network-online.target
 
@@ -266,7 +266,7 @@ A successful response returns a JSON object with an empty VM list.
 
 ### 3. Read the Admin Password
 
-On first start, Zyvor Fabric generates a random admin password:
+On first start, Sentra generates a random admin password:
 
 ```bash
 # Using zyvor-fabricd-ctl
@@ -348,5 +348,5 @@ Or: `export ZYVOR_FABRICD_LISTEN=127.0.0.1:19095` and
 ## Next Steps
 
 - [Quick Start](02-Quick-Start.md) -- create your first VM
-- [Configuration Reference](03-Configuration.md) -- customize Zyvor Fabric settings
+- [Configuration Reference](03-Configuration.md) -- customize Sentra settings
 - [Web UI Guide](04-Web-UI.md) -- access the web dashboard

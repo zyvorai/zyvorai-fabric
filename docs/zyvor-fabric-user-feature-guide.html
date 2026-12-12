@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>Feature Guide — Zyvor Fabric</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>Feature Guide — Sentra</title>
 <style>
 @page{size:A4;margin:15mm 16mm}*{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -27,7 +27,7 @@ blockquote{border-left:3px solid #2dd4bf;padding:.2em .9em;color:#475569;margin:
 <div class="sub">A private cloud control plane with no systemd dependency.</div>
 <div class="badge">2026-09-02</div>
 <div class="foot">zyvor.dev · Zyvor Production Licence v2.0</div></section>
-<main><p>Zyvor Fabric is a complete Rust control plane giving you VM-platform and KubeVirt-style capabilities without a heavyweight stack. Manage the same infrastructure four ways — CLI, web dashboard, Kubernetes operator, or Terraform — over a single daemon exposing 480+ REST endpoints and live WebSocket channels. VM lifecycle runs through <a href="https://github.com/zyvorai/fluxvm">FluxVM</a>, a disposable-VM engine with no systemd dependency of its own (<code>driver.fluxvm_url</code> in <code>zyvor-fabricd.toml</code>). There are no custom hypervisor patches or kernel modules to maintain, and the daemon itself runs fine under systemd or any other supervisor — it&#39;s no longer a hard requirement.</p>
+<main><p>Sentra is a complete Rust control plane giving you VM-platform and KubeVirt-style capabilities without a heavyweight stack. Manage the same infrastructure four ways — CLI, web dashboard, Kubernetes operator, or Terraform — over a single daemon exposing 480+ REST endpoints and live WebSocket channels. VM lifecycle runs through <a href="https://github.com/zyvorai/fluxvm">FluxVM</a>, a disposable-VM engine with no systemd dependency of its own (<code>driver.fluxvm_url</code> in <code>zyvor-fabricd.toml</code>). There are no custom hypervisor patches or kernel modules to maintain, and the daemon itself runs fine under systemd or any other supervisor — it&#39;s no longer a hard requirement.</p>
 <p><strong>480+</strong> REST API endpoints · <strong>4</strong> management interfaces · <strong>40+</strong> Rust backend crates · <strong>6</strong> storage backends · <strong>37+</strong> web dashboard pages · <strong>1</strong> binary, one config, one service</p>
 <p>This is the user-facing onboarding guide — how to access the product, your first workflows, and how to use every feature. A print-ready PDF of the same content sits alongside this file.</p>
 <h2>Contents</h2>
@@ -128,7 +128,7 @@ blockquote{border-left:3px solid #2dd4bf;padding:.2em .9em;color:#475569;margin:
 </ul>
 </li>
 <li><strong>Golden Images</strong> — Turn any configured VM&#39;s current disk into a new, independent, catalog-registered base image — not a template&#39;s config recipe or a live copy-on-write fork, an actual standalone qcow2 file other VMs can boot from even after the source VM is gone. — <em>Get a workload exactly the way you want it once, then stamp out fleets from it.</em><ul>
-<li><strong>How:</strong> REST <code>POST /api/images/from-vm/:name</code> (async job, poll <code>GET /api/images/convert/:id</code>) · Web Create VM → &quot;Create golden image from a VM.&quot; Each image is certified with <a href="https://github.com/zyvorai/guestkit">GuestKit</a>&#39;s offline <code>doctor</code> boot-readiness analysis (not qemu-guest-agent — Zyvor Fabric uses GuestKit for all guest/image inspection) as soon as conversion finishes; the score attaches to the job once ready and requires no agent running inside the guest.</li>
+<li><strong>How:</strong> REST <code>POST /api/images/from-vm/:name</code> (async job, poll <code>GET /api/images/convert/:id</code>) · Web Create VM → &quot;Create golden image from a VM.&quot; Each image is certified with <a href="https://github.com/zyvorai/guestkit">GuestKit</a>&#39;s offline <code>doctor</code> boot-readiness analysis (not qemu-guest-agent — Sentra uses GuestKit for all guest/image inspection) as soon as conversion finishes; the score attaches to the job once ready and requires no agent running inside the guest.</li>
 </ul>
 </li>
 <li><strong>OS Image Catalog</strong> — Download ready-made Ubuntu, Fedora, Debian, AlmaLinux, or Flatcar cloud images straight into the local catalog, reusing an already-downloaded copy instead of re-fetching it. — <em>Skip hunting for cloud-image URLs before your first VM.</em><ul>
@@ -363,7 +363,7 @@ blockquote{border-left:3px solid #2dd4bf;padding:.2em .9em;color:#475569;margin:
 </li>
 <li><p><strong>Kubernetes Operator</strong> — Manage VMs as VirtualMachine CRDs with continuous reconciliation via a Helm-installable operator. — <em>Define VMs alongside containers in the same GitOps flow.</em></p>
 <ul>
-<li><strong>How:</strong> Install the Helm-packaged operator, then declare <code>VirtualMachine</code> CRDs; the operator continuously reconciles them against the Fabric API.</li>
+<li><strong>How:</strong> Install the Helm-packaged operator, then declare <code>VirtualMachine</code> CRDs; the operator continuously reconciles them against the Sentra API.</li>
 </ul>
 </li>
 <li><p><strong>Terraform, SDK &amp; Ansible</strong> — A Terraform provider with full plan/apply, a typed Rust zyvor-fabric-sdk, plus Python and Ansible SDKs. — <em>Provision the fabric from whatever IaC tooling your team already uses.</em></p>
@@ -408,8 +408,8 @@ blockquote{border-left:3px solid #2dd4bf;padding:.2em .9em;color:#475569;margin:
 <li><strong>Verify and monitor</strong> — Run ./zyvor-fabricd-ctl verify and ./zyvor-fabricd-ctl health, then scrape /metrics into Prometheus and import the bundled Grafana dashboard.</li>
 </ol>
 <blockquote>
-<p><strong>Good to know:</strong> Zyvor Fabric requires Linux with systemd 256+ (Fedora, Ubuntu, Debian, RHEL, or SUSE) and KVM; it is not a hosted or Windows-server product. Some enterprise capabilities carry environmental prerequisites — swtpm for vTPM, an etcd cluster and shared/replicated storage for HA and live migration, and matching hardware/IOMMU for GPU passthrough. Multi-node HA is designed for 3+ nodes; single-server deployments run standalone. The published endpoint and page counts (480+ REST endpoints, 37+ web pages) reflect current documentation and may vary by release, and the macOS Machina workbench is a separate desktop product that consumes the Fabric API rather than part of this daemon.</p>
+<p><strong>Good to know:</strong> Sentra requires Linux with systemd 256+ (Fedora, Ubuntu, Debian, RHEL, or SUSE) and KVM; it is not a hosted or Windows-server product. Some enterprise capabilities carry environmental prerequisites — swtpm for vTPM, an etcd cluster and shared/replicated storage for HA and live migration, and matching hardware/IOMMU for GPU passthrough. Multi-node HA is designed for 3+ nodes; single-server deployments run standalone. The published endpoint and page counts (480+ REST endpoints, 37+ web pages) reflect current documentation and may vary by release, and the macOS Machina workbench is a separate desktop product that consumes the Sentra API rather than part of this daemon.</p>
 </blockquote>
 <hr>
-<p><em>Zyvor Fabric is developed by ZyvorAI Labs. Contact <strong><a href="mailto:info@zyvor.dev">info@zyvor.dev</a></strong> · Zyvor Production Licence v2.0.</em></p>
+<p><em>Sentra is developed by ZyvorAI Labs. Contact <strong><a href="mailto:info@zyvor.dev">info@zyvor.dev</a></strong> · Zyvor Production Licence v2.0.</em></p>
 </main></body></html>

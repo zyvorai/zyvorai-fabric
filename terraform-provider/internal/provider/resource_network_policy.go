@@ -36,7 +36,7 @@ func (r *networkPolicyResource) Metadata(_ context.Context, req resource.Metadat
 
 func (r *networkPolicyResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		Description: "Manages a Zyvor Fabric network policy (allow/deny rules scaffold).",
+		Description: "Manages a Sentra network policy (allow/deny rules scaffold).",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed: true,

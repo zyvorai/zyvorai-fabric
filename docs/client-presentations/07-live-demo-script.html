@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Zyvor Fabric - Live Demo Script</title>
+<title>Sentra - Live Demo Script</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #0a0a0a; color: #e0e0e0; }
@@ -45,7 +45,7 @@
 <!-- Slide 1: Title -->
 <div class="slide title-slide">
   <h1>Live Demo Script</h1>
-  <p class="subtitle">Zyvor Fabric Platform Walkthrough</p>
+  <p class="subtitle">Sentra Platform Walkthrough</p>
   <p style="font-size: 1.2em; color: #64748b; margin-top: 20px;">
     Estimated duration: 30 minutes | Presenter guide with talking points
   </p>
@@ -64,7 +64,7 @@
     <div>
       <h3>Pre-Demo Checklist</h3>
       <ol>
-        <li>Ensure Zyvor Fabric is running: <code>./zyvorctl status</code></li>
+        <li>Ensure Sentra is running: <code>./zyvorctl status</code></li>
         <li>Verify health: <code>./zyvorctl health</code></li>
         <li>Download a cloud image in advance</li>
         <li>Clear any leftover demo VMs</li>
@@ -84,7 +84,7 @@ zyvorctl image list</code></pre>
       <table>
         <tr><th>Item</th><th>Details</th></tr>
         <tr><td>Server</td><td>Linux with KVM, 16+ GB RAM</td></tr>
-        <tr><td>Zyvor Fabric</td><td>Running and healthy</td></tr>
+        <tr><td>Sentra</td><td>Running and healthy</td></tr>
         <tr><td>Cloud Image</td><td>Ubuntu 24.04 pre-downloaded</td></tr>
         <tr><td>Browser</td><td>Chrome or Firefox</td></tr>
         <tr><td>Display</td><td>External monitor or projector</td></tr>
@@ -140,7 +140,7 @@ zyvorctl image list</code></pre>
   <h1>Demo 2: Advanced VM Configuration</h1>
   <p class="subtitle">Duration: 5 minutes</p>
   <div class="talking-point">
-    "Now let me show you some of the advanced options. Zyvor Fabric supports cloud-init, GPU passthrough, TPM, and more -- all from the CLI or API."
+    "Now let me show you some of the advanced options. Sentra supports cloud-init, GPU passthrough, TPM, and more -- all from the CLI or API."
   </div>
   <div class="demo-step">
     <h3>Step 1: Create a VM with cloud-init</h3>
@@ -250,7 +250,7 @@ systemctl status</code></pre>
   <h1>Demo 5: Network Configuration</h1>
   <p class="subtitle">Duration: 5 minutes</p>
   <div class="talking-point">
-    "Zyvor Fabric includes 8 dedicated networking crates. Let me show you network policies and firewall rules -- this is something no other lightweight VM platform offers."
+    "Sentra includes 8 dedicated networking crates. Let me show you network policies and firewall rules -- this is something no other lightweight VM platform offers."
   </div>
   <div class="demo-step">
     <h3>Step 1: Show current network configuration</h3>
@@ -356,7 +356,7 @@ zyvorctl delete demo-app</code></pre>
 <!-- Slide 10: Q&A -->
 <div class="slide title-slide">
   <h1>Questions?</h1>
-  <p class="subtitle">Thank you for attending the Zyvor Fabric demo</p>
+  <p class="subtitle">Thank you for attending the Sentra demo</p>
   <div style="margin-top: 30px;">
     <p style="font-size: 1.3em; color: #94a3b8;">
       Ready to deploy? It takes 5 minutes.

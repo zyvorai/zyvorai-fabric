@@ -161,7 +161,7 @@ sequenceDiagram
 
 | Location | Contents |
 |----------|----------|
-| Fabric API | Name-keyed proxy; resolves VM name → FluxVM UUID via `fluxvm-client` |
+| Sentra API | Name-keyed proxy; resolves VM name → FluxVM UUID via `fluxvm-client` |
 | `/sys/fs/bpf/fluxvm/vms/<uuid>/` | Pinned TC program + maps (`fluxvm_id`, `v4`, `v6`, `l4`, `rate`, `stats`, `flows`, `events`) |
 | `/run/fluxvm/ebpf/vms/<uuid>/` | `iface`, `prog_id`, `schema_version`, `policy_fingerprint` (not on bpffs) |
 | `/run/fluxvm/xdp/` | Optional XDP `iface` + `prog_id` |

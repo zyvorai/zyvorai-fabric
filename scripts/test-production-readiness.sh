@@ -2,7 +2,7 @@
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 #
-# Production readiness gate for Zyvor Fabric (control plane).
+# Production readiness gate for Sentra (control plane).
 # Read-only by default — safe to run before admitting traffic.
 #
 # Required:

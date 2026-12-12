@@ -1,12 +1,12 @@
 # Configuration Reference
 
-Zyvor Fabric is configured through a TOML configuration file and environment variables. This guide covers all configuration sections and options.
+Sentra is configured through a TOML configuration file and environment variables. This guide covers all configuration sections and options.
 
 ---
 
 ## Config File Locations
 
-Zyvor Fabric searches for its configuration file in the following order:
+Sentra searches for its configuration file in the following order:
 
 | Priority | Path | Use Case |
 |----------|------|----------|
@@ -14,7 +14,7 @@ Zyvor Fabric searches for its configuration file in the following order:
 | 2 | `configs/zyvor-fabricd.toml` | Development (relative to working directory) |
 | 3 | `zyvor-fabricd.toml` | Development (current directory) |
 
-If no config file is found, Zyvor Fabric uses built-in defaults and logs a warning.
+If no config file is found, Sentra uses built-in defaults and logs a warning.
 
 ---
 
@@ -33,7 +33,7 @@ image_path = "/var/lib/zyvor-fabricd/images"
 [network]
 bridge = "br0"
 networkd_config_dir = "/etc/systemd/network"
-networkd_file_prefix = "50-Zyvor Fabric-"
+networkd_file_prefix = "50-Sentra-"
 
 [auth]
 enabled = true
@@ -165,7 +165,7 @@ networkd_config_dir = "/etc/systemd/network"
 networkd_file_prefix = "50-zyvor-fabricd-"
 ```
 
-Zyvor Fabric creates and configures bridges, VLANs, bonds, TAP/macvtap devices, VXLANs, and addresses directly via netlink (`rtnetlink`) — it does not write `.netdev`/`.network` files and needs no `networkctl reload` step. `networkd_config_dir` is only used to *discover* `.netdev`/`.network`/`.link` files that a host's own independent systemd-networkd setup already manages, so they can be shown (read-only) alongside zyvor-fabricd-managed devices in the network API; it plays no role in how zyvor-fabricd itself configures networking.
+Sentra creates and configures bridges, VLANs, bonds, TAP/macvtap devices, VXLANs, and addresses directly via netlink (`rtnetlink`) — it does not write `.netdev`/`.network` files and needs no `networkctl reload` step. `networkd_config_dir` is only used to *discover* `.netdev`/`.network`/`.link` files that a host's own independent systemd-networkd setup already manages, so they can be shown (read-only) alongside zyvor-fabricd-managed devices in the network API; it plays no role in how zyvor-fabricd itself configures networking.
 
 ---
 
@@ -243,7 +243,7 @@ enabled = false
 
 #### RBAC Roles
 
-Zyvor Fabric enforces three-tier role-based access control on every API endpoint:
+Sentra enforces three-tier role-based access control on every API endpoint:
 
 | Role | Permissions | Typical Use |
 |------|-------------|-------------|
@@ -274,7 +274,7 @@ cluster_name = "production"
 datacenter_name = "us-east-1"
 ```
 
-In `standalone` mode (default), Zyvor Fabric runs as a single node. In `controller` mode, it participates in cluster coordination with etcd-based leader election and distributed resource scheduling.
+In `standalone` mode (default), Sentra runs as a single node. In `controller` mode, it participates in cluster coordination with etcd-based leader election and distributed resource scheduling.
 
 ---
 
@@ -319,7 +319,7 @@ sudo systemctl restart zyvor-fabricd
 
 ## File Permissions
 
-Zyvor Fabric creates several files with restrictive permissions:
+Sentra creates several files with restrictive permissions:
 
 | File | Permissions | Contents |
 |------|-------------|----------|
@@ -327,7 +327,7 @@ Zyvor Fabric creates several files with restrictive permissions:
 | `/var/lib/zyvor-fabricd/.admin_password` | `0600` | Admin password |
 | `/var/lib/zyvor-fabricd/auth.db` | `0600` | User database (bcrypt hashes) |
 
-These files should only be readable by the user running the Zyvor Fabric process (typically root).
+These files should only be readable by the user running the Sentra process (typically root).
 
 ---
 
@@ -338,14 +338,14 @@ Controls two-factor authentication (2FA) via TOTP (Time-based One-Time Password)
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | `enabled` | Bool | `false` | Enable 2FA/TOTP support |
-| `issuer` | String | `"Zyvor Fabric"` | Issuer name shown in authenticator apps |
+| `issuer` | String | `"Sentra"` | Issuer name shown in authenticator apps |
 | `digits` | Integer | `6` | Number of digits in the TOTP code |
 | `period` | Integer | `30` | TOTP code validity period in seconds |
 
 ```toml
 [auth.totp]
 enabled = true
-issuer = "Zyvor Fabric"
+issuer = "Sentra"
 digits = 6
 period = 30
 ```
@@ -370,9 +370,9 @@ Controls iSCSI storage backend integration.
 ```toml
 [storage.iscsi]
 enabled = true
-initiator_name = "iqn.2026-01.com.example:Zyvor Fabric"
+initiator_name = "iqn.2026-01.com.example:Sentra"
 default_port = 3260
-chap_username = "Zyvor Fabric"
+chap_username = "Sentra"
 chap_secret = "your-chap-secret"
 discovery_timeout = 10
 ```
@@ -454,7 +454,7 @@ storage_rate = 0.0001
 network_rate = 0.001
 ```
 
-When enabled, Zyvor Fabric meters resource usage per VM and generates invoices on the configured billing cycle. Usage data is accessible via `GET /api/v1/billing/usage` and invoices via `GET /api/v1/billing/invoices`.
+When enabled, Sentra meters resource usage per VM and generates invoices on the configured billing cycle. Usage data is accessible via `GET /api/v1/billing/usage` and invoices via `GET /api/v1/billing/invoices`.
 
 ---
 

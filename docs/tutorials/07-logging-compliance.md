@@ -2,11 +2,11 @@
 
 Centralize VM log collection, run automated compliance scans, and manage secrets
 securely. This tutorial covers the full observability and governance workflow
-available through the Zyvor Fabric API.
+available through the Sentra API.
 
 **Level:** Intermediate
 **Time:** 35 minutes
-**Prerequisites:** Completed [Tutorial 01](01-first-vm.md), Zyvor Fabric running with at least one VM
+**Prerequisites:** Completed [Tutorial 01](01-first-vm.md), Sentra running with at least one VM
 
 ---
 
@@ -23,7 +23,7 @@ available through the Zyvor Fabric API.
 
 ## Prerequisites
 
-- Zyvor Fabric running on the host
+- Sentra running on the host
 - At least one VM created (this tutorial uses `web-01`)
 - Admin credentials for API access
 
@@ -57,7 +57,7 @@ curl -s -X POST "$FABRIC_HOST/api/vms" \
 
 ## Part 1: Log Aggregation
 
-Zyvor Fabric provides two log query endpoints that read from the systemd journal.
+Sentra provides two log query endpoints that read from the systemd journal.
 Logs are returned as structured JSON entries with timestamps, messages, and
 priority levels.
 
@@ -166,7 +166,7 @@ your SIEM.
 
 ## Part 2: Compliance Scanning
 
-Zyvor Fabric includes a built-in compliance scanning framework that checks VMs
+Sentra includes a built-in compliance scanning framework that checks VMs
 against security profiles. Each profile contains a set of rules with severity
 levels.
 
@@ -270,7 +270,7 @@ curl -s "$FABRIC_HOST/api/compliance/results" \
 
 ## Part 3: Secrets Management
 
-Zyvor Fabric provides centralized secret storage with encryption at rest. Secrets
+Sentra provides centralized secret storage with encryption at rest. Secrets
 are managed through a dedicated API and can be injected into VMs at boot time
 using systemd credentials.
 

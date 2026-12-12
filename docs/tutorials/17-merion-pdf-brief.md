@@ -7,7 +7,7 @@ No browser. No PacketWolf required.
 **Level:** Beginner  
 **Time:** 20 minutes  
 **Repos:** Fabric agent-runtime, FluxVM with template `node22-agent` (+ `pdftotext`),
-`curl`, optional Fabric console JWT.
+`curl`, optional Sentra console JWT.
 
 > **Honesty.** Evidence class stays `software-test`. Zero CONNECT means the
 > guest never brokered egress — not “the operator cannot read the VM.”

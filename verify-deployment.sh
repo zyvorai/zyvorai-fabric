@@ -2,7 +2,7 @@
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 # ============================================================================
-# verify-deployment.sh — Quick deployment health check for Zyvor Fabric (zyvor-fabricd)
+# verify-deployment.sh — Quick deployment health check for Sentra (zyvor-fabricd)
 # ============================================================================
 # Lightweight check that can be run after deploy-remote.sh or setup.sh
 # to confirm the deployment is healthy.
@@ -36,7 +36,7 @@ _ssh() {
 
 echo ""
 echo "  ╔══════════════════════════════════════════════════╗"
-echo "  ║     🩺 Zyvor Fabric Deployment Verification       ║"
+echo "  ║     🩺 Sentra Deployment Verification       ║"
 echo "  ╚══════════════════════════════════════════════════╝"
 echo ""
 echo "  Target: ${HOST}"

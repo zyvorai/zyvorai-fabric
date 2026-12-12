@@ -44,7 +44,7 @@ reach.
 
 ```text
 You
- ├─ Fabric console (:9095)     deploy, list, Run session, hibernate/cancel
+ ├─ Sentra console (:9095)     deploy, list, Run session, hibernate/cancel
  ├─ Agent runtime API (:9096)  schedules, webhooks, loops, approvals, delegate
  └─ MCP  POST /mcp             list agents, list executions, chat
 ```

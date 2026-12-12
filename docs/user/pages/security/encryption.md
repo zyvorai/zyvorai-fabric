@@ -8,7 +8,7 @@ Providers → policies → encrypted VMs. Rotate keys on demand after suspected 
 
 ## When to use it
 
-- To connect an external KMS so Zyvor Fabric manages encryption keys outside the host
+- To connect an external KMS so Sentra manages encryption keys outside the host
 - To define a policy (algorithm, whether vMotion traffic is encrypted, key rotation schedule) and see who's using it
 - To check which VMs are currently encrypted and under which policy
 - To rotate a VM's encryption key on demand, e.g. after a suspected key compromise

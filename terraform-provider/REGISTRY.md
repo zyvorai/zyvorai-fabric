@@ -2,7 +2,7 @@
 
 Provider type: **`zyvor-fabricd`**  
 Registry namespace: **`zyvorai/zyvor-fabricd`**  
-Product: **Zyvor Fabric** (`zyvor-fabricd` daemon)
+Product: **Sentra** (`zyvor-fabricd` daemon)
 
 ## Prerequisites
 

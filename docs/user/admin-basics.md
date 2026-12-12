@@ -1,4 +1,4 @@
-# Admin Basics (Zyvor Fabric)
+# Admin Basics (Sentra)
 
 Operator reference for ports, auth, remote deploy, TLS, and the FluxVM dependency. For the first-hour UI path, see [Getting Started](getting-started.md).
 

@@ -1,4 +1,4 @@
-# Security Policy — Zyvor Fabric
+# Security Policy — Sentra
 
 ## Supported versions
 

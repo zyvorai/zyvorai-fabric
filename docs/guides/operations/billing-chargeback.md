@@ -15,7 +15,7 @@ How to configure pricing, track resource usage, and generate invoices for multi-
 
 ## Overview
 
-Zyvor Fabric includes a built-in billing system that tracks resource consumption per VM and per tenant. The billing engine supports:
+Sentra includes a built-in billing system that tracks resource consumption per VM and per tenant. The billing engine supports:
 
 - **Configurable pricing** -- Set per-unit rates for CPU, memory, disk, and network usage.
 - **Automatic usage tracking** -- Resource consumption is metered continuously and aggregated per billing period.

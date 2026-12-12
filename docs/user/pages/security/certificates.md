@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Certificates & Security — a PKI console for Zyvor Fabric: certificate authorities, issued certificates, the CSR approval queue, host TPM/boot attestation, and VM security baselines, rolled up into one health dashboard.
+Certificates & Security — a PKI console for Sentra: certificate authorities, issued certificates, the CSR approval queue, host TPM/boot attestation, and VM security baselines, rolled up into one health dashboard.
 
 Six tabs: Dashboard, CAs, Certificates, Requests, Attestation, Security Baselines.
 

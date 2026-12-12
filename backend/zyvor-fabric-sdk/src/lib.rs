@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-//! Zyvor Fabric SDK — Rust client for the zyvor-fabricd REST API.
+//! Sentra SDK — Rust client for the zyvor-fabricd REST API.
 
 use anyhow::Result;
 use serde::Serialize;
@@ -33,7 +33,7 @@ pub struct ClientConfig {
     pub token: Option<String>,
 }
 
-/// Zyvor Fabric (`zyvor-fabricd`) API client.
+/// Sentra (`zyvor-fabricd`) API client.
 pub struct Client {
     http: reqwest::Client,
     base_url: String,

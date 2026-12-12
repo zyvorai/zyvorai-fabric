@@ -4,7 +4,7 @@ How Fabric composes the FluxVM engine and GuestKit disk tooling. The wider desig
 
 ## Architecture: FluxVM + GuestKit
 
-Zyvor Fabric is a thin, opinionated layer. It doesn't own a hypervisor or a guest-filesystem library — it composes two sibling projects:
+Sentra is a thin, opinionated layer. It doesn't own a hypervisor or a guest-filesystem library — it composes two sibling projects:
 
 - **[FluxVM](https://github.com/zyvorai/fluxvm) — the VM engine.** `zyvor-fabricd` never touches QEMU directly. It talks to a local FluxVM instance over REST (`127.0.0.1:7788`) for VM process lifecycle, disks, console/VNC, cgroups, and per-VM network namespaces. Backends (QEMU, Cloud Hypervisor, Firecracker) are an FluxVM-side concern.
 - **[GuestKit](https://github.com/zyvorai/guestkit) — guest-side tooling.** Before first boot, FluxVM uses GuestKit to reach inside disk images (NBD mount, chroot customize, bake in `fluxvm-guest-agent`) without a libguestfs appliance VM.
@@ -22,7 +22,7 @@ flowchart TB
   TF --> Daemon
   Op --> Daemon
 
-  Daemon[Zyvor Fabric daemon<br/>API · auth · RBAC · networking · storage · monitoring]
+  Daemon[Sentra daemon<br/>API · auth · RBAC · networking · storage · monitoring]
   Daemon -- REST :7788 --> Flux[FluxVM<br/>VM lifecycle · QEMU / CH / Firecracker]
   Flux -- library call --> GK[GuestKit<br/>offline mount · chroot · agent bake-in]
   Flux -- vsock --> Agent[fluxvm-guest-agent<br/>inside the running guest]

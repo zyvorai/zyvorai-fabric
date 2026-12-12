@@ -1,4 +1,4 @@
-# Zyvor Fabric — Complete page index
+# Sentra — Complete page index
 
 Marketing: `/`, `/product`, `/platform`, `/security`, `/sign-in`.
 
@@ -40,7 +40,7 @@ Regenerate: `node scripts/user-docs/generate-page-index.mjs`
 |------|-------|---------|-------|
 | Network | `/app/network` | Network — Infrastructure surface. | [Open](pages/infrastructure/network.md) |
 | Net Security | `/app/network-security` | Net Security — Infrastructure surface. | [Open](pages/infrastructure/network-security.md) |
-| Edge Dataplane | `/app/edge-dataplane` | Edge Dataplane — cluster Network Fabric / Service Fabric console. | [Open](pages/infrastructure/edge-dataplane.md) |
+| Edge Dataplane | `/app/edge-dataplane` | Edge Dataplane — cluster Network Fabric / Service Sentra console. | [Open](pages/infrastructure/edge-dataplane.md) |
 | Storage | `/app/storage` | Storage — Infrastructure surface. | [Open](pages/infrastructure/storage.md) |
 | Storage Pools | `/app/storage-pools` | Storage Pools — Infrastructure surface. | [Open](pages/infrastructure/storage-pools.md) |
 | Distributed Storage | `/app/distributed-storage` | Distributed Storage — Infrastructure surface. | [Open](pages/infrastructure/distributed-storage.md) |

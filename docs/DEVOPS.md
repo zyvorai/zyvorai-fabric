@@ -1,4 +1,4 @@
-# Using Zyvor Fabric in DevOps
+# Using Sentra in DevOps
 
 Fabric is the **control plane**. FluxVM is the **VM engine**. Pipelines should treat them as one stack.
 

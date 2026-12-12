@@ -1,6 +1,6 @@
 # @zyvor/fabric-agent
 
-Model-independent TypeScript/JavaScript SDK for the Zyvor Fabric Agent Runtime.
+Model-independent TypeScript/JavaScript SDK for the Sentra Agent Runtime.
 
 ```ts
 import { defineAgent } from "@zyvor/fabric-agent";

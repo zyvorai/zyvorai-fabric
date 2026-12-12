@@ -2,11 +2,11 @@
 
 Deploy VMs across multiple physical hosts with datacenters, clusters, resource
 pools, live migration, high availability, and Distributed Resource Scheduling
-(DRS). This tutorial covers the enterprise clustering features of Zyvor Fabric.
+(DRS). This tutorial covers the enterprise clustering features of Sentra.
 
 **Level:** Advanced
 **Time:** 60 minutes
-**Prerequisites:** Two or more hosts running Zyvor Fabric, network connectivity between hosts
+**Prerequisites:** Two or more hosts running Sentra, network connectivity between hosts
 
 ---
 
@@ -190,7 +190,7 @@ curl -s "$FABRIC_HOST/api/datacenters/$DC_ID/clusters" \
 ## Step 3: Register Hosts
 
 Register physical hypervisor hosts into a cluster. Each host runs its own
-Zyvor Fabric instance.
+Sentra instance.
 
 ### Register Host 01
 
@@ -388,7 +388,7 @@ Expected response:
 
 ## Step 5: VM Migration
 
-Move VMs between hosts within a cluster. Zyvor Fabric supports **disk-copy**
+Move VMs between hosts within a cluster. Sentra supports **disk-copy**
 live/offline/storage migration (`/api/migrations`, rsync over SSH) and a
 **native** FluxVM path (`…/migration/native/*`, preview — see
 [FLUXVM-FABRIC-BOUNDARY.md](../FLUXVM-FABRIC-BOUNDARY.md)).
@@ -506,7 +506,7 @@ curl -s -X POST "$FABRIC_HOST/api/migrations/mig-e5f6a7b8-c9d0-1234-efgh-5678901
 
 ## Step 6: High Availability
 
-When HA is enabled on a cluster, Zyvor Fabric monitors hosts and automatically
+When HA is enabled on a cluster, Sentra monitors hosts and automatically
 restarts VMs on surviving hosts if a host fails.
 
 ### HA Architecture
@@ -514,7 +514,7 @@ restarts VMs on surviving hosts if a host fails.
 ```
                     +------------------+
                     |  HA Controller   |
-                    | (Zyvor Fabric leader)|
+                    | (Sentra leader)|
                     +--------+---------+
                              |
               +--------------+--------------+

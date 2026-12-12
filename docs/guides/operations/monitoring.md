@@ -1,6 +1,6 @@
 # Monitoring Guide
 
-How to monitor Zyvor Fabric health, collect metrics, subscribe to real-time events, and configure alerting.
+How to monitor Sentra health, collect metrics, subscribe to real-time events, and configure alerting.
 
 ## Table of Contents
 
@@ -34,7 +34,7 @@ on older builds).
 
 **systemd watchdog:**
 
-Zyvor Fabric integrates with systemd's watchdog mechanism. If the process becomes unresponsive, systemd will automatically restart it.
+Sentra integrates with systemd's watchdog mechanism. If the process becomes unresponsive, systemd will automatically restart it.
 
 **HTTP health probes:**
 
@@ -61,7 +61,7 @@ modules:
 
 ```nginx
 # nginx upstream health check
-upstream Zyvor Fabric {
+upstream Sentra {
     server 127.0.0.1:3000;
     # Check health every 5 seconds
 }
@@ -226,7 +226,7 @@ with requests.get(url, headers=headers, stream=True) as response:
 
 ## Notification Channels
 
-Zyvor Fabric supports four notification channel types for delivering alerts to external systems.
+Sentra supports four notification channel types for delivering alerts to external systems.
 
 ### Channel Types
 
@@ -249,9 +249,9 @@ curl -s -X POST http://localhost:3000/api/notifications/channels \
     "type": "email",
     "config": {
       "smtp_server": "smtp.company.com:587",
-      "from": "Zyvor Fabric@company.com",
+      "from": "Sentra@company.com",
       "to": "ops-team@company.com",
-      "username": "Zyvor Fabric",
+      "username": "Sentra",
       "password": "smtp-password"
     },
     "enabled": true
@@ -357,7 +357,7 @@ curl -s http://localhost:3000/api/notifications/rules \
 
 ## Webhook Retry Policies
 
-When a webhook delivery fails, Zyvor Fabric automatically retries with exponential backoff.
+When a webhook delivery fails, Sentra automatically retries with exponential backoff.
 
 ### Retry Behavior
 
@@ -392,14 +392,14 @@ curl -s http://localhost:3000/api/notifications/webhooks/deliveries \
 
 1. Check the `error` field for the failure reason (connection refused, timeout, non-2xx status)
 2. Check the `response_code` field for HTTP status from the remote endpoint
-3. Verify the channel URL is correct and the remote endpoint is accessible from the Zyvor Fabric host
+3. Verify the channel URL is correct and the remote endpoint is accessible from the Sentra host
 4. Test the channel manually: `POST /api/notifications/channels/:id/test`
 
 ---
 
 ## Log Aggregation
 
-Zyvor Fabric provides centralized access to journal logs from individual VMs and from the host system. Logs are retrieved on-demand via the `journalctl` backend, with support for filtering by priority level and text patterns.
+Sentra provides centralized access to journal logs from individual VMs and from the host system. Logs are retrieved on-demand via the `journalctl` backend, with support for filtering by priority level and text patterns.
 
 ### Querying VM Logs
 
@@ -456,7 +456,7 @@ curl -s "http://localhost:3000/api/vms/db-server/logs?priority=3&grep=oom" \
 
 ### System-Wide Log Access
 
-The `/api/logs` endpoint provides access to the host system journal. This is useful for monitoring Zyvor Fabric itself, kernel messages, and other system services.
+The `/api/logs` endpoint provides access to the host system journal. This is useful for monitoring Sentra itself, kernel messages, and other system services.
 
 ```bash
 # Get recent system logs
@@ -464,7 +464,7 @@ curl -s "http://localhost:3000/api/logs?lines=200" \
   -H "Authorization: Bearer $TOKEN" | jq
 
 # Filter for zyvor-fabricd service messages
-curl -s "http://localhost:3000/api/logs?grep=Zyvor Fabric" \
+curl -s "http://localhost:3000/api/logs?grep=Sentra" \
   -H "Authorization: Bearer $TOKEN" | jq
 
 # Get kernel errors

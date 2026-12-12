@@ -1,6 +1,6 @@
-# Zyvor Fabric Crate Map
+# Sentra Crate Map
 
-This document catalogs the crates in the Zyvor Fabric workspace, organized by domain.
+This document catalogs the crates in the Sentra workspace, organized by domain.
 Each entry includes the crate name, workspace path, and a brief description of its
 purpose.
 
@@ -23,7 +23,7 @@ purpose.
 
 ## Core
 
-These crates form the foundation of the Zyvor Fabric platform.
+These crates form the foundation of the Sentra platform.
 
 | Crate          | Path                    | Description                                              |
 |----------------|-------------------------|----------------------------------------------------------|
@@ -34,7 +34,7 @@ These crates form the foundation of the Zyvor Fabric platform.
 
 ## Drivers
 
-Zyvor Fabric's VM lifecycle is entirely owned by [FluxVM](https://github.com/zyvorai/fluxvm), a disposable-VM engine with no systemd dependency of its own, reached over its REST API. `driver-core` defines the trait boundary (`VmDriver`) between the daemon and that backend; there is no other backend to select — the systemd-machined/systemd-vmspawn driver (`machinectl-driver`/`machined-dbus`) that used to fill this role has been deleted.
+Sentra's VM lifecycle is entirely owned by [FluxVM](https://github.com/zyvorai/fluxvm), a disposable-VM engine with no systemd dependency of its own, reached over its REST API. `driver-core` defines the trait boundary (`VmDriver`) between the daemon and that backend; there is no other backend to select — the systemd-machined/systemd-vmspawn driver (`machinectl-driver`/`machined-dbus`) that used to fill this role has been deleted.
 
 | Crate                        | Path                              | Description                                              |
 |------------------------------|-----------------------------------|----------------------------------------------------------|
@@ -124,8 +124,8 @@ Enterprise management features for large-scale VM deployments.
 
 | Crate       | Path                  | Description                                              |
 |-------------|-----------------------|----------------------------------------------------------|
-| `fabricctl`     | `backend/fabricctl`       | Command-line client. Talks to Zyvor Fabric REST API. VM lifecycle commands, image management, status queries. |
-| `zyvor-fabric-sdk`| `backend/zyvor-fabric-sdk` | Typed Rust SDK for the Zyvor Fabric API. Async client with builder pattern, authentication helpers, VM lifecycle, storage, networking, and streaming support. |
+| `fabricctl`     | `backend/fabricctl`       | Command-line client. Talks to Sentra REST API. VM lifecycle commands, image management, status queries. |
+| `zyvor-fabric-sdk`| `backend/zyvor-fabric-sdk` | Typed Rust SDK for the Sentra API. Async client with builder pattern, authentication helpers, VM lifecycle, storage, networking, and streaming support. |
 
 ### Web UI (not a Rust crate)
 
@@ -142,13 +142,13 @@ Enterprise management features for large-scale VM deployments.
 | Dependency             | Version | Used By           | Purpose                          |
 |------------------------|---------|-------------------|----------------------------------|
 | `tokio`                | 1.44    | All async crates  | Async runtime                    |
-| `axum`                 | 0.8     | Zyvor Fabric          | HTTP framework                   |
+| `axum`                 | 0.8     | Sentra          | HTTP framework                   |
 | `serde` / `serde_json` | 1.0     | All crates        | Serialization                    |
 | `anyhow` / `thiserror` | 1.0/2.0 | All crates        | Error handling                   |
 | `tracing`              | 0.1     | All crates        | Structured logging               |
-| `tower-http`           | 0.6     | Zyvor Fabric          | CORS, file serving, tracing      |
-| `reqwest`              | 0.12    | Zyvor Fabric          | HTTP client for webhooks         |
-| `lettre`               | 0.11    | Zyvor Fabric          | SMTP email notifications         |
+| `tower-http`           | 0.6     | Sentra          | CORS, file serving, tracing      |
+| `reqwest`              | 0.12    | Sentra          | HTTP client for webhooks         |
+| `lettre`               | 0.11    | Sentra          | SMTP email notifications         |
 | `rusqlite`             | -       | security          | SQLite user database             |
 | `jsonwebtoken`         | -       | security          | JWT encode/decode                |
 | `pam`                  | -       | security          | PAM authentication               |
@@ -160,13 +160,13 @@ Enterprise management features for large-scale VM deployments.
 | `rand`                 | 0.9     | security, core    | Random number generation         |
 | `tar` / `flate2`       | 0.4/1.1 | content-library   | Archive handling                 |
 | `regex`                | 1.11    | validation        | Input validation patterns        |
-| `toml`                 | 0.8     | Zyvor Fabric          | Configuration file parsing       |
-| `tokio-util`           | 0.7     | Zyvor Fabric          | CancellationToken for shutdown   |
+| `toml`                 | 0.8     | Sentra          | Configuration file parsing       |
+| `tokio-util`           | 0.7     | Sentra          | CancellationToken for shutdown   |
 
 ### Internal Dependency Flow
 
 ```
-Zyvor Fabric (main binary)
+Sentra (main binary)
   |-- vm-model
   |-- state-store --> vm-model
   |-- security

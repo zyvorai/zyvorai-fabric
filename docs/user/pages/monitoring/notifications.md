@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Notifications — configure how and when Zyvor Fabric alerts you: the delivery channels (email, Slack, Teams, webhook), the rules that trigger them, and a history of what was actually sent.
+Notifications — configure how and when Sentra alerts you: the delivery channels (email, Slack, Teams, webhook), the rules that trigger them, and a history of what was actually sent.
 
 ## When to use it
 

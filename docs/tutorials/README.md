@@ -1,6 +1,6 @@
-# Zyvor Fabric Tutorials
+# Sentra Tutorials
 
-Step-by-step guides for learning the Zyvor Fabric VM management platform.
+Step-by-step guides for learning the Sentra VM management platform.
 Each tutorial builds on concepts from the previous one, but they can also be
 followed independently.
 
@@ -8,7 +8,7 @@ followed independently.
 
 All tutorials assume:
 
-- Zyvor Fabric is running on a Linux host with systemd v260+
+- Sentra is running on a Linux host with systemd v260+
 - You have a valid JWT token (see Tutorial 06 for authentication details)
 - `curl` and `jq` are installed
 - The host has KVM support (`/dev/kvm` exists)
@@ -37,7 +37,7 @@ curl -sk "$FABRIC_HOST/readyz" | jq '{ok, store, fluxvm_ok: .fluxvm.ok}'
 | 06 | [Security Hardening](06-security-hardening.md)    | Advanced     | 45 min | PAM auth, RBAC, JWT, firewalls, encryption, certs, and auditing.   |
 | 07 | [Logging & Compliance](07-logging-compliance.md)  | Intermediate | 35 min | Journals, compliance scans, and secrets management.                 |
 | 08 | [OpenStack Clients](08-openstack-clients.md)      | Beginner     | 25 min | Point `openstack` CLI / curl at Fabric’s Keystone/Nova façade.     |
-| 09 | [VM Edge Dataplane](09-edge-dataplane.md)         | Intermediate | 60 min | FluxVM Network Fabric schema v4 via Fabric API / CLI / console.    |
+| 09 | [VM Edge Dataplane](09-edge-dataplane.md)         | Intermediate | 60 min | FluxVM Network Fabric schema v4 via Sentra API / CLI / console.    |
 | 10 | [Service Fabric Maglev VIP](10-service-fabric.md) | Intermediate | 35 min | Maglev VIP + v6 identity/L7 policy via Edge Dataplane Services.   |
 | 11 | [Agent Runtime Quickstart](11-agent-runtime-quickstart.md) | Intermediate | 40 min | Build a Node.js FluxVM template, deploy an agent, drive a session. |
 | 12 | [Container Groups](../container-groups.md)       | Intermediate | 30 min | Kubernetes-style Pod groups on FluxVM Secure Containers, end to end. |
@@ -56,7 +56,7 @@ Deep-dive series (groups, CNP, observe, UX):
 
 ## Conventions Used
 
-- **`$FABRIC_HOST`** -- Base URL of the Zyvor Fabric API (default `https://127.0.0.1:9095` in production-style deploys; older examples may use port 3000 for a local UI proxy)
+- **`$FABRIC_HOST`** -- Base URL of the Sentra API (default `https://127.0.0.1:9095` in production-style deploys; older examples may use port 3000 for a local UI proxy)
 - **`$TOKEN`** -- A valid Fabric JWT bearer token obtained via `/api/auth/login` (Tutorials 01–07)
 - **`$OS_TOKEN` / `OS_*`** -- OpenStack Keystone token and env vars (Tutorial 08)
 - All `curl` examples include `-s` (silent) and pipe through `jq` for readability; use `-sk` against lab self-signed TLS

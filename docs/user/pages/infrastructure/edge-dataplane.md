@@ -22,7 +22,7 @@ Per-VM Status / Policy / Effective / Stats / Flows stay on the VM detail
 - Upsert Maglev VIP services (east-west / north-south, NAT/DSR, drain/health,
   optional `max_egress_mbps` / `flow_sample_rate` / `host_routing`)
 - Check dataplane health after upgrades (`ok`, BPF object, bpffs)
-- Inspect Service Fabric host schema, backend health, VIP advertisements, flows
+- Inspect Service Sentra host schema, backend health, VIP advertisements, flows
 - Inspect reserved + group identities and observe endpoints
 - Re-resolve FQDN allowlists after DNS changes
 

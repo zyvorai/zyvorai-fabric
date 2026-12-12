@@ -2,9 +2,9 @@
 
 **Machina** is the planned **AI-native Infrastructure Workbench for macOS**. It is a desktop client — not a replacement for the Linux `zyvor-fabricd` daemon.
 
-Zyvor Fabric runs on Linux hypervisor hosts. Machina runs on the operator’s Mac and connects to one or more Fabric clusters over HTTPS.
+Sentra runs on Linux hypervisor hosts. Machina runs on the operator’s Mac and connects to one or more Sentra clusters over HTTPS.
 
-> Note: The sibling repo [`machina`](https://github.com/zyvorai/machina) (if present in your org) is a separate libvirt-based Linux platform. The macOS Machina workbench described here is the **Zyvor suite desktop product** consuming **Zyvor Fabric** APIs.
+> Note: The sibling repo [`machina`](https://github.com/zyvorai/machina) (if present in your org) is a separate libvirt-based Linux platform. The macOS Machina workbench described here is the **Zyvor suite desktop product** consuming **Sentra** APIs.
 
 ---
 
@@ -23,7 +23,7 @@ Zyvor Fabric runs on Linux hypervisor hosts. Machina runs on the operator’s Ma
 └──────────────────┼──────────────────┘
                    │
          ┌─────────▼─────────┐
-         │  Zyvor Fabric     │
+         │  Sentra     │
          │  zyvor-fabricd (Linux) │
          └───────────────────┘
 ```

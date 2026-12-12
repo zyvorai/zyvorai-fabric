@@ -181,7 +181,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} Zyvor. Zyvor Fabric core is under the Zyvor Production Licence v2.0.`,
+      copyright: `Copyright © ${new Date().getFullYear()} Zyvor. Sentra core is under the Zyvor Production Licence v2.0.`,
     },
     prism: {
       theme: prismThemes.github,

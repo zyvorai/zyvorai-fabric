@@ -13,7 +13,7 @@ configuration.
 
 **Level:** Intermediate
 **Time:** 45 minutes
-**Prerequisites:** Completed [Tutorial 01](01-first-vm.md), Zyvor Fabric running
+**Prerequisites:** Completed [Tutorial 01](01-first-vm.md), Sentra running
 
 ---
 
@@ -41,7 +41,7 @@ TOKEN=$(curl -s "$FABRIC_HOST/api/auth/login" \
 
 ## Network Architecture Overview
 
-Zyvor Fabric manages networking through direct netlink calls (rtnetlink) —
+Sentra manages networking through direct netlink calls (rtnetlink) —
 every network change (bridges, VLANs, bonds, TAP/macvtap devices, addresses)
 takes effect immediately in the kernel, with no config files written and no
 `networkctl reload` step. This works identically whether or not systemd is
@@ -513,7 +513,7 @@ curl -s "$FABRIC_HOST/api/network-policies" \
 
 ## Step 6: DNS Configuration
 
-Zyvor Fabric supports internal DNS zones for VM name resolution.
+Sentra supports internal DNS zones for VM name resolution.
 
 ### Create a DNS Zone
 
@@ -570,7 +570,7 @@ curl -s "$FABRIC_HOST/api/dns/zones" \
 
 ## Step 7: DHCP Server Configuration
 
-Zyvor Fabric can configure a DHCP server on a bridge interface. Under the hood
+Sentra can configure a DHCP server on a bridge interface. Under the hood
 this runs a directly-managed `dnsmasq` process per bridge, not systemd-
 networkd's built-in `[DHCPServer]` — it works the same way whether or not
 systemd is present on the host. VMs attached to the bridge will receive IP
@@ -617,7 +617,7 @@ Expected response:
 1. `pool_start`/`pool_end` are converted into a pool offset/size relative to
    their shared `/24`; the bridge's own gateway is assumed to be that
    subnet's `.1` (e.g. `192.168.100.1` for the example above).
-2. Zyvor Fabric writes a small `dnsmasq` config to
+2. Sentra writes a small `dnsmasq` config to
    `/run/zyvor-fabricd/dnsmasq/<bridge>.conf` and starts (or restarts) a
    `dnsmasq` process scoped to that one bridge interface, with its own DNS
    listener disabled (`port=0` — it only serves DHCP leases plus a DNS-server

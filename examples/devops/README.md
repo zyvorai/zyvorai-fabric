@@ -2,7 +2,7 @@
 
 Copy these into your platform repo or call them from CI. They assume:
 
-- Fabric API on `:9095`
+- Sentra API on `:9095`
 - FluxVM on `:7788` (sibling [zyvorai/fluxvm](https://github.com/zyvorai/fluxvm))
 - One writer (GitOps **or** Terraform **or** `fabricctl apply`)
 

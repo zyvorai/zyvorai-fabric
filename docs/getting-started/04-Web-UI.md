@@ -1,6 +1,6 @@
 # Web UI Guide
 
-Zyvor Fabric serves an Apple-style hybrid web UI from the daemon: public marketing pages plus a light authenticated console under `/app`.
+Sentra serves an Apple-style hybrid web UI from the daemon: public marketing pages plus a light authenticated console under `/app`.
 
 ---
 

@@ -170,7 +170,7 @@ Every release, with the details: **[CHANGELOG.md](CHANGELOG.md)**.
 | REST API, OIDC/SSO and networking | [docs/api.md](docs/api.md) · [docs/oidc.md](docs/oidc.md) · [docs/networking.md](docs/networking.md) |
 | Tutorials and user manuals | [docs/tutorials/README.md](docs/tutorials/README.md) · [docs/user/README.md](docs/user/README.md) |
 
-> **Naming:** the product is **Sentra** (formerly Zyvor Fabric). The daemon, unit, binaries and paths keep the `zyvor-fabricd` names. See [docs/NAMING.md](docs/NAMING.md).
+> **Naming:** the product is **Sentra** (formerly Sentra). The daemon, unit, binaries and paths keep the `zyvor-fabricd` names. See [docs/NAMING.md](docs/NAMING.md).
 
 ## Contributing
 

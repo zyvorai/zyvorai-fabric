@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-//! Enterprise identity primitives for Zyvor Fabric.
+//! Enterprise identity primitives for Sentra.
 //!
 //! This crate deliberately contains no HTTP or persistence code. It provides
 //! SCIM 2.0 resource models, provisioning models, filter/patch handling,

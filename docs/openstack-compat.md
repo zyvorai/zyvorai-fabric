@@ -6,7 +6,7 @@ concepts on the **OpenStack wire protocol** so `openstack`, Terraform
 `openstack_*` resources, and Ansible `os_*` modules can drive Fabric.
 
 It does **not** replace FluxVM. It is a façade mounted on the same
-`zyvor-fabricd` process and listen port as the Fabric API and web UI.
+`zyvor-fabricd` process and listen port as the Sentra API and web UI.
 
 **Hands-on walkthrough:** [Tutorial 08 — Drive Fabric with OpenStack Clients](tutorials/08-openstack-clients.md).
 

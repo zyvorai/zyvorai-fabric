@@ -16,7 +16,7 @@ try {
 } catch {}
 const USER_DOCS = resolve(ROOT, 'docs/user')
 const SITE = resolve(process.argv[2] ?? resolve(ROOT, '../zyvor-web'))
-const PRODUCT = process.env.USER_DOCS_PRODUCT || 'Zyvor Fabric'
+const PRODUCT = process.env.USER_DOCS_PRODUCT || 'Sentra'
 const SLUG = (process.env.USER_DOCS_SLUG || PRODUCT).toLowerCase().replace(/\s+/g, '-')
 const PDF_PREFIX = process.env.USER_DOCS_PDF_PREFIX || PRODUCT.replace(/\s+/g, '-')
 const MANUAL_DIR = process.env.USER_DOCS_MANUAL_DIR || `${SLUG}-manual`

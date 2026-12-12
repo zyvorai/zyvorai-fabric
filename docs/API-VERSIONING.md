@@ -1,6 +1,6 @@
 # API versioning
 
-Zyvor Fabric (`zyvor-fabricd`) mounts the same REST router at two URL prefixes:
+Sentra (`zyvor-fabricd`) mounts the same REST router at two URL prefixes:
 
 | Prefix | Status |
 |--------|--------|

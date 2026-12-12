@@ -1,12 +1,12 @@
-# Zyvor Fabric Documentation Index
+# Sentra Documentation Index
 
-Complete documentation index for the Zyvor Fabric infrastructure control plane (`Zyvor Fabric` daemon).
+Complete documentation index for the Sentra infrastructure control plane (`Sentra` daemon).
 
 ---
 
 ## Getting Started
 
-Guides for new users to install, configure, and begin using Zyvor Fabric.
+Guides for new users to install, configure, and begin using Sentra.
 
 | Document | Description |
 |----------|-------------|
@@ -33,7 +33,7 @@ Step-by-step walkthroughs for common workflows.
 | [06 Security hardening](tutorials/06-security-hardening.md) | Auth, RBAC, TLS, audit |
 | [07 Logging & compliance](tutorials/07-logging-compliance.md) | Journals, scans, secrets |
 | [08 OpenStack Clients](tutorials/08-openstack-clients.md) | Drive Fabric with `openstack` CLI / curl (Keystone/Nova/…) |
-| [09 Edge dataplane](tutorials/09-edge-dataplane.md) | FluxVM Network Fabric via Fabric API / CLI / UI |
+| [09 Edge dataplane](tutorials/09-edge-dataplane.md) | FluxVM Network Fabric via Sentra API / CLI / UI |
 | [15 AI Workloads](tutorials/15-ai-workloads.md) | OpenAI inference: Janus or NVIDIA, gateway, MIG (Beta) |
 | [16 Merion workstation](tutorials/16-merion-workstation.md) | Merion mode, signed policy, cockpit, browser |
 | [17 Merion PDF brief](tutorials/17-merion-pdf-brief.md) | One-click PDF → brief.md, 0 CONNECT |
@@ -273,7 +273,7 @@ Detailed documentation for each major feature area.
 | `fabricctl apply` | Apply declarative YAML specification; `--dry-run` prints the plan ([details](declarative-plan.md)) |
 | `fabricctl policy` | Manage network policies |
 | `fabricctl dataplane` | VM edge dataplane (policy, flows, hubble, CNP, …) |
-| `fabricctl status` | Fabric API + dataplane health checklist |
+| `fabricctl status` | Sentra API + dataplane health checklist |
 | `fabricctl config` | Show effective server/token/color settings |
 | `fabricctl completion` | Generate bash/zsh/fish completion scripts |
 | `fabricctl ceph` | Ceph storage management |
@@ -312,7 +312,7 @@ VM console/VNC access is Web/REST-only (`GET /ws/console/:name`, `/ws/vnc/:name`
 
 | Item | Description |
 |------|-------------|
-| `zyvor-fabric-sdk` | Typed Rust SDK for the Zyvor Fabric API with async client |
+| `zyvor-fabric-sdk` | Typed Rust SDK for the Sentra API with async client |
 | Authentication | Login, token refresh, and 2FA helpers |
 | VM Operations | Create, start, stop, delete, clone, and snapshot VMs |
 | Storage / Networking | Pool, volume, bridge, VLAN, and firewall management |
@@ -433,7 +433,7 @@ The REST API is organized into the following endpoint groups:
 | JWT secret file | `/var/lib/zyvor-fabricd/.jwt_secret` |
 | Admin password file | `/var/lib/zyvor-fabricd/.admin_password` |
 | networkd config dir | `/etc/systemd/network/` |
-| networkd file prefix | `50-Zyvor Fabric-` |
+| networkd file prefix | `50-Sentra-` |
 | Network bridge | `br0` |
 
 ### VM Resource Limits

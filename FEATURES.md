@@ -1,4 +1,4 @@
-# Zyvor Fabric Feature Reference
+# Sentra Feature Reference
 
 ## Project Statistics
 
@@ -363,7 +363,7 @@ Same daemon port as Fabric (default **9095**). Catalog uses `daemon.public_url` 
 - Make install script
 - Remote bare-metal: `./scripts/deploy remote USER@HOST`
 - **Kubernetes platform** (fabricd + FluxVM DaemonSets, Helm): see `docs/KUBERNETES.md` / `./scripts/deploy k8s USER@HOST`
-- Helm chart for the **operator** (CRDs → Fabric API)
+- Helm chart for the **operator** (CRDs → Sentra API)
 
 ### Configuration
 

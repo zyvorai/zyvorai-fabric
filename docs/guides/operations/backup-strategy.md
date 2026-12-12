@@ -1,6 +1,6 @@
 # Backup Strategy Guide
 
-How to configure, automate, and verify backups for VMs managed by Zyvor Fabric.
+How to configure, automate, and verify backups for VMs managed by Sentra.
 
 ## Table of Contents
 
@@ -16,7 +16,7 @@ How to configure, automate, and verify backups for VMs managed by Zyvor Fabric.
 
 ## Backup Types
 
-Zyvor Fabric supports two backup types:
+Sentra supports two backup types:
 
 ### Full Backup
 

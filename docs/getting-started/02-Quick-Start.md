@@ -6,7 +6,7 @@ Create your first virtual machine in 5 minutes. This guide assumes you have alre
 
 ## Step 1: Start the Daemon
 
-If Zyvor Fabric is not already running:
+If Sentra is not already running:
 
 ```bash
 sudo systemctl start zyvor-fabricd
@@ -36,7 +36,7 @@ Expected VM list (may require auth depending on config):
 
 ## Step 2: Authenticate
 
-Zyvor Fabric uses JWT authentication. First, retrieve the admin password:
+Sentra uses JWT authentication. First, retrieve the admin password:
 
 ```bash
 # Using fabricctl
@@ -253,7 +253,7 @@ Returns `204 No Content` on success.
 
 ## Next Steps
 
-- [Configuration Reference](03-Configuration.md) -- customize Zyvor Fabric settings (`listen`, `public_url`)
+- [Configuration Reference](03-Configuration.md) -- customize Sentra settings (`listen`, `public_url`)
 - [Web UI Guide](04-Web-UI.md) -- explore the full web dashboard
 - [API Reference](../api.md) -- learn the 780+ API endpoints
 - [Tutorial 08: OpenStack clients](../tutorials/08-openstack-clients.md) -- point `openstack` CLI at Fabric

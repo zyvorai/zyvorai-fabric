@@ -3,7 +3,7 @@ license = "LicenseRef-Zyvor-Production-2.0"
 name = "zyvor-fabric-sdk"
 version = "0.1.0"
 edition = "2021"
-description = "Rust SDK for the Zyvor Fabric (zyvor-fabricd) REST API"
+description = "Rust SDK for the Sentra (zyvor-fabricd) REST API"
 
 [dependencies]
 anyhow = { workspace = true }

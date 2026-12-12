@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Access Control — manage the user accounts that can sign in to Zyvor Fabric: create accounts, assign a role (admin, operator, or viewer), and enable/disable or delete them.
+Access Control — manage the user accounts that can sign in to Sentra: create accounts, assign a role (admin, operator, or viewer), and enable/disable or delete them.
 
 Roles: **Admin**, **Operator**, **Viewer**. Disable locks a user out without deleting history.
 

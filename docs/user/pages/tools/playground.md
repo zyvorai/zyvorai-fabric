@@ -2,7 +2,7 @@
 
 ## Purpose
 
-API Playground — send authenticated, ad-hoc HTTP requests to the Zyvor Fabric API from the browser: pick a preset endpoint or type any path, choose method, optional JSON body, inspect status/headers/body, and keep a short in-session history.
+API Playground — send authenticated, ad-hoc HTTP requests to the Sentra API from the browser: pick a preset endpoint or type any path, choose method, optional JSON body, inspect status/headers/body, and keep a short in-session history.
 
 ## When to use it
 

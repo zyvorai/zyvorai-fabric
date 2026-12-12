@@ -1,4 +1,4 @@
-# Zyvor Fabric web UX conventions
+# Sentra web UX conventions
 
 Hybrid surface: public Apple-style marketing pages and a light, sparse authenticated console under `/app`.
 

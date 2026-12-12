@@ -29,7 +29,7 @@ Use this for ongoing sync to a secondary (or bidirectional) site. For one-shot m
 
 Typical flow: register Recovery site → configure replication for critical VMs with an RPO → watch Dashboard health → investigate Violations before relying on Site Recovery.
 
-Endpoints should be reachable from this Fabric host (use `<host>` URLs you control — never paste lab-only addresses into docs).
+Endpoints should be reachable from this Sentra host (use `<host>` URLs you control — never paste lab-only addresses into docs).
 
 **Empty / fail:** Error banner, empty table, or failed toast — confirm you are signed in, `zyvor-fabricd` is healthy (`/readyz` on `http://127.0.0.1:<port>` or `https://<host>`), and any backend this page needs (FluxVM, storage, network) is reachable. See [Admin basics](../../admin-basics.md).
 

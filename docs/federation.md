@@ -1,6 +1,6 @@
-# Federation: one view across several Fabric daemons
+# Federation: one view across several Sentra daemons
 
-Each Fabric daemon already models datacenters, clusters and hosts, with a maintenance mode per host. Federation adds a read-mostly
+Each Sentra daemon already models datacenters, clusters and hosts, with a maintenance mode per host. Federation adds a read-mostly
 view across **separate daemons** (for example one per site). Console: **Federation** in the Core section.
 
 ## How it works

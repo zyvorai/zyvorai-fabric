@@ -37,11 +37,11 @@ func (p *fabricdProvider) Metadata(_ context.Context, _ provider.MetadataRequest
 
 func (p *fabricdProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *provider.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		Description: "Zyvor Fabric control plane (zyvor-fabricd REST API).",
+		Description: "Sentra control plane (zyvor-fabricd REST API).",
 		Attributes: map[string]schema.Attribute{
 			"endpoint": schema.StringAttribute{
 				Required:    true,
-				Description: "Zyvor Fabric API base URL, e.g. http://localhost:9095",
+				Description: "Sentra API base URL, e.g. http://localhost:9095",
 			},
 			"token": schema.StringAttribute{
 				Optional:    true,

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Zyvor Fabric - Technical Architecture</title>
+<title>Sentra - Technical Architecture</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #0a0a0a; color: #e0e0e0; }
@@ -43,7 +43,7 @@
 <!-- Slide 1: Title -->
 <div class="slide title-slide">
   <h1>Technical Architecture</h1>
-  <p class="subtitle">Zyvor Fabric Platform Internals</p>
+  <p class="subtitle">Sentra Platform Internals</p>
   <p style="font-size: 1.2em; color: #64748b; margin-top: 20px;">
     40+ Rust crates, 87K lines of code, built on systemd and Linux KVM
   </p>
@@ -135,7 +135,7 @@
     <div class="card">
       <h3>Core Platform (6)</h3>
       <ul>
-        <li><code>Zyvor Fabric</code> - Main daemon</li>
+        <li><code>Sentra</code> - Main daemon</li>
         <li><code>zyvorctl</code> - CLI tool</li>
         <li>Web UI — marketing + <code>/app</code> console</li>
         <li><code>vm-model</code> - Data models</li>
@@ -234,7 +234,7 @@
       </div>
       <div class="card">
         <h3>VNC Console</h3>
-        <p>noVNC proxy for graphical desktop access. Proxied through Zyvor Fabric with token-based authentication.</p>
+        <p>noVNC proxy for graphical desktop access. Proxied through Sentra with token-based authentication.</p>
       </div>
       <div class="card">
         <h3>Real-time Events</h3>

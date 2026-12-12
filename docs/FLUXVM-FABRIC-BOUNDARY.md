@@ -1,4 +1,4 @@
-# FluxVM ↔ Zyvor Fabric ownership contract
+# FluxVM ↔ Sentra ownership contract
 
 <!-- ZYVOR_RUNTIME_BOUNDARY_V1 -->
 
@@ -71,7 +71,7 @@ without that gate.
 
 Fabric exposes the control-plane contract:
 
-| Fabric API | Role |
+| Sentra API | Role |
 |---|---|
 | `GET /api/runtime/capabilities` | Proxy FluxVM runtime contract |
 | `POST /api/vms/{name}/migration/native/prepare-receiver` | Arm target incoming QEMU |

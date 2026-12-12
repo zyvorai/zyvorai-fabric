@@ -1,6 +1,6 @@
 # Networking
 
-Zyvor Fabric provides comprehensive virtual networking with bridge management, VLANs, port forwarding, and an enterprise-grade network security stack including firewalls, VPN mesh, NAT gateways, traffic shaping, and packet mirroring.
+Sentra provides comprehensive virtual networking with bridge management, VLANs, port forwarding, and an enterprise-grade network security stack including firewalls, VPN mesh, NAT gateways, traffic shaping, and packet mirroring.
 
 **Two policy planes:** Fabric `/api/network-policies` is host SDN (label→nftables). Per-VM TC/eBPF edge policy lives on FluxVM and is exposed as `/api/vms/{name}/dataplane/*` — see [VM edge dataplane](guides/vm-drivers/fluxvm-dataplane.md). Do not conflate the two.
 
@@ -139,17 +139,17 @@ Forwards can also be set at VM creation time (Create VM wizard → Advanced Opti
 ```toml
 [network]
 enable_dns = true
-domain = "Zyvor Fabric.local"
+domain = "Sentra.local"
 dns_servers = ["8.8.8.8", "8.8.4.4"]
 ```
 
-VMs automatically get DNS names: `myvm.Zyvor Fabric.local`
+VMs automatically get DNS names: `myvm.Sentra.local`
 
 ---
 
 ## Network Security Stack
 
-Zyvor Fabric includes a Cilium-style network security stack. All security resources use label selectors to match VMs and run background reconciliation loops to keep the system in the desired state.
+Sentra includes a Cilium-style network security stack. All security resources use label selectors to match VMs and run background reconciliation loops to keep the system in the desired state.
 
 ### Network Policies
 

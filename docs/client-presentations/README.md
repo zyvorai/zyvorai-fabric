@@ -1,4 +1,4 @@
-# Zyvor Fabric Client Presentations
+# Sentra Client Presentations
 
 Presentation materials for client meetings, organized by audience and purpose. All HTML presentations use a professional dark-theme slide-deck format optimized for screen display and printing.
 

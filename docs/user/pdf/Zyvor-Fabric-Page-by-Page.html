@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>Page-by-Page Product Manual — Zyvor Fabric</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>Page-by-Page Product Manual — Sentra</title>
 <style>
 @page{size:A4;margin:15mm 16mm}*{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -39,7 +39,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 </thead>
 <tbody><tr>
 <td><a href="auth/login.md">Sign in</a></td>
-<td>Sign-in screen for Zyvor Fabric. Authenticates against the local admin account or a configured identity provider / PAM user on the host.</td>
+<td>Sign-in screen for Sentra. Authenticates against the local admin account or a configured identity provider / PAM user on the host.</td>
 </tr>
 </tbody></table>
 <h3>Core</h3>
@@ -202,11 +202,11 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 </tr>
 <tr>
 <td><a href="monitoring/logs.md">Logs</a></td>
-<td>Logs — a searchable, filterable console view of Zyvor Fabric&#39;s audit log: every recorded action and event, level-coded and continuously refreshed.</td>
+<td>Logs — a searchable, filterable console view of Sentra&#39;s audit log: every recorded action and event, level-coded and continuously refreshed.</td>
 </tr>
 <tr>
 <td><a href="monitoring/notifications.md">Notifications</a></td>
-<td>Notifications — configure how and when Zyvor Fabric alerts you: the delivery channels (email, Slack, Teams, webhook), the rules that trigger them, and a history of what was actually sent.</td>
+<td>Notifications — configure how and when Sentra alerts you: the delivery channels (email, Slack, Teams, webhook), the rules that trigger them, and a history of what was actually sent.</td>
 </tr>
 <tr>
 <td><a href="monitoring/processes.md">Processes</a></td>
@@ -255,7 +255,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 </tr>
 <tr>
 <td><a href="more-images-migrations-managers/download-disk.md">Download Disk</a></td>
-<td>Download Disk — browse the disk images available on the Fabric host and download any of them straight to your machine.</td>
+<td>Download Disk — browse the disk images available on the Sentra host and download any of them straight to your machine.</td>
 </tr>
 <tr>
 <td><a href="more-images-migrations-managers/image-builder.md">Image Builder</a></td>
@@ -356,7 +356,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 </tr>
 <tr>
 <td><a href="operations/migration-wizard.md">Migration Wizard</a></td>
-<td>Migration Wizard — a three-step wizard (Source → Configure → Review) for converting an existing disk image (local file or remote host) into a new Zyvor Fabric VM.</td>
+<td>Migration Wizard — a three-step wizard (Source → Configure → Review) for converting an existing disk image (local file or remote host) into a new Sentra VM.</td>
 </tr>
 <tr>
 <td><a href="operations/migrations.md">Migrations</a></td>
@@ -401,11 +401,11 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 </thead>
 <tbody><tr>
 <td><a href="security/access-control.md">Access Control</a></td>
-<td>Access Control — manage the user accounts that can sign in to Zyvor Fabric: create accounts, assign a role (admin, operator, or viewer), and enable/disable or delete them.</td>
+<td>Access Control — manage the user accounts that can sign in to Sentra: create accounts, assign a role (admin, operator, or viewer), and enable/disable or delete them.</td>
 </tr>
 <tr>
 <td><a href="security/certificates.md">Certificates</a></td>
-<td>Certificates &amp; Security — a PKI console for Zyvor Fabric: certificate authorities, issued certificates, the CSR approval queue, host TPM/boot attestation, and VM security baselines, rolled up into one health dashboard.</td>
+<td>Certificates &amp; Security — a PKI console for Sentra: certificate authorities, issued certificates, the CSR approval queue, host TPM/boot attestation, and VM security baselines, rolled up into one health dashboard.</td>
 </tr>
 <tr>
 <td><a href="security/compliance.md">Compliance</a></td>
@@ -417,7 +417,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 </tr>
 <tr>
 <td><a href="security/plugins.md">Plugins</a></td>
-<td>Plugin Manager — enable, disable, and review the server extensions installed on Zyvor Fabric (storage, network, security, monitoring, and backup plugin types).</td>
+<td>Plugin Manager — enable, disable, and review the server extensions installed on Sentra (storage, network, security, monitoring, and backup plugin types).</td>
 </tr>
 <tr>
 <td><a href="security/security-dashboard.md">Security Dashboard</a></td>
@@ -442,7 +442,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 </tr>
 <tr>
 <td><a href="tools/playground.md">API Playground</a></td>
-<td>API Playground — send authenticated, ad-hoc HTTP requests to the Zyvor Fabric API from the browser: pick a preset endpoint or type any path, choose method, optional JSON body, inspect status/headers/body, and keep a short in-session history.</td>
+<td>API Playground — send authenticated, ad-hoc HTTP requests to the Sentra API from the browser: pick a preset endpoint or type any path, choose method, optional JSON body, inspect status/headers/body, and keep a short in-session history.</td>
 </tr>
 <tr>
 <td><a href="tools/vm-compare.md">VM Compare</a></td>
@@ -462,7 +462,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 <hr>
 <h2>Sign in</h2>
 <h3>Purpose</h3>
-<p>Sign-in screen for Zyvor Fabric. Authenticates against the local admin account or a configured identity provider / PAM user on the host.</p>
+<p>Sign-in screen for Sentra. Authenticates against the local admin account or a configured identity provider / PAM user on the host.</p>
 <h3>When to use it</h3>
 <ul>
 <li>Whenever you&#39;re not signed in — protected <code>/app</code> routes redirect here if the session is missing or expired</li>
@@ -1125,7 +1125,7 @@ advertisements, conntrack GC, HA delta replication, EDT pacing, FluxScope flows,
 <li>Upsert Maglev VIP services (east-west / north-south, NAT/DSR, drain/health,
 optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>host_routing</code>)</li>
 <li>Check dataplane health after upgrades (<code>ok</code>, BPF object, bpffs)</li>
-<li>Inspect Service Fabric host schema, backend health, VIP advertisements, flows</li>
+<li>Inspect Service Sentra host schema, backend health, VIP advertisements, flows</li>
 <li>Inspect reserved + group identities and observe endpoints</li>
 <li>Re-resolve FQDN allowlists after DNS changes</li>
 </ul>
@@ -1913,7 +1913,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <hr>
 <h2>Logs</h2>
 <h3>Purpose</h3>
-<p>Logs — a searchable, filterable console view of Zyvor Fabric&#39;s audit log: every recorded action and event, level-coded and continuously refreshed.</p>
+<p>Logs — a searchable, filterable console view of Sentra&#39;s audit log: every recorded action and event, level-coded and continuously refreshed.</p>
 <p>Polls every 5 seconds. <strong>Clear</strong> only clears the local view — underlying history returns on the next poll. Use <strong>Export</strong> for a filtered <code>.txt</code> slice.</p>
 <h3>When to use it</h3>
 <ul>
@@ -1954,7 +1954,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <hr>
 <h2>Notifications</h2>
 <h3>Purpose</h3>
-<p>Notifications — configure how and when Zyvor Fabric alerts you: the delivery channels (email, Slack, Teams, webhook), the rules that trigger them, and a history of what was actually sent.</p>
+<p>Notifications — configure how and when Sentra alerts you: the delivery channels (email, Slack, Teams, webhook), the rules that trigger them, and a history of what was actually sent.</p>
 <h3>When to use it</h3>
 <ul>
 <li>Setting up a Slack, Teams, email, or webhook channel to receive alerts</li>
@@ -2369,7 +2369,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <hr>
 <h2>Download Disk</h2>
 <h3>Purpose</h3>
-<p>Download Disk — browse the disk images available on the Fabric host and download any of them straight to your machine.</p>
+<p>Download Disk — browse the disk images available on the Sentra host and download any of them straight to your machine.</p>
 <p>Read inventory + download. Uploading is the inverse flow on <a href="upload-disk.md">Upload Disk</a>.</p>
 <h3>When to use it</h3>
 <ul>
@@ -3252,7 +3252,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <hr>
 <h2>Migration Wizard</h2>
 <h3>Purpose</h3>
-<p>Migration Wizard — a three-step wizard (Source → Configure → Review) for converting an existing disk image (local file or remote host) into a new Zyvor Fabric VM.</p>
+<p>Migration Wizard — a three-step wizard (Source → Configure → Review) for converting an existing disk image (local file or remote host) into a new Sentra VM.</p>
 <p>This imports/converts a <strong>disk image into a new VM</strong>. Live host-to-host moves of an existing Fabric VM live on <a href="migrations.md">Migrations</a>. Spec-only batch builders live under More → Batch Migration.</p>
 <h3>When to use it</h3>
 <ul>
@@ -3392,7 +3392,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li><strong>RPO Violations tab</strong> — replications missing target RPO (target vs current, compliance, bandwidth, sync/failure counts). Shows &quot;All replications are compliant&quot; when clear.</li>
 </ol>
 <p>Typical flow: register Recovery site → configure replication for critical VMs with an RPO → watch Dashboard health → investigate Violations before relying on Site Recovery.</p>
-<p>Endpoints should be reachable from this Fabric host (use <code>&lt;host&gt;</code> URLs you control — never paste lab-only addresses into docs).</p>
+<p>Endpoints should be reachable from this Sentra host (use <code>&lt;host&gt;</code> URLs you control — never paste lab-only addresses into docs).</p>
 <p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
@@ -3672,7 +3672,7 @@ Plans can also be <strong>deleted</strong> (confirmation dialog).</li>
 <hr>
 <h2>Access Control</h2>
 <h3>Purpose</h3>
-<p>Access Control — manage the user accounts that can sign in to Zyvor Fabric: create accounts, assign a role (admin, operator, or viewer), and enable/disable or delete them.</p>
+<p>Access Control — manage the user accounts that can sign in to Sentra: create accounts, assign a role (admin, operator, or viewer), and enable/disable or delete them.</p>
 <p>Roles: <strong>Admin</strong>, <strong>Operator</strong>, <strong>Viewer</strong>. Disable locks a user out without deleting history.</p>
 <h3>When to use it</h3>
 <ul>
@@ -3712,7 +3712,7 @@ Plans can also be <strong>deleted</strong> (confirmation dialog).</li>
 <hr>
 <h2>Certificates</h2>
 <h3>Purpose</h3>
-<p>Certificates &amp; Security — a PKI console for Zyvor Fabric: certificate authorities, issued certificates, the CSR approval queue, host TPM/boot attestation, and VM security baselines, rolled up into one health dashboard.</p>
+<p>Certificates &amp; Security — a PKI console for Sentra: certificate authorities, issued certificates, the CSR approval queue, host TPM/boot attestation, and VM security baselines, rolled up into one health dashboard.</p>
 <p>Six tabs: Dashboard, CAs, Certificates, Requests, Attestation, Security Baselines.</p>
 <h3>When to use it</h3>
 <ul>
@@ -3798,7 +3798,7 @@ Plans can also be <strong>deleted</strong> (confirmation dialog).</li>
 <p>Providers → policies → encrypted VMs. Rotate keys on demand after suspected compromise.</p>
 <h3>When to use it</h3>
 <ul>
-<li>To connect an external KMS so Zyvor Fabric manages encryption keys outside the host</li>
+<li>To connect an external KMS so Sentra manages encryption keys outside the host</li>
 <li>To define a policy (algorithm, whether vMotion traffic is encrypted, key rotation schedule) and see who&#39;s using it</li>
 <li>To check which VMs are currently encrypted and under which policy</li>
 <li>To rotate a VM&#39;s encryption key on demand, e.g. after a suspected key compromise</li>
@@ -3834,7 +3834,7 @@ Plans can also be <strong>deleted</strong> (confirmation dialog).</li>
 <hr>
 <h2>Plugins</h2>
 <h3>Purpose</h3>
-<p>Plugin Manager — enable, disable, and review the server extensions installed on Zyvor Fabric (storage, network, security, monitoring, and backup plugin types).</p>
+<p>Plugin Manager — enable, disable, and review the server extensions installed on Sentra (storage, network, security, monitoring, and backup plugin types).</p>
 <p>Enable/disable only — there is no install or configure-plugin flow on this page.</p>
 <h3>When to use it</h3>
 <ul>
@@ -3997,7 +3997,7 @@ Plans can also be <strong>deleted</strong> (confirmation dialog).</li>
 <hr>
 <h2>API Playground</h2>
 <h3>Purpose</h3>
-<p>API Playground — send authenticated, ad-hoc HTTP requests to the Zyvor Fabric API from the browser: pick a preset endpoint or type any path, choose method, optional JSON body, inspect status/headers/body, and keep a short in-session history.</p>
+<p>API Playground — send authenticated, ad-hoc HTTP requests to the Sentra API from the browser: pick a preset endpoint or type any path, choose method, optional JSON body, inspect status/headers/body, and keep a short in-session history.</p>
 <h3>When to use it</h3>
 <ul>
 <li>To probe <code>/health</code>, <code>/api/vms</code>, storage, templates, backups, audit, and other presets without leaving the console</li>
@@ -4153,7 +4153,7 @@ Plans can also be <strong>deleted</strong> (confirmation dialog).</li>
 <li><a href="../../PAGE_INDEX.md">Page index</a></li>
 </ul>
 <hr>
-<h2>Zyvor Fabric — Complete page index</h2>
+<h2>Sentra — Complete page index</h2>
 <p>Marketing: <code>/</code>, <code>/product</code>, <code>/platform</code>, <code>/security</code>, <code>/sign-in</code>.</p>
 <p>Console routes under <code>/app</code> — every primary navigable ops route.</p>
 <p><em>Generated: 2026-09-11 · 88 routes</em></p>
@@ -4295,7 +4295,7 @@ Plans can also be <strong>deleted</strong> (confirmation dialog).</li>
 <tr>
 <td>Edge Dataplane</td>
 <td><code>/app/edge-dataplane</code></td>
-<td>Edge Dataplane — cluster Network Fabric / Service Fabric console.</td>
+<td>Edge Dataplane — cluster Network Fabric / Service Sentra console.</td>
 <td><a href="pages/infrastructure/edge-dataplane.md">Open</a></td>
 </tr>
 <tr>

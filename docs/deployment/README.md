@@ -1,6 +1,6 @@
 # Deployment Guide
 
-This section covers how to deploy Zyvor Fabric in various environments, from development
+This section covers how to deploy Sentra in various environments, from development
 workstations to production clusters.
 
 ---
@@ -31,11 +31,11 @@ See also [DEVOPS.md](../DEVOPS.md) (lab vs prod promotion).
 
 ## Deployment Modes
 
-Zyvor Fabric supports two deployment modes:
+Sentra supports two deployment modes:
 
 ### Standalone Mode
 
-A single Zyvor Fabric instance manages VMs on the local host. This is the default
+A single Sentra instance manages VMs on the local host. This is the default
 mode and is suitable for:
 
 - Development and testing
@@ -50,7 +50,7 @@ mode = "standalone"
 
 ### Controller Mode
 
-A Zyvor Fabric instance acts as a cluster controller, managing VMs across multiple
+A Sentra instance acts as a cluster controller, managing VMs across multiple
 hosts via the host-agent. This mode enables:
 
 - Multi-host VM placement

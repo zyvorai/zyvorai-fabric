@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Zyvor Fabric - Feature Deep Dive</title>
+<title>Sentra - Feature Deep Dive</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #0a0a0a; color: #e0e0e0; }
@@ -162,7 +162,7 @@ zyvorctl start webserver</code></pre>
       <h3 style="margin-top: 20px;">How It Works</h3>
       <ol>
         <li>User provides cloud-init config via API or CLI</li>
-        <li>Zyvor Fabric generates a NoCloud datasource ISO</li>
+        <li>Sentra generates a NoCloud datasource ISO</li>
         <li>ISO is attached to the VM automatically</li>
         <li>VM boots and cloud-init runs on first start</li>
         <li>Configuration is applied, VM is ready to use</li>
@@ -714,7 +714,7 @@ Authorization: Bearer &lt;token&gt;
 # Response:
 {
   "secret": "BASE32SECRET...",
-  "otpauth_url": "otpauth://totp/Zyvor Fabric:admin?..."
+  "otpauth_url": "otpauth://totp/Sentra:admin?..."
 }
 
 # Step 2: Verify setup
@@ -751,7 +751,7 @@ POST /api/auth/login
         <li>Import from VMDK, VDI, and VHD formats</li>
         <li>Automatic conversion to qcow2</li>
         <li>Preserves VM configuration metadata</li>
-        <li>Enables migration into Zyvor Fabric</li>
+        <li>Enables migration into Sentra</li>
       </ul>
     </div>
     <div>

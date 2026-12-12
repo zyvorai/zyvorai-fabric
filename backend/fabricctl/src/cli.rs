@@ -100,7 +100,7 @@ pub enum OutputFormat {
 
 #[derive(Parser)]
 #[command(name = "fabricctl")]
-#[command(about = "Zyvor Fabric CLI", long_about = None)]
+#[command(about = "Sentra CLI", long_about = None)]
 // clap's --version auto-wiring needs the "cargo" feature (this workspace
 // doesn't enable it, backend/Cargo.toml:75) -- pass the version explicitly
 // via the plain `env!` std macro instead, which needs no clap feature.

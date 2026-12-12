@@ -8,7 +8,7 @@ Every route is also listed in the [complete page index](../PAGE_INDEX.md).
 
 | Page | What it covers |
 |------|----------------|
-| [Sign in](auth/login.md) | Sign-in screen for Zyvor Fabric. Authenticates against the local admin account or a configured identity provider / PAM user on the host. |
+| [Sign in](auth/login.md) | Sign-in screen for Sentra. Authenticates against the local admin account or a configured identity provider / PAM user on the host. |
 
 ## Core
 
@@ -57,8 +57,8 @@ Every route is also listed in the [complete page index](../PAGE_INDEX.md).
 | [Explain](monitoring/explain.md) | Explain — plain-language, AI-generated explanations for a chosen system metric: its current value and trend, an assessment of its status, what's contributing to it, and what to do about it. This is the interpretive layer on top of the raw numbers you'd see in Analytics or Debug Tools. |
 | [Kernel](monitoring/kernel.md) | Kernel — a snapshot of the host's kernel configuration: version, hostname, architecture, boot command line, loaded kernel modules, and sysctl parameters. This is static configuration, not live activity — for that, see Debug Tools or Event Stream. |
 | [Live Metrics](monitoring/live-metrics.md) | Live Metrics — a real-time view of host performance: CPU, memory, disk I/O, and network throughput, each as a rolling sparkline that updates once per second. |
-| [Logs](monitoring/logs.md) | Logs — a searchable, filterable console view of Zyvor Fabric's audit log: every recorded action and event, level-coded and continuously refreshed. |
-| [Notifications](monitoring/notifications.md) | Notifications — configure how and when Zyvor Fabric alerts you: the delivery channels (email, Slack, Teams, webhook), the rules that trigger them, and a history of what was actually sent. |
+| [Logs](monitoring/logs.md) | Logs — a searchable, filterable console view of Sentra's audit log: every recorded action and event, level-coded and continuously refreshed. |
+| [Notifications](monitoring/notifications.md) | Notifications — configure how and when Sentra alerts you: the delivery channels (email, Slack, Teams, webhook), the rules that trigger them, and a history of what was actually sent. |
 | [Processes](monitoring/processes.md) | Processes — a live process monitor for the host: every OS process with its CPU and memory usage, refreshed every 3 seconds, with a per-process detail drill-down. |
 | [Optimizer](monitoring/resource-optimizer.md) | Optimizer — a right-sizing advisor that analyzes each VM's actual resource usage and recommends CPU/memory/disk adjustments, with a one-click apply per VM. |
 | [Service Map](monitoring/service-map.md) | Service Map — shows the services discovered across your VMs, which ones depend on each other (protocol and port), and each service's current health. |
@@ -73,7 +73,7 @@ Every route is also listed in the [complete page index](../PAGE_INDEX.md).
 | [Batch Migration](more-images-migrations-managers/batch-migration.md) | Batch Migration Builder — a form-based editor for assembling a multi-VM migration job spec (source disk, target format, sizing) and exporting it as JSON. It builds the spec only; it does not run the migration itself. |
 | [Disk Converter](more-images-migrations-managers/disk-converter.md) | Disk Format Converter — convert a single disk image between QCOW2, VMDK, VHD, VHDX, and RAW, tracking the conversion job's progress to completion. |
 | [Disk Images](more-images-migrations-managers/disk-images.md) | Disk Images — a read-only inventory of the VM disk images present on the host: name, format, size, and path for each one. |
-| [Download Disk](more-images-migrations-managers/download-disk.md) | Download Disk — browse the disk images available on the Fabric host and download any of them straight to your machine. |
+| [Download Disk](more-images-migrations-managers/download-disk.md) | Download Disk — browse the disk images available on the Sentra host and download any of them straight to your machine. |
 | [Image Builder](more-images-migrations-managers/image-builder.md) | Image Builder — build custom VM disk images from scratch using [mkosi](https://github.com/systemd/mkosi), by picking a Linux distribution and a package list, and track builds from queued through to a finished image. |
 | [ISO Images](more-images-migrations-managers/iso-images.md) | ISO Images — a read-only inventory of installer and driver ISO files sitting in the host's configured images directory, showing which VMs currently have each one attached. |
 | [Job Monitor](more-images-migrations-managers/job-monitor.md) | Job Monitor — a live view of background jobs (disk conversions, migrations, and other pipeline work), with per-job progress, pipeline stage, and streaming logs. |
@@ -101,7 +101,7 @@ Every route is also listed in the [complete page index](../PAGE_INDEX.md).
 | [DRS](operations/drs.md) | Distributed Resource Scheduler (DRS) — balances VM placement across the hosts in a cluster, surfaces migration recommendations, enforces affinity/anti-affinity rules, and can test where a new VM would land before you create it. |
 | [Fault Tolerance](operations/fault-tolerance.md) | Fault Tolerance (FT) — protect individual VMs with a live secondary replica on another host, so a host failure fails the VM over instead of taking it down, and monitor replication health. |
 | [Lifecycle](operations/lifecycle.md) | Lifecycle Manager — define patch/upgrade baselines, scan hosts for compliance against them, remediate non-compliant hosts, and track rolling updates across a host fleet. |
-| [Migration Wizard](operations/migration-wizard.md) | Migration Wizard — a three-step wizard (Source → Configure → Review) for converting an existing disk image (local file or remote host) into a new Zyvor Fabric VM. |
+| [Migration Wizard](operations/migration-wizard.md) | Migration Wizard — a three-step wizard (Source → Configure → Review) for converting an existing disk image (local file or remote host) into a new Sentra VM. |
 | [Migrations](operations/migrations.md) | VM Migrations — disk-copy move between hosts (`/api/migrations`: offline / live rsync / storage) with live progress. Native FluxVM transport is a separate preview API. |
 | [Quotas](operations/quotas.md) | Resource Quotas — cap CPU, memory, disk, and VM-count usage, applied either globally or to VMs matching specific tags, so a team or workload can't consume unlimited host resources. |
 | [Replication](operations/replication.md) | Replication — register remote replication sites, configure per-VM replication to them with a target RPO (recovery point objective), and monitor sync health and RPO compliance across your fleet. |
@@ -115,11 +115,11 @@ Every route is also listed in the [complete page index](../PAGE_INDEX.md).
 
 | Page | What it covers |
 |------|----------------|
-| [Access Control](security/access-control.md) | Access Control — manage the user accounts that can sign in to Zyvor Fabric: create accounts, assign a role (admin, operator, or viewer), and enable/disable or delete them. |
-| [Certificates](security/certificates.md) | Certificates & Security — a PKI console for Zyvor Fabric: certificate authorities, issued certificates, the CSR approval queue, host TPM/boot attestation, and VM security baselines, rolled up into one health dashboard. |
+| [Access Control](security/access-control.md) | Access Control — manage the user accounts that can sign in to Sentra: create accounts, assign a role (admin, operator, or viewer), and enable/disable or delete them. |
+| [Certificates](security/certificates.md) | Certificates & Security — a PKI console for Sentra: certificate authorities, issued certificates, the CSR approval queue, host TPM/boot attestation, and VM security baselines, rolled up into one health dashboard. |
 | [Compliance](security/compliance.md) | Compliance Dashboard — a security and configuration compliance scorecard: an overall score, pass/warning/fail counts by category, and remediation guidance for anything that isn't passing. |
 | [Encryption](security/encryption.md) | Encryption — manage VM disk and vMotion encryption: register key management providers (KMIP, HashiCorp Vault Transit, or local software keys), define reusable encryption policies, and see which VMs are encrypted under which policy. |
-| [Plugins](security/plugins.md) | Plugin Manager — enable, disable, and review the server extensions installed on Zyvor Fabric (storage, network, security, monitoring, and backup plugin types). |
+| [Plugins](security/plugins.md) | Plugin Manager — enable, disable, and review the server extensions installed on Sentra (storage, network, security, monitoring, and backup plugin types). |
 | [Security Dashboard](security/security-dashboard.md) | Security — a real-time security posture and threat-monitoring view: an overall risk score, active security alerts, recent failed login attempts, and listening network ports on the host. Data auto-refreshes every 5 seconds. |
 
 ## Tools
@@ -128,7 +128,7 @@ Every route is also listed in the [complete page index](../PAGE_INDEX.md).
 |------|----------------|
 | [Cost Estimator](tools/cost-estimator.md) | Storage Cost Estimator — a what-if calculator that projects cloud storage cost (AWS S3, Azure Blob, GCS) for your VM fleet and compares it against an on-premises baseline. It's a planning tool: figures come from the inputs you set, not from your actual billing or usage. |
 | [Notification Center](tools/notification-center.md) | Notification Center — a live, session-only tray of VM events and system alerts, polled from the server every 10 seconds. It's separate from Monitoring → Notifications, which manages persistent delivery channels, rules, and history; this page just surfaces what's firing right now and forgets everything when you reload. |
-| [API Playground](tools/playground.md) | API Playground — send authenticated, ad-hoc HTTP requests to the Zyvor Fabric API from the browser: pick a preset endpoint or type any path, choose method, optional JSON body, inspect status/headers/body, and keep a short in-session history. |
+| [API Playground](tools/playground.md) | API Playground — send authenticated, ad-hoc HTTP requests to the Sentra API from the browser: pick a preset endpoint or type any path, choose method, optional JSON body, inspect status/headers/body, and keep a short in-session history. |
 | [VM Compare](tools/vm-compare.md) | VM Comparison — a side-by-side diff of two VMs' configurations, run on demand against the live VM list. |
 | [VM Health Check](tools/vm-healthcheck.md) | VM Health Check — runs a set of health verification checks against a single VM, on demand, and reports pass/warning/fail per check plus an overall status. |
 | [Webhooks](tools/webhooks.md) | Webhook Configuration — manage outbound webhooks that notify an external endpoint (generic HTTP, Slack, or Discord) when specific VM and backup events occur. |

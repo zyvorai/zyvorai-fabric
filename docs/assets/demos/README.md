@@ -10,6 +10,11 @@ Regenerate with `./scripts/record-demos.sh` (needs `python3`, Pillow and `ffmpeg
 | `merion-live-speculate` | The same flow as `merion-speculate`, run for real: the Merion runtime plus a **real FluxVM microVM on KVM** on a lab host. The printed times are measured by the script on that shared, loaded host; the recording trims the waits (the original runs took minutes). | **Real.** Needs a prepared host (`scripts/demo/run-live-speculate.sh`, `LAB_HOST=user@host`). |
 | `credential-broker` | A scripted replay of the credential-broker idea (`scripts/demo/illustrative-broker.sh`). It runs nothing and prints fixed text. | **Illustrative.** The first frame says so, the title bar says so, and it has no numbers. |
 
+The renderer draws a macOS Terminal-style window with Apple system colours. It tints state words (pending, approved, denied)
+while rendering; the cast itself is never edited. `merion-live-speculate` also shows each line's elapsed time in the original
+run (`--gutter`), which is only allowed for a measured run: the stubbed and scripted demos do not show times. The live cast was recorded
+before the Keep to Merion rename, so its header is relabelled at render time (`--relabel`).
+
 Rules for adding one:
 
 - A real run records a command's actual output and timing. Do not edit the cast.

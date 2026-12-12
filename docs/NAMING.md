@@ -1,10 +1,10 @@
 # Naming and clone URL
 
-Sentra is the product name (formerly Zyvor Fabric). Technical identifiers keep the `zyvor-fabricd` names so existing installs, config files and environment variables keep working.
+Sentra is the product name (formerly Sentra). Technical identifiers keep the `zyvor-fabricd` names so existing installs, config files and environment variables keep working.
 
 | Item | Value |
 |------|-------|
-| Product | **Sentra** (formerly Zyvor Fabric) |
+| Product | **Sentra** (formerly Sentra) |
 | GitHub | [zyvorai/sentra](https://github.com/zyvorai/sentra) (`zyvorai/zyvorai-fabric` and `zyvorai/fabric` redirect) |
 | systemd unit | `zyvor-fabricd.service` |
 | Binary | `zyvor-fabricd`, `fabricctl` (was `zyvorctl` before 0.3.0), `zyvor-fabricd-ctl` |

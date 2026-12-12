@@ -337,7 +337,7 @@ pub fn render_root_help(color: bool) -> String {
     out.push_str(&format!(
         "✨ {} {}\n\n",
         paint(color, style::BOLD, "fabricctl"),
-        paint(color, style::DIM, "— Zyvor Fabric CLI")
+        paint(color, style::DIM, "— Sentra CLI")
     ));
     out.push_str(&format!(
         "📘 {}\n  fabricctl [flags] [command]\n\n",

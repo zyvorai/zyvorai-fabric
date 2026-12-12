@@ -1,7 +1,7 @@
 #!/bin/bash
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
-# Zyvor Fabric One-Shot Setup Script (zyvor-fabricd)
+# Sentra One-Shot Setup Script (zyvor-fabricd)
 #
 # Downloads dependencies, builds, installs, starts daemon, and runs verification.
 # Works on fresh Fedora, RHEL, Ubuntu, and Debian systems.
@@ -85,7 +85,7 @@ while [[ $# -gt 0 ]]; do
             cat <<USAGE
 Usage: sudo $0 [OPTIONS]
 
-One-shot setup for Zyvor Fabric (zyvor-fabricd) on Fedora/Ubuntu.
+One-shot setup for Sentra (zyvor-fabricd) on Fedora/Ubuntu.
 Installs deps, Rust, builds, installs, configures, and starts daemon.
 
 Options:
@@ -180,7 +180,7 @@ install_rust() {
 # 3. Build zyvor-fabricd
 # ---------------------------------------------------------------------------
 build_zyvor_fabricd() {
-    step "Building Zyvor Fabric binaries (zyvor-fabricd, fabricctl)"
+    step "Building Sentra binaries (zyvor-fabricd, fabricctl)"
 
     local src_dir="${SCRIPT_DIR}"
     [[ -f "${src_dir}/backend/Cargo.toml" ]] || die "Cargo.toml not found in ${src_dir}/backend/. Run from zyvor-fabric source directory."

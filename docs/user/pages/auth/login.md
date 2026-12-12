@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Sign-in screen for Zyvor Fabric. Authenticates against the local admin account or a configured identity provider / PAM user on the host.
+Sign-in screen for Sentra. Authenticates against the local admin account or a configured identity provider / PAM user on the host.
 
 ## When to use it
 

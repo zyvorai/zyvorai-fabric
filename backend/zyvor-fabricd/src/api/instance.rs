@@ -18,7 +18,7 @@ pub struct InstanceInfo {
 /// GET /api/instance -- public product identity for the login UI.
 pub async fn get_instance() -> Json<InstanceInfo> {
     Json(InstanceInfo {
-        product: "Zyvor Fabric".into(),
+        product: "Sentra".into(),
         product_id: "zyvor-fabric".into(),
     })
 }
@@ -42,6 +42,6 @@ mod tests {
         ] {
             assert!(!obj.contains_key(k), "{k} must not be served pre-auth");
         }
-        assert_eq!(obj["product"], "Zyvor Fabric");
+        assert_eq!(obj["product"], "Sentra");
     }
 }
