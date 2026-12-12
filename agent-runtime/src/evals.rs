@@ -118,6 +118,41 @@ impl EvalRun {
     }
 }
 
+/// Pass rate (0..=100) of the most recent finished run of `version`, or `None` when it never ran.
+pub fn latest_pass_rate(runs: &[EvalRun], agent: &str, version: &str) -> Option<f64> {
+    runs.iter()
+        .filter(|r| {
+            r.agent == agent
+                && r.agent_version == version
+                && matches!(r.status, RunStatus::Done)
+                && r.total > 0
+        })
+        .max_by_key(|r| r.started_at)
+        .map(|r| r.passed() as f64 * 100.0 / r.total as f64)
+}
+
+/// Server-side promote gate: a version may go live only if it has an eval result and that result is
+/// no more than `max_drop` points below the live version's (when the live one has a result).
+pub fn promote_gate(
+    runs: &[EvalRun],
+    agent: &str,
+    live: &str,
+    target: &str,
+    max_drop: f64,
+) -> Result<(), String> {
+    let Some(new) = latest_pass_rate(runs, agent, target) else {
+        return Err(format!("version {target} has no finished eval run"));
+    };
+    if let Some(old) = latest_pass_rate(runs, agent, live) {
+        if old - new > max_drop {
+            return Err(format!(
+                "eval pass rate drops from {old:.0}% to {new:.0}% (limit {max_drop:.0} points)"
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// Text a check reads from a result: strings as they are, anything else as compact JSON.
 pub fn text_of(result: &Value) -> String {
     match result {
@@ -608,5 +643,41 @@ mod tests {
         let c: Check = serde_json::from_value(json!({"kind": "max_cost", "usd": 0.2})).unwrap();
         assert_eq!(c, Check::MaxCost { usd: 0.2 });
         assert!(serde_json::from_value::<Check>(json!({"kind": "nope"})).is_err());
+    }
+}
+
+#[cfg(test)]
+mod gate_tests {
+    use super::*;
+
+    fn run(version: &str, passed: usize, total: usize) -> EvalRun {
+        EvalRun {
+            id: Uuid::new_v4(),
+            eval_id: Uuid::new_v4(),
+            agent: "a".into(),
+            agent_version: version.into(),
+            status: RunStatus::Done,
+            started_at: Utc::now(),
+            finished_at: None,
+            total,
+            results: (0..total)
+                .map(|i| CaseResult {
+                    name: format!("c{i}"),
+                    passed: i < passed,
+                    session_id: None,
+                    cost: 0.0,
+                    checks: vec![],
+                    error: None,
+                })
+                .collect(),
+        }
+    }
+
+    #[test]
+    fn gate_blocks_unevaluated_and_regressing_versions() {
+        let runs = vec![run("v1", 9, 10), run("v2", 5, 10), run("v3", 9, 10)];
+        assert!(promote_gate(&runs, "a", "v1", "v4", 10.0).is_err());
+        assert!(promote_gate(&runs, "a", "v1", "v2", 10.0).is_err());
+        assert!(promote_gate(&runs, "a", "v1", "v3", 10.0).is_ok());
     }
 }
