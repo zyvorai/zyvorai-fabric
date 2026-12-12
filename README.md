@@ -56,13 +56,14 @@
 | Area | What you do there |
 |---|---|
 | **Launch** | Brief a coding agent with a repo, branch, task, egress allowlist and budget |
-| **Runs** | Watch live, replay, and see cost per step |
+| **Runs** | Watch live, replay, see cost per step, and compare two runs side by side |
 | **Approvals** | Review diffs, approve or deny, with an audit trail on every decision |
-| **Registry** | Agents and versions, each with its reach (sealed, scoped or wide) and per-version results |
+| **Goals and Conversations** | Give an agent an outcome, approve its plan, and read the chats people have had with agents |
+| **Registry** | Agents and versions, each with its reach (sealed, scoped or wide) and per-version results; make any version live or roll back, held back by the eval gate when it regresses |
 | **Tools, Triggers, Memory** | Tool servers and skills agents may use, what starts them (schedules, webhooks) and what they remember |
 | **Evals** | Run an agent against known cases; flag regressions between versions |
 | **Usage and budgets** | Spend per agent and model against the limits you set |
-| **Governance** | Agent audit and infrastructure audit, access control |
+| **Governance** | Agent audit and infrastructure audit, access control, and which model endpoints agents may send text to (revocable) |
 | **Infrastructure** | VMs, networks, storage, backups and monitoring: the platform underneath |
 
 <p align="center">
