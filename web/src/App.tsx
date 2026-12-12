@@ -25,6 +25,7 @@ const Runs = lazy(() => import('./pages/Runs'))
 const RunDetail = lazy(() => import('./pages/RunDetail'))
 const Approvals = lazy(() => import('./pages/Approvals'))
 const AgentAudit = lazy(() => import('./pages/AgentAudit'))
+const Governance = lazy(() => import('./pages/Governance'))
 const Usage = lazy(() => import('./pages/Usage'))
 const ModelAccess = lazy(() => import('./pages/ModelAccess'))
 const Registry = lazy(() => import('./pages/Registry'))
@@ -171,6 +172,7 @@ function ConsoleRoutes() {
             <Route path="runs/:id" element={<RunDetail />} />
             <Route path="approvals" element={<Approvals />} />
             <Route path="agent-audit" element={<AgentAudit />} />
+            <Route path="governance" element={<Governance />} />
             <Route path="usage" element={<Usage />} />
             <Route path="model-access" element={<ModelAccess />} />
             <Route path="vms" element={<VMList />} />

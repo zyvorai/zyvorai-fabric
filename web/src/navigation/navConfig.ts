@@ -244,6 +244,7 @@ const AGENT_GROUPS: NavGroup[] = [
     compact: 'Governance',
     barIcon: Shield,
     items: [
+      { label: 'Agent governance', path: '/app/governance', icon: Shield },
       { label: 'Agent audit', path: '/app/agent-audit', icon: FileText },
       { label: 'Usage & budgets', path: '/app/usage', icon: DollarSign },
       { label: 'Model access', path: '/app/model-access', icon: KeyRound },

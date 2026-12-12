@@ -11,7 +11,7 @@ import { extname, join } from 'node:path'
 import { mockBody, SEEDED_SESSION_ID } from './mock-data.mjs'
 
 /** Pages the mock feeds with data (see mock-data.mjs): they render populated, so tables, cards and charts are checked too. */
-export const SEEDED_PAGES = ['', 'infrastructure', 'runs', `runs/${SEEDED_SESSION_ID}`, 'runs/compare?a=2b1f9d60-7c3a-4e55-9a10-5d2a9b7c1e01&b=4d8b6f23-1e55-4c9f-9a4b-7b2d3eaf8003', 'approvals', 'agent-audit', 'usage', 'model-access', 'tools', 'triggers', 'memory', 'goals', 'studio', 'marketplace', 'threads', 'evals', 'launch', 'vms', 'create', 'logs', 'network', 'storage', 'templates', 'agents', 'sessions', 'merion',
+export const SEEDED_PAGES = ['', 'infrastructure', 'runs', `runs/${SEEDED_SESSION_ID}`, 'runs/compare?a=2b1f9d60-7c3a-4e55-9a10-5d2a9b7c1e01&b=4d8b6f23-1e55-4c9f-9a4b-7b2d3eaf8003', 'approvals', 'agent-audit', 'governance', 'usage', 'model-access', 'tools', 'triggers', 'memory', 'goals', 'studio', 'marketplace', 'threads', 'evals', 'launch', 'vms', 'create', 'logs', 'network', 'storage', 'templates', 'agents', 'sessions', 'merion',
   'schedules', 'settings', 'alerts', 'security-dashboard', 'access-control',
   'backups', 'analytics', 'audit', 'system', 'migrations',
   'certificates', 'compliance', 'drs', 'federation', 'lifecycle', 'migration-report', 'replication', 'site-recovery', `merion/${SEEDED_SESSION_ID}`, 'merion/history', 'vms/web-01', 'vms/staging-api', 'vms/ci-runner', 'storage-pools', 'storage-manager', 'ui-kit', 'ai/improve']
@@ -82,7 +82,8 @@ export async function newConsolePage(browser, theme, [width, height], override) 
     const path = new URL(req.url()).pathname
     if (!path.startsWith('/api/')) return req.continue()
     const p = path.slice(4).replace(/\/+$/, '')
-    const body = override?.(p, req) ?? mockBody(p) ?? (p.endsWith('s') ? [] : {})
+    const custom = override?.(p, req)
+    const body = custom === undefined ? mockBody(p) ?? (p.endsWith('s') ? [] : {}) : custom
     req.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
   })
   await page.evaluateOnNewDocument((t) => {

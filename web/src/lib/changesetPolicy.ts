@@ -17,6 +17,8 @@ export interface StoredPolicy {
   policy: {
     id: string
     version: number
+    expires_at?: string
+    require_exit_code?: number
     paths: string[]
     kinds: string[]
     max_files: number
