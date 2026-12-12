@@ -35,7 +35,7 @@
   },
   "scripts": {
     "test": "node --test",
-    "lint": "node --check src/index.js && node --check src/routing.js && node --check src/route-cli.js && node --check src/cli.js && node --check src/workflow.js && node --check src/workflow-plan.js && node --check src/workflow-store.js && node --check src/workflow-cli.js && node --check src/phone.js && node --check src/phone-cli.js && node --check src/evidence.js && node --check src/evidence-cli.js"
+    "lint": "node --check src/index.js && node --check src/routing.js && node --check src/route-cli.js && node --check src/cli.js && node --check src/github-api.js && node --check src/github-plan.js && node --check src/github-cli.js && node --check src/workflow.js && node --check src/workflow-plan.js && node --check src/workflow-store.js && node --check src/workflow-cli.js && node --check src/phone.js && node --check src/phone-cli.js && node --check src/evidence.js && node --check src/evidence-cli.js"
   },
   "dependencies": {
     "esbuild": "^0.28.2"
