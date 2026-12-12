@@ -219,3 +219,43 @@ test("identity API mints scoped user tokens and revokes without exposing tokens 
   assert.throws(() => client.identity.mintUserToken("alice", { scopes: ["write"] }), /scopes must/);
   assert.equal(calls.length, 3);
 });
+
+test("evals create, start, filter history and delete through the runtime", async () => {
+  const definition = {
+    name: "smoke", agent: "echo",
+    cases: [{ name: "basic", input: "hello", checks: [{ kind: "completed" }, { kind: "max_cost", usd: 1 }] }],
+  };
+  const set = { ...definition, id: "a/b" };
+  const run = { id: "r1", eval_id: set.id, status: "running" };
+  const responses = [set, { items: [set] }, run, { items: [run] }, { items: [] }];
+  const calls = [];
+  const client = new Fabric({ baseUrl: "https://runtime.test", token: "test", fetch: async (url, init) => {
+    assert.equal(init.headers.authorization, "Bearer test");
+    calls.push([init.method, new URL(url).pathname + new URL(url).search, init.body]);
+    return responses.length ? Response.json(responses.shift()) : new Response(null, { status: 204 });
+  } });
+  assert.deepEqual(await client.evals.create(definition), set);
+  assert.deepEqual(await client.evals.list(), [set]);
+  assert.deepEqual(await client.evals.run(set.id), run);
+  assert.deepEqual(await client.evals.runs({ evalId: set.id }), [run]);
+  assert.deepEqual(await client.evals.runs(), []);
+  assert.equal(await client.evals.delete(set.id), undefined);
+  assert.deepEqual(calls, [
+    ["POST", "/v1/evals", JSON.stringify(definition)],
+    ["GET", "/v1/evals", undefined],
+    ["POST", "/v1/evals/a%2Fb/run", undefined],
+    ["GET", "/v1/eval-runs?eval_id=a%2Fb", undefined],
+    ["GET", "/v1/eval-runs", undefined],
+    ["DELETE", "/v1/evals/a%2Fb", undefined],
+  ]);
+});
+
+test("evals surface admission errors without retrying a paid run", async () => {
+  let calls = 0;
+  const client = new Fabric({ fetch: async () => {
+    calls++;
+    return Response.json({ error: "this eval is already running" }, { status: 429 });
+  } });
+  await assert.rejects(client.evals.run("busy"), /already running/);
+  assert.equal(calls, 1);
+});

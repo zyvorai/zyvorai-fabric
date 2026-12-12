@@ -33,6 +33,14 @@ export class Fabric {
       warmPool: async (name) => this.request("GET", `/v1/agents/${encodeURIComponent(name)}/warm-pool`),
       reconcileWarmPool: async (name) => this.request("POST", `/v1/agents/${encodeURIComponent(name)}/warm-pool`, {}),
     };
+    this.evals = {
+      list: async () => (await this.request("GET", "/v1/evals")).items,
+      create: (definition) => this.request("POST", "/v1/evals", definition),
+      run: (id) => this.request("POST", `/v1/evals/${encodeURIComponent(id)}/run`),
+      runs: async ({ evalId } = {}) =>
+        (await this.request("GET", `/v1/eval-runs${query({ eval_id: evalId })}`)).items,
+      delete: (id) => this.request("DELETE", `/v1/evals/${encodeURIComponent(id)}`),
+    };
     this.approvals = {
       list: async () => (await this.request("GET", "/v1/approvals")).items,
       decide: async (id, decision, { comment, scope } = {}) => {
