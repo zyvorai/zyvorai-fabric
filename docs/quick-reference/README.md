@@ -23,9 +23,9 @@ developers.
 - **API base path**: `/api/v1/`
 - **OpenStack façade**: `/identity`, `/compute`, `/image`, `/network`, `/volume` (see [openstack-compat.md](../openstack-compat.md))
 - **SCIM**: `/scim/v2`
-- **Public URL env**: `ZYVOR_FABRICD_PUBLIC_URL`
-- **Listen override**: `ZYVOR_FABRICD_LISTEN`
+- **Public URL env**: `SENTRAD_PUBLIC_URL`
+- **Listen override**: `SENTRAD_LISTEN`
 - **Metrics endpoint**: `/metrics`
 - **WebSocket console**: `/api/v1/ws/{vm_name}/console`
 - **SSE event stream**: `/api/v1/events/stream`
-- **Log level env var**: `ZYVOR_FABRICD_LOG_LEVEL`
+- **Log level env var**: `SENTRAD_LOG_LEVEL`

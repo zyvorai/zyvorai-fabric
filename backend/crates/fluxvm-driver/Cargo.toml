@@ -1,5 +1,5 @@
 [package]
-name = "zyvor-fabric-fluxvm-driver"
+name = "sentra-fluxvm-driver"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -15,5 +15,5 @@ rand.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
 vm-model = { path = "../../vm-model" }
-zyvor-fabric-driver-core = { path = "../driver-core" }
-zyvor-fabric-fluxvm-client = { path = "../fluxvm-client" }
+sentra-driver-core = { path = "../driver-core" }
+sentra-fluxvm-client = { path = "../fluxvm-client" }

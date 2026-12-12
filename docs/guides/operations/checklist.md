@@ -17,7 +17,7 @@ Complete these items before deploying Sentra to production.
 
 ### Host Requirements
 
-`zyvor-fabricd` itself has no systemd dependency, and neither does VM lifecycle -- VMs run under [FluxVM](https://github.com/zyvorai/fluxvm), which supervises each VM's QEMU / Cloud Hypervisor / Firecracker / FluxVM hypervisor process directly.
+`sentrad` itself has no systemd dependency, and neither does VM lifecycle -- VMs run under [FluxVM](https://github.com/zyvorai/fluxvm), which supervises each VM's QEMU / Cloud Hypervisor / Firecracker / FluxVM hypervisor process directly.
 
 - [ ] **OS version** -- a modern Linux distribution (Fedora 41+, Ubuntu 24.10+, or equivalent)
 - [ ] **Kernel** -- Linux 6.x with KVM support (`/dev/kvm` exists and is accessible)
@@ -44,7 +44,7 @@ Complete these items before deploying Sentra to production.
 - [ ] **JWT secret** -- Strong random secret configured (at least 32 characters)
 - [ ] **TLS termination** -- Reverse proxy (nginx, caddy) with TLS in front of Sentra for production use
 - [ ] **System users** -- Administrative user accounts created with appropriate group memberships (wheel/sudo for admin role)
-- [ ] **File permissions** -- `/var/lib/zyvor-fabricd/` owned by the zyvor-fabricd service user with restricted permissions
+- [ ] **File permissions** -- `/var/lib/zyvor-fabricd/` owned by the sentrad service user with restricted permissions
 
 ---
 
@@ -56,10 +56,10 @@ Initial setup tasks after deploying Sentra.
 
 ```bash
 # Enable and start Sentra
-sudo systemctl enable --now zyvor-fabricd
+sudo systemctl enable --now sentrad
 
 # Verify it is running
-systemctl status zyvor-fabricd
+systemctl status sentrad
 
 # Check API liveness + readiness (store + FluxVM)
 curl -sk https://127.0.0.1:9095/health
@@ -231,7 +231,7 @@ curl -N http://localhost:3000/api/events/stream \
 
 ### Day 1 Validation Checklist
 
-- [ ] zyvor-fabricd service is running and healthy
+- [ ] sentrad service is running and healthy
 - [ ] Authentication works with expected role assignments
 - [ ] At least one storage pool is configured
 - [ ] Network bridge is operational
@@ -298,28 +298,28 @@ See the [Backup Strategy Guide](backup-strategy.md) for detailed procedures.
 
 ### Scenario 1: Sentra Service Failure
 
-**Symptoms:** API returns connection refused; systemd reports `zyvor-fabricd` as failed (if running under systemd).
+**Symptoms:** API returns connection refused; systemd reports `sentrad` as failed (if running under systemd).
 
 **Recovery:**
 
 ```bash
 # 1. Check service status and logs (if running under systemd)
-systemctl status zyvor-fabricd
-journalctl -u zyvor-fabricd --since "30 min ago" --no-pager
+systemctl status sentrad
+journalctl -u sentrad --since "30 min ago" --no-pager
 
 # 2. Restart the service
-sudo systemctl restart zyvor-fabricd
+sudo systemctl restart sentrad
 
 # 3. Verify health (works regardless of how the daemon is supervised)
 curl -sk https://127.0.0.1:9095/health
 curl -sk https://127.0.0.1:9095/readyz | jq '{ok, store, fluxvm_ok: .fluxvm.ok}'
 
-# 4. Check VMs are running (VMs persist independently of zyvor-fabricd)
+# 4. Check VMs are running (VMs persist independently of sentrad)
 curl -sf http://127.0.0.1:7788/readyz | jq .
 curl -s http://127.0.0.1:7788/v1/vms
 ```
 
-VMs continue running even if `zyvor-fabricd` restarts. The daemon reconstructs state from FluxVM and the state store on startup.
+VMs continue running even if `sentrad` restarts. The daemon reconstructs state from FluxVM and the state store on startup.
 
 ---
 
@@ -356,7 +356,7 @@ curl -s -X POST http://localhost:3000/api/vms/my-vm/start \
 
 ```bash
 # 1. Ensure Sentra starts automatically
-sudo systemctl enable zyvor-fabricd
+sudo systemctl enable sentrad
 
 # 2. List VMs that need manual start
 curl -s http://localhost:3000/api/vms \

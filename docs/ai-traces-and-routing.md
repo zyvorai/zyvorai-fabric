@@ -12,7 +12,7 @@ base URL and one API key.
 Capture is opt-in per endpoint.
 
 ```bash
-fabricctl ai trace enable my-endpoint --token-ids --auto-score finish_stop
+sentractl ai trace enable my-endpoint --token-ids --auto-score finish_stop
 ```
 
 | Option | Meaning |
@@ -40,10 +40,10 @@ Limits and behavior:
 ### Score, list, export
 
 ```bash
-fabricctl ai trace list --endpoint my-endpoint --limit 20
-fabricctl ai trace score <trace-id> 1.0 --label good
-fabricctl ai trace export --min-score 0.8 --format sft > sft.jsonl   # chat fine-tuning rows
-fabricctl ai trace export --format raw > traces.jsonl               # full traces with token IDs
+sentractl ai trace list --endpoint my-endpoint --limit 20
+sentractl ai trace score <trace-id> 1.0 --label good
+sentractl ai trace export --min-score 0.8 --format sft > sft.jsonl   # chat fine-tuning rows
+sentractl ai trace export --format raw > traces.jsonl               # full traces with token IDs
 ```
 
 ## 2. Decision router
@@ -66,8 +66,8 @@ to). Candidates are other `InferenceEndpoint`s. Apply it from JSON:
 ```
 
 ```bash
-fabricctl ai router apply router.json
-fabricctl ai router decide assistant request.json      # dry run, shows the arm and why
+sentractl ai router apply router.json
+sentractl ai router decide assistant request.json      # dry run, shows the arm and why
 ```
 
 | Strategy | Picks |
@@ -90,8 +90,8 @@ Put two arms on a `split` router with trace capture and an `--auto-score` (or
 feedback) on the front-door endpoint, then:
 
 ```bash
-fabricctl ai router report assistant --min-samples 30
-fabricctl ai router promote assistant small     # 100% of traffic to 'small'
+sentractl ai router report assistant --min-samples 30
+sentractl ai router promote assistant small     # 100% of traffic to 'small'
 ```
 
 The report gives, per arm: requests, errors, mean score, p50/p95 latency,
@@ -142,7 +142,7 @@ Deterministic scorers only catch format problems. To grade quality, point a
 trace policy at another Fabric endpoint that serves a judge model:
 
 ```sh
-fabricctl ai trace enable chat --token-ids --judge judge-endpoint \
+sentractl ai trace enable chat --token-ids --judge judge-endpoint \
   --judge-rubric "Score factual accuracy; penalise invented citations."
 ```
 
@@ -156,7 +156,7 @@ fences and surrounding text are tolerated, out-of-range scores are discarded.
 - Redacted traces, non-2xx traces and traces without stored text are skipped.
 - Judge calls go straight to the judge endpoint, so they are not traced and do
   not count against caller API keys.
-- Score existing traces with `fabricctl ai trace judge <endpoint> [--rejudge]`
+- Score existing traces with `sentractl ai trace judge <endpoint> [--rejudge]`
   (`POST /api/ai/traces/judge`, up to 200 traces, 4 at a time).
 - A judge is a model, not ground truth: spot-check its scores against human
   feedback before promoting an arm on them.

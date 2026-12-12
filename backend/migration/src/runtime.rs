@@ -12,7 +12,7 @@ use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use uuid::Uuid;
-use zyvor_fabric_fluxvm_client::{
+use sentra_fluxvm_client::{
     BackendKind, CreateVmRequest, FluxVmClient, MigrationMode, MigrationPhase,
     MigrationReceiverInfo, MigrationReceiverRequest, MigrationStartRequest, MigrationStateStatus,
     MigrationStatus, RuntimeCapabilities, VmNetworkStateSnapshot, VmStatus,
@@ -158,7 +158,7 @@ impl RuntimeMigrationManager {
     pub async fn activate_receiver(
         &self,
         id: Uuid,
-    ) -> Result<zyvor_fabric_fluxvm_client::VmRecord> {
+    ) -> Result<sentra_fluxvm_client::VmRecord> {
         self.target_client()?.activate_migration_receiver(id).await
     }
 

@@ -55,13 +55,13 @@ rsync -az --delete "${RSYNC_EXCLUDES[@]}" -e ssh "$FLUXVM_LOCAL/" "$REMOTE:FluxV
 rsync -az --delete "${RSYNC_EXCLUDES[@]}" -e ssh "$GUESTKIT_LOCAL/" "$REMOTE:guestkit/"
 ok "Sources synced"
 
-phase 2 6 "Build zyvor-fabric (release)" "zyvor-fabricd · fabricctl"
+phase 2 6 "Build zyvor-fabric (release)" "sentrad · sentractl"
 ssh "$REMOTE" bash -s <<'EOS'
 set -euo pipefail
 export PATH="${HOME}/.cargo/bin:/usr/local/cargo/bin:/usr/local/bin:/usr/bin:${PATH}"
 cd ~/zyvor-fabric/backend
-cargo build --release -p zyvor-fabricd -p fabricctl
-echo "  built zyvor-fabricd, fabricctl"
+cargo build --release -p sentrad -p sentractl
+echo "  built sentrad, sentractl"
 EOS
 ok "zyvor-fabric built"
 
@@ -110,8 +110,8 @@ STAGE=~/dist-stage/${PKG}
 rm -rf "\$STAGE"
 mkdir -p "\$STAGE"/{bin,vendor,web,configs/pam.d,configs/modules-load.d,configs/logrotate.d,systemd}
 
-cp ~/zyvor-fabric/backend/target/release/zyvor-fabricd "\$STAGE/bin/"
-cp ~/zyvor-fabric/backend/target/release/fabricctl "\$STAGE/bin/"
+cp ~/zyvor-fabric/backend/target/release/sentrad "\$STAGE/bin/"
+cp ~/zyvor-fabric/backend/target/release/sentractl "\$STAGE/bin/"
 cp ~/FluxVM/target/release/fluxvm "\$STAGE/bin/"
 
 cp ~/guestkit/target/release/guestkit "\$STAGE/vendor/guestkit-agent-cli"
@@ -123,12 +123,12 @@ cp -r ~/zyvor-fabric/web/dist/* "\$STAGE/web/"
 
 cp ~/zyvor-fabric/configs/zyvor-fabricd.toml "\$STAGE/configs/"
 cp ~/zyvor-fabric/configs/zyvor-fabricd.env "\$STAGE/configs/"
-cp ~/zyvor-fabric/configs/pam.d/zyvor-fabricd "\$STAGE/configs/pam.d/"
+cp ~/zyvor-fabric/configs/pam.d/sentrad "\$STAGE/configs/pam.d/"
 cp ~/zyvor-fabric/configs/modules-load.d/zyvor-fabricd.conf "\$STAGE/configs/modules-load.d/"
-cp ~/zyvor-fabric/configs/logrotate.d/zyvor-fabricd "\$STAGE/configs/logrotate.d/"
+cp ~/zyvor-fabric/configs/logrotate.d/sentrad "\$STAGE/configs/logrotate.d/"
 cp ~/FluxVM/config.example.toml "\$STAGE/configs/fluxvm.toml"
 
-cp ~/zyvor-fabric/systemd/zyvor-fabricd.service "\$STAGE/systemd/"
+cp ~/zyvor-fabric/systemd/sentrad.service "\$STAGE/systemd/"
 cp ~/FluxVM/systemd/fluxvm.service "\$STAGE/systemd/"
 
 echo "${VERSION}" > "\$STAGE/VERSION"

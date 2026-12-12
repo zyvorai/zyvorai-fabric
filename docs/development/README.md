@@ -31,7 +31,7 @@ cargo test
 cd ../web && npm install && npm run build
 
 # Run the daemon locally (needs root for KVM/network access)
-sudo ./backend/target/debug/zyvor-fabricd
+sudo ./backend/target/debug/sentrad
 ```
 
 ---
@@ -42,14 +42,14 @@ sudo ./backend/target/debug/zyvor-fabricd
 zyvor-fabric/
   |
   +-- backend/                 # Rust workspace
-  |   +-- zyvor-fabricd/          # Main daemon binary
-  |   +-- fabricctl/               # CLI client
+  |   +-- sentrad/          # Main daemon binary
+  |   +-- sentractl/               # CLI client
   |   +-- vm-model/            # Core data structures
   |   +-- state-store/         # Persistent state storage
   |   +-- security/            # Auth, JWT, PAM, RBAC
   |   +-- crates/driver-core/  # VmDriver trait family
   |   +-- crates/fluxvm-driver/   # FluxVM backend (no systemd dependency) -- the only VmDriver implementation
-  |   +-- zyvor-fabric-vm-driver/   # mkosi image building (unrelated to VM lifecycle)
+  |   +-- sentra-vm-driver/   # mkosi image building (unrelated to VM lifecycle)
   |   +-- cloud-init/          # cloud-init ISO generation
   |   +-- prometheus-exporter/ # Prometheus metrics
   |   +-- vnc-proxy/           # WebSocket-to-VNC proxy

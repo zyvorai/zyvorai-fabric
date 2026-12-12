@@ -3,10 +3,28 @@
 
 use anyhow::Result;
 use tower_http::trace::TraceLayer;
-use zyvor_fabric_agent_runtime::{app, config::Config, egress, pool, AppState};
+use sentra_agent_runtime::{app, config::Config, egress, pool, AppState};
+
+/// Before the Sentra rename the environment variables were `ZYVOR_FABRIC_*` and `ZYVOR_FABRICD_*`. Keep honouring them so an
+/// existing service file or env file still works: each old name is copied to its new name unless the new one is already set.
+fn apply_legacy_env() {
+    for (key, value) in std::env::vars() {
+        let new = if let Some(rest) = key.strip_prefix("ZYVOR_FABRICD_") {
+            format!("SENTRAD_{rest}")
+        } else if let Some(rest) = key.strip_prefix("ZYVOR_FABRIC_") {
+            format!("SENTRA_{rest}")
+        } else {
+            continue;
+        };
+        if std::env::var_os(&new).is_none() {
+            std::env::set_var(&new, value);
+        }
+    }
+}
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    apply_legacy_env();
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
         .init();
@@ -15,31 +33,31 @@ async fn main() -> Result<()> {
     let public_addr = config.listen;
     let egress_addr = config.egress_listen;
     let state = AppState::from_config(config).await?;
-    zyvor_fabric_agent_runtime::otlp::init(state.egress_http.clone());
-    zyvor_fabric_agent_runtime::run_events::init(state.egress_http.clone());
+    sentra_agent_runtime::otlp::init(state.egress_http.clone());
+    sentra_agent_runtime::run_events::init(state.egress_http.clone());
 
     let public = app::public_router(state.clone()).layer(TraceLayer::new_for_http());
     let broker = egress::broker_router(state.clone()).layer(TraceLayer::new_for_http());
 
-    zyvor_fabric_agent_runtime::evals::close_interrupted(&state).await;
+    sentra_agent_runtime::evals::close_interrupted(&state).await;
     tokio::spawn(app::sync_loop(state.clone()));
     tokio::spawn(app::auto_hibernate_loop(state.clone()));
     tokio::spawn(app::expiry_loop(state.clone()));
     tokio::spawn(app::terminal_cleanup_loop(state.clone()));
-    tokio::spawn(zyvor_fabric_agent_runtime::schedules::schedule_loop(
+    tokio::spawn(sentra_agent_runtime::schedules::schedule_loop(
         state.clone(),
     ));
-    tokio::spawn(zyvor_fabric_agent_runtime::triggers::trigger_loop(
+    tokio::spawn(sentra_agent_runtime::triggers::trigger_loop(
         state.clone(),
     ));
-    tokio::spawn(zyvor_fabric_agent_runtime::workstations::workstation_loop(
+    tokio::spawn(sentra_agent_runtime::workstations::workstation_loop(
         state.clone(),
     ));
     tokio::spawn(pool::warm_pool_loop(state.clone()));
-    tokio::spawn(zyvor_fabric_agent_runtime::goal_worker::goal_loop(
+    tokio::spawn(sentra_agent_runtime::goal_worker::goal_loop(
         state.clone(),
     ));
-    tokio::spawn(zyvor_fabric_agent_runtime::retention::retention_loop(
+    tokio::spawn(sentra_agent_runtime::retention::retention_loop(
         state.clone(),
     ));
 
@@ -48,7 +66,7 @@ async fn main() -> Result<()> {
     if let Some(proxy_addr) = state.config.proxy_listen {
         let proxy_listener = tokio::net::TcpListener::bind(proxy_addr).await?;
         tracing::info!(%proxy_addr, "Fabric Agent Runtime CONNECT proxy listening");
-        tokio::spawn(zyvor_fabric_agent_runtime::proxy::serve(
+        tokio::spawn(sentra_agent_runtime::proxy::serve(
             state.clone(),
             proxy_listener,
         ));

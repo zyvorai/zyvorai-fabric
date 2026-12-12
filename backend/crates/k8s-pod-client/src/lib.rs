@@ -4,7 +4,7 @@
 //! Narrow client for creating/observing the Kubernetes `Pod` objects that
 //! back a fabric `ContainerGroup`. Deliberately thin: this wraps
 //! `kube::Api<Pod>` CRUD only, not `kube::runtime`'s controller/watch
-//! machinery — that belongs to `zyvor-fabricd-operator`, which reacts to
+//! machinery — that belongs to `sentra-operator`, which reacts to
 //! CRDs already applied to some cluster. This crate is the *outbound* side:
 //! fabric reaching into a (possibly customer-owned) cluster it holds a
 //! kubeconfig for, to place a Pod on the host its own placement decided on.

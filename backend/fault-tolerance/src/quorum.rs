@@ -3,7 +3,7 @@
 
 use anyhow::Result;
 use std::sync::Arc;
-use zyvor_fabric_driver_core::VmDriver;
+use sentra_driver_core::VmDriver;
 
 /// Check if quorum is held by writing/reading a heartbeat file on shared storage.
 pub fn check_quorum(quorum_path: &str, host_id: &str) -> Result<bool> {

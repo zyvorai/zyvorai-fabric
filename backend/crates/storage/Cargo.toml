@@ -1,6 +1,6 @@
 [package]
 license = "LicenseRef-Zyvor-Production-2.0"
-name = "zyvor-fabric-storage"
+name = "sentra-storage"
 version = "0.1.0"
 edition = "2021"
 

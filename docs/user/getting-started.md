@@ -4,9 +4,9 @@ Your first hour on a fresh Fabric install: open the UI, sign in, read the dashbo
 
 ## What you need
 
-- A host running `zyvor-fabricd` (see [Admin basics](admin-basics.md) for ports, auth, deploy, TLS, and the FluxVM dependency)
+- A host running `sentrad` (see [Admin basics](admin-basics.md) for ports, auth, deploy, TLS, and the FluxVM dependency)
 - Browser access to `https://<host>:9095` (or `http://127.0.0.1:9095` on the host itself)
-- Admin credentials — retrieve with `./zyvor-fabricd-ctl password` or `sudo cat /var/lib/zyvor-fabricd/.admin_password`
+- Admin credentials — retrieve with `./sentrad-ctl password` or `sudo cat /var/lib/zyvor-fabricd/.admin_password`
 
 Never hardcode lab IPs in docs or scripts; use `<host>` or `127.0.0.1`.
 
@@ -22,7 +22,7 @@ You land on the public marketing home. Product pages: `/product`, `/platform`, `
 2. Enter username `admin` → **Continue** → paste the generated admin password.
 3. On success you land on the console dashboard at `/app`.
 
-Failed sign-in shows an inline error — confirm `zyvor-fabricd` is up (`./zyvor-fabricd-ctl status`) and that you have the current password.
+Failed sign-in shows an inline error — confirm `sentrad` is up (`./sentrad-ctl status`) and that you have the current password.
 
 Details: [Sign in](pages/auth/login.md).
 

@@ -54,10 +54,10 @@ git clone <repository-url>
 cd zyvor-fabric
 
 # One-command deployment (auto-sudo)
-./zyvor-fabricd-ctl deploy
+./sentrad-ctl deploy
 
 # Read the generated admin password
-./zyvor-fabricd-ctl password
+./sentrad-ctl password
 
 # Open the web dashboard
 open http://127.0.0.1:9095

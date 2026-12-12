@@ -1,6 +1,6 @@
 # Running Sentra in Docker or Podman
 
-Two containers: `zyvor-fabricd` (the daemon + web console) and `fluxvm` (the VM engine Fabric
+Two containers: `sentrad` (the daemon + web console) and `fluxvm` (the VM engine Fabric
 drives over REST at `127.0.0.1:7788`). Fabric alone can serve the API and console, but can't
 create/start/stop a real VM without FluxVM reachable.
 
@@ -52,30 +52,30 @@ curl -sf http://localhost:9095/readyz | jq .
 Auth stays **on** even in this profile -- unauthenticated requests are read-only by design, so
 disabling auth wouldn't let you create/start/stop a VM anyway, just browse. Log in at
 `http://localhost:9095/app` (or `POST /api/auth/login`) with username `admin`, password
-`eval-admin-only` (fixed and documented, overridable via `ZYVOR_FABRICD_ADMIN_PASSWORD` -- this is
+`eval-admin-only` (fixed and documented, overridable via `SENTRAD_ADMIN_PASSWORD` -- this is
 not a real secret, don't reuse it anywhere else). TLS is off, so it's plain HTTP.
 
 ### Port
 
-Both compose files listen on `9095` by default, overridable with `ZYVOR_FABRICD_PORT` -- useful for
-running alongside a bare-metal `zyvor-fabricd` on the same host, or just to avoid a clash:
+Both compose files listen on `9095` by default, overridable with `SENTRAD_PORT` -- useful for
+running alongside a bare-metal `sentrad` on the same host, or just to avoid a clash:
 
 ```bash
-ZYVOR_FABRICD_PORT=19095 docker compose up -d
+SENTRAD_PORT=19095 docker compose up -d
 curl -sf http://localhost:19095/health
 curl -sf http://localhost:19095/readyz | jq .
 ```
 
-This is backed by a real env var the daemon itself reads, `ZYVOR_FABRICD_LISTEN`
-(`backend/zyvor-fabricd/src/config.rs`), which overrides whatever `daemon.listen` the loaded TOML
+This is backed by a real env var the daemon itself reads, `SENTRAD_LISTEN`
+(`backend/sentrad/src/config.rs`), which overrides whatever `daemon.listen` the loaded TOML
 config sets. The same variable works for a bare-metal install too -- set it in
-`/etc/zyvor-fabricd/zyvor-fabricd.env`, which `systemd/zyvor-fabricd.service`'s `EnvironmentFile=`
+`/etc/zyvor-fabricd/zyvor-fabricd.env`, which `systemd/sentrad.service`'s `EnvironmentFile=`
 already loads, no unit file change needed.
 
 If you change the published port (or sit behind a hostname/ingress), also set
-`ZYVOR_FABRICD_PUBLIC_URL` (or `daemon.public_url`) so the OpenStack service
+`SENTRAD_PUBLIC_URL` (or `daemon.public_url`) so the OpenStack service
 catalog advertises the URL clients actually call — for example
-`http://localhost:19095` when using `ZYVOR_FABRICD_PORT=19095`. See
+`http://localhost:19095` when using `SENTRAD_PORT=19095`. See
 [openstack-compat.md](openstack-compat.md).
 
 Auth and TLS are both off in this profile (`configs/zyvor-fabricd-docker.toml`) -- it's for local
@@ -90,14 +90,14 @@ cp configs/zyvor-fabricd-prod.toml.example configs/zyvor-fabricd-prod.toml
 REGISTRY=... TAG=v1.0.0 docker compose -f docker-compose.prod.yml up -d
 ```
 
-This profile requires `ZYVOR_FABRICD_ADMIN_PASSWORD` and `ZYVOR_FABRICD_JWT_SECRET`, enables auth and
+This profile requires `SENTRAD_ADMIN_PASSWORD` and `SENTRAD_JWT_SECRET`, enables auth and
 TLS (self-signed by default -- replace `/etc/zyvor-fabricd/tls/{server.crt,server.key}` with a real
 cert for anything beyond an internal network), and expects pre-built, pinned images rather than
 building locally.
 
 ## Why `network_mode: host`
 
-`zyvor-fabricd`'s nftables/rtnetlink calls need to act on the *host's* real network namespace to
+`sentrad`'s nftables/rtnetlink calls need to act on the *host's* real network namespace to
 manage actual VM traffic -- `CAP_NET_ADMIN` etc. only grant control over whatever netns the process
 is actually in. Running both containers on the host network is also what lets Fabric reach FluxVM
 at its default `127.0.0.1:7788` with zero config changes, the same reason FluxVM's own Kubernetes

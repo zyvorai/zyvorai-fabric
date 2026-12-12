@@ -43,7 +43,7 @@ Ship FluxVM + Fabric to one host, then run production readiness.
 Env:
   FLUXVM_ROOT / FABRIC_ROOT   sibling overrides
   FABRIC_LAB_DEFAULTS=1       default for lab (set automatically unless --prod)
-  FABRIC_ADMIN_PASSWORD / ZYVOR_FABRICD_ADMIN_PASSWORD
+  FABRIC_ADMIN_PASSWORD / SENTRAD_ADMIN_PASSWORD
 EOF
 }
 
@@ -114,9 +114,9 @@ resolve_fluxvm_root() {
 }
 
 if [[ "$PROD" -eq 1 ]]; then
-  PASSWORD="${FABRIC_ADMIN_PASSWORD:-${ZYVOR_FABRICD_ADMIN_PASSWORD:-}}"
+  PASSWORD="${FABRIC_ADMIN_PASSWORD:-${SENTRAD_ADMIN_PASSWORD:-}}"
   if [[ -z "$PASSWORD" ]]; then
-    echo "misconfig: --prod requires FABRIC_ADMIN_PASSWORD or ZYVOR_FABRICD_ADMIN_PASSWORD" >&2
+    echo "misconfig: --prod requires FABRIC_ADMIN_PASSWORD or SENTRAD_ADMIN_PASSWORD" >&2
     exit 2
   fi
   if [[ "$PASSWORD" == "Admin@321" ]]; then
@@ -125,12 +125,12 @@ if [[ "$PROD" -eq 1 ]]; then
   fi
   unset FABRIC_LAB_DEFAULTS || true
   export FABRIC_ADMIN_PASSWORD="$PASSWORD"
-  export ZYVOR_FABRICD_ADMIN_PASSWORD="$PASSWORD"
+  export SENTRAD_ADMIN_PASSWORD="$PASSWORD"
 else
   export FABRIC_LAB_DEFAULTS="${FABRIC_LAB_DEFAULTS:-1}"
   # Keep lab login stable across redeploys (stale .admin_password vs auth.db).
   export FORCE_ADMIN_RESET="${FORCE_ADMIN_RESET:-1}"
-  PASSWORD="${FABRIC_ADMIN_PASSWORD:-${ZYVOR_FABRICD_ADMIN_PASSWORD:-Admin@321}}"
+  PASSWORD="${FABRIC_ADMIN_PASSWORD:-${SENTRAD_ADMIN_PASSWORD:-Admin@321}}"
 fi
 
 FLUXVM_ROOT_RESOLVED=""
@@ -203,8 +203,8 @@ resolve_password_remote() {
     printf '%s' "$FABRIC_ADMIN_PASSWORD"
     return
   fi
-  if [[ -n "${ZYVOR_FABRICD_ADMIN_PASSWORD:-}" ]]; then
-    printf '%s' "$ZYVOR_FABRICD_ADMIN_PASSWORD"
+  if [[ -n "${SENTRAD_ADMIN_PASSWORD:-}" ]]; then
+    printf '%s' "$SENTRAD_ADMIN_PASSWORD"
     return
   fi
   # Prefer remote file, then lab default

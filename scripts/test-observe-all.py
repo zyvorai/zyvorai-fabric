@@ -45,10 +45,10 @@ class ObserveAll(unittest.TestCase):
         self.assertIn("filter_flows", pc)
         self.assertIn("policy_fingerprint", pc)
         self.assertIn("GuardTimer", pc)
-        srv = (ROOT / "backend/zyvor-fabricd/src/server.rs").read_text()
+        srv = (ROOT / "backend/sentrad/src/server.rs").read_text()
         for p in ("dataplane/explain", "dataplane/dry-run", "dataplane/templates"):
             self.assertIn(p, srv)
-        cli = (ROOT / "backend/fabricctl/src/cli.rs").read_text()
+        cli = (ROOT / "backend/sentractl/src/cli.rs").read_text()
         self.assertIn("DataplaneCmd::Explain", cli)
         self.assertIn("DataplaneCmd::DryRun", cli)
 

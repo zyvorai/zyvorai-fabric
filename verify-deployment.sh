@@ -2,7 +2,7 @@
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 # ============================================================================
-# verify-deployment.sh — Quick deployment health check for Sentra (zyvor-fabricd)
+# verify-deployment.sh — Quick deployment health check for Sentra (sentrad)
 # ============================================================================
 # Lightweight check that can be run after deploy-remote.sh or setup.sh
 # to confirm the deployment is healthy.
@@ -18,7 +18,7 @@ set -euo pipefail
 HOST="${1:-localhost}"
 USER="${2:-root}"
 PASS="${3:-}"
-PORT="${ZYVOR_FABRICD_PORT:-9095}"
+PORT="${SENTRAD_PORT:-9095}"
 
 pass() { echo "  ✅ $*"; }
 fail() { echo "  ❌ $*"; }
@@ -55,11 +55,11 @@ check() {
 # ── Service check ──
 echo "  ── Services ──"
 check _ssh "
-    if systemctl is-active zyvor-fabricd &>/dev/null; then
-        echo '  ✅ zyvor-fabricd: running'
+    if systemctl is-active sentrad &>/dev/null; then
+        echo '  ✅ sentrad: running'
         true
     else
-        echo '  ❌ zyvor-fabricd: not running'
+        echo '  ❌ sentrad: not running'
         false
     fi
 "
@@ -67,7 +67,7 @@ check _ssh "
 # ── Binary check ──
 echo ""
 echo "  ── Binaries ──"
-for bin in zyvor-fabricd fabricctl; do
+for bin in sentrad sentractl; do
     check _ssh "
         if command -v $bin &>/dev/null; then
             echo \"  ✅ $bin: \$(command -v $bin)\"
@@ -110,7 +110,7 @@ check _ssh "
 echo ""
 echo "  ── Dashboard ──"
 check _ssh "
-    for dir in /usr/share/zyvor-fabricd/web /usr/local/share/zyvor-fabricd/web; do
+    for dir in /usr/share/zyvor-fabricd/web /usr/local/share/sentrad/web; do
         if [ -d \"\$dir\" ] && [ -f \"\$dir/index.html\" ]; then
             COUNT=\$(find \$dir -type f | wc -l)
             echo \"  ✅ Dashboard: \$dir (\$COUNT files)\"
@@ -152,8 +152,8 @@ if [[ $PASSED -eq $CHECKS ]]; then
     echo "  🎉 Deployment is healthy!"
 else
     echo "  ⚠️  Some checks failed. Investigate with:"
-    echo "    systemctl status zyvor-fabricd"
-    echo "    journalctl -u zyvor-fabricd -n 20"
+    echo "    systemctl status sentrad"
+    echo "    journalctl -u sentrad -n 20"
 fi
 echo ""
 

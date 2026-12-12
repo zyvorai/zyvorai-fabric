@@ -1,4 +1,4 @@
-zyvor-fabricd (0.2.0-1) unstable; urgency=medium
+sentrad (0.2.0-1) unstable; urgency=medium
 
   * Docker/Podman deployment support, wired up against FluxVM.
   * Hybrid Apple-style web UX; terminal UI (zyvorctl-tui) removed.
@@ -15,10 +15,10 @@ zyvor-fabricd (0.2.0-1) unstable; urgency=medium
   * Numerous documentation accuracy fixes (CLI examples, GPU
     passthrough capabilities, stale rebrand references).
 
- -- zyvor-fabricd contributors <zyvor-fabricd@example.com>  Thu, 03 Sep 2026 00:00:00 +0000
+ -- sentrad contributors <sentrad@example.com>  Thu, 03 Sep 2026 00:00:00 +0000
 
-zyvor-fabricd (0.1.0-1) unstable; urgency=low
+sentrad (0.1.0-1) unstable; urgency=low
 
   * Initial release.
 
- -- zyvor-fabricd contributors <zyvor-fabricd@example.com>  Thu, 19 Feb 2026 00:00:00 +0000
+ -- sentrad contributors <sentrad@example.com>  Thu, 19 Feb 2026 00:00:00 +0000

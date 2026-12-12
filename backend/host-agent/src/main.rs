@@ -12,7 +12,7 @@ use tokio::signal;
 use tokio::sync::watch;
 use tracing::{error, info, warn};
 use uuid::Uuid;
-use zyvor_fabric_driver_core::VmDriver;
+use sentra_driver_core::VmDriver;
 
 // ---------------------------------------------------------------------------
 // CLI arguments
@@ -703,8 +703,26 @@ fn get_hostname() -> String {
 // Entry point
 // ---------------------------------------------------------------------------
 
+/// Before the Sentra rename the environment variables were `ZYVOR_FABRIC_*` and `ZYVOR_FABRICD_*`. Keep honouring them so an
+/// existing service file or env file still works: each old name is copied to its new name unless the new one is already set.
+fn apply_legacy_env() {
+    for (key, value) in std::env::vars() {
+        let new = if let Some(rest) = key.strip_prefix("ZYVOR_FABRICD_") {
+            format!("SENTRAD_{rest}")
+        } else if let Some(rest) = key.strip_prefix("ZYVOR_FABRIC_") {
+            format!("SENTRA_{rest}")
+        } else {
+            continue;
+        };
+        if std::env::var_os(&new).is_none() {
+            std::env::set_var(&new, value);
+        }
+    }
+}
+
 #[tokio::main]
 async fn main() -> Result<()> {
+    apply_legacy_env();
     // Parse CLI arguments.
     let config = AgentConfig::parse();
 
@@ -731,7 +749,7 @@ async fn main() -> Result<()> {
 
     let heartbeat_interval = Duration::from_secs(config.heartbeat_interval);
 
-    let mut driver = zyvor_fabric_fluxvm_driver::FluxVmDriver::new(&config.fluxvm_url)
+    let mut driver = sentra_fluxvm_driver::FluxVmDriver::new(&config.fluxvm_url)
         .context("failed to initialize FluxVM driver")?;
     if let Some(token) = config.fluxvm_token {
         driver = driver.with_token(token);

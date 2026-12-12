@@ -41,27 +41,27 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: '1.23.x'
-          cache-dependency-path: tools/fabric-doctor/go.mod
+          cache-dependency-path: tools/sentra-doctor/go.mod
 
-      - name: Build fabric-doctor
+      - name: Build sentra-doctor
         run: |
           TAG="${GITHUB_REF_NAME}"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then TAG="${{ inputs.tag }}"; fi
-          make -C tools/fabric-doctor build VERSION="$TAG"
-          cp tools/fabric-doctor/bin/fabric-doctor "$GITHUB_WORKSPACE/fabric-doctor"
+          make -C tools/sentra-doctor build VERSION="$TAG"
+          cp tools/sentra-doctor/bin/sentra-doctor "$GITHUB_WORKSPACE/sentra-doctor"
 
       - name: Build binaries
         run: |
           cd backend
-          cargo build --release --locked --bin zyvor-fabricd --bin fabricctl
-          cp target/release/zyvor-fabricd target/release/fabricctl "$GITHUB_WORKSPACE/"
+          cargo build --release --locked --bin sentrad --bin sentractl
+          cp target/release/sentrad target/release/sentractl "$GITHUB_WORKSPACE/"
 
       - name: Package artifacts
         run: |
           TAG="${GITHUB_REF_NAME}"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then TAG="${{ inputs.tag }}"; fi
           mkdir -p dist
-          tar -czf "dist/zyvor-fabricd-${TAG}-linux-${{ matrix.arch }}.tar.gz" zyvor-fabricd fabricctl fabric-doctor
+          tar -czf "dist/sentrad-${TAG}-linux-${{ matrix.arch }}.tar.gz" sentrad sentractl sentra-doctor
           (cd dist && sha256sum *.tar.gz > "SHA256SUMS-${{ matrix.arch }}.txt")
 
       - uses: actions/upload-artifact@v7

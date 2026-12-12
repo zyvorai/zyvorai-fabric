@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "sentra-operator.fullname" . }}
+  labels:
+    {{- include "sentra-operator.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "sentra-operator.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "sentra-operator.selectorLabels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "sentra-operator.serviceAccountName" . }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+      - name: operator
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        env:
+        - name: SENTRAD_URL
+          value: {{ (index .Values "sentrad").url | quote }}
+        {{- $fab := index .Values "sentrad" }}
+        {{- if $fab.tokenSecret }}
+        - name: SENTRAD_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: {{ $fab.tokenSecret | quote }}
+              key: {{ $fab.tokenSecretKey | quote }}
+        {{- end }}
+        - name: NODE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        resources:
+          {{- toYaml .Values.resources | nindent 10 }}

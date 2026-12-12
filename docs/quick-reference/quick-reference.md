@@ -19,7 +19,7 @@ curl -s http://127.0.0.1:9095/api/v1/auth/me \
 
 ## OpenStack Compatibility (experimental)
 
-Same port as Fabric. Set `daemon.public_url` / `ZYVOR_FABRICD_PUBLIC_URL` for remote hosts.
+Same port as Fabric. Set `daemon.public_url` / `SENTRAD_PUBLIC_URL` for remote hosts.
 Full guide: [openstack-compat.md](../openstack-compat.md) ·
 [Tutorial 08](../tutorials/08-openstack-clients.md).
 
@@ -489,10 +489,10 @@ mode = "standalone"              # or "controller"
 
 | Variable                  | Purpose                              |
 |---------------------------|--------------------------------------|
-| `ZYVOR_FABRICD_LOG_LEVEL`        | Log level: trace/debug/info/warn/error |
+| `SENTRAD_LOG_LEVEL`        | Log level: trace/debug/info/warn/error |
 | `RUST_LOG`                | Fallback log filter                  |
-| `ZYVOR_FABRICD_JWT_SECRET`     | JWT signing secret                   |
-| `ZYVOR_FABRICD_ADMIN_PASSWORD` | Initial admin password               |
+| `SENTRAD_JWT_SECRET`     | JWT signing secret                   |
+| `SENTRAD_ADMIN_PASSWORD` | Initial admin password               |
 
 ---
 
@@ -505,9 +505,9 @@ mode = "standalone"              # or "controller"
 ss -tlnp | grep 9095
 
 # Check systemd service status (if running under systemd -- optional,
-# zyvor-fabricd has no hard systemd dependency)
-sudo systemctl status zyvor-fabricd
-journalctl -u zyvor-fabricd -n 50
+# sentrad has no hard systemd dependency)
+sudo systemctl status sentrad
+journalctl -u sentrad -n 50
 
 # Check config file syntax
 cat /etc/zyvor-fabricd/zyvor-fabricd.toml | toml-lint  # or just try to start
@@ -529,7 +529,7 @@ curl -s http://127.0.0.1:9095/api/v1/vms/my-vm \
   -H "Authorization: Bearer $TOKEN" | jq '.last_error'
 
 # Check systemd journal for Sentra errors (if running under systemd)
-journalctl -u zyvor-fabricd --since "5 min ago" | grep -i error
+journalctl -u sentrad --since "5 min ago" | grep -i error
 ```
 
 ### Authentication failures

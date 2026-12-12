@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
 use thiserror::Error;
-use zyvor_fabric_cgroup::CgroupManager;
+use sentra_cgroup::CgroupManager;
 
 #[derive(Debug, Error)]
 pub enum MemoryError {
@@ -28,19 +28,19 @@ pub enum MemoryError {
     HugepageAllocationFailed(String),
 }
 
-impl From<zyvor_fabric_cgroup::CgroupError> for MemoryError {
-    fn from(e: zyvor_fabric_cgroup::CgroupError) -> Self {
+impl From<sentra_cgroup::CgroupError> for MemoryError {
+    fn from(e: sentra_cgroup::CgroupError) -> Self {
         match &e {
-            zyvor_fabric_cgroup::CgroupError::NotFound(_) => {
+            sentra_cgroup::CgroupError::NotFound(_) => {
                 MemoryError::CgroupNotFound(e.to_string())
             }
-            zyvor_fabric_cgroup::CgroupError::ReadFailed { .. } => {
+            sentra_cgroup::CgroupError::ReadFailed { .. } => {
                 MemoryError::ReadStatsFailed(e.to_string())
             }
-            zyvor_fabric_cgroup::CgroupError::WriteFailed { .. } => {
+            sentra_cgroup::CgroupError::WriteFailed { .. } => {
                 MemoryError::SetLimitFailed(e.to_string())
             }
-            zyvor_fabric_cgroup::CgroupError::ParseError { .. } => {
+            sentra_cgroup::CgroupError::ParseError { .. } => {
                 MemoryError::ParseError(e.to_string())
             }
             _ => MemoryError::SetLimitFailed(e.to_string()),

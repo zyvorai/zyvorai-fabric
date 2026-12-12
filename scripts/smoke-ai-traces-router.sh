@@ -201,11 +201,11 @@ api GET "/api/ai/routers/ai-smoke-front/report?min_samples=10" | jget 'all("p_se
 ok "report carries the always-valid sequential p-value"
 
 if [[ -n "${FABRICCTL:-}" ]]; then
-  echo "== 12. fabricctl =="
-  export ZYVOR_FABRIC_URL="$FABRIC_URL/api" ZYVOR_FABRIC_TOKEN="$TOKEN"
+  echo "== 12. sentractl =="
+  export SENTRA_URL="$FABRIC_URL/api" SENTRA_TOKEN="$TOKEN"
   "$FABRICCTL" ai trace policies >/dev/null && "$FABRICCTL" ai trace list --endpoint ai-smoke-front --limit 2 >/dev/null \
-    && "$FABRICCTL" ai router report ai-smoke-front --min-samples 20 >/dev/null || fail "fabricctl"
-  "$FABRICCTL" ai trace export --router ai-smoke-front --variant small --format sft --limit 3 | head -1 | grep -q messages || fail "fabricctl export"
-  ok "fabricctl trace and router commands"
+    && "$FABRICCTL" ai router report ai-smoke-front --min-samples 20 >/dev/null || fail "sentractl"
+  "$FABRICCTL" ai trace export --router ai-smoke-front --variant small --format sft --limit 3 | head -1 | grep -q messages || fail "sentractl export"
+  ok "sentractl trace and router commands"
 fi
 echo "PASS"

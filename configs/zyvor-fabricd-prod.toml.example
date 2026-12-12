@@ -3,7 +3,7 @@
 # The image bakes in configs/zyvor-fabricd-docker.toml (the eval profile --
 # auth on with a fixed eval password, TLS off) -- this file is what turns
 # TLS on and replaces the fixed eval password; setting
-# ZYVOR_FABRICD_JWT_SECRET/ZYVOR_FABRICD_ADMIN_PASSWORD alone does NOT turn
+# SENTRAD_JWT_SECRET/SENTRAD_ADMIN_PASSWORD alone does NOT turn
 # TLS on, that's the [tls] section below.
 
 [daemon]
@@ -21,7 +21,7 @@ bridge = "br0"
 [auth]
 enabled = true
 # jwt_secret and default_admin_password are read from the
-# ZYVOR_FABRICD_JWT_SECRET / ZYVOR_FABRICD_ADMIN_PASSWORD env vars
+# SENTRAD_JWT_SECRET / SENTRAD_ADMIN_PASSWORD env vars
 # (see docker-compose.prod.example.yml) -- leave both unset here.
 
 [tls]

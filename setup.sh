@@ -1,7 +1,7 @@
 #!/bin/bash
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
-# Sentra One-Shot Setup Script (zyvor-fabricd)
+# Sentra One-Shot Setup Script (sentrad)
 #
 # Downloads dependencies, builds, installs, starts daemon, and runs verification.
 # Works on fresh Fedora, RHEL, Ubuntu, and Debian systems.
@@ -17,7 +17,7 @@ set -euo pipefail
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
-ZYVOR_FABRICD_VERSION="0.1.0"
+SENTRAD_VERSION="0.1.0"
 RUST_MIN_VERSION="1.80"
 INSTALL_PREFIX="/usr"
 START_DAEMON=true
@@ -85,7 +85,7 @@ while [[ $# -gt 0 ]]; do
             cat <<USAGE
 Usage: sudo $0 [OPTIONS]
 
-One-shot setup for Sentra (zyvor-fabricd) on Fedora/Ubuntu.
+One-shot setup for Sentra (sentrad) on Fedora/Ubuntu.
 Installs deps, Rust, builds, installs, configures, and starts daemon.
 
 Options:
@@ -177,10 +177,10 @@ install_rust() {
 }
 
 # ---------------------------------------------------------------------------
-# 3. Build zyvor-fabricd
+# 3. Build sentrad
 # ---------------------------------------------------------------------------
 build_zyvor_fabricd() {
-    step "Building Sentra binaries (zyvor-fabricd, fabricctl)"
+    step "Building Sentra binaries (sentrad, sentractl)"
 
     local src_dir="${SCRIPT_DIR}"
     [[ -f "${src_dir}/backend/Cargo.toml" ]] || die "Cargo.toml not found in ${src_dir}/backend/. Run from zyvor-fabric source directory."
@@ -197,7 +197,7 @@ build_zyvor_fabricd() {
     tail -3 "${build_log}"
     rm -f "${build_log}"
 
-    for bin in zyvor-fabricd fabricctl; do
+    for bin in sentrad sentractl; do
         if [[ -f "target/release/${bin}" ]]; then
             success "  target/release/${bin} ($(du -h "target/release/${bin}" | cut -f1))"
         fi
@@ -245,13 +245,13 @@ install_binaries() {
     step "Installing binaries to ${INSTALL_PREFIX}/bin"
     install -d "${INSTALL_PREFIX}/bin"
 
-    for bin in zyvor-fabricd fabricctl; do
+    for bin in sentrad sentractl; do
         if [[ -f "backend/target/release/${bin}" ]]; then
             install -m 0755 "backend/target/release/${bin}" "${INSTALL_PREFIX}/bin/${bin}"
             info "  Installed ${bin}"
         fi
     done
-    # fabricctl was named zyvorctl before the rename; drop a stale copy
+    # sentractl was named zyvorctl before the rename; drop a stale copy
     rm -f "${INSTALL_PREFIX}/bin/zyvorctl"
 
     export PATH="${INSTALL_PREFIX}/bin:${PATH}"
@@ -290,16 +290,16 @@ install_systemd() {
 
     # Replaces what systemd-sysusers/tmpfiles previously provisioned — the
     # daemon also creates its runtime directories defensively at startup
-    # (see backend/zyvor-fabricd/src/daemon.rs::ensure_runtime_dirs), but
+    # (see backend/sentrad/src/daemon.rs::ensure_runtime_dirs), but
     # doing it here too gets ownership/mode right from first boot.
-    getent group zyvor-fabricd &>/dev/null || groupadd -r zyvor-fabricd
+    getent group sentrad &>/dev/null || groupadd -r sentrad
 
-    # Optional: unit files for operators who choose to run zyvor-fabricd
+    # Optional: unit files for operators who choose to run sentrad
     # under systemd. Installing them here does not enable, start, or
     # otherwise wire them up.
     local unit_dir="${INSTALL_PREFIX}/lib/systemd/system"
     install -d "${unit_dir}"
-    for unit in zyvor-fabricd.service; do
+    for unit in sentrad.service; do
         if [[ -f "${SCRIPT_DIR}/systemd/${unit}" ]]; then
             install -m 0644 "${SCRIPT_DIR}/systemd/${unit}" "${unit_dir}/${unit}"
             info "  Installed ${unit}"
@@ -307,10 +307,10 @@ install_systemd() {
     done
 
     # Install helper scripts — backup-vms/cleanup-store are now run by an
-    # in-process scheduler inside zyvor-fabricd itself (no systemd timer
+    # in-process scheduler inside sentrad itself (no systemd timer
     # needed), but still live here since that's where it looks for them.
     if [[ -d "${SCRIPT_DIR}/scripts" ]]; then
-        local libexec_dir="${INSTALL_PREFIX}/libexec/zyvor-fabricd"
+        local libexec_dir="${INSTALL_PREFIX}/libexec/sentrad"
         install -d "${libexec_dir}"
         for helper in backup-vms cleanup-store health-check; do
             if [[ -f "${SCRIPT_DIR}/scripts/${helper}" ]]; then
@@ -329,9 +329,9 @@ install_web() {
     step "Installing web dashboard"
 
     if [[ -d "${SCRIPT_DIR}/web/dist" ]]; then
-        install -d "${INSTALL_PREFIX}/share/zyvor-fabricd/web"
-        cp -r "${SCRIPT_DIR}/web/dist/"* "${INSTALL_PREFIX}/share/zyvor-fabricd/web/"
-        success "Web dashboard installed to ${INSTALL_PREFIX}/share/zyvor-fabricd/web/"
+        install -d "${INSTALL_PREFIX}/share/sentrad/web"
+        cp -r "${SCRIPT_DIR}/web/dist/"* "${INSTALL_PREFIX}/share/sentrad/web/"
+        success "Web dashboard installed to ${INSTALL_PREFIX}/share/sentrad/web/"
     else
         warn "web/dist not found — skipping dashboard install"
     fi
@@ -341,24 +341,24 @@ install_web() {
 # 7. Start daemon
 # ---------------------------------------------------------------------------
 start_daemon() {
-    step "Starting zyvor-fabricd daemon"
+    step "Starting sentrad daemon"
 
     if ! command -v systemctl &>/dev/null; then
-        warn "systemctl not found — start zyvor-fabricd yourself, e.g.: ${INSTALL_PREFIX}/bin/zyvor-fabricd &"
+        warn "systemctl not found — start sentrad yourself, e.g.: ${INSTALL_PREFIX}/bin/sentrad &"
         return
     fi
 
-    systemctl enable zyvor-fabricd 2>/dev/null || true
-    systemctl start zyvor-fabricd
+    systemctl enable sentrad 2>/dev/null || true
+    systemctl start sentrad
 
     sleep 2
 
-    if systemctl is-active --quiet zyvor-fabricd; then
-        success "zyvor-fabricd is running"
-        journalctl -u zyvor-fabricd --no-pager -n 5 2>/dev/null || true
+    if systemctl is-active --quiet sentrad; then
+        success "sentrad is running"
+        journalctl -u sentrad --no-pager -n 5 2>/dev/null || true
     else
-        warn "zyvor-fabricd failed to start — check: journalctl -u zyvor-fabricd -f"
-        journalctl -u zyvor-fabricd --no-pager -n 20 2>/dev/null || true
+        warn "sentrad failed to start — check: journalctl -u sentrad -f"
+        journalctl -u sentrad --no-pager -n 20 2>/dev/null || true
     fi
 }
 
@@ -380,22 +380,22 @@ install_dev_tools() {
 print_summary() {
     echo ""
     echo "✅ ================================================================"
-    echo "✅  zyvor-fabricd ${ZYVOR_FABRICD_VERSION} — Setup Complete"
+    echo "✅  sentrad ${SENTRAD_VERSION} — Setup Complete"
     echo "✅ ================================================================"
     echo ""
-    echo "  Binaries:        ${INSTALL_PREFIX}/bin/zyvor-fabricd, fabricctl,"
+    echo "  Binaries:        ${INSTALL_PREFIX}/bin/sentrad, sentractl,"
     echo "  Config:          /etc/zyvor-fabricd/zyvor-fabricd.toml"
     echo "  Data:            /var/lib/zyvor-fabricd/"
     echo "  Logs:            /var/log/zyvor-fabricd/"
-    echo "  Service:         zyvor-fabricd.service"
-    echo "  Web dashboard:   ${INSTALL_PREFIX}/share/zyvor-fabricd/web/"
+    echo "  Service:         sentrad.service"
+    echo "  Web dashboard:   ${INSTALL_PREFIX}/share/sentrad/web/"
     echo ""
     echo "  Installed binaries:"
     for bin in "${INSTALL_PREFIX}/bin/vm"*; do
         [[ -x "${bin}" ]] && echo "    - $(basename "${bin}")"
     done
     echo ""
-    if systemctl is-active --quiet zyvor-fabricd 2>/dev/null; then
+    if systemctl is-active --quiet sentrad 2>/dev/null; then
         echo "  ✅ Daemon status: RUNNING"
         echo "  Dashboard:      http://localhost:9095/"
         echo "  API:            http://localhost:9095/health"
@@ -404,12 +404,12 @@ print_summary() {
     fi
     echo ""
     echo "🔹 Commands:"
-    echo "  sudo systemctl start zyvor-fabricd       # Start daemon"
-    echo "  sudo systemctl stop zyvor-fabricd        # Stop daemon"
-    echo "  sudo systemctl status zyvor-fabricd      # Check status"
-    echo "  journalctl -u zyvor-fabricd -f           # Follow logs"
-    echo "  fabricctl list                         # List VMs"
-    echo "  fabricctl create --name my-vm ...      # Create VM"
+    echo "  sudo systemctl start sentrad       # Start daemon"
+    echo "  sudo systemctl stop sentrad        # Stop daemon"
+    echo "  sudo systemctl status sentrad      # Check status"
+    echo "  journalctl -u sentrad -f           # Follow logs"
+    echo "  sentractl list                         # List VMs"
+    echo "  sentractl create --name my-vm ...      # Create VM"
     echo ""
 }
 
@@ -422,7 +422,7 @@ main() {
     echo " \\ \\ / / '_ \` _ \\/ __| '_ \\ / _\` \\ \\ /\\ / / '_ \\/ _\` |"
     echo "  \\ V /| | | | | \\__ \\ |_) | (_| |\\ V  V /| | | | (_| |"
     echo "   \\_/ |_| |_| |_|___/ .__/ \\__,_| \\_/\\_/ |_| |_|\\__,_|"
-    echo "                     |_|    One-Shot Setup v${ZYVOR_FABRICD_VERSION}"
+    echo "                     |_|    One-Shot Setup v${SENTRAD_VERSION}"
     echo
 
     need_root

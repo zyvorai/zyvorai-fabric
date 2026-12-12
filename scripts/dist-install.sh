@@ -10,7 +10,7 @@
 #   cd zyvor-fabric-<version>-linux-<arch>
 #   sudo ./install.sh [--start]
 #
-# --start   also enable+start zyvor-fabricd.service and fluxvm.service
+# --start   also enable+start sentrad.service and fluxvm.service
 #           (otherwise they're installed but left stopped/disabled)
 set -euo pipefail
 
@@ -23,15 +23,15 @@ START=false
 
 VERSION="$(cat "$PKG_DIR/VERSION")"
 echo "=== Sentra offline installer — v${VERSION} ==="
-echo "Includes: zyvor-fabricd (control plane) + FluxVM (VM engine)"
+echo "Includes: sentrad (control plane) + FluxVM (VM engine)"
 echo ""
 
 echo "[1/7] Installing zyvor-fabric binaries..."
 install -d /usr/bin
-for bin in zyvor-fabricd fabricctl; do
+for bin in sentrad sentractl; do
     [[ -f "$PKG_DIR/bin/$bin" ]] && install -m 0755 "$PKG_DIR/bin/$bin" "/usr/bin/$bin" && echo "  + /usr/bin/$bin"
 done
-# fabricctl was named zyvorctl before the rename; drop a stale copy
+# sentractl was named zyvorctl before the rename; drop a stale copy
 rm -f /usr/bin/zyvorctl /usr/local/bin/zyvorctl
 
 echo "[2/7] Installing FluxVM binary..."
@@ -53,16 +53,16 @@ echo "[4/7] Installing configuration (existing files kept as-is)..."
 install -d /etc/zyvor-fabricd
 [[ -f /etc/zyvor-fabricd/zyvor-fabricd.toml ]] || install -m 0644 "$PKG_DIR/configs/zyvor-fabricd.toml" /etc/zyvor-fabricd/zyvor-fabricd.toml
 [[ -f /etc/zyvor-fabricd/zyvor-fabricd.env ]]  || install -m 0644 "$PKG_DIR/configs/zyvor-fabricd.env"  /etc/zyvor-fabricd/zyvor-fabricd.env
-install -m 0644 "$PKG_DIR/configs/pam.d/zyvor-fabricd" /etc/pam.d/zyvor-fabricd
+install -m 0644 "$PKG_DIR/configs/pam.d/sentrad" /etc/pam.d/sentrad
 install -d /etc/modules-load.d
 install -m 0644 "$PKG_DIR/configs/modules-load.d/zyvor-fabricd.conf" /etc/modules-load.d/zyvor-fabricd.conf
 if [[ -d /etc/logrotate.d ]]; then
-    install -m 0644 "$PKG_DIR/configs/logrotate.d/zyvor-fabricd" /etc/logrotate.d/zyvor-fabricd
+    install -m 0644 "$PKG_DIR/configs/logrotate.d/sentrad" /etc/logrotate.d/sentrad
 fi
 [[ -f /etc/fluxvm.toml ]] || install -m 0644 "$PKG_DIR/configs/fluxvm.toml" /etc/fluxvm.toml
 
 echo "[5/7] Creating runtime directories..."
-getent group zyvor-fabricd >/dev/null || groupadd -r zyvor-fabricd
+getent group sentrad >/dev/null || groupadd -r sentrad
 install -d /var/lib/zyvor-fabricd/images
 install -d -m 0750 /var/lib/zyvor-fabricd/state
 install -d /run/zyvor-fabricd
@@ -72,7 +72,7 @@ install -d /run/fluxvm
 
 echo "[6/7] Installing systemd units..."
 install -d /usr/lib/systemd/system
-install -m 0644 "$PKG_DIR/systemd/zyvor-fabricd.service" /usr/lib/systemd/system/zyvor-fabricd.service
+install -m 0644 "$PKG_DIR/systemd/sentrad.service" /usr/lib/systemd/system/sentrad.service
 install -m 0644 "$PKG_DIR/systemd/fluxvm.service" /usr/lib/systemd/system/fluxvm.service
 command -v systemctl &>/dev/null && systemctl daemon-reload
 
@@ -85,17 +85,17 @@ echo "=== Installation complete (v${VERSION}) ==="
 echo ""
 if $START; then
     systemctl enable --now fluxvm.service
-    systemctl enable --now zyvor-fabricd.service
+    systemctl enable --now sentrad.service
     sleep 2
     systemctl is-active --quiet fluxvm && echo "  fluxvm: running" || echo "  fluxvm: NOT running (check: journalctl -u fluxvm)"
-    systemctl is-active --quiet zyvor-fabricd && echo "  zyvor-fabricd: running" || echo "  zyvor-fabricd: NOT running (check: journalctl -u zyvor-fabricd)"
+    systemctl is-active --quiet sentrad && echo "  sentrad: running" || echo "  sentrad: NOT running (check: journalctl -u sentrad)"
 else
     echo "Start both services with:"
     echo "  sudo systemctl enable --now fluxvm.service"
-    echo "  sudo systemctl enable --now zyvor-fabricd.service"
+    echo "  sudo systemctl enable --now sentrad.service"
 fi
 echo ""
 echo "Dashboard (self-signed TLS by default): https://localhost:9095"
 echo "Admin password: sudo cat /var/lib/zyvor-fabricd/.admin_password"
-echo "Manage:         zyvor-fabricd-ctl status · zyvor-fabricd-ctl verify"
+echo "Manage:         sentrad-ctl status · sentrad-ctl verify"
 echo ""

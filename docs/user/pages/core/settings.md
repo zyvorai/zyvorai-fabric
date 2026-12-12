@@ -27,7 +27,7 @@ Settings — Core product and console preferences: daemon identity and log level
 5. **Security** — enable auth, enable TLS, session timeout seconds, audit logging.
 6. **Notifications** — email notifications toggle, webhook URL, and notify-on-start / stop / error checkboxes.
 7. **Save Changes** persists via PUT. **Reset** restores the in-form defaults (save again to persist).
-8. **Empty / fail:** Error banner on load, or toast on save failure — confirm you are signed in as admin and `zyvor-fabricd` is healthy (`/readyz`).
+8. **Empty / fail:** Error banner on load, or toast on save failure — confirm you are signed in as admin and `sentrad` is healthy (`/readyz`).
 9. **Success:** “Settings saved successfully” toast; subsequent page loads show the values you set.
 
 ## Related pages

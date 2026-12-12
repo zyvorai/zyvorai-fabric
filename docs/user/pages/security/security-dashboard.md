@@ -30,7 +30,7 @@ Distinct from [Compliance](compliance.md) (configuration checks) and [Certificat
 
 Typical flow: check risk score → read critical alerts → if failed logins spike, disable the user on [Access Control](access-control.md) and pull [Audit](../monitoring/audit.md). Unexpected listeners → correlate PID on [Processes](../monitoring/processes.md).
 
-**Empty / fail:** Error banner, empty table, or failed toast — confirm you are signed in, `zyvor-fabricd` is healthy (`/readyz` on `http://127.0.0.1:<port>` or `https://<host>`), and any backend this page needs (FluxVM, storage, network) is reachable. See [Admin basics](../../admin-basics.md).
+**Empty / fail:** Error banner, empty table, or failed toast — confirm you are signed in, `sentrad` is healthy (`/readyz` on `http://127.0.0.1:<port>` or `https://<host>`), and any backend this page needs (FluxVM, storage, network) is reachable. See [Admin basics](../../admin-basics.md).
 
 **Success:** Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.
 

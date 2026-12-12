@@ -27,9 +27,9 @@ import {
   StatusTab,
 } from './network/index'
 import type { FloatingIp, DhcpServerConfig } from '../api/network-cloud'
-import { ZYVOR_FABRIC_HELP } from '../config/zyvorHelp'
+import { SENTRA_HELP } from '../config/zyvorHelp'
 
-const FABRIC = ZYVOR_FABRIC_HELP.name
+const FABRIC = SENTRA_HELP.name
 import { countNetfileTypes } from './network/NetfilesTab'
 import { extractErrorMessage, ModalWrapper } from './network/ModalShared'
 import ErrorBanner from '../components/ErrorBanner'

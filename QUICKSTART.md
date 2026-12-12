@@ -32,7 +32,7 @@ cd ..
 
 ```bash
 cd backend
-cargo run --bin zyvor-fabricd
+cargo run --bin sentrad
 ```
 
 ### Terminal 2: Web UI (marketing at `/`, console at `/app`)
@@ -55,30 +55,30 @@ cd web && npm run dev -- --host 127.0.0.1 --port 3000
 
 ```bash
 # List VMs
-./backend/target/release/fabricctl list
-./backend/target/release/fabricctl list -o json      # JSON output
-./backend/target/release/fabricctl list -o yaml      # YAML output
+./backend/target/release/sentractl list
+./backend/target/release/sentractl list -o json      # JSON output
+./backend/target/release/sentractl list -o yaml      # YAML output
 
 # Create a VM
-./backend/target/release/fabricctl create myvm \
+./backend/target/release/sentractl create myvm \
   --image=/path/to/image.qcow2 \
   --cpus=2 \
   --memory=2048
 
 # Start a VM
-./backend/target/release/fabricctl start myvm
+./backend/target/release/sentractl start myvm
 
 # Apply config from YAML file
-./backend/target/release/fabricctl apply -f vm.yaml
+./backend/target/release/sentractl apply -f vm.yaml
 
 # Network security
-./backend/target/release/fabricctl policy list
-./backend/target/release/fabricctl firewall list
-./backend/target/release/fabricctl vpn tunnels
+./backend/target/release/sentractl policy list
+./backend/target/release/sentractl firewall list
+./backend/target/release/sentractl vpn tunnels
 
 # Ceph storage
-./backend/target/release/fabricctl ceph create my-pool --monitors=10.0.0.1 --pool=rbd
-./backend/target/release/fabricctl ceph health my-pool
+./backend/target/release/sentractl ceph create my-pool --monitors=10.0.0.1 --pool=rbd
+./backend/target/release/sentractl ceph health my-pool
 
 # Open web UI at http://localhost:9095 (console: /app)
 ```
@@ -90,10 +90,10 @@ cd web && npm run dev -- --host 127.0.0.1 --port 3000
 ./scripts/install.sh
 
 # Enable and start daemon
-sudo systemctl enable --now zyvor-fabricd
+sudo systemctl enable --now sentrad
 
 # Use CLI
-fabricctl list
+sentractl list
 ```
 
 ## Remote bare-metal deploy
@@ -150,23 +150,23 @@ TOKEN=$(curl -s -X POST http://localhost:9095/api/auth/login \
 curl -H "Authorization: Bearer $TOKEN" http://localhost:9095/api/vms
 ```
 
-To set a custom admin password, use the `ZYVOR_FABRICD_ADMIN_PASSWORD` environment variable before first startup.
+To set a custom admin password, use the `SENTRAD_ADMIN_PASSWORD` environment variable before first startup.
 
 When auth is disabled (`enabled = false` in config), API calls work without a token.
 
 ## Use the CLI
 
-`fabricctl` picks its server in this order: `--server`, `ZYVOR_FABRIC_URL`, `FABRIC_URL`, then a
+`sentractl` picks its server in this order: `--server`, `SENTRA_URL`, `FABRIC_URL`, then a
 default of `https://localhost:9095` (if that port speaks TLS) or `http://localhost:9095`. It sends
-the token from `--token`, `ZYVOR_FABRIC_TOKEN` or `FABRIC_TOKEN`, and accepts a self-signed
+the token from `--token`, `SENTRA_TOKEN` or `FABRIC_TOKEN`, and accepts a self-signed
 certificate for an `https://` server.
 
 ```bash
 export FABRIC_TOKEN="$TOKEN"     # from the login step above
-fabricctl status                 # API, auth token and dataplane
-fabricctl list                   # VMs
-fabricctl -o json list           # json | yaml | table
-fabricctl --server https://fabric.example:9095 list
+sentractl status                 # API, auth token and dataplane
+sentractl list                   # VMs
+sentractl -o json list           # json | yaml | table
+sentractl --server https://fabric.example:9095 list
 ```
 
 A default install serves **HTTPS with a self-signed certificate**, so the `curl` examples below
@@ -267,5 +267,5 @@ curl -k https://localhost:9095/health
 Sentra requires root privileges to manage VMs:
 
 ```bash
-sudo ./backend/target/release/zyvor-fabricd
+sudo ./backend/target/release/sentrad
 ```

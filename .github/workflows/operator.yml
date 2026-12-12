@@ -24,8 +24,8 @@ jobs:
         run: cd operator && cargo test
       - name: Helm template lint
         run: |
-          helm template test operator/charts/zyvor-fabricd-operator > /tmp/operator.yaml
-          grep -q 'ZYVOR_FABRICD_URL' /tmp/operator.yaml
+          helm template test operator/charts/sentra-operator > /tmp/operator.yaml
+          grep -q 'SENTRAD_URL' /tmp/operator.yaml
           grep -q 'virtualmachines.zyvor-fabricd.io' /tmp/operator.yaml
           grep -q 'containergroups.zyvor-fabricd.io' /tmp/operator.yaml
           grep -q 'resources: \["containergroups"' /tmp/operator.yaml
@@ -48,8 +48,8 @@ jobs:
 
       - name: Build operator image
         run: |
-          docker build -t zyvor-fabricd-operator:e2e -f operator/Dockerfile operator
-          kind load docker-image zyvor-fabricd-operator:e2e --name fabric-operator
+          docker build -t sentra-operator:e2e -f operator/Dockerfile operator
+          kind load docker-image sentra-operator:e2e --name fabric-operator
 
       - name: Install fabricd HTTP stub
         run: |
@@ -145,7 +145,7 @@ jobs:
           apiVersion: v1
           kind: Service
           metadata:
-            name: zyvor-fabricd
+            name: sentrad
           spec:
             selector:
               app: fabricd-stub
@@ -157,9 +157,9 @@ jobs:
 
       - name: Helm install operator
         run: |
-          helm upgrade --install fabric-op operator/charts/zyvor-fabricd-operator \
+          helm upgrade --install fabric-op operator/charts/sentra-operator \
             --namespace fabric-system --create-namespace \
-            -f operator/charts/zyvor-fabricd-operator/ci/kind-e2e-values.yaml
+            -f operator/charts/sentra-operator/ci/kind-e2e-values.yaml
           kubectl -n fabric-system get deploy
           kubectl -n fabric-system rollout status deploy -l app.kubernetes.io/instance=fabric-op --timeout=180s
 

@@ -3,7 +3,7 @@
 Fabric is the **control plane**. FluxVM is the **VM engine**. Pipelines should treat them as one stack.
 
 ```
-Git / CI  →  zyvor-fabricd :9095  →  fluxvm :7788  →  KVM guests
+Git / CI  →  sentrad :9095  →  fluxvm :7788  →  KVM guests
                  /health /readyz         /healthz /readyz
 ```
 
@@ -29,19 +29,19 @@ A push to `main` also deploys the lab host from GitHub Actions
 The job runs `./scripts/deploy-remote.sh 80.79.5.173 sus --quick --e2e --verify-apis`
 and authenticates with the `LAB_DEPLOY_KEY` repository secret (an ed25519 key
 for `sus`, not a personal key). You can start the same job with
-`workflow_dispatch`. It stops `zyvor-fabricd` for the remote rebuild, so it
+`workflow_dispatch`. It stops `sentrad` for the remote rebuild, so it
 does not run on pull requests.
 
 Pair FluxVM upgrades with [fluxvm `scripts/upgrade-snapshot.sh`](https://github.com/zyvorai/fluxvm) on the same change window.
 
 ## Lab HTTPS
 
-Lab `zyvor-fabricd` usually serves **HTTPS with a self-signed cert**.
+Lab `sentrad` usually serves **HTTPS with a self-signed cert**.
 `scripts/devops-gate.sh` uses `curl -k` and, when `FABRIC_URL` is unset, probes
 `https://127.0.0.1:9095` then `http://127.0.0.1:9095`.
 
-`fabricctl` does the same for its default server: with no `--server`,
-`ZYVOR_FABRIC_URL` or `FABRIC_URL` it uses `https://localhost:9095` when that
+`sentractl` does the same for its default server: with no `--server`,
+`SENTRA_URL` or `FABRIC_URL` it uses `https://localhost:9095` when that
 port answers a plain-HTTP request the way a TLS listener does, and
 `http://localhost:9095` otherwise (the Docker config serves plain HTTP). An
 explicit server is used as given.
@@ -74,20 +74,20 @@ ZYVOR_DEVOPS_LIVE=1 ./scripts/test-devops-gate.sh
 - **CodeQL** reports to the repository's code-scanning page. A false positive is dismissed there
   with a written reason (for example the operator-set path in `agent-runtime/src/audit.rs`); a real
   one gets a code fix and a test.
-- **Fabric Doctor** (`.github/workflows/fabric-doctor.yml`) runs `gofmt -l ./cmd ./internal` in
-  `tools/fabric-doctor`; run `gofmt -w` on the listed files before pushing.
+- **Fabric Doctor** (`.github/workflows/sentra-doctor.yml`) runs `gofmt -l ./cmd ./internal` in
+  `tools/sentra-doctor`; run `gofmt -w` on the listed files before pushing.
 
 ## Source of truth (pick one)
 
 - GitOps: `examples/devops/gitops` + operator
 - Terraform: `examples/devops/terraform`
-- CLI: `fabricctl apply -f examples/devops/apply-vm.yaml`
+- CLI: `sentractl apply -f examples/devops/apply-vm.yaml`
 
 Do not mix writers on the same VM name.
 
 ## Secrets
 
-- `ZYVOR_FABRICD_ADMIN_PASSWORD`, `ZYVOR_FABRICD_JWT_SECRET`
+- `SENTRAD_ADMIN_PASSWORD`, `SENTRAD_JWT_SECRET`
 - CI user token (`FABRIC_TOKEN`)
 - `driver.fluxvm_token` when FluxVM auth is on
 

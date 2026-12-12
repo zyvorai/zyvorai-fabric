@@ -39,6 +39,6 @@ Dry-run (no root, temp dirs) is what CI and `scripts/test-upgrade-rollback.sh` e
 
 - **State / SQLite**: forward compatible within 0.2.x. Always snapshot before crossing a minor.
 - **API**: `/health` and `/readyz` must stay on the same paths.
-- **CRDs**: operator chart bumps are not rolled back by this script — use `helm rollback zyvor-fabricd-operator`.
+- **CRDs**: operator chart bumps are not rolled back by this script — use `helm rollback sentra-operator`.
 - **Auth**: JWT secret restore invalidates tokens issued by N+1; that is intended.
 - **FluxVM**: if N+1 requires a newer FluxVM schema, roll FluxVM back first, then fabricd.

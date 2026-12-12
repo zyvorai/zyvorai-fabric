@@ -1,6 +1,6 @@
 # API versioning
 
-Sentra (`zyvor-fabricd`) mounts the same REST router at two URL prefixes:
+Sentra (`sentrad`) mounts the same REST router at two URL prefixes:
 
 | Prefix | Status |
 |--------|--------|
@@ -20,8 +20,8 @@ Both return the same JSON payload.
 
 | Client | Path |
 |--------|------|
-| `zyvor-fabric-sdk` | `/api/*` |
-| Terraform provider `zyvor-fabricd` | `/api/*` |
+| `sentra-sdk` | `/api/*` |
+| Terraform provider `sentrad` | `/api/*` |
 | Web UI | `/api/*` |
 | OpenAPI (`backend/api-docs/openapi.yaml`) | `/api/*` |
 

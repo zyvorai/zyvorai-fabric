@@ -1,64 +1,64 @@
-# zyvor-fabricd — mirrors docker-compose.yml zyvor-fabricd service.
+# sentrad — mirrors docker-compose.yml sentrad service.
 # hostNetwork so nftables/rtnetlink hit the real host and FluxVM at 127.0.0.1:7788.
 apiVersion: apps/v1
 kind: DaemonSet
 metadata:
-  name: zyvor-fabricd
+  name: sentrad
   namespace: zyvor-fabric
   labels:
-    app: zyvor-fabricd
+    app: sentrad
     app.kubernetes.io/name: zyvor-fabric
     app.kubernetes.io/component: fabricd
 spec:
   selector:
     matchLabels:
-      app: zyvor-fabricd
+      app: sentrad
   updateStrategy:
     type: RollingUpdate
   template:
     metadata:
       labels:
-        app: zyvor-fabricd
+        app: sentrad
         app.kubernetes.io/name: zyvor-fabric
         app.kubernetes.io/component: fabricd
     spec:
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
       containers:
-      - name: zyvor-fabricd
-        image: zyvor-fabricd:local
+      - name: sentrad
+        image: sentrad:local
         imagePullPolicy: IfNotPresent
         ports:
         - name: http
           containerPort: 9095
           protocol: TCP
         env:
-        - name: ZYVOR_FABRICD_LISTEN
+        - name: SENTRAD_LISTEN
           value: "0.0.0.0:9095"
-        - name: ZYVOR_FABRICD_CONFIG
+        - name: SENTRAD_CONFIG
           value: "/etc/zyvor-fabricd/zyvor-fabricd.toml"
-        - name: ZYVOR_FABRICD_ADMIN_PASSWORD
+        - name: SENTRAD_ADMIN_PASSWORD
           valueFrom:
             secretKeyRef:
               name: zyvor-fabric-secrets
               key: admin-password
-        - name: ZYVOR_FABRICD_JWT_SECRET
+        - name: SENTRAD_JWT_SECRET
           valueFrom:
             secretKeyRef:
               name: zyvor-fabric-secrets
               key: jwt-secret
         # Username is always "admin" on first seed; kept in the Secret for operators.
-        - name: ZYVOR_FABRICD_ADMIN_USERNAME
+        - name: SENTRAD_ADMIN_USERNAME
           valueFrom:
             secretKeyRef:
               name: zyvor-fabric-secrets
               key: admin-username
               optional: true
-        - name: ZYVOR_FABRICD_LOG_LEVEL
+        - name: SENTRAD_LOG_LEVEL
           value: info
-        - name: ZYVOR_FABRICD_DEPLOY_MODE
+        - name: SENTRAD_DEPLOY_MODE
           value: kubernetes
-        - name: ZYVOR_FABRICD_K8S_NAMESPACE
+        - name: SENTRAD_K8S_NAMESPACE
           valueFrom:
             fieldRef:
               fieldPath: metadata.namespace
@@ -115,6 +115,6 @@ spec:
           type: DirectoryOrCreate
       - name: config
         configMap:
-          name: zyvor-fabricd-config
+          name: sentrad-config
       tolerations:
       - operator: Exists

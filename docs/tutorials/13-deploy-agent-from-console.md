@@ -9,8 +9,8 @@ with the `fabric-agent` CLI's `build` subcommand.
 **Prerequisites:** Completed [Tutorial 11](11-agent-runtime-quickstart.md)
 Steps 1-2 (a FluxVM Node.js template already built and registered, e.g.
 `node22-agent`), Node.js 20+ locally (for the SDK/CLI), a running
-`zyvor-fabricd` with `[agent_runtime]` configured and pointed at a live
-`zyvor-fabric-agent-runtime` instance, and console access as a user with
+`sentrad` with `[agent_runtime]` configured and pointed at a live
+`sentra-agent-runtime` instance, and console access as a user with
 admin rights (`POST /api/agents` requires `RequireAdmin`).
 
 ---
@@ -89,7 +89,7 @@ the health check never leaves the sandbox.
 > **Bundle size.** Keep the uploaded file well under ~1.5MB. The whole
 > request body — including the base64-encoded bundle, which is ~33% larger
 > than the raw file — is capped at 2MB
-> (`DefaultBodyLimit` in `backend/zyvor-fabricd/src/server.rs`). Both example
+> (`DefaultBodyLimit` in `backend/sentrad/src/server.rs`). Both example
 > bundles are only a few KB.
 
 Click **Deploy**. On success you'll see a toast and the new agent in the

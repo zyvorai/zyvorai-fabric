@@ -508,7 +508,7 @@ function CaptureTab({
         <EmptyState
           icon={<Download className="w-8 h-8" />}
           title="Capture is off everywhere"
-          description="fabricctl ai trace enable ENDPOINT --token-ids --auto-score finish_stop"
+          description="sentractl ai trace enable ENDPOINT --token-ids --auto-score finish_stop"
         />
       ) : (
         <Card className="overflow-x-auto">
@@ -688,7 +688,7 @@ function RoutersTab({
         <div className="p-5 space-y-3">
           <h2 className="text-lg font-semibold">{editing === 'new' ? 'New router' : `Edit ${editing}`}</h2>
           <p className="text-xs text-[var(--zf-muted)]">
-            JSON, same shape as <code>fabricctl ai router apply</code>. Candidates must be existing endpoints.
+            JSON, same shape as <code>sentractl ai router apply</code>. Candidates must be existing endpoints.
           </p>
           <textarea
             className="zf-input w-full font-mono text-xs"

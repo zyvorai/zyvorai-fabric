@@ -16,21 +16,21 @@ This guide covers **running fabricd + FluxVM on Kubernetes**. The separate [oper
 │  DaemonSet fluxvm          hostNetwork · /dev/kvm · :7788           │
 │       ▲                                                             │
 │       │ REST 127.0.0.1:7788                                         │
-│  DaemonSet zyvor-fabricd   hostNetwork · nftables · :9095           │
+│  DaemonSet sentrad   hostNetwork · nftables · :9095           │
 │       ▲                                                             │
 │       │ NodePort 30095  (also host :9095)                           │
-│  Service zyvor-fabricd                                              │
+│  Service sentrad                                              │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
 | Component | Kind | Why |
 |-----------|------|-----|
-| `zyvor-fabricd` | DaemonSet, `hostNetwork` | nftables/rtnetlink on the real host; reach FluxVM on loopback |
+| `sentrad` | DaemonSet, `hostNetwork` | nftables/rtnetlink on the real host; reach FluxVM on loopback |
 | `fluxvm` | DaemonSet, `hostNetwork`, privileged | KVM + cgroup/netns like compose |
 | Service | NodePort **30095** → 9095 | Lab UI/API (avoids Ragnarok 30061/30062) |
 | Secret | `zyvor-fabric-secrets` | `admin-username`, `admin-password`, `jwt-secret` (K8s Secret — not systemd files) |
 
-Web UI is **baked into** the `zyvor-fabricd` image (no separate frontend pod).
+Web UI is **baked into** the `sentrad` image (no separate frontend pod).
 
 ---
 
@@ -82,7 +82,7 @@ Admin login for **new** Kubernetes deployments (from Secret):
 | Field | Default |
 |-------|---------|
 | Username | `admin` |
-| Password | **generated** (unless `FABRIC_ADMIN_PASSWORD` / `ZYVOR_FABRICD_ADMIN_PASSWORD` set, or `FABRIC_LAB_DEFAULTS=1` → `Admin@321`) |
+| Password | **generated** (unless `FABRIC_ADMIN_PASSWORD` / `SENTRAD_ADMIN_PASSWORD` set, or `FABRIC_LAB_DEFAULTS=1` → `Admin@321`) |
 
 Retrieve:
 
@@ -137,7 +137,7 @@ Useful values (see [charts/zyvor-fabric/values.yaml](../charts/zyvor-fabric/valu
 
 | Value | Default | Purpose |
 |-------|---------|---------|
-| `fabricd.image.repository` / `tag` | `zyvor-fabricd` / `local` | Control-plane image |
+| `fabricd.image.repository` / `tag` | `sentrad` / `local` | Control-plane image |
 | `fluxvm.image.repository` / `tag` | `zyvor-fabric-fluxvm` / `local` | FluxVM image |
 | `fabricd.service.nodePort` | `30095` | Lab NodePort |
 | `fabricd.hostPath` | `/var/lib/zyvor-fabricd` | Persistent data on node |
@@ -157,7 +157,7 @@ The DaemonSet reads credentials from Secret `zyvor-fabric-secrets`:
 |-----|----------------------|
 | `admin-username` | `admin` |
 | `admin-password` | random (or env / `FABRIC_LAB_DEFAULTS=1` → `Admin@321`) |
-| `jwt-secret` | random (Helm: generated once, kept on upgrade via lookup). Public placeholders and secrets shorter than 16 characters are rejected by chart and daemon, and an upgrade replaces such a value in the existing Secret (then restart the DaemonSet); `ZYVOR_FABRICD_ALLOW_INSECURE_JWT_SECRET=1` is dev-only |
+| `jwt-secret` | random (Helm: generated once, kept on upgrade via lookup). Public placeholders and secrets shorter than 16 characters are rejected by chart and daemon, and an upgrade replaces such a value in the existing Secret (then restart the DaemonSet); `SENTRAD_ALLOW_INSECURE_JWT_SECRET=1` is dev-only |
 
 ```bash
 # Apply / replace secret (generates password unless env / FABRIC_LAB_DEFAULTS=1)
@@ -176,7 +176,7 @@ Secret password in lab, wipe the hostPath DB then restart:
 
 ```bash
 sudo rm -f /var/lib/zyvor-fabricd/auth.db
-kubectl -n zyvor-fabric rollout restart daemonset/zyvor-fabricd
+kubectl -n zyvor-fabric rollout restart daemonset/sentrad
 ```
 
 ---
@@ -186,7 +186,7 @@ kubectl -n zyvor-fabric rollout restart daemonset/zyvor-fabricd
 | Variable | Purpose |
 |----------|---------|
 | `FABRIC_ADMIN_PASSWORD` | Admin password for Secret (explicit; preferred for prod) |
-| `ZYVOR_FABRICD_ADMIN_PASSWORD` | Same as above (alternate env name) |
+| `SENTRAD_ADMIN_PASSWORD` | Same as above (alternate env name) |
 | `FABRIC_LAB_DEFAULTS=1` | Use convenient lab password `Admin@321` (never silent without this) |
 | `FABRIC_ADMIN_USERNAME` | Admin username for Secret (default **admin**) |
 | `FORCE_SECRET=1` | Recreate `zyvor-fabric-secrets` on deploy |
@@ -195,8 +195,8 @@ kubectl -n zyvor-fabric rollout restart daemonset/zyvor-fabricd
 | `IMAGE_TAG` | Image tag (default `local`) |
 | `DEPLOY_HOST` / `DEPLOY_USER` | Defaults for host/user |
 | `NODE_PORT` | Override NodePort smoke check (default `30095`) |
-| `ZYVOR_FABRICD_PUBLIC_URL` | External base URL for OpenStack catalog (e.g. `http://NODE_IP:30095`) |
-| `ZYVOR_FABRICD_LISTEN` | Override daemon bind (usually set by the chart / DaemonSet) |
+| `SENTRAD_PUBLIC_URL` | External base URL for OpenStack catalog (e.g. `http://NODE_IP:30095`) |
+| `SENTRAD_LISTEN` | Override daemon bind (usually set by the chart / DaemonSet) |
 
 ---
 
@@ -204,7 +204,7 @@ kubectl -n zyvor-fabric rollout restart daemonset/zyvor-fabricd
 
 ```bash
 kubectl -n zyvor-fabric get pods,svc,ds
-kubectl -n zyvor-fabric logs -l app=zyvor-fabricd --tail=50
+kubectl -n zyvor-fabric logs -l app=sentrad --tail=50
 
 curl -sf http://NODE_IP:30095/health
 curl -sf http://NODE_IP:30095/readyz | jq '{ok, store, fluxvm_ok: .fluxvm.ok}'
@@ -218,7 +218,7 @@ DaemonSet probes (base + Helm chart):
 
 | Pod | Liveness | Readiness |
 |-----|----------|-----------|
-| `zyvor-fabricd` | `GET /health` | `GET /readyz` |
+| `sentrad` | `GET /health` | `GET /readyz` |
 | FluxVM | `GET /healthz` | `GET /readyz` (HTTP 503 when not ready) |
 
 On the node, FluxVM should answer:
@@ -236,16 +236,16 @@ curl -sf http://127.0.0.1:7788/v1/vms
 | Install | Location | Role |
 |---------|----------|------|
 | **Platform** | `k8s/base/`, `charts/zyvor-fabric` | Runs fabricd + FluxVM |
-| **Operator** | `operator/charts/zyvor-fabricd-operator` | CRD → Fabric REST API |
+| **Operator** | `operator/charts/sentra-operator` | CRD → Fabric REST API |
 
 Operator env:
 
 ```text
-ZYVOR_FABRICD_URL=http://NODE_IP:30095
+SENTRAD_URL=http://NODE_IP:30095
 # same node: http://127.0.0.1:9095
 ```
 
-`http://zyvor-fabricd.zyvor-fabric.svc:9095` is **not** a reliable cross-node address when pods use `hostNetwork`. Prefer NodePort or the node IP.
+`http://sentrad.zyvor-fabric.svc:9095` is **not** a reliable cross-node address when pods use `hostNetwork`. Prefer NodePort or the node IP.
 
 ---
 

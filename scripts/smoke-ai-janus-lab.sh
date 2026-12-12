@@ -17,8 +17,8 @@ if [[ -z "$PASS" && -f /var/lib/zyvor-fabricd/.admin_password ]]; then
 fi
 PASS="${PASS:?set FABRIC_PASS or admin password file}"
 ADMIT="${FLUXVM_AI_ADMIT_TOKEN:-}"
-if [[ -z "$ADMIT" && -f /etc/systemd/system/zyvor-fabricd.service.d/ai-janus.conf ]]; then
-  ADMIT="$(grep '^Environment=FLUXVM_AI_ADMIT_TOKEN=' /etc/systemd/system/zyvor-fabricd.service.d/ai-janus.conf | cut -d= -f3 || true)"
+if [[ -z "$ADMIT" && -f /etc/systemd/system/sentrad.service.d/ai-janus.conf ]]; then
+  ADMIT="$(grep '^Environment=FLUXVM_AI_ADMIT_TOKEN=' /etc/systemd/system/sentrad.service.d/ai-janus.conf | cut -d= -f3 || true)"
 fi
 
 curl_json() { curl -sk "$@"; }

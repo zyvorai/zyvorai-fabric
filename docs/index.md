@@ -48,9 +48,9 @@ Step-by-step walkthroughs for common workflows.
 
 | Document | Description |
 |----------|-------------|
-| fabricctl Reference | Full CLI command reference with examples |
-| zyvor-fabricd-ctl Operations | Deployment, management, and maintenance commands |
-| Declarative Configuration | Define VM infrastructure as YAML with `fabricctl apply` |
+| sentractl Reference | Full CLI command reference with examples |
+| sentrad-ctl Operations | Deployment, management, and maintenance commands |
+| Declarative Configuration | Define VM infrastructure as YAML with `sentractl apply` |
 | Shell Completions | Enable tab completion for bash |
 
 ### Operations Guides
@@ -90,7 +90,7 @@ Detailed documentation for each major feature area.
 | VM Profiles | Instance types and resource presets |
 | VM Import | Import from VMDK, VDI, VHD formats |
 | OVA/OVF Export | Export VMs to OVA/OVF format for portability |
-| Declarative Specs | YAML-based VM definitions with `fabricctl apply` |
+| Declarative Specs | YAML-based VM definitions with `sentractl apply` |
 | VM Checkpoints | Create and restore in-memory checkpoints |
 | VM Forking | Fork a running VM for testing |
 
@@ -176,7 +176,7 @@ Detailed documentation for each major feature area.
 | Affinity Rules | VM-to-VM and VM-to-host affinity/anti-affinity |
 | [VM Configuration History](config-history.md) | Per-VM redacted config revisions chained to the audit log, field diff with risk flags, and what changed since last known good ([research](RESEARCH-config-history.md)) |
 | [Host Maintenance Evacuation](host-lifecycle.md) | Preflight-checked workload evacuation before a host enters maintenance |
-| [Fabric Doctor](FABRIC_DOCTOR.md) | Production host preflight checks and safe support bundles (`tools/fabric-doctor`) |
+| [Fabric Doctor](FABRIC_DOCTOR.md) | Production host preflight checks and safe support bundles (`tools/sentra-doctor`) |
 | Fault Tolerance | Automatic failover, fencing, and recovery |
 | Live Migration | Disk-copy: iterative rsync pre-copy + cutover; native FluxVM transport = preview (receivers) |
 | Site Recovery | Failover/reprotect workflows for disaster recovery |
@@ -263,56 +263,56 @@ Detailed documentation for each major feature area.
 
 | Command | Description |
 |---------|-------------|
-| `fabricctl` / `fabricctl --help` | Cilium-style grouped help with emoji section markers (Basic, Dataplane, Networking, Meta, …) |
-| `fabricctl list` | List VMs (paginated `{items, total, …}` from `GET /api/vms`); set `FABRIC_URL` + `FABRIC_TOKEN` or `ZYVOR_FABRIC_*` for HTTPS labs |
-| `fabricctl create` | Create a new VM |
-| `fabricctl start` | Start a stopped VM |
-| `fabricctl stop` | Stop a running VM |
-| `fabricctl restart` | Restart a VM |
-| `fabricctl delete` | Delete a VM |
-| `fabricctl apply` | Apply declarative YAML specification; `--dry-run` prints the plan ([details](declarative-plan.md)) |
-| `fabricctl policy` | Manage network policies |
-| `fabricctl dataplane` | VM edge dataplane (policy, flows, hubble, CNP, …) |
-| `fabricctl status` | Sentra API + dataplane health checklist |
-| `fabricctl config` | Show effective server/token/color settings |
-| `fabricctl completion` | Generate bash/zsh/fish completion scripts |
-| `fabricctl ceph` | Ceph storage management |
-| `fabricctl metrics` | Get VM metrics |
+| `sentractl` / `sentractl --help` | Cilium-style grouped help with emoji section markers (Basic, Dataplane, Networking, Meta, …) |
+| `sentractl list` | List VMs (paginated `{items, total, …}` from `GET /api/vms`); set `FABRIC_URL` + `FABRIC_TOKEN` or `SENTRA_*` for HTTPS labs |
+| `sentractl create` | Create a new VM |
+| `sentractl start` | Start a stopped VM |
+| `sentractl stop` | Stop a running VM |
+| `sentractl restart` | Restart a VM |
+| `sentractl delete` | Delete a VM |
+| `sentractl apply` | Apply declarative YAML specification; `--dry-run` prints the plan ([details](declarative-plan.md)) |
+| `sentractl policy` | Manage network policies |
+| `sentractl dataplane` | VM edge dataplane (policy, flows, hubble, CNP, …) |
+| `sentractl status` | Sentra API + dataplane health checklist |
+| `sentractl config` | Show effective server/token/color settings |
+| `sentractl completion` | Generate bash/zsh/fish completion scripts |
+| `sentractl ceph` | Ceph storage management |
+| `sentractl metrics` | Get VM metrics |
 
 Global flags: `-o table|json|yaml`, `--color auto|always|never`, `--server`, `--token`.
 
-VM console/VNC access is Web/REST-only (`GET /ws/console/:name`, `/ws/vnc/:name`) — there is no `fabricctl console` command.
+VM console/VNC access is Web/REST-only (`GET /ws/console/:name`, `/ws/vnc/:name`) — there is no `sentractl console` command.
 
-### zyvor-fabricd-ctl Reference
+### sentrad-ctl Reference
 
 | Command | Description |
 |---------|-------------|
-| `zyvor-fabricd-ctl deploy` | Full deployment (deps + build + install + start) |
-| `zyvor-fabricd-ctl deps` | Install system dependencies |
-| `zyvor-fabricd-ctl build` | Build from source |
-| `zyvor-fabricd-ctl install` | Install binaries and systemd units |
-| `zyvor-fabricd-ctl start` | Start the zyvor-fabricd service |
-| `zyvor-fabricd-ctl stop` | Stop the zyvor-fabricd service |
-| `zyvor-fabricd-ctl restart` | Restart the service |
-| `zyvor-fabricd-ctl status` | Show service status |
-| `zyvor-fabricd-ctl logs` | Follow service logs |
-| `zyvor-fabricd-ctl verify` | Post-install smoke test |
-| `zyvor-fabricd-ctl health` | Deep health check |
-| `zyvor-fabricd-ctl password` | Read the admin password |
-| `zyvor-fabricd-ctl doctor` | System readiness check |
-| `zyvor-fabricd-ctl tls` | Generate self-signed TLS certificate |
-| `zyvor-fabricd-ctl upgrade` | Git pull + reinstall |
-| `zyvor-fabricd-ctl uninstall` | Remove everything |
-| `zyvor-fabricd-ctl billing` | View billing and usage reports |
-| `zyvor-fabricd-ctl backup now` | Trigger immediate backup |
-| `zyvor-fabricd-ctl backup enable` | Enable daily backup timer |
-| `zyvor-fabricd-ctl backup status` | Show backup timer and storage info |
+| `sentrad-ctl deploy` | Full deployment (deps + build + install + start) |
+| `sentrad-ctl deps` | Install system dependencies |
+| `sentrad-ctl build` | Build from source |
+| `sentrad-ctl install` | Install binaries and systemd units |
+| `sentrad-ctl start` | Start the sentrad service |
+| `sentrad-ctl stop` | Stop the sentrad service |
+| `sentrad-ctl restart` | Restart the service |
+| `sentrad-ctl status` | Show service status |
+| `sentrad-ctl logs` | Follow service logs |
+| `sentrad-ctl verify` | Post-install smoke test |
+| `sentrad-ctl health` | Deep health check |
+| `sentrad-ctl password` | Read the admin password |
+| `sentrad-ctl doctor` | System readiness check |
+| `sentrad-ctl tls` | Generate self-signed TLS certificate |
+| `sentrad-ctl upgrade` | Git pull + reinstall |
+| `sentrad-ctl uninstall` | Remove everything |
+| `sentrad-ctl billing` | View billing and usage reports |
+| `sentrad-ctl backup now` | Trigger immediate backup |
+| `sentrad-ctl backup enable` | Enable daily backup timer |
+| `sentrad-ctl backup status` | Show backup timer and storage info |
 
 ### Rust SDK
 
 | Item | Description |
 |------|-------------|
-| `zyvor-fabric-sdk` | Typed Rust SDK for the Sentra API with async client |
+| `sentra-sdk` | Typed Rust SDK for the Sentra API with async client |
 | Authentication | Login, token refresh, and 2FA helpers |
 | VM Operations | Create, start, stop, delete, clone, and snapshot VMs |
 | Storage / Networking | Pool, volume, bridge, VLAN, and firewall management |
@@ -328,7 +328,7 @@ VM console/VNC access is Web/REST-only (`GET /ws/console/:name`, `/ws/vnc/:name`
 | [Docker / Podman](DOCKER.md) | Local eval with compose (`hostNetwork` + KVM) |
 | Single Server | One-node deployment for development and small teams |
 | Multi-Node Cluster | HA deployment with shared storage and etcd |
-| Kubernetes Operator | VMs as CRDs with the zyvor-fabricd operator ([operator/](../operator/)) |
+| Kubernetes Operator | VMs as CRDs with the sentrad operator ([operator/](../operator/)) |
 | Terraform Provider | Declarative provisioning with plan/apply |
 | Edge Deployment | Lightweight single-node deployment for edge locations |
 | Air-Gapped Install | Offline installation without internet access |
@@ -468,15 +468,15 @@ The REST API is organized into the following endpoint groups:
 
 | Variable | Description |
 |----------|-------------|
-| `ZYVOR_FABRICD_LISTEN` | Override `daemon.listen` (e.g. `0.0.0.0:9095`) |
-| `ZYVOR_FABRICD_PUBLIC_URL` | External base URL for OpenStack catalog / clients |
-| `ZYVOR_FABRICD_CONFIG` | Override config file path |
-| `ZYVOR_FABRICD_LOG_LEVEL` | Override log level |
-| `ZYVOR_FABRICD_JWT_SECRET` | Override JWT signing secret |
-| `ZYVOR_FABRICD_ADMIN_PASSWORD` | Override default admin password |
-| `ZYVOR_FABRICD_BACKUP_DIR` | Override backup directory |
-| `ZYVOR_FABRICD_BACKUP_RETAIN` | Override backup retention count |
-| `ZYVOR_FABRICD_BACKUP_TYPE` | Override backup type |
+| `SENTRAD_LISTEN` | Override `daemon.listen` (e.g. `0.0.0.0:9095`) |
+| `SENTRAD_PUBLIC_URL` | External base URL for OpenStack catalog / clients |
+| `SENTRAD_CONFIG` | Override config file path |
+| `SENTRAD_LOG_LEVEL` | Override log level |
+| `SENTRAD_JWT_SECRET` | Override JWT signing secret |
+| `SENTRAD_ADMIN_PASSWORD` | Override default admin password |
+| `SENTRAD_BACKUP_DIR` | Override backup directory |
+| `SENTRAD_BACKUP_RETAIN` | Override backup retention count |
+| `SENTRAD_BACKUP_TYPE` | Override backup type |
 
 ---
 
@@ -497,7 +497,7 @@ optional Janus stand-in when the host has no NVIDIA GPU. Console: `/app/ai`.
 | [scripts/smoke-ai-janus-lab.sh](../scripts/smoke-ai-janus-lab.sh) | Lab smoke: health, chat, MIG, admit |
 | [terraform-provider/examples/ai-workloads](../terraform-provider/examples/ai-workloads/) | Terraform model/profile/deployment/endpoint |
 | [operator/examples/ai-inference-deployment.yaml](../operator/examples/ai-inference-deployment.yaml) | ModelArtifact + InferenceDeployment CRs |
-| [operator chart admissionWebhook](../operator/charts/zyvor-fabricd-operator/values.yaml) | Opt-in ValidatingWebhook for InferenceDeployment |
+| [operator chart admissionWebhook](../operator/charts/sentra-operator/values.yaml) | Opt-in ValidatingWebhook for InferenceDeployment |
 | [Agent Runtime ↔ Fabric](../agent-runtime/README.md#fabric-managed-inference-phase-6) | `kind: fabric` credentials for on-prem models |
 
 ---

@@ -7,8 +7,8 @@ use std::path::PathBuf;
 use anyhow::{bail, Context, Result};
 use async_trait::async_trait;
 use vm_model::{VMStartOptions, VMState, VM};
-use zyvor_fabric_driver_core::{MachineInfo, VMDriver};
-use zyvor_fabric_fluxvm_client::{
+use sentra_driver_core::{MachineInfo, VMDriver};
+use sentra_fluxvm_client::{
     BackendKind, CreateVmRequest, DirectMode, DirectSpec, NetworkSpec, PortForward, QgaSpec,
     StorageBackend, VmRecord, VmStatus,
 };
@@ -329,7 +329,7 @@ fn translate_start_options(vm: &VM, opts: &VMStartOptions) -> Result<CreateVmReq
         // hand-built test image. `static_network` stays gated on netns tap
         // networking -- it needs a reserved address to inject, which only
         // that mode has (see FluxVM's fluxvm_network::netns::NetnsHandle).
-        cloud_init: Some(zyvor_fabric_fluxvm_client::CloudInitSpec {
+        cloud_init: Some(sentra_fluxvm_client::CloudInitSpec {
             hostname: vm.hostname.clone(),
             ssh_authorized_keys: opts.ssh_authorized_keys.clone(),
             static_network: opts.network_tap && opts.network_static_ip,
@@ -338,7 +338,7 @@ fn translate_start_options(vm: &VM, opts: &VMStartOptions) -> Result<CreateVmReq
             write_files: opts
                 .cloud_init_write_files
                 .iter()
-                .map(|f| zyvor_fabric_fluxvm_client::CloudInitFile {
+                .map(|f| sentra_fluxvm_client::CloudInitFile {
                     path: f.path.clone(),
                     content: f.content.clone(),
                     permissions: f.permissions.clone(),
@@ -353,7 +353,7 @@ fn translate_start_options(vm: &VM, opts: &VMStartOptions) -> Result<CreateVmReq
         // gated off pending a real, live-verified fix for an intermittent
         // guest-agent vsock listener bug — see FluxVM's README
         // ("Interactive console" section) and docs/guides/vm-drivers/fluxvm.md.
-        agent: Some(zyvor_fabric_fluxvm_client::AgentSpec {
+        agent: Some(sentra_fluxvm_client::AgentSpec {
             enabled: true,
             ..Default::default()
         }),
@@ -367,7 +367,7 @@ fn translate_start_options(vm: &VM, opts: &VMStartOptions) -> Result<CreateVmReq
         shared_folders: opts
             .bind_mounts
             .iter()
-            .map(|bm| zyvor_fabric_fluxvm_client::SharedFolder {
+            .map(|bm| sentra_fluxvm_client::SharedFolder {
                 host_path: PathBuf::from(&bm.source),
                 guest_path: bm.destination.clone().unwrap_or_else(|| bm.source.clone()),
                 read_only: bm.read_only,

@@ -10,8 +10,8 @@ use std::path::PathBuf;
 use anyhow::Result;
 use async_trait::async_trait;
 use vm_model::VM;
-use zyvor_fabric_driver_core::{PoolDriver, PoolInfo};
-use zyvor_fabric_fluxvm_client::{BackendKind, ClaimOverrides, CreateVmRequest, PoolRecord};
+use sentra_driver_core::{PoolDriver, PoolInfo};
+use sentra_fluxvm_client::{BackendKind, ClaimOverrides, CreateVmRequest, PoolRecord};
 
 use crate::lifecycle::map_status;
 use crate::FluxVmDriver;

@@ -184,11 +184,11 @@ jobs:
       - name: Rust catch-up contracts
         run: |
           cd backend
-          cargo test -p zyvor-fabric-fluxvm-client -p zyvor-fabric-fluxvm-driver -p migration -p datacenter --tests --lib
-          cargo test -p zyvor-fabricd --lib agent_runtime::tests
-          cargo test -p zyvor-fabricd --lib container_placement::tests
-          cargo test -p zyvor-fabricd --lib heartbeat_persists
-          cargo test -p zyvor-fabricd --lib heartbeat_falls_back
+          cargo test -p sentra-fluxvm-client -p sentra-fluxvm-driver -p migration -p datacenter --tests --lib
+          cargo test -p sentrad --lib agent_runtime::tests
+          cargo test -p sentrad --lib container_placement::tests
+          cargo test -p sentrad --lib heartbeat_persists
+          cargo test -p sentrad --lib heartbeat_falls_back
 
       - name: Web catch-up API paths
         run: |

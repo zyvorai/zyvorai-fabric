@@ -15,7 +15,7 @@
 
 use serde_json::json;
 use uuid::Uuid;
-use zyvor_fabric_fluxvm_client::{CreateVmRequest, FluxVmClient, ForkVmRequest, ReadyOptions};
+use sentra_fluxvm_client::{CreateVmRequest, FluxVmClient, ForkVmRequest, ReadyOptions};
 
 fn live() -> Option<(FluxVmClient, CreateVmRequest)> {
     let url = std::env::var("FLUXVM_LIVE_URL").ok()?;

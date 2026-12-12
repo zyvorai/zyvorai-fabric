@@ -10,14 +10,14 @@ use anyhow::Result;
 use async_trait::async_trait;
 use futures::StreamExt;
 use vm_model::{PressureRecord, VMMetrics, VMPressure};
-use zyvor_fabric_driver_core::{
+use sentra_driver_core::{
     LogDriver, LogEntry, LogStream, ResourceControlDriver, ResourceStatsDriver,
 };
 
 use crate::FluxVmDriver;
 
 fn convert_pressure(
-    p: Option<zyvor_fabric_fluxvm_client::PressureRecord>,
+    p: Option<sentra_fluxvm_client::PressureRecord>,
 ) -> Option<PressureRecord> {
     p.map(|p| PressureRecord {
         avg10: p.avg10,
@@ -65,7 +65,7 @@ impl ResourceStatsDriver for FluxVmDriver {
 impl ResourceControlDriver for FluxVmDriver {
     async fn set_cpu_quota(&self, name: &str, percent: u32) -> Result<()> {
         let record = self.resolve(name).await?;
-        let patch = zyvor_fabric_fluxvm_client::ResourcePatch {
+        let patch = sentra_fluxvm_client::ResourcePatch {
             cpu_quota_percent: Some(percent),
             ..Default::default()
         };
@@ -74,7 +74,7 @@ impl ResourceControlDriver for FluxVmDriver {
 
     async fn set_memory_max(&self, name: &str, bytes: u64) -> Result<()> {
         let record = self.resolve(name).await?;
-        let patch = zyvor_fabric_fluxvm_client::ResourcePatch {
+        let patch = sentra_fluxvm_client::ResourcePatch {
             memory_max_bytes: Some(bytes),
             ..Default::default()
         };
@@ -83,7 +83,7 @@ impl ResourceControlDriver for FluxVmDriver {
 
     async fn set_io_weight(&self, name: &str, weight: u32) -> Result<()> {
         let record = self.resolve(name).await?;
-        let patch = zyvor_fabric_fluxvm_client::ResourcePatch {
+        let patch = sentra_fluxvm_client::ResourcePatch {
             io_weight: Some(weight),
             ..Default::default()
         };
@@ -107,7 +107,7 @@ impl ResourceControlDriver for FluxVmDriver {
 
     async fn set_pids_max(&self, name: &str, max: u64) -> Result<()> {
         let record = self.resolve(name).await?;
-        let patch = zyvor_fabric_fluxvm_client::ResourcePatch {
+        let patch = sentra_fluxvm_client::ResourcePatch {
             pids_max: Some(max),
             ..Default::default()
         };
@@ -116,7 +116,7 @@ impl ResourceControlDriver for FluxVmDriver {
 
     async fn set_cpuset(&self, name: &str, cpus: &[u32]) -> Result<()> {
         let record = self.resolve(name).await?;
-        let patch = zyvor_fabric_fluxvm_client::ResourcePatch {
+        let patch = sentra_fluxvm_client::ResourcePatch {
             cpuset_cpus: Some(cpus.to_vec()),
             ..Default::default()
         };

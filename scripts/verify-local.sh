@@ -19,8 +19,8 @@ echo "==> Web build"
 echo "==> Backend fmt"
 (cd backend && cargo fmt -- --check)
 
-echo "==> zyvor-fabric-sdk clippy"
-(cd backend && cargo clippy -p zyvor-fabric-sdk -- -D warnings)
+echo "==> sentra-sdk clippy"
+(cd backend && cargo clippy -p sentra-sdk -- -D warnings)
 
 echo "==> Terraform provider"
 (cd terraform-provider && go mod tidy && go build ./... && go vet ./...)

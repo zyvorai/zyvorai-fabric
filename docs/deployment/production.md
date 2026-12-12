@@ -45,7 +45,7 @@ hardening, backup strategy, and monitoring setup.
 | PAM                 | System default  | Required for PAM authentication          |
 | SQLite              | 3.35+           | Bundled via rusqlite                     |
 
-zyvor-fabricd's VM lifecycle runs entirely through
+sentrad's VM lifecycle runs entirely through
 [FluxVM](https://github.com/zyvorai/fluxvm) (`driver.fluxvm_url` in
 `zyvor-fabricd.toml`), which has no systemd dependency of its own:
 
@@ -53,7 +53,7 @@ zyvor-fabricd's VM lifecycle runs entirely through
 |---------------------|-----------------|-----------------------------------------|
 | FluxVM             | latest          | See [FluxVM's README](https://github.com/zyvorai/fluxvm#readme) for running `fluxvm serve` |
 
-zyvor-fabricd itself (the daemon) has no hard systemd dependency either
+sentrad itself (the daemon) has no hard systemd dependency either
 — it runs fine as a plain process or under systemd, your choice (see
 [systemd-service.md](systemd-service.md)).
 
@@ -97,11 +97,11 @@ curl -sf https://127.0.0.1:9095/readyz
 #   [network]
 #   hubble_ui_url = "https://hubble.example.com"
 
-# 4. Create the zyvor-fabricd system user (optional, for non-root operation)
-sudo useradd --system --home-dir /var/lib/zyvor-fabricd --shell /usr/sbin/nologin zyvor-fabricd
+# 4. Create the sentrad system user (optional, for non-root operation)
+sudo useradd --system --home-dir /var/lib/zyvor-fabricd --shell /usr/sbin/nologin sentrad
 
 # 5. Ensure the user has access to KVM
-sudo usermod -aG kvm zyvor-fabricd
+sudo usermod -aG kvm sentrad
 ```
 
 ---
@@ -126,8 +126,8 @@ cd backend
 cargo build --release
 
 # Install binaries
-sudo install -m 755 target/release/zyvor-fabricd /usr/local/bin/
-sudo install -m 755 target/release/fabricctl /usr/local/bin/
+sudo install -m 755 target/release/sentrad /usr/local/bin/
+sudo install -m 755 target/release/sentractl /usr/local/bin/
 ```
 
 ### Directory Setup
@@ -138,9 +138,9 @@ sudo mkdir -p /var/lib/zyvor-fabricd/{images,storage,vms,snapshots,backups,cloud
 sudo mkdir -p /etc/zyvor-fabricd
 sudo mkdir -p /var/log/zyvor-fabricd
 
-# Set ownership (if running as the zyvor-fabricd user)
-sudo chown -R zyvor-fabricd:zyvor-fabricd /var/lib/zyvor-fabricd
-sudo chown -R zyvor-fabricd:zyvor-fabricd /var/log/zyvor-fabricd
+# Set ownership (if running as the sentrad user)
+sudo chown -R sentrad:sentrad /var/lib/zyvor-fabricd
+sudo chown -R sentrad:sentrad /var/log/zyvor-fabricd
 ```
 
 ---
@@ -186,7 +186,7 @@ bridge = "br0"
 enabled = true
 
 # JWT signing secret. Set this explicitly or use the environment variable
-# ZYVOR_FABRICD_JWT_SECRET. If not set, a random secret is generated and
+# SENTRAD_JWT_SECRET. If not set, a random secret is generated and
 # persisted to /var/lib/zyvor-fabricd/.jwt_secret.
 # jwt_secret = "your-secure-random-secret-here"
 
@@ -208,9 +208,9 @@ mode = "standalone"
 
 | Variable                  | Description                             | Default              |
 |---------------------------|-----------------------------------------|----------------------|
-| `ZYVOR_FABRICD_JWT_SECRET`     | JWT signing secret                      | Auto-generated       |
-| `ZYVOR_FABRICD_ADMIN_PASSWORD` | Initial admin user password             | Auto-generated       |
-| `ZYVOR_FABRICD_LOG_LEVEL`        | Log level (trace/debug/info/warn/error) | `info`               |
+| `SENTRAD_JWT_SECRET`     | JWT signing secret                      | Auto-generated       |
+| `SENTRAD_ADMIN_PASSWORD` | Initial admin user password             | Auto-generated       |
+| `SENTRAD_LOG_LEVEL`        | Log level (trace/debug/info/warn/error) | `info`               |
 | `RUST_LOG`                | Standard Rust log filter (fallback)     | `Sentra=info`      |
 
 ---
@@ -221,7 +221,7 @@ mode = "standalone"
 
 On first startup with authentication enabled, Sentra creates an `admin` user:
 
-1. If `ZYVOR_FABRICD_ADMIN_PASSWORD` is set, that password is used
+1. If `SENTRAD_ADMIN_PASSWORD` is set, that password is used
 2. Otherwise, a random password is generated and written to
    `/var/lib/zyvor-fabricd/.admin_password` (mode 0600)
 
@@ -258,7 +258,7 @@ curl -s http://127.0.0.1:9095/api/v1/auth/users \
 Sentra can authenticate against the system PAM stack. Create a PAM service file:
 
 ```bash
-sudo tee /etc/pam.d/zyvor-fabricd << 'EOF'
+sudo tee /etc/pam.d/sentrad << 'EOF'
 auth    required    pam_unix.so
 account required    pam_unix.so
 EOF
@@ -276,7 +276,7 @@ Sentra does not terminate TLS directly. Use a reverse proxy for TLS termination.
 ### nginx Configuration
 
 ```nginx
-upstream zyvor_fabricd {
+upstream sentrad {
     server 127.0.0.1:9095;
 }
 
@@ -284,14 +284,14 @@ server {
     listen 443 ssl http2;
     server_name zyvor-fabric.example.com;
 
-    ssl_certificate     /etc/ssl/certs/zyvor-fabricd.crt;
-    ssl_certificate_key /etc/ssl/private/zyvor-fabricd.key;
+    ssl_certificate     /etc/ssl/certs/sentrad.crt;
+    ssl_certificate_key /etc/ssl/private/sentrad.key;
     ssl_protocols       TLSv1.2 TLSv1.3;
     ssl_ciphers         HIGH:!aNULL:!MD5;
 
     # REST API and static web UI
     location / {
-        proxy_pass http://zyvor_fabricd;
+        proxy_pass http://sentrad;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -300,7 +300,7 @@ server {
 
     # WebSocket console
     location /api/v1/ws/ {
-        proxy_pass http://zyvor_fabricd;
+        proxy_pass http://sentrad;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
@@ -311,7 +311,7 @@ server {
 
     # SSE event stream
     location /api/v1/events/stream {
-        proxy_pass http://zyvor_fabricd;
+        proxy_pass http://sentrad;
         proxy_set_header Connection '';
         proxy_http_version 1.1;
         proxy_buffering off;
@@ -325,12 +325,12 @@ server {
 
 ## Systemd Service Setup (Optional)
 
-zyvor-fabricd doesn't require systemd — packages ship `zyvor-fabricd.service` but don't enable or start it automatically. If you want to run it under systemd, see [systemd-service.md](systemd-service.md) for the complete unit file. Quick setup:
+sentrad doesn't require systemd — packages ship `sentrad.service` but don't enable or start it automatically. If you want to run it under systemd, see [systemd-service.md](systemd-service.md) for the complete unit file. Quick setup:
 
 ```bash
-sudo install -m 644 systemd/zyvor-fabricd.service /etc/systemd/system/
+sudo install -m 644 systemd/sentrad.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now zyvor-fabricd
+sudo systemctl enable --now sentrad
 ```
 
 ---
@@ -357,7 +357,7 @@ journalctl -u Sentra --since "1 hour ago" -o json > Sentra-logs.json
 
 ### Log Levels
 
-Set the log level via the `ZYVOR_FABRICD_LOG_LEVEL` environment variable in the
+Set the log level via the `SENTRAD_LOG_LEVEL` environment variable in the
 systemd unit file or on the command line:
 
 | Level   | Description                                      |
@@ -389,7 +389,7 @@ curl -s http://127.0.0.1:9095/api/v1/audit/logs/export \
 ### Checklist
 
 - [ ] Enable authentication (`auth.enabled = true`)
-- [ ] Set an explicit JWT secret via `ZYVOR_FABRICD_JWT_SECRET` environment variable
+- [ ] Set an explicit JWT secret via `SENTRAD_JWT_SECRET` environment variable
 - [ ] Reduce token expiration (`token_expiration_hours = 8` or less)
 - [ ] Assign `users.tenant` for tenant-scoped operators (JWT claim enforces create/list/get/mutate)
 - [ ] When FluxVM has `[[auth.tokens]]`, set `driver.fluxvm_token` to a matching admin bearer
@@ -456,11 +456,11 @@ sudo nft add rule inet filter input tcp dport 9095 drop
 # Sentra-backup.sh - Daily backup script
 set -euo pipefail
 
-BACKUP_DIR="/backup/zyvor-fabricd/$(date +%Y-%m-%d)"
+BACKUP_DIR="/backup/sentrad/$(date +%Y-%m-%d)"
 mkdir -p "$BACKUP_DIR"
 
 # Stop the daemon briefly for consistent backup (optional)
-# sudo systemctl stop zyvor-fabricd
+# sudo systemctl stop sentrad
 
 # Back up configuration and state
 sudo tar czf "$BACKUP_DIR/config.tar.gz" /etc/zyvor-fabricd/
@@ -475,10 +475,10 @@ sudo tar czf "$BACKUP_DIR/state.tar.gz" \
 sudo rsync -a --delete /var/lib/zyvor-fabricd/images/ "$BACKUP_DIR/images/"
 
 # Restart if stopped
-# sudo systemctl start zyvor-fabricd
+# sudo systemctl start sentrad
 
 # Retain 30 days of backups
-find /backup/zyvor-fabricd/ -maxdepth 1 -type d -mtime +30 -exec rm -rf {} +
+find /backup/sentrad/ -maxdepth 1 -type d -mtime +30 -exec rm -rf {} +
 
 echo "Backup completed: $BACKUP_DIR"
 ```
@@ -610,7 +610,7 @@ groups:
 
 ```bash
 # Graceful restart (in-flight requests complete, background tasks shut down)
-sudo systemctl restart zyvor-fabricd
+sudo systemctl restart sentrad
 ```
 
 ### Upgrading
@@ -620,19 +620,19 @@ sudo systemctl restart zyvor-fabricd
 cd backend && cargo build --release
 
 # 2. Stop the daemon
-sudo systemctl stop zyvor-fabricd
+sudo systemctl stop sentrad
 
 # 3. Back up state
-sudo tar czf /tmp/zyvor-fabricd-pre-upgrade.tar.gz /var/lib/zyvor-fabricd/
+sudo tar czf /tmp/sentrad-pre-upgrade.tar.gz /var/lib/zyvor-fabricd/
 
 # 4. Install new binary
-sudo install -m 755 target/release/zyvor-fabricd /usr/local/bin/
+sudo install -m 755 target/release/sentrad /usr/local/bin/
 
 # 5. Start the daemon
-sudo systemctl start zyvor-fabricd
+sudo systemctl start sentrad
 
 # 6. Verify
-journalctl -u zyvor-fabricd -n 20
+journalctl -u sentrad -n 20
 curl -sf http://127.0.0.1:9095/api/v1/vms | jq .total
 ```
 
@@ -641,7 +641,7 @@ curl -sf http://127.0.0.1:9095/api/v1/vms | jq .total
 The SQLite user database requires minimal maintenance. To compact it:
 
 ```bash
-sudo systemctl stop zyvor-fabricd
+sudo systemctl stop sentrad
 sudo sqlite3 /var/lib/zyvor-fabricd/auth.db "VACUUM;"
-sudo systemctl start zyvor-fabricd
+sudo systemctl start sentrad
 ```

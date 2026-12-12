@@ -30,9 +30,9 @@ pub async fn run(client: Client) -> Result<()> {
     let vms = Api::<VirtualMachine>::all(client.clone());
     let container_groups = Api::<ContainerGroup>::all(client.clone());
 
-    let zyvor_fabricd_url = std::env::var("ZYVOR_FABRICD_URL")
+    let zyvor_fabricd_url = std::env::var("SENTRAD_URL")
         .unwrap_or_else(|_| "http://zyvor-fabricd:9095".to_string());
-    let zyvor_fabricd_token = std::env::var("ZYVOR_FABRICD_TOKEN")
+    let zyvor_fabricd_token = std::env::var("SENTRAD_TOKEN")
         .ok()
         .filter(|s| !s.is_empty());
 

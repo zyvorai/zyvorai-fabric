@@ -6,7 +6,7 @@
 # Env:
 #   BUILD_IMAGES=true  — build images first
 #   IMAGE_TAG=local
-#   FABRIC_ADMIN_PASSWORD / ZYVOR_FABRICD_ADMIN_PASSWORD — explicit password
+#   FABRIC_ADMIN_PASSWORD / SENTRAD_ADMIN_PASSWORD — explicit password
 #   FABRIC_LAB_DEFAULTS=1 — use Admin@321 for convenient lab deploys
 #   (otherwise a random password is generated; never silent Admin@321)
 #   FORCE_SECRET=1 — recreate secret from defaults/env
@@ -35,12 +35,12 @@ fi
 if [ "${BUILD_IMAGES:-}" = "true" ]; then
   echo "Building container images (IMAGE_TAG=${IMAGE_TAG})..."
   TAG="${IMAGE_TAG}" ./scripts/build-container-images.sh || {
-    echo "Full image build failed — building zyvor-fabricd only..."
+    echo "Full image build failed — building sentrad only..."
     BUILDER="${BUILDER:-podman}"
     if ! command -v "${BUILDER}" >/dev/null 2>&1; then
       BUILDER=docker
     fi
-    "${BUILDER}" build -t "zyvor-fabricd:${IMAGE_TAG}" .
+    "${BUILDER}" build -t "sentrad:${IMAGE_TAG}" .
   }
 fi
 
@@ -51,13 +51,13 @@ kubectl apply -f k8s/base/fabricd-service.yaml
 echo "Waiting for DaemonSets..."
 kubectl rollout status daemonset/fluxvm -n "${NAMESPACE}" --timeout=180s || \
   echo "WARN: fluxvm DaemonSet not ready (need /dev/kvm + zyvor-fabric-fluxvm:${IMAGE_TAG})"
-kubectl rollout status daemonset/zyvor-fabricd -n "${NAMESPACE}" --timeout=180s
+kubectl rollout status daemonset/sentrad -n "${NAMESPACE}" --timeout=180s
 
 echo ""
 echo "Status:"
 kubectl get pods,svc,secret -n "${NAMESPACE}"
 echo ""
-if [[ "${FABRIC_LAB_DEFAULTS:-}" == "1" ]] && [[ -z "${FABRIC_ADMIN_PASSWORD:-}" ]] && [[ -z "${ZYVOR_FABRICD_ADMIN_PASSWORD:-}" ]]; then
+if [[ "${FABRIC_LAB_DEFAULTS:-}" == "1" ]] && [[ -z "${FABRIC_ADMIN_PASSWORD:-}" ]] && [[ -z "${SENTRAD_ADMIN_PASSWORD:-}" ]]; then
   echo "Login: admin / Admin@321  (FABRIC_LAB_DEFAULTS=1 · Secret zyvor-fabric-secrets)"
 else
   echo "Login: admin / (from Secret zyvor-fabric-secrets)"

@@ -46,26 +46,26 @@ blockquote{border-left:3px solid #2dd4bf;padding:.2em .9em;color:#475569;margin:
 <h2>Getting started</h2>
 <p><strong>How to access it</strong></p>
 <ul>
-<li><strong>Web:</strong> React dashboard served by the <code>zyvor-fabricd</code> daemon at <a href="http://localhost:9095">http://localhost:9095</a> — light Apple-style console with marketing site.  It shares the daemon&#39;s origin (no separate web server); generate the TLS cert with <code>./zyvor-fabricd-ctl tls</code>.</li>
-<li><strong>CLI:</strong> <code>fabricctl</code> — scriptable client with table/JSON/YAML output (<code>--output json</code>). Examples: <code>fabricctl list</code>, <code>fabricctl create web-01 --image fedora-41 --cpus 2 --memory 4096</code>, <code>fabricctl start web-01</code>, <code>fabricctl apply -f config.yaml</code>. </li>
-<li><strong>API:</strong> REST + WebSocket exposed by the <code>zyvor-fabricd</code> daemon (480+ endpoints under <code>/api/...</code>). Obtain a token with <code>POST /api/auth/login</code>, then pass <code>Authorization: Bearer </code> on every call. The same API also backs the Terraform provider, the Kubernetes <code>VirtualMachine</code> CRD operator, and the Rust/Python/Ansible SDKs.</li>
-<li><strong>Login:</strong> Username <code>admin</code>; the initial password is auto-generated on first run — read it with <code>./zyvor-fabricd-ctl password</code> (or <code>sudo cat /var/lib/zyvor-fabricd/.admin_password</code>). JWT tokens last 24h by default (<code>auth.token_expiration_hours</code>); 3-tier RBAC (admin/user/viewer) is enforced on every endpoint, with optional TOTP 2FA.</li>
+<li><strong>Web:</strong> React dashboard served by the <code>sentrad</code> daemon at <a href="http://localhost:9095">http://localhost:9095</a> — light Apple-style console with marketing site.  It shares the daemon&#39;s origin (no separate web server); generate the TLS cert with <code>./sentrad-ctl tls</code>.</li>
+<li><strong>CLI:</strong> <code>sentractl</code> — scriptable client with table/JSON/YAML output (<code>--output json</code>). Examples: <code>sentractl list</code>, <code>sentractl create web-01 --image fedora-41 --cpus 2 --memory 4096</code>, <code>sentractl start web-01</code>, <code>sentractl apply -f config.yaml</code>. </li>
+<li><strong>API:</strong> REST + WebSocket exposed by the <code>sentrad</code> daemon (480+ endpoints under <code>/api/...</code>). Obtain a token with <code>POST /api/auth/login</code>, then pass <code>Authorization: Bearer </code> on every call. The same API also backs the Terraform provider, the Kubernetes <code>VirtualMachine</code> CRD operator, and the Rust/Python/Ansible SDKs.</li>
+<li><strong>Login:</strong> Username <code>admin</code>; the initial password is auto-generated on first run — read it with <code>./sentrad-ctl password</code> (or <code>sudo cat /var/lib/zyvor-fabricd/.admin_password</code>). JWT tokens last 24h by default (<code>auth.token_expiration_hours</code>); 3-tier RBAC (admin/user/viewer) is enforced on every endpoint, with optional TOTP 2FA.</li>
 <li><strong>Needs:</strong> A Linux host with systemd 256+ and KVM; install and bring the daemon up with <code>sudo systemctl enable --now zyvor-fabric</code>.</li>
 </ul>
 <p><strong>Your first workflows</strong></p>
 <ul>
 <li><strong>Launch your first VM in five minutes</strong><ol>
-<li>Start the daemon: <code>sudo systemctl enable --now zyvor-fabric</code>, then read the admin password with <code>./zyvor-fabricd-ctl password</code>.</li>
+<li>Start the daemon: <code>sudo systemctl enable --now zyvor-fabric</code>, then read the admin password with <code>./sentrad-ctl password</code>.</li>
 <li>Pull a cloud image from the built-in catalog (<code>POST /api/images/cloud/download</code> with <code>{&quot;name&quot;:&quot;fedora-41&quot;}</code>), or list options first with <code>GET /api/images/cloud</code>.</li>
-<li>Create the VM: <code>fabricctl create web-01 --image fedora-41 --cpus 2 --memory 4096</code>.</li>
-<li>Start it: <code>fabricctl start web-01</code>, then confirm <code>state: running</code> with <code>fabricctl list</code>.</li>
+<li>Create the VM: <code>sentractl create web-01 --image fedora-41 --cpus 2 --memory 4096</code>.</li>
+<li>Start it: <code>sentractl start web-01</code>, then confirm <code>state: running</code> with <code>sentractl list</code>.</li>
 <li>Open a console from the web dashboard (<a href="http://localhost:9095">http://localhost:9095</a>).</li>
 </ol>
 </li>
 <li><strong>Manage VMs declaratively (GitOps)</strong><ol>
 <li>Describe one or more VMs (name, cpus, memory, disk, image, tags/labels) in a YAML file.</li>
-<li>Reconcile them into the fabric: <code>fabricctl apply -f config.yaml</code>.</li>
-<li>Commit <code>config.yaml</code> to git as the source of truth; re-run <code>fabricctl apply -f config.yaml</code> to converge after edits.</li>
+<li>Reconcile them into the fabric: <code>sentractl apply -f config.yaml</code>.</li>
+<li>Commit <code>config.yaml</code> to git as the source of truth; re-run <code>sentractl apply -f config.yaml</code> to converge after edits.</li>
 <li>For K8s shops, express the same VMs as <code>VirtualMachine</code> CRDs and let the Helm-installed operator reconcile them continuously.</li>
 </ol>
 </li>
@@ -104,19 +104,19 @@ blockquote{border-left:3px solid #2dd4bf;padding:.2em .9em;color:#475569;margin:
 <p><em>Create, run, and reshape virtual machines with declarative or interactive workflows, backed by FluxVM.</em></p>
 <ul>
 <li><strong>Full VM Lifecycle</strong> — Create, start, stop, restart, pause, resume, hibernate, and delete VMs backed by KVM, via FluxVM. — <em>One consistent lifecycle across CLI, web, Terraform, and Kubernetes.</em><ul>
-<li><strong>How:</strong> CLI <code>fabricctl start|stop|restart|delete &lt;name&gt;</code> (pause/resume are REST/Web only) · Web dashboard VM-list quick actions VMs view (<code>s</code>/<code>t</code>/<code>r</code>/<code>d</code>) · REST <code>POST /api/vms/:name/{start,stop,restart,pause,resume}</code> and <code>DELETE /api/vms/:name</code>.</li>
+<li><strong>How:</strong> CLI <code>sentractl start|stop|restart|delete &lt;name&gt;</code> (pause/resume are REST/Web only) · Web dashboard VM-list quick actions VMs view (<code>s</code>/<code>t</code>/<code>r</code>/<code>d</code>) · REST <code>POST /api/vms/:name/{start,stop,restart,pause,resume}</code> and <code>DELETE /api/vms/:name</code>.</li>
 </ul>
 </li>
-<li><strong>Declarative Apply</strong> — Define VMs in YAML and reconcile them with fabricctl apply -f config.yaml. — <em>GitOps-friendly infrastructure without a control-plane rewrite.</em><ul>
-<li><strong>How:</strong> CLI <code>fabricctl apply -f config.yaml</code> reconciles a YAML spec (version it in git); equivalent imperative path is REST <code>POST /api/vms</code>, or a <code>VirtualMachine</code> CRD via the K8s operator.</li>
+<li><strong>Declarative Apply</strong> — Define VMs in YAML and reconcile them with sentractl apply -f config.yaml. — <em>GitOps-friendly infrastructure without a control-plane rewrite.</em><ul>
+<li><strong>How:</strong> CLI <code>sentractl apply -f config.yaml</code> reconciles a YAML spec (version it in git); equivalent imperative path is REST <code>POST /api/vms</code>, or a <code>VirtualMachine</code> CRD via the K8s operator.</li>
 </ul>
 </li>
 <li><strong>Cloning &amp; Templates</strong> — Full and linked copy-on-write clones plus reusable templates for rapid deployment. — <em>Stand up fleets from a golden image in seconds, not minutes.</em><ul>
-<li><strong>How:</strong> REST <code>POST /api/vms/:name/clone</code> (<code>linked_clone: true|false</code>) · templates via <code>POST /api/templates</code> and <code>POST /api/templates/:id/deploy</code> · Web Templates / VM Cloning pages (REST/Web only — no <code>fabricctl</code> clone command).</li>
+<li><strong>How:</strong> REST <code>POST /api/vms/:name/clone</code> (<code>linked_clone: true|false</code>) · templates via <code>POST /api/templates</code> and <code>POST /api/templates/:id/deploy</code> · Web Templates / VM Cloning pages (REST/Web only — no <code>sentractl</code> clone command).</li>
 </ul>
 </li>
 <li><strong>Hibernate &amp; Checkpoint</strong> — Suspend-to-disk hibernate, resume from snapshot, and VM checkpoint/restore and forking. — <em>Pause idle workloads and restore exact machine state on demand.</em><ul>
-<li><strong>How:</strong> Capture machine state with a full snapshot: REST <code>POST /api/vms/:name/snapshots</code> (<code>snapshot_type: Full</code>) then <code>POST .../snapshots/:id/revert</code> · Web VM detail Snapshots tab (REST/Web only — no <code>fabricctl</code> snapshot command).</li>
+<li><strong>How:</strong> Capture machine state with a full snapshot: REST <code>POST /api/vms/:name/snapshots</code> (<code>snapshot_type: Full</code>) then <code>POST .../snapshots/:id/revert</code> · Web VM detail Snapshots tab (REST/Web only — no <code>sentractl</code> snapshot command).</li>
 </ul>
 </li>
 <li><strong>Live Hotplug</strong> — Hotplug CPU, memory, disk, and NIC into running VMs without a reboot. — <em>Scale a VM to demand while it keeps serving traffic.</em><ul>
@@ -124,7 +124,7 @@ blockquote{border-left:3px solid #2dd4bf;padding:.2em .9em;color:#475569;margin:
 </ul>
 </li>
 <li><strong>Disk Import &amp; Conversion</strong> — Import VMs from VMDK, VDI, and VHD with auto-conversion to qcow2, and online disk resize via QMP. — <em>Bring existing VMDK, VDI and VHD machines over without downtime.</em><ul>
-<li><strong>How:</strong> REST <code>POST /api/images/import</code> (VMDK/VDI/VHD → qcow2) and online resize <code>POST /api/images/:id/resize</code> · Web VM Create from imported image (REST/Web only — no <code>fabricctl</code> image command).</li>
+<li><strong>How:</strong> REST <code>POST /api/images/import</code> (VMDK/VDI/VHD → qcow2) and online resize <code>POST /api/images/:id/resize</code> · Web VM Create from imported image (REST/Web only — no <code>sentractl</code> image command).</li>
 </ul>
 </li>
 <li><strong>Golden Images</strong> — Turn any configured VM&#39;s current disk into a new, independent, catalog-registered base image — not a template&#39;s config recipe or a live copy-on-write fork, an actual standalone qcow2 file other VMs can boot from even after the source VM is gone. — <em>Get a workload exactly the way you want it once, then stamp out fleets from it.</em><ul>
@@ -147,7 +147,7 @@ blockquote{border-left:3px solid #2dd4bf;padding:.2em .9em;color:#475569;margin:
 </ul>
 </li>
 <li><strong>Volume Management</strong> — Full volume CRUD with attach/detach, online resize, and clone operations. — <em>Reshape storage for a workload without recreating the VM.</em><ul>
-<li><strong>How:</strong> Volume CRUD + attach/detach/resize/clone via the <code>/api/storage/...</code> volume endpoints · Web Storage → Volumes (capacity + attachment info) · <code>fabricctl ceph</code> covers Ceph pools/images specifically; other backends and generic volume CRUD are REST/Web only.</li>
+<li><strong>How:</strong> Volume CRUD + attach/detach/resize/clone via the <code>/api/storage/...</code> volume endpoints · Web Storage → Volumes (capacity + attachment info) · <code>sentractl ceph</code> covers Ceph pools/images specifically; other backends and generic volume CRUD are REST/Web only.</li>
 </ul>
 </li>
 <li><strong>Snapshots &amp; Retention</strong> — Create and restore snapshots with configurable retention policies. — <em>Roll back a bad change in seconds and prune old state automatically.</em><ul>
@@ -223,7 +223,7 @@ blockquote{border-left:3px solid #2dd4bf;padding:.2em .9em;color:#475569;margin:
 </ul>
 </li>
 <li><strong>PKI &amp; Certificate Manager</strong> — CA creation, certificate issue/renew/revoke, automated rotation, and hardware attestation. — <em>Run internal TLS without a separate PKI product.</em><ul>
-<li><strong>How:</strong> CA create + cert issue/renew/revoke + rotation via the certificate REST endpoints; <code>./zyvor-fabricd-ctl tls</code> generates the web-server cert · Web Administration → certificates.</li>
+<li><strong>How:</strong> CA create + cert issue/renew/revoke + rotation via the certificate REST endpoints; <code>./sentrad-ctl tls</code> generates the web-server cert · Web Administration → certificates.</li>
 </ul>
 </li>
 <li><strong>Compliance Scanning</strong> — Built-in CIS, STIG, and PCI-DSS profiles with per-VM findings and remediation guidance. — <em>Prove and improve posture against recognized benchmarks.</em><ul>
@@ -262,7 +262,7 @@ blockquote{border-left:3px solid #2dd4bf;padding:.2em .9em;color:#475569;margin:
 <p><em>Low-level control over CPU topology, memory, accelerators, and firmware.</em></p>
 <ul>
 <li><strong>GPU Passthrough</strong> — Pass a physical NVIDIA or AMD GPU through to a VM via VFIO once it&#39;s bound to <code>vfio-pci</code> (generic PCI passthrough — no vGPU/mediated-device support). — <em>Run AI, rendering, and CAD workloads at near-bare-metal speed.</em><ul>
-<li><strong>How:</strong> REST <code>GET /api/system/pci-devices</code>, <code>POST</code>/<code>DELETE /api/vms/:name/devices/pci</code> · Web VM detail Devices tab; requires matching IOMMU/hardware and manually binding the device to <code>vfio-pci</code> first (no <code>fabricctl</code> command for this).</li>
+<li><strong>How:</strong> REST <code>GET /api/system/pci-devices</code>, <code>POST</code>/<code>DELETE /api/vms/:name/devices/pci</code> · Web VM detail Devices tab; requires matching IOMMU/hardware and manually binding the device to <code>vfio-pci</code> first (no <code>sentractl</code> command for this).</li>
 </ul>
 </li>
 <li><strong>CPU Pinning &amp; NUMA</strong> — CPU topology control, pinning, NUMA-aware placement, and nested virtualization. — <em>Squeeze predictable performance from latency-sensitive VMs.</em><ul>
@@ -306,7 +306,7 @@ blockquote{border-left:3px solid #2dd4bf;padding:.2em .9em;color:#475569;margin:
 </ul>
 </li>
 <li><strong>Health &amp; Auto-Verify</strong> — Deep health checks (API, disk, DB, timers, KVM) and post-install smoke tests of API, auth, VM CRUD, and backups. — <em>Catch a broken deploy before your users do.</em><ul>
-<li><strong>How:</strong> Run <code>./zyvor-fabricd-ctl health</code> (API/disk/DB/timers/KVM) and <code>./zyvor-fabricd-ctl verify</code> (post-install smoke tests of API, auth, VM CRUD, backups) · health also exposed over REST.</li>
+<li><strong>How:</strong> Run <code>./sentrad-ctl health</code> (API/disk/DB/timers/KVM) and <code>./sentrad-ctl verify</code> (post-install smoke tests of API, auth, VM CRUD, backups) · health also exposed over REST.</li>
 </ul>
 </li>
 <li><strong>Config Snapshots &amp; Events</strong> — Versioned config-snapshot API, retained lifecycle events, and an SSE event stream for time-machine correlation. — <em>Diff infrastructure over time and reconstruct incidents.</em><ul>
@@ -325,7 +325,7 @@ blockquote{border-left:3px solid #2dd4bf;padding:.2em .9em;color:#475569;margin:
 </tr>
 </thead>
 <tbody><tr>
-<td>fabricctl CLI</td>
+<td>sentractl CLI</td>
 <td>Scripting &amp; automation</td>
 <td>JSON/YAML/table output, apply -f</td>
 </tr>
@@ -346,9 +346,9 @@ blockquote{border-left:3px solid #2dd4bf;padding:.2em .9em;color:#475569;margin:
 </tr>
 </tbody></table>
 <ul>
-<li><p><strong>fabricctl CLI</strong> — Scriptable command-line client with JSON/YAML/table output covering VM, policy, storage, and network operations. — <em>Automate anything the platform can do from a shell script.</em></p>
+<li><p><strong>sentractl CLI</strong> — Scriptable command-line client with JSON/YAML/table output covering VM, policy, storage, and network operations. — <em>Automate anything the platform can do from a shell script.</em></p>
 <ul>
-<li><strong>How:</strong> Install the <code>fabricctl</code> binary and point it at the daemon: <code>fabricctl list</code>, <code>fabricctl create web-01 --image fedora-41 --cpus 2 --memory 4096</code>, <code>fabricctl apply -f config.yaml</code>, with <code>--output json|yaml|table</code> (or <code>-o</code>).</li>
+<li><strong>How:</strong> Install the <code>sentractl</code> binary and point it at the daemon: <code>sentractl list</code>, <code>sentractl create web-01 --image fedora-41 --cpus 2 --memory 4096</code>, <code>sentractl apply -f config.yaml</code>, with <code>--output json|yaml|table</code> (or <code>-o</code>).</li>
 </ul>
 </li>
 <li><p><strong>Web Dashboard</strong> — Hybrid marketing + <code>/app</code> console, Ctrl+K palette, light Apple UI, live WebSocket updates, and bulk operations. — <em>Give operators a full GUI without giving up the API.</em></p>
@@ -366,9 +366,9 @@ blockquote{border-left:3px solid #2dd4bf;padding:.2em .9em;color:#475569;margin:
 <li><strong>How:</strong> Install the Helm-packaged operator, then declare <code>VirtualMachine</code> CRDs; the operator continuously reconciles them against the Sentra API.</li>
 </ul>
 </li>
-<li><p><strong>Terraform, SDK &amp; Ansible</strong> — A Terraform provider with full plan/apply, a typed Rust zyvor-fabric-sdk, plus Python and Ansible SDKs. — <em>Provision the fabric from whatever IaC tooling your team already uses.</em></p>
+<li><p><strong>Terraform, SDK &amp; Ansible</strong> — A Terraform provider with full plan/apply, a typed Rust sentra-sdk, plus Python and Ansible SDKs. — <em>Provision the fabric from whatever IaC tooling your team already uses.</em></p>
 <ul>
-<li><strong>How:</strong> Use the Terraform provider (<code>terraform plan</code> / <code>apply</code>), the typed Rust <code>zyvor-fabric-sdk</code>, or the Python / Ansible SDKs — all target the same REST API.</li>
+<li><strong>How:</strong> Use the Terraform provider (<code>terraform plan</code> / <code>apply</code>), the typed Rust <code>sentra-sdk</code>, or the Python / Ansible SDKs — all target the same REST API.</li>
 </ul>
 </li>
 </ul>
@@ -401,11 +401,11 @@ blockquote{border-left:3px solid #2dd4bf;padding:.2em .9em;color:#475569;margin:
 </blockquote>
 <h2>Getting started</h2>
 <ol>
-<li><strong>Install in one command</strong> — Clone the repo and run make build &amp;&amp; sudo make install, or ./zyvor-fabricd-ctl deploy for an auto-sudo end-to-end setup.</li>
-<li><strong>Start the service</strong> — Run sudo systemctl enable --now zyvor-fabric, then read the auto-generated admin password with ./zyvor-fabricd-ctl password.</li>
-<li><strong>Create your first VM</strong> — Use fabricctl create web-01 --image fedora-41 --cpus 2 --memory 4096, or declare it in YAML and run fabricctl apply -f config.yaml.</li>
+<li><strong>Install in one command</strong> — Clone the repo and run make build &amp;&amp; sudo make install, or ./sentrad-ctl deploy for an auto-sudo end-to-end setup.</li>
+<li><strong>Start the service</strong> — Run sudo systemctl enable --now zyvor-fabric, then read the auto-generated admin password with ./sentrad-ctl password.</li>
+<li><strong>Create your first VM</strong> — Use sentractl create web-01 --image fedora-41 --cpus 2 --memory 4096, or declare it in YAML and run sentractl apply -f config.yaml.</li>
 <li><strong>Open your interface of choice</strong> — Open the web dashboard at <a href="http://localhost:9095">http://localhost:9095</a> to manage the fleet.</li>
-<li><strong>Verify and monitor</strong> — Run ./zyvor-fabricd-ctl verify and ./zyvor-fabricd-ctl health, then scrape /metrics into Prometheus and import the bundled Grafana dashboard.</li>
+<li><strong>Verify and monitor</strong> — Run ./sentrad-ctl verify and ./sentrad-ctl health, then scrape /metrics into Prometheus and import the bundled Grafana dashboard.</li>
 </ol>
 <blockquote>
 <p><strong>Good to know:</strong> Sentra requires Linux with systemd 256+ (Fedora, Ubuntu, Debian, RHEL, or SUSE) and KVM; it is not a hosted or Windows-server product. Some enterprise capabilities carry environmental prerequisites — swtpm for vTPM, an etcd cluster and shared/replicated storage for HA and live migration, and matching hardware/IOMMU for GPU passthrough. Multi-node HA is designed for 3+ nodes; single-server deployments run standalone. The published endpoint and page counts (480+ REST endpoints, 37+ web pages) reflect current documentation and may vary by release, and the macOS Machina workbench is a separate desktop product that consumes the Sentra API rather than part of this daemon.</p>

@@ -61,7 +61,7 @@ apply will try to start the VM regardless.
 
 ## CLI
 
-`fabricctl apply -f <file>` reads `kind` from the file. The plan flags work for
+`sentractl apply -f <file>` reads `kind` from the file. The plan flags work for
 `kind: vm-spec`, which targets `POST /api/vms/apply`:
 
 ```yaml
@@ -73,9 +73,9 @@ spec:
 ```
 
 ```
-fabricctl apply -f vm.yaml --dry-run                      # print the plan
-fabricctl apply -f vm.yaml --dry-run --detailed-exitcode  # exit 0 = no changes, 2 = changes pending
-fabricctl apply -f vm.yaml --expected-plan-hash <hash>    # apply only if the plan is unchanged
+sentractl apply -f vm.yaml --dry-run                      # print the plan
+sentractl apply -f vm.yaml --dry-run --detailed-exitcode  # exit 0 = no changes, 2 = changes pending
+sentractl apply -f vm.yaml --expected-plan-hash <hash>    # apply only if the plan is unchanged
 ```
 
 `--detailed-exitcode` requires `--dry-run`; `--expected-plan-hash` cannot be

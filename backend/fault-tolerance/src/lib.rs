@@ -158,7 +158,7 @@ pub struct FaultToleranceManager {
     /// every other method (config/event/metric bookkeeping needs no driver),
     /// and for callers that only need those — `trigger_failover` itself
     /// requires one, see `with_driver`.
-    driver: Option<Arc<dyn zyvor_fabric_driver_core::VmDriver>>,
+    driver: Option<Arc<dyn sentra_driver_core::VmDriver>>,
 }
 
 impl FaultToleranceManager {
@@ -175,7 +175,7 @@ impl FaultToleranceManager {
 
     /// Attach the VM driver `trigger_failover` uses to fence and restart
     /// VMs during a real failover.
-    pub fn with_driver(mut self, driver: Arc<dyn zyvor_fabric_driver_core::VmDriver>) -> Self {
+    pub fn with_driver(mut self, driver: Arc<dyn sentra_driver_core::VmDriver>) -> Self {
         self.driver = Some(driver);
         self
     }
@@ -792,7 +792,7 @@ mod tests {
     struct MockDriver;
 
     #[async_trait::async_trait]
-    impl zyvor_fabric_driver_core::VMDriver for MockDriver {
+    impl sentra_driver_core::VMDriver for MockDriver {
         async fn start(&self, _name: &str) -> Result<()> {
             Ok(())
         }
@@ -827,7 +827,7 @@ mod tests {
         async fn get_state(&self, _name: &str) -> Result<vm_model::VMState> {
             unimplemented!("not exercised by fault-tolerance tests")
         }
-        async fn list_machines(&self) -> Result<Vec<zyvor_fabric_driver_core::MachineInfo>> {
+        async fn list_machines(&self) -> Result<Vec<sentra_driver_core::MachineInfo>> {
             Ok(vec![])
         }
         async fn get_properties(
@@ -863,7 +863,7 @@ mod tests {
     }
 
     #[async_trait::async_trait]
-    impl zyvor_fabric_driver_core::ResourceStatsDriver for MockDriver {
+    impl sentra_driver_core::ResourceStatsDriver for MockDriver {
         async fn get_metrics(&self, _name: &str) -> Result<vm_model::VMMetrics> {
             unimplemented!("not exercised by fault-tolerance tests")
         }
@@ -873,7 +873,7 @@ mod tests {
     }
 
     #[async_trait::async_trait]
-    impl zyvor_fabric_driver_core::ResourceControlDriver for MockDriver {
+    impl sentra_driver_core::ResourceControlDriver for MockDriver {
         async fn set_cpu_quota(&self, _name: &str, _percent: u32) -> Result<()> {
             unimplemented!("not exercised by fault-tolerance tests")
         }
@@ -904,19 +904,19 @@ mod tests {
     }
 
     #[async_trait::async_trait]
-    impl zyvor_fabric_driver_core::LogDriver for MockDriver {
+    impl sentra_driver_core::LogDriver for MockDriver {
         async fn stream_logs(
             &self,
             _name: &str,
             _lines: u32,
-        ) -> Result<zyvor_fabric_driver_core::LogStream> {
+        ) -> Result<sentra_driver_core::LogStream> {
             unimplemented!("not exercised by fault-tolerance tests")
         }
     }
 
     #[async_trait::async_trait]
-    impl zyvor_fabric_driver_core::ImageDriver for MockDriver {
-        async fn list_images(&self) -> Result<Vec<zyvor_fabric_driver_core::ImageInfo>> {
+    impl sentra_driver_core::ImageDriver for MockDriver {
+        async fn list_images(&self) -> Result<Vec<sentra_driver_core::ImageInfo>> {
             unimplemented!("not exercised by fault-tolerance tests")
         }
         async fn clone_image(&self, _source: &str, _target: &str) -> Result<()> {
@@ -955,13 +955,13 @@ mod tests {
     }
 
     #[async_trait::async_trait]
-    impl zyvor_fabric_driver_core::ShellDriver for MockDriver {
+    impl sentra_driver_core::ShellDriver for MockDriver {
         async fn shell(
             &self,
             _name: &str,
             _command: &str,
             _timeout_seconds: Option<u64>,
-        ) -> Result<zyvor_fabric_driver_core::ShellOutput> {
+        ) -> Result<sentra_driver_core::ShellOutput> {
             unimplemented!("not exercised by fault-tolerance tests")
         }
         async fn copy_to(
@@ -984,19 +984,19 @@ mod tests {
     }
 
     #[async_trait::async_trait]
-    impl zyvor_fabric_driver_core::ConsoleDriver for MockDriver {
+    impl sentra_driver_core::ConsoleDriver for MockDriver {
         async fn open_console(
             &self,
             _name: &str,
             _cols: u16,
             _rows: u16,
-        ) -> Result<zyvor_fabric_driver_core::ConsoleSession> {
+        ) -> Result<sentra_driver_core::ConsoleSession> {
             unimplemented!("not exercised by fault-tolerance tests")
         }
     }
 
     #[async_trait::async_trait]
-    impl zyvor_fabric_driver_core::PoolDriver for MockDriver {
+    impl sentra_driver_core::PoolDriver for MockDriver {
         async fn create_pool(
             &self,
             _name: &str,
@@ -1004,13 +1004,13 @@ mod tests {
             _image: &str,
             _cpus: u32,
             _memory: u64,
-        ) -> Result<zyvor_fabric_driver_core::PoolInfo> {
+        ) -> Result<sentra_driver_core::PoolInfo> {
             unimplemented!("not exercised by fault-tolerance tests")
         }
-        async fn list_pools(&self) -> Result<Vec<zyvor_fabric_driver_core::PoolInfo>> {
+        async fn list_pools(&self) -> Result<Vec<sentra_driver_core::PoolInfo>> {
             unimplemented!("not exercised by fault-tolerance tests")
         }
-        async fn get_pool(&self, _name: &str) -> Result<zyvor_fabric_driver_core::PoolInfo> {
+        async fn get_pool(&self, _name: &str) -> Result<sentra_driver_core::PoolInfo> {
             unimplemented!("not exercised by fault-tolerance tests")
         }
         async fn delete_pool(&self, _name: &str) -> Result<()> {
@@ -1027,42 +1027,42 @@ mod tests {
     }
 
     #[async_trait::async_trait]
-    impl zyvor_fabric_driver_core::VmDataplaneDriver for MockDriver {
+    impl sentra_driver_core::VmDataplaneDriver for MockDriver {
         async fn dataplane_status(
             &self,
             _name: &str,
-        ) -> Result<zyvor_fabric_driver_core::DataplaneStatus> {
+        ) -> Result<sentra_driver_core::DataplaneStatus> {
             unimplemented!("not exercised by fault-tolerance tests")
         }
         async fn get_dataplane_policy(
             &self,
             _name: &str,
-        ) -> Result<zyvor_fabric_driver_core::VmNetworkPolicy> {
+        ) -> Result<sentra_driver_core::VmNetworkPolicy> {
             unimplemented!("not exercised by fault-tolerance tests")
         }
         async fn set_dataplane_policy(
             &self,
             _name: &str,
-            _policy: &zyvor_fabric_driver_core::VmNetworkPolicy,
-        ) -> Result<zyvor_fabric_driver_core::VmNetworkPolicy> {
+            _policy: &sentra_driver_core::VmNetworkPolicy,
+        ) -> Result<sentra_driver_core::VmNetworkPolicy> {
             unimplemented!("not exercised by fault-tolerance tests")
         }
         async fn dataplane_stats(
             &self,
             _name: &str,
-        ) -> Result<zyvor_fabric_driver_core::DataplaneStats> {
+        ) -> Result<sentra_driver_core::DataplaneStats> {
             unimplemented!("not exercised by fault-tolerance tests")
         }
         async fn dataplane_flows(
             &self,
             _name: &str,
             _limit: Option<usize>,
-        ) -> Result<Vec<zyvor_fabric_driver_core::FlowRecord>> {
+        ) -> Result<Vec<sentra_driver_core::FlowRecord>> {
             unimplemented!("not exercised by fault-tolerance tests")
         }
     }
 
-    impl zyvor_fabric_driver_core::CapabilityProvider for MockDriver {
+    impl sentra_driver_core::CapabilityProvider for MockDriver {
         fn backend_name(&self) -> &'static str {
             "mock"
         }

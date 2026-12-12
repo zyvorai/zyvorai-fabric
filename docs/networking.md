@@ -20,7 +20,7 @@ CNP, effective policy, health/ipcache/FQDN refresh).
 | Dashboard | **VM dataplane** capability (`GET /api/capabilities` → `vm_dataplane`) |
 | Per-VM REST | `/api/vms/{name}/dataplane/{status,policy,effective,stats,flows}` |
 | Cluster REST | `/api/dataplane/{groups,cnp,identities,observe,health,ipcache,refresh-dns}` + `/api/dataplane/services…` (Service Fabric v6) |
-| CLI | `fabricctl dataplane …` (`ZYVOR_FABRIC_URL` + `ZYVOR_FABRIC_TOKEN` on HTTPS) |
+| CLI | `sentractl dataplane …` (`SENTRA_URL` + `SENTRA_TOKEN` on HTTPS) |
 | Policy ports | Must be `tcp/PORT` or `udp/PORT` (also `icmp/0` / `icmp6/0`) |
 | Maglev VIP LB | [Service Fabric v6 (BPF schema 4)](ebpf-service-fabric.md) · Edge Dataplane → **Services** |
 
@@ -185,7 +185,7 @@ curl -X POST http://localhost:9095/api/firewall-profiles \
   }'
 
 # Assign to a VM
-fabricctl firewall assign myvm --profile=web-profile
+sentractl firewall assign myvm --profile=web-profile
 ```
 
 ### Service Mesh

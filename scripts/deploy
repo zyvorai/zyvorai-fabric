@@ -2,7 +2,7 @@
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 # ============================================================================
-# deploy — one command to ship zyvor-fabricd to a remote host
+# deploy — one command to ship sentrad to a remote host
 # ============================================================================
 #   ./scripts/deploy remote sus@212.8.252.194
 #   ./scripts/deploy remote sus 212.8.252.194 --quick
@@ -33,14 +33,14 @@ Usage:
 Bare-metal (systemd) flags — passed to deploy-remote.sh:
   --quick           skip system deps (rsync + build + install)
   --sync-only       rsync only (no install)
-  --remote-build    compile on server (cargo build -p zyvor-fabricd -p fabricctl)
+  --remote-build    compile on server (cargo build -p sentrad -p sentractl)
   --remote-check    compile check on server (cargo check)
   --bind ADDR       API listen address (default 0.0.0.0 for remote IPv4)
   --open-firewall   open firewalld port 9095
-  --e2e             run zyvor-fabricd-ctl verify after deploy
+  --e2e             run sentrad-ctl verify after deploy
   --verify-apis     run scripts/audit-ux-apis.sh against deployed host
   --dry-run         show plan only
-  --uninstall       remove zyvor-fabricd from remote
+  --uninstall       remove sentrad from remote
   --cleanup         remove remote deploy tree after install
 
 Kubernetes flags — passed to deploy-k8s-all-remote.sh:

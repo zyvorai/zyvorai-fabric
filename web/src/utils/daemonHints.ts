@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { formatUserError } from './apiError'
-import { ZYVOR_FABRIC_DAEMON, ZYVOR_FABRIC_HELP } from '../config/zyvorHelp'
+import { SENTRA_DAEMON, SENTRA_HELP } from '../config/zyvorHelp'
 
-const FABRIC = ZYVOR_FABRIC_HELP.name
-const DAEMON = ZYVOR_FABRIC_DAEMON
+const FABRIC = SENTRA_HELP.name
+const DAEMON = SENTRA_DAEMON
 
 /** Contextual hints for ErrorBanner based on error text or stable codes. */
 export function hintsForError(err: unknown, domain?: 'vm' | 'storage' | 'network' | 'auth'): string[] {

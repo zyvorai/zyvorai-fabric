@@ -257,15 +257,15 @@ See [crate-map.md](crate-map.md) for the complete listing.
 
 ### Domain Groups
 
-**Core** (4 crates): `zyvor-fabricd`, `vm-model`, `state-store`, `security`
+**Core** (4 crates): `sentrad`, `vm-model`, `state-store`, `security`
 
-**Drivers** (4 crates): `zyvor-fabric-vm-driver` (mkosi image building only), `zyvor-fabric-driver-core`, `zyvor-fabric-fluxvm-client`, `zyvor-fabric-fluxvm-driver`
+**Drivers** (4 crates): `sentra-vm-driver` (mkosi image building only), `sentra-driver-core`, `sentra-fluxvm-client`, `sentra-fluxvm-driver`
 
-**Networking** (12 crates): `networking`, `network-policy`, `service-mesh`, `service-lb`, `traffic-shaping`, `dns-policy`, `vm-firewall`, `vpn-mesh`, `packet-mirror`, `nat-gateway`, `net-monitor`, `zyvor-fabric-dnsmasq-manager`
+**Networking** (12 crates): `networking`, `network-policy`, `service-mesh`, `service-lb`, `traffic-shaping`, `dns-policy`, `vm-firewall`, `vpn-mesh`, `packet-mirror`, `nat-gateway`, `net-monitor`, `sentra-dnsmasq-manager`
 
-**Storage** (2 crates): `zyvor-fabric-storage`, `distributed-storage`
+**Storage** (2 crates): `sentra-storage`, `distributed-storage`
 
-**System** (4 crates): `zyvor-fabric-system`, `zyvor-fabric-vm`, `zyvor-fabric-lock-manager`, `zyvor-fabric-cgroup`
+**System** (4 crates): `sentra-system`, `sentra-vm`, `sentra-lock-manager`, `sentra-cgroup`
 
 **Management** (14 crates): `lifecycle-manager`, `certificate-manager`, `resource-pools`, `encryption`, `site-recovery`, `replication`, `migration`, `predictive-drs`, `secrets-manager`, `compliance`, `billing`, `enterprise-identity`, `openstack-compat`, `host-lifecycle`
 
@@ -273,7 +273,7 @@ See [crate-map.md](crate-map.md) for the complete listing.
 
 **Utilities** (5 crates): `cloud-init`, `prometheus-exporter`, `vnc-proxy`, `ova-tools`, `api-error`
 
-**CLI and UI** (2 crates + web): `fabricctl`, `zyvor-fabric-sdk`, plus the React web console (`web/`, not a Rust crate)
+**CLI and UI** (2 crates + web): `sentractl`, `sentra-sdk`, plus the React web console (`web/`, not a Rust crate)
 
 ---
 
@@ -538,7 +538,7 @@ config-file-then-reload step):
 - **SR-IOV**: Hardware-assisted virtual functions
 - **Port forwards**: NAT-based port forwarding rules
 - **DHCP**: a per-bridge `dnsmasq` process the daemon spawns and supervises directly
-  (`zyvor-fabric-dnsmasq-manager`), replacing systemd-networkd's built-in DHCP server
+  (`sentra-dnsmasq-manager`), replacing systemd-networkd's built-in DHCP server
 - **WireGuard mesh** (`vpn-mesh`): same netlink-based approach, plus `wg` CLI for key/peer
   configuration
 

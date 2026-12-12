@@ -6,14 +6,14 @@
 # Read-only by default — safe to run before admitting traffic.
 #
 # Required:
-#   FABRIC_TOKEN or ZYVOR_FABRIC_TOKEN   (no lab Admin@321 fallback)
+#   FABRIC_TOKEN or SENTRA_TOKEN   (no lab Admin@321 fallback)
 #
 # Env:
 #   FABRIC_URL=https://127.0.0.1:9095
 #   FLUXVM_URL=http://127.0.0.1:7788
 #   SECTIONS=all|doctor,devops,dataplane_ro,wireguard,edge_mutate
 #   RUN_MUTATING=1     enable wireguard + edge write e2e (off by default)
-#   REQUIRE_DOCTOR=1   FAIL if fabric-doctor binary missing
+#   REQUIRE_DOCTOR=1   FAIL if sentra-doctor binary missing
 #
 # Exit: 0 all required PASS; 1 FAIL; 2 misconfig
 #
@@ -33,7 +33,7 @@ export FABRIC_URL FLUXVM_URL
 export ZYVOR_ALLOW_OFFLINE=0
 export ZYVOR_CHECK_FLUXVM="${ZYVOR_CHECK_FLUXVM:-1}"
 
-TOKEN="${FABRIC_TOKEN:-${ZYVOR_FABRIC_TOKEN:-}}"
+TOKEN="${FABRIC_TOKEN:-${SENTRA_TOKEN:-}}"
 SECTIONS_RAW="${SECTIONS:-all}"
 RUN_MUTATING="${RUN_MUTATING:-0}"
 BODY="$(mktemp)"
@@ -71,7 +71,7 @@ misconfig() {
   exit 2
 }
 
-[[ -n "$TOKEN" ]] || misconfig "set FABRIC_TOKEN or ZYVOR_FABRIC_TOKEN (prod gate forbids lab password fallbacks)"
+[[ -n "$TOKEN" ]] || misconfig "set FABRIC_TOKEN or SENTRA_TOKEN (prod gate forbids lab password fallbacks)"
 
 AUTH_H="Authorization: Bearer $TOKEN"
 
@@ -91,28 +91,28 @@ echo ""
 if want_section doctor; then
   echo "=== doctor ==="
   DOCTOR_BIN=""
-  if command -v fabric-doctor >/dev/null 2>&1; then
-    DOCTOR_BIN="$(command -v fabric-doctor)"
-  elif [[ -x "$ROOT/tools/fabric-doctor/target/release/fabric-doctor" ]]; then
-    DOCTOR_BIN="$ROOT/tools/fabric-doctor/target/release/fabric-doctor"
+  if command -v sentra-doctor >/dev/null 2>&1; then
+    DOCTOR_BIN="$(command -v sentra-doctor)"
+  elif [[ -x "$ROOT/tools/sentra-doctor/target/release/sentra-doctor" ]]; then
+    DOCTOR_BIN="$ROOT/tools/sentra-doctor/target/release/sentra-doctor"
   fi
   if [[ -z "$DOCTOR_BIN" ]]; then
     if truthy "${REQUIRE_DOCTOR:-0}"; then
-      fail "doctor" "fabric-doctor binary not found (REQUIRE_DOCTOR=1)"
+      fail "doctor" "sentra-doctor binary not found (REQUIRE_DOCTOR=1)"
     else
-      skip "doctor" "fabric-doctor not installed; set REQUIRE_DOCTOR=1 to fail"
+      skip "doctor" "sentra-doctor not installed; set REQUIRE_DOCTOR=1 to fail"
     fi
   else
     set +e
     "$DOCTOR_BIN" check --strict-services --fabric-url "$FABRIC_URL" \
-      >/tmp/fabric-doctor.out 2>&1
+      >/tmp/sentra-doctor.out 2>&1
     dc=$?
     set -e
     if [[ $dc -eq 0 ]]; then
       pass "doctor" "$DOCTOR_BIN"
     else
-      fail "doctor" "exit $dc (see /tmp/fabric-doctor.out)"
-      tail -20 /tmp/fabric-doctor.out >&2 || true
+      fail "doctor" "exit $dc (see /tmp/sentra-doctor.out)"
+      tail -20 /tmp/sentra-doctor.out >&2 || true
     fi
   fi
 fi

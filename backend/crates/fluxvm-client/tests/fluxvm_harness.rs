@@ -22,7 +22,7 @@ use std::{
     time::Duration,
 };
 
-use zyvor_fabric_fluxvm_client::FluxVmClient;
+use sentra_fluxvm_client::FluxVmClient;
 
 struct FluxVmServe {
     child: Child,

@@ -3,11 +3,11 @@
 
 import { ExternalLink, Server } from 'lucide-react'
 import { ZYVOR_URL, ZYVOR_BRAND, ZYVOR_COPY, ZYVOR_LINE } from './ZyvorBrand'
-import { ZYVOR_FABRIC_DAEMON, ZYVOR_FABRIC_HELP, ZYVOR_HELP } from '../config/zyvorHelp'
+import { SENTRA_DAEMON, SENTRA_HELP, ZYVOR_HELP } from '../config/zyvorHelp'
 
-export const ZYVOR_FABRIC_PRODUCT = ZYVOR_FABRIC_HELP.name
-export const ZYVOR_FABRIC_VERSION = ZYVOR_FABRIC_HELP.version
-export const ZYVOR_FABRIC_TAGLINE = ZYVOR_FABRIC_HELP.tagline
+export const SENTRA_PRODUCT = SENTRA_HELP.name
+export const SENTRA_VERSION = SENTRA_HELP.version
+export const SENTRA_TAGLINE = SENTRA_HELP.tagline
 
 const ORANGE = '#f97316'
 
@@ -16,7 +16,7 @@ export type HelpDocLink = {
   href: string
 }
 
-export const ZYVOR_FABRIC_HELP_LINKS: HelpDocLink[] = [
+export const SENTRA_HELP_LINKS: HelpDocLink[] = [
   {
     label: 'Documentation',
     href: 'https://github.com/zyvorai/fabric/tree/main/docs',
@@ -47,9 +47,9 @@ export default function ZyvorAbout({ className = '' }: { className?: string }) {
           <Server className="w-8 h-8 text-[var(--zf-link)]" aria-hidden />
         </div>
         <div className="min-w-0 pt-0.5">
-          <h3 className="text-lg font-semibold text-[var(--zf-ink)]">{ZYVOR_FABRIC_PRODUCT}</h3>
-          <p className="text-xs text-[var(--zf-muted)] mt-0.5">Version {ZYVOR_FABRIC_VERSION}</p>
-          <p className="text-sm text-[var(--zf-muted)] mt-2 leading-relaxed">{ZYVOR_FABRIC_TAGLINE}</p>
+          <h3 className="text-lg font-semibold text-[var(--zf-ink)]">{SENTRA_PRODUCT}</h3>
+          <p className="text-xs text-[var(--zf-muted)] mt-0.5">Version {SENTRA_VERSION}</p>
+          <p className="text-sm text-[var(--zf-muted)] mt-2 leading-relaxed">{SENTRA_TAGLINE}</p>
         </div>
       </div>
 
@@ -67,7 +67,7 @@ export default function ZyvorAbout({ className = '' }: { className?: string }) {
           </a>{' '}
           product family — clustering, networking, security, storage, HA, GPU passthrough, and
           operators on FluxVM, a disposable-VM engine with no systemd dependency. Daemon:{' '}
-          <span className="font-mono text-[var(--zf-muted)]">{ZYVOR_FABRIC_DAEMON}</span>.
+          <span className="font-mono text-[var(--zf-muted)]">{SENTRA_DAEMON}</span>.
         </p>
         <p className="text-xs text-[var(--zf-muted)] leading-relaxed">
           {ZYVOR_LINE} · {ZYVOR_COPY}
@@ -77,7 +77,7 @@ export default function ZyvorAbout({ className = '' }: { className?: string }) {
       <div>
         <h4 className="text-xs font-semibold text-[var(--zf-muted)] uppercase tracking-wider mb-2">Documentation</h4>
         <ul className="space-y-2">
-          {ZYVOR_FABRIC_HELP_LINKS.map((link) => (
+          {SENTRA_HELP_LINKS.map((link) => (
             <li key={link.href}>
               <a
                 href={link.href}

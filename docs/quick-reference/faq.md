@@ -17,9 +17,9 @@ no systemd dependency -- see "What is the role of FluxVM?" below.
 Sentra talks to FluxVM's own REST API instead of libvirt's abstraction
 layer -- no libvirtd, no XML domain definitions. Host networking always uses
 direct netlink calls rather than systemd-networkd, and DHCP is served by a
-directly-managed `dnsmasq` process per bridge. Neither zyvor-fabricd nor
+directly-managed `dnsmasq` process per bridge. Neither sentrad nor
 FluxVM has a systemd dependency; systemd is optional only as a way to
-supervise the zyvor-fabricd *process* itself, for operators who choose that
+supervise the sentrad *process* itself, for operators who choose that
 supervisor.
 
 ### What VM driver is Sentra built on?
@@ -28,7 +28,7 @@ VM lifecycle is handled entirely by [FluxVM](https://github.com/zyvorai/fluxvm),
 reached over its REST API (`driver.fluxvm_url` in `zyvor-fabricd.toml`).
 This covers VM lifecycle, cgroup resource control, log streaming, hotplug,
 image management, shell exec, file copy, SSH info, and interactive console --
-all through the same zyvor-fabricd API. Tar-format images are the one
+all through the same sentrad API. Tar-format images are the one
 exception: they're not supported and never will be, since a tar rootfs isn't
 a bootable disk image for a real hardware VM (that model only worked for
 `systemd-nspawn`'s shared-kernel containers, not for actual VMs).
@@ -75,7 +75,7 @@ concurrent VM operations, network configuration, and real-time event streaming.
 ### What is the role of FluxVM?
 
 [FluxVM](https://github.com/zyvorai/fluxvm) is the disposable-VM control
-plane zyvor-fabricd's `FluxVmDriver` speaks to over REST (`driver-core`'s
+plane sentrad's `FluxVmDriver` speaks to over REST (`driver-core`'s
 `VmDriver` trait). It launches and supervises each VM's QEMU/Cloud
 Hypervisor/Firecracker process directly, tracks state in its own JSON-file
 store, and exposes cgroup delegation, log capture, image catalog, and a
@@ -137,14 +137,14 @@ There are three roles:
 ### How are JWT tokens secured?
 
 JWT tokens are signed with a secret that is either set explicitly via the
-`ZYVOR_FABRICD_JWT_SECRET` environment variable or auto-generated and persisted to
+`SENTRAD_JWT_SECRET` environment variable or auto-generated and persisted to
 `/var/lib/zyvor-fabricd/.jwt_secret` (file permissions 0600). Tokens include a unique
 JTI (JWT ID) that enables per-token revocation. The default expiration is 24 hours.
 
 ### How are passwords stored?
 
 User passwords are hashed with bcrypt before storage in the SQLite database. The
-admin password is either set via the `ZYVOR_FABRICD_ADMIN_PASSWORD` environment variable
+admin password is either set via the `SENTRAD_ADMIN_PASSWORD` environment variable
 or auto-generated and written to `/var/lib/zyvor-fabricd/.admin_password` (file
 permissions 0600). Passwords are never logged.
 
@@ -456,7 +456,7 @@ network.
 
 ### How do I change the listen address?
 
-Set `daemon.listen` in `zyvor-fabricd.toml`, or export `ZYVOR_FABRICD_LISTEN`:
+Set `daemon.listen` in `zyvor-fabricd.toml`, or export `SENTRAD_LISTEN`:
 
 ```toml
 [daemon]
@@ -464,12 +464,12 @@ listen = "0.0.0.0:9095"   # Listen on all interfaces
 ```
 
 ```bash
-export ZYVOR_FABRICD_LISTEN=0.0.0.0:9095
+export SENTRAD_LISTEN=0.0.0.0:9095
 ```
 
 For external access, always use TLS (or a reverse proxy with TLS termination).
 When OpenStack clients or remote catalogs need a reachable URL, also set
-`daemon.public_url` or `ZYVOR_FABRICD_PUBLIC_URL` (see
+`daemon.public_url` or `SENTRAD_PUBLIC_URL` (see
 [openstack-compat.md](../openstack-compat.md) and
 [Tutorial 08](../tutorials/08-openstack-clients.md)).
 
@@ -510,14 +510,14 @@ Ensure the Sentra process has access to `/dev/kvm`:
 ```bash
 sudo chmod 666 /dev/kvm
 # Or add the Sentra user to the kvm group:
-sudo usermod -aG kvm zyvor-fabricd
+sudo usermod -aG kvm sentrad
 ```
 
 ### "Token expired" errors after daemon restart
 
 If the JWT secret was not persisted (file write failed), tokens from the previous
 session are invalid. Either:
-- Set `ZYVOR_FABRICD_JWT_SECRET` explicitly in the environment
+- Set `SENTRAD_JWT_SECRET` explicitly in the environment
 - Ensure `/var/lib/zyvor-fabricd/.jwt_secret` is writable
 
 ### Web UI shows "Network Error" or CORS errors

@@ -10,8 +10,8 @@
 use anyhow::{bail, Context, Result};
 use async_trait::async_trait;
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
-use zyvor_fabric_driver_core::{ShellDriver, ShellOutput};
-use zyvor_fabric_fluxvm_client::AgentResponse;
+use sentra_driver_core::{ShellDriver, ShellOutput};
+use sentra_fluxvm_client::AgentResponse;
 
 use crate::FluxVmDriver;
 

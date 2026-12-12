@@ -1,10 +1,10 @@
 [package]
-name = "zyvor-fabricd-operator"
+name = "sentra-operator"
 version = "0.1.0"
 edition = "2021"
 license = "LicenseRef-Zyvor-Production-2.0"
 [[bin]]
-name = "zyvor-fabricd-operator"
+name = "sentra-operator"
 path = "src/main.rs"
 
 [dependencies]

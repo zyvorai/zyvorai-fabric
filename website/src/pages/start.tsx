@@ -29,7 +29,7 @@ const LEARN: Doc[] = [
 
 const REFERENCE: Doc[] = [
   ['API reference', 'Every endpoint the console, CLI and operator call.', '/docs/reference/api'],
-  ['CLI guide', 'What `fabricctl` can create, inspect and script.', '/docs/guides/cli'],
+  ['CLI guide', 'What `sentractl` can create, inspect and script.', '/docs/guides/cli'],
   ['Production deployment', 'Sizing, hardening and the systemd service.', '/docs/deployment/production'],
   ['Architecture', 'How the daemon, dataplane and storage fit together.', '/docs/architecture'],
   ['FAQ', 'Short answers to the questions that come up first.', '/docs/quick-reference/faq'],

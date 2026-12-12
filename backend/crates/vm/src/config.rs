@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
-use zyvor_fabric_system::{CpuTopology, NumaTopology};
+use sentra_system::{CpuTopology, NumaTopology};
 
 use crate::firmware::Firmware;
 

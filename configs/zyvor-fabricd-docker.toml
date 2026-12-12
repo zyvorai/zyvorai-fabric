@@ -3,7 +3,7 @@
 # (unauthenticated requests are read-only by design -- disabling auth does
 # NOT make write operations work without a token, it just makes everyone an
 # anonymous read-only viewer) but with a fixed, documented eval password --
-# see docker-compose.yml's ZYVOR_FABRICD_ADMIN_PASSWORD. Do not expose this
+# see docker-compose.yml's SENTRAD_ADMIN_PASSWORD. Do not expose this
 # profile beyond localhost. For anything else, use docker-compose.prod.example.yml.
 
 [daemon]

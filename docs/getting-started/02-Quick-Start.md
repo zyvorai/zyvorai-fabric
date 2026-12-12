@@ -9,7 +9,7 @@ Create your first virtual machine in 5 minutes. This guide assumes you have alre
 If Sentra is not already running:
 
 ```bash
-sudo systemctl start zyvor-fabricd
+sudo systemctl start sentrad
 ```
 
 Verify it is listening:
@@ -39,8 +39,8 @@ Expected VM list (may require auth depending on config):
 Sentra uses JWT authentication. First, retrieve the admin password:
 
 ```bash
-# Using fabricctl
-./zyvor-fabricd-ctl password
+# Using sentractl
+./sentrad-ctl password
 
 # Or read the file directly
 sudo cat /var/lib/zyvor-fabricd/.admin_password
@@ -118,10 +118,10 @@ Expected response:
 
 ### Using the CLI
 
-If `fabricctl` is installed:
+If `sentractl` is installed:
 
 ```bash
-fabricctl create my-first-vm \
+sentractl create my-first-vm \
   --image=your-image.qcow2 \
   --cpus=2 \
   --memory=2048 \
@@ -240,7 +240,7 @@ Returns `204 No Content` on success.
 
 ## What You Just Did
 
-1. Started the zyvor-fabricd daemon
+1. Started the sentrad daemon
 2. Authenticated and obtained a JWT token
 3. Created a VM with specified resources
 4. Started the VM via FluxVM

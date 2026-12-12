@@ -24,10 +24,10 @@ Sentra API must be up (bare metal, Docker, or [Kubernetes platform deploy](../do
 
 ```bash
 # From this repo (chart under operator/charts/)
-helm upgrade --install zyvor-fabricd-operator ./operator/charts/zyvor-fabricd-operator \
-  --set zyvor-fabricd.url=http://NODE_IP:30095
+helm upgrade --install sentra-operator ./operator/charts/sentra-operator \
+  --set sentrad.url=http://NODE_IP:30095
 # or same-node hostNetwork fabricd:
-#   --set zyvor-fabricd.url=http://127.0.0.1:9095
+#   --set sentrad.url=http://127.0.0.1:9095
 
 # Optional InferenceDeployment admit webhook (off by default):
 #   --set admissionWebhook.enabled=true \
@@ -119,8 +119,8 @@ The operator is configured via environment variables:
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `ZYVOR_FABRICD_URL` | `http://127.0.0.1:9095` | URL of the zyvor-fabricd API (use `http://NODE_IP:30095` for lab K8s NodePort) |
-| `ZYVOR_FABRICD_TOKEN` | (empty) | Optional JWT for authenticated API calls |
+| `SENTRAD_URL` | `http://127.0.0.1:9095` | URL of the sentrad API (use `http://NODE_IP:30095` for lab K8s NodePort) |
+| `SENTRAD_TOKEN` | (empty) | Optional JWT for authenticated API calls |
 | `RUST_LOG` | `info` | Log level (trace, debug, info, warn, error) |
 
 ## Development

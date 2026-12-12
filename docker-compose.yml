@@ -2,32 +2,32 @@
 # for host prerequisites (nbd kernel module, /dev/kvm, rootful engine,
 # cgroup v2) and for docker-compose.prod.example.yml, the hardened profile.
 #
-# Both services use network_mode: host: zyvor-fabricd's nftables/rtnetlink
+# Both services use network_mode: host: sentrad's nftables/rtnetlink
 # calls need to act on the host's real network namespace to manage actual
-# VM traffic, and it's what lets zyvor-fabricd reach fluxvm at its default
+# VM traffic, and it's what lets sentrad reach fluxvm at its default
 # 127.0.0.1:7788 with no config changes -- the same reason FluxVM's own
 # Kubernetes DaemonSet uses hostNetwork: true.
 #
-# Port is overridable (e.g. to run alongside a bare-metal zyvor-fabricd on
-# the same host, or to avoid a clash): ZYVOR_FABRICD_PORT=19095 docker
-# compose up -d. Backed by the ZYVOR_FABRICD_LISTEN env var the daemon
-# itself reads (backend/zyvor-fabricd/src/config.rs) -- the same override
+# Port is overridable (e.g. to run alongside a bare-metal sentrad on
+# the same host, or to avoid a clash): SENTRAD_PORT=19095 docker
+# compose up -d. Backed by the SENTRAD_LISTEN env var the daemon
+# itself reads (backend/sentrad/src/config.rs) -- the same override
 # a bare-metal install can set in /etc/zyvor-fabricd/zyvor-fabricd.env.
 services:
-  zyvor-fabricd:
+  sentrad:
     build: .
-    container_name: zyvor-fabricd
+    container_name: sentrad
     network_mode: host
     depends_on:
       fluxvm:
         condition: service_started
     environment:
-      ZYVOR_FABRICD_LISTEN: "0.0.0.0:${ZYVOR_FABRICD_PORT:-9095}"
+      SENTRAD_LISTEN: "0.0.0.0:${SENTRAD_PORT:-9095}"
       # Eval-only, deliberately fixed and documented -- not a real secret.
-      ZYVOR_FABRICD_ADMIN_PASSWORD: ${ZYVOR_FABRICD_ADMIN_PASSWORD:-eval-admin-only}
+      SENTRAD_ADMIN_PASSWORD: ${SENTRAD_ADMIN_PASSWORD:-eval-admin-only}
     volumes:
-      - zyvor-fabricd-data:/var/lib/zyvor-fabricd
-      - zyvor-fabricd-etc:/etc/zyvor-fabricd
+      - sentrad-data:/var/lib/zyvor-fabricd
+      - sentrad-etc:/etc/zyvor-fabricd
     cap_add:
       - NET_ADMIN
       - SYS_ADMIN
@@ -40,7 +40,7 @@ services:
       - SYS_CHROOT
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://localhost:${ZYVOR_FABRICD_PORT:-9095}/health >/dev/null && curl -sf http://localhost:${ZYVOR_FABRICD_PORT:-9095}/readyz >/dev/null"]
+      test: ["CMD-SHELL", "curl -sf http://localhost:${SENTRAD_PORT:-9095}/health >/dev/null && curl -sf http://localhost:${SENTRAD_PORT:-9095}/readyz >/dev/null"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -77,7 +77,7 @@ services:
     restart: unless-stopped
 
 volumes:
-  zyvor-fabricd-data:
-  zyvor-fabricd-etc:
+  sentrad-data:
+  sentrad-etc:
   fluxvm-data:
   fluxvm-run:

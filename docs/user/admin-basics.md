@@ -6,7 +6,7 @@ Operator reference for ports, auth, remote deploy, TLS, and the FluxVM dependenc
 
 | Port | Service |
 |------|---------|
-| **9095** | `zyvor-fabricd` — API + production web UI (same origin) |
+| **9095** | `sentrad` — API + production web UI (same origin) |
 | **7788** | FluxVM (node-local VM engine; Fabric proxies it) |
 | **5173** | Vite UI (dev only) |
 
@@ -32,18 +32,18 @@ Both are auto-generated (cryptographically random) on first start if unset, and 
 
 | Env var | Default when unset | Persisted at |
 |---------|---------------------|--------------|
-| `ZYVOR_FABRICD_JWT_SECRET` | Random, once | `/var/lib/zyvor-fabricd/.jwt_secret` (mode 0600) |
-| `ZYVOR_FABRICD_ADMIN_PASSWORD` | Random, once — never defaults to `admin` | `/var/lib/zyvor-fabricd/.admin_password` |
+| `SENTRAD_JWT_SECRET` | Random, once | `/var/lib/zyvor-fabricd/.jwt_secret` (mode 0600) |
+| `SENTRAD_ADMIN_PASSWORD` | Random, once — never defaults to `admin` | `/var/lib/zyvor-fabricd/.admin_password` |
 
 Retrieve or manage the password with the ctl:
 
 ```bash
-./zyvor-fabricd-ctl password          # show
+./sentrad-ctl password          # show
 sudo cat /var/lib/zyvor-fabricd/.admin_password
-./zyvor-fabricd-ctl password --lab-reset [PASSWORD]   # reseed (lab only)
+./sentrad-ctl password --lab-reset [PASSWORD]   # reseed (lab only)
 ```
 
-Set `ZYVOR_FABRICD_ADMIN_PASSWORD` (or `FABRIC_ADMIN_PASSWORD`) **before first start** if you want a known value from day one — once persisted, the file wins even if the env var is later unset.
+Set `SENTRAD_ADMIN_PASSWORD` (or `FABRIC_ADMIN_PASSWORD`) **before first start** if you want a known value from day one — once persisted, the file wins even if the env var is later unset.
 
 ## Deploy (local and remote)
 
@@ -51,19 +51,19 @@ From a Fabric checkout:
 
 | Target | Command |
 |--------|---------|
-| Local full deploy | `./zyvor-fabricd-ctl deploy` (deps → build → install → start) |
+| Local full deploy | `./sentrad-ctl deploy` (deps → build → install → start) |
 | Bare-metal remote | `./scripts/deploy remote USER@HOST` |
 | Remote, skip OS deps | `./scripts/deploy remote USER@HOST --quick` |
 | Kubernetes lab | `./scripts/deploy k8s USER@HOST` |
 
-Remote bare-metal install opens `0.0.0.0:9095` (HTTPS with a self-signed cert by default). Admin password is generated on deploy unless you set `FABRIC_ADMIN_PASSWORD` / `ZYVOR_FABRICD_ADMIN_PASSWORD`, or `FABRIC_LAB_DEFAULTS=1` for a convenient lab default. Force reseed: `FORCE_ADMIN_RESET=1 ./scripts/deploy remote USER@HOST --quick`.
+Remote bare-metal install opens `0.0.0.0:9095` (HTTPS with a self-signed cert by default). Admin password is generated on deploy unless you set `FABRIC_ADMIN_PASSWORD` / `SENTRAD_ADMIN_PASSWORD`, or `FABRIC_LAB_DEFAULTS=1` for a convenient lab default. Force reseed: `FORCE_ADMIN_RESET=1 ./scripts/deploy remote USER@HOST --quick`.
 
 Useful ctl commands after install: `status`, `logs`, `verify`, `doctor`, `restart`.
 
 ## TLS
 
 ```bash
-./zyvor-fabricd-ctl tls    # generate self-signed server cert (auto-sudo)
+./sentrad-ctl tls    # generate self-signed server cert (auto-sudo)
 ```
 
 Enable the paths the ctl prints in `/etc/zyvor-fabricd/zyvor-fabricd.toml` (typically under `/etc/zyvor-fabricd/tls/`). Browsers will warn on self-signed certs in lab — replace with a real cert for production. For local HTTP-only testing, `http://127.0.0.1:9095` is fine when TLS is off.
@@ -81,7 +81,7 @@ Sibling checkouts of FluxVM (and GuestKit for image tooling) are expected for fu
 ## Install sketch
 
 1. Deploy locally or `./scripts/deploy remote USER@HOST`.
-2. Confirm `./zyvor-fabricd-ctl status` and `/readyz`.
+2. Confirm `./sentrad-ctl status` and `/readyz`.
 3. Retrieve admin password → open `https://<host>:9095/sign-in` → `/app`.
 4. Follow [Getting Started](getting-started.md).
 

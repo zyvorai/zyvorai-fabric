@@ -35,7 +35,7 @@ wire dialect on the **same** daemon port as the Sentra API and web UI.
          OS_AUTH_URL = https://HOST:9095/identity
                          │
     ┌────────────────────┴────────────────────┐
-    │              zyvor-fabricd              │
+    │              sentrad              │
     │  /identity  /compute  /image  /network  │
     │  /volume    /api/v1   /scim/v2   /ws    │
     └────────────────────┬────────────────────┘
@@ -64,7 +64,7 @@ If health fails, start or deploy Fabric first:
 
 ```bash
 # Local (Linux)
-cd backend && cargo run --bin zyvor-fabricd
+cd backend && cargo run --bin sentrad
 
 # Remote lab
 FABRIC_LAB_DEFAULTS=1 ./scripts/deploy remote USER@HOST --quick
@@ -85,9 +85,9 @@ public_url = "https://YOUR_HOST:9095"
 Or:
 
 ```bash
-export ZYVOR_FABRICD_PUBLIC_URL="https://YOUR_HOST:9095"
-export ZYVOR_FABRICD_LISTEN="0.0.0.0:9095"
-sudo systemctl restart zyvor-fabricd
+export SENTRAD_PUBLIC_URL="https://YOUR_HOST:9095"
+export SENTRAD_LISTEN="0.0.0.0:9095"
+sudo systemctl restart sentrad
 ```
 
 `./scripts/deploy remote USER@HOST` sets `public_url=https://HOST:9095` for you.
@@ -411,7 +411,7 @@ Fabric’s native Terraform provider for real VMs today:
 
 | Goal | Use |
 |------|-----|
-| Real Fabric VMs / FluxVM | `/api/v1/vms`, web UI, `fabricctl` |
+| Real Fabric VMs / FluxVM | `/api/v1/vms`, web UI, `sentractl` |
 | OpenStack CLI / OS Terraform | `/identity`, `/compute`, … (this tutorial) |
 | Entra ID / Okta user provisioning | `/scim/v2` — [scim-identity.md](../scim-identity.md) |
 
@@ -430,7 +430,7 @@ curl -sk -X POST "$FABRIC_HOST/api/v1/auth/login" \
 
 | Symptom | Fix |
 |---------|-----|
-| Catalog shows `127.0.0.1` but you call a remote IP | Set `daemon.public_url` / `ZYVOR_FABRICD_PUBLIC_URL` to the URL clients use |
+| Catalog shows `127.0.0.1` but you call a remote IP | Set `daemon.public_url` / `SENTRAD_PUBLIC_URL` to the URL clients use |
 | TLS certificate errors | Lab: `OS_INSECURE=true` or `curl -sk` |
 | `openstack volume …` 404 / HTML | Use `/volume/v3/{project}/volumes` (include project id) |
 | Server create “works” but no KVM guest | Expected in v0 — façade is in-memory; use `/api/v1/vms` for real VMs |

@@ -15,7 +15,7 @@ import styles from './home.module.css';
 
 /** The four front doors: one API behind all of them. */
 const DOORS: [string, string][] = [
-  ['CLI', '`fabricctl` creates, inspects and scripts everything the API can do.'],
+  ['CLI', '`sentractl` creates, inspects and scripts everything the API can do.'],
   ['Web console', '92 pages: fleet health, VMs, networks, storage, security and Merion.'],
   ['Kubernetes operator', '`VirtualMachine` resources next to your pods, turned into API calls.'],
   ['Terraform', 'A provider is included. Plan your private cloud like any other.'],
@@ -41,8 +41,8 @@ const QUICK: Quick[] = [
     blurb: 'Build, install, start the daemon, and create your first VM. Needs a Linux server with KVM.',
     code: `git clone https://github.com/zyvorai/fabric.git && cd fabric
 make build && sudo make install
-sudo systemctl enable --now zyvor-fabricd
-fabricctl create web-01 --image fedora-41 --cpus 2 --memory 4096 --tenant acme`,
+sudo systemctl enable --now sentrad
+sentractl create web-01 --image fedora-41 --cpus 2 --memory 4096 --tenant acme`,
     expect: 'Console at https://localhost:9095/app',
     needs: ['Linux with KVM', 'Ports 9095 (API and UI) and 7788 (FluxVM, localhost)'],
     href: '/docs/getting-started/Quick-Start',

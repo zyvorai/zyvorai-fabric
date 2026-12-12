@@ -11,7 +11,7 @@ enforced at login.
 - `backend/enterprise-identity/` — SCIM models, provisioning-token helpers,
   patch/filter engine, and role resolution. No HTTP or persistence code; the
   API server persists these types through Fabric's existing `StateStore`.
-- `backend/zyvor-fabricd/src/api/scim.rs` — admin profile/token APIs plus the
+- `backend/sentrad/src/api/scim.rs` — admin profile/token APIs plus the
   SCIM `User`/`Group` endpoints and the `provisioning_decision` hook used by
   OIDC login.
 

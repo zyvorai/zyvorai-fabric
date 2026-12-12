@@ -46,8 +46,8 @@ To set a custom admin password before first startup:
 
 ```bash
 # Option 1: Environment variable
-export ZYVOR_FABRICD_ADMIN_PASSWORD="your-strong-password"
-sudo systemctl start zyvor-fabricd
+export SENTRAD_ADMIN_PASSWORD="your-strong-password"
+sudo systemctl start sentrad
 
 # Option 2: Config file
 # Add to /etc/zyvor-fabricd/zyvor-fabricd.toml:
@@ -58,7 +58,7 @@ sudo systemctl start zyvor-fabricd
 To provide your own JWT secret:
 
 ```bash
-export ZYVOR_FABRICD_JWT_SECRET="your-64-char-secret-here"
+export SENTRAD_JWT_SECRET="your-64-char-secret-here"
 ```
 
 ### JWT Tokens
@@ -274,19 +274,19 @@ curl http://localhost:9095/api/vms
 
 | Variable | Purpose |
 |----------|---------|
-| `ZYVOR_FABRICD_JWT_SECRET` | Override the JWT signing secret (takes priority over auto-generated) |
-| `ZYVOR_FABRICD_ADMIN_PASSWORD` | Set the initial admin password (used only on first startup) |
-| `ZYVOR_FABRICD_CONFIG` | Override the config file path |
-| `ZYVOR_FABRICD_LISTEN` | Override `daemon.listen` (`host:port`) |
-| `ZYVOR_FABRICD_PUBLIC_URL` | External base URL for OpenStack catalog / clients |
+| `SENTRAD_JWT_SECRET` | Override the JWT signing secret (takes priority over auto-generated) |
+| `SENTRAD_ADMIN_PASSWORD` | Set the initial admin password (used only on first startup) |
+| `SENTRAD_CONFIG` | Override the config file path |
+| `SENTRAD_LISTEN` | Override `daemon.listen` (`host:port`) |
+| `SENTRAD_PUBLIC_URL` | External base URL for OpenStack catalog / clients |
 
 ---
 
 ## Best Practices
 
 1. **Always enable TLS in production** -- never expose the API over plain HTTP on untrusted networks
-2. **Set `ZYVOR_FABRICD_ADMIN_PASSWORD`** -- use a strong password via environment variable before first startup, then remove it from the environment
-3. **Rotate JWT secrets** -- update `ZYVOR_FABRICD_JWT_SECRET` and restart; existing tokens will be invalidated
+2. **Set `SENTRAD_ADMIN_PASSWORD`** -- use a strong password via environment variable before first startup, then remove it from the environment
+3. **Rotate JWT secrets** -- update `SENTRAD_JWT_SECRET` and restart; existing tokens will be invalidated
 4. **Use strong passwords** -- enforce a minimum of 12 characters
 5. **Scope API keys** -- grant minimum required role for each key
 6. **Monitor audit logs** -- set up alerts for failed authentication and denied actions

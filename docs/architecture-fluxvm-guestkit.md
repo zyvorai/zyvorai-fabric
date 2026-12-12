@@ -6,13 +6,13 @@ How Fabric composes the FluxVM engine and GuestKit disk tooling. The wider desig
 
 Sentra is a thin, opinionated layer. It doesn't own a hypervisor or a guest-filesystem library — it composes two sibling projects:
 
-- **[FluxVM](https://github.com/zyvorai/fluxvm) — the VM engine.** `zyvor-fabricd` never touches QEMU directly. It talks to a local FluxVM instance over REST (`127.0.0.1:7788`) for VM process lifecycle, disks, console/VNC, cgroups, and per-VM network namespaces. Backends (QEMU, Cloud Hypervisor, Firecracker) are an FluxVM-side concern.
+- **[FluxVM](https://github.com/zyvorai/fluxvm) — the VM engine.** `sentrad` never touches QEMU directly. It talks to a local FluxVM instance over REST (`127.0.0.1:7788`) for VM process lifecycle, disks, console/VNC, cgroups, and per-VM network namespaces. Backends (QEMU, Cloud Hypervisor, Firecracker) are an FluxVM-side concern.
 - **[GuestKit](https://github.com/zyvorai/guestkit) — guest-side tooling.** Before first boot, FluxVM uses GuestKit to reach inside disk images (NBD mount, chroot customize, bake in `fluxvm-guest-agent`) without a libguestfs appliance VM.
 
 ```mermaid
 flowchart TB
   subgraph Interfaces
-    CLI[fabricctl CLI]
+    CLI[sentractl CLI]
     Web[Web console]
     TF[Terraform provider]
     Op[Kubernetes operator]

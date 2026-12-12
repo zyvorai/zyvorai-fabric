@@ -6,7 +6,7 @@
 
 ```bash
 curl -sk "$FABRIC_HOST/api/dataplane/identities" "${AUTH[@]}" | jq '.items[:8]'
-# fabricctl dataplane identities -o json
+# sentractl dataplane identities -o json
 ```
 
 Includes reserved entities (`host=1`, `world=2`, …) and security-group identities
@@ -21,7 +21,7 @@ curl -sk "$FABRIC_HOST/api/dataplane/observe" "${AUTH[@]}" | jq '{
   policies: [.policies[].metadata.name // .policies[].name],
   endpoints: [.endpoints[]? | {name, labels, groups, identity}]
 }'
-# fabricctl dataplane observe -o json
+# sentractl dataplane observe -o json
 ```
 
 Use this after applying groups/CNP to confirm endpoints picked up labels.

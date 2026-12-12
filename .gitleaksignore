@@ -60,6 +60,6 @@ bfa53134cfa403e179cd292817f2266e8e4e1cf9:.gitleaksignore:aws-access-token:21
 4f5da3b98dc66e74aa62a15f9c6e9ca2e8b7867d:docs/tutorials/06-security-hardening.md:generic-api-key:65
 4f5da3b98dc66e74aa62a15f9c6e9ca2e8b7867d:integrations/macos-merion/Sources/MerionKit/ApprovalSigner.swift:generic-api-key:47
 4f5da3b98dc66e74aa62a15f9c6e9ca2e8b7867d:integrations/macos-merion/Sources/MerionKit/ApprovalSigner.swift:generic-api-key:48
-93cd84735f7461ec337f4fec6a82f8b7ea09366d:backend/zyvor-fabricd/tests/config_history_tests.rs:generic-api-key:294
-3207f8c6deabc683110f28003f8d6632ec323124:backend/zyvor-fabricd/tests/config_history_tests.rs:generic-api-key:294
-b67f7a966cb3eb54a1e86f92943b3af533b9d64f:backend/zyvor-fabricd/tests/config_history_tests.rs:generic-api-key:294
+93cd84735f7461ec337f4fec6a82f8b7ea09366d:backend/sentrad/tests/config_history_tests.rs:generic-api-key:294
+3207f8c6deabc683110f28003f8d6632ec323124:backend/sentrad/tests/config_history_tests.rs:generic-api-key:294
+b67f7a966cb3eb54a1e86f92943b3af533b9d64f:backend/sentrad/tests/config_history_tests.rs:generic-api-key:294

@@ -855,7 +855,7 @@ dependencies = [
  "serde_json",
  "serde_yaml",
  "tokio",
- "zyvor-fabric-sdk",
+ "sentra-sdk",
 ]
 
 [[package]]
@@ -2096,7 +2096,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 
 [[package]]
-name = "zyvor-fabric-sdk"
+name = "sentra-sdk"
 version = "0.1.0"
 dependencies = [
  "anyhow",

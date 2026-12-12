@@ -9,9 +9,9 @@ import { GlowCard } from '../../components/ui'
 
 const SURFACES = [
   { name: 'Web', detail: 'Apple-minimal console for day-2 operations.', Icon: Globe },
-  { name: 'CLI', detail: 'fabricctl — scriptable table, JSON, and YAML output.', Icon: Terminal },
+  { name: 'CLI', detail: 'sentractl — scriptable table, JSON, and YAML output.', Icon: Terminal },
   { name: 'Operator', detail: 'Kubernetes VirtualMachine CRDs reconciled to Sentra.', Icon: Boxes },
-  { name: 'Terraform', detail: 'Declare VMs with the zyvor-fabricd provider.', Icon: Blocks },
+  { name: 'Terraform', detail: 'Declare VMs with the sentrad provider.', Icon: Blocks },
 ]
 
 export default function Platform() {
@@ -19,7 +19,7 @@ export default function Platform() {
     <MarketingLayout>
       <MarketingHero
         title={<>Four ways in.<br />One daemon.</>}
-        lede="Every interface talks to zyvor-fabricd over the same REST and WebSocket APIs."
+        lede="Every interface talks to sentrad over the same REST and WebSocket APIs."
       />
       <section className="mkt-section !pt-0 space-y-12">
         <GlowCard className="p-6 sm:p-10">

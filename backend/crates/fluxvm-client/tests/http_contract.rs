@@ -8,7 +8,7 @@ use serde_json::json;
 use uuid::Uuid;
 use wiremock::matchers::{body_json, body_partial_json, header, method, path, query_param};
 use wiremock::{Mock, MockServer, ResponseTemplate};
-use zyvor_fabric_fluxvm_client::{
+use sentra_fluxvm_client::{
     CreateVmRequest, FluxVmClient, ForkVmRequest, MigrationReceiverRequest, ReadyOptions, VmStatus,
 };
 
@@ -322,7 +322,7 @@ async fn create_and_delete_send_idempotency_key() {
 
 #[tokio::test]
 async fn host_gpu_list_bind_release_paths() {
-    use zyvor_fabric_fluxvm_client::{GpuBindRequest, GpuReleaseRequest};
+    use sentra_fluxvm_client::{GpuBindRequest, GpuReleaseRequest};
 
     let server = MockServer::start().await;
 
@@ -562,7 +562,7 @@ async fn confined_exec_sends_policy_and_decodes_enforcement() {
         .await
         .unwrap()
     {
-        zyvor_fabric_fluxvm_client::AgentResponse::Exec { enforcement, .. } => {
+        sentra_fluxvm_client::AgentResponse::Exec { enforcement, .. } => {
             let e = enforcement.expect("enforcement");
             assert!(e.filesystem && e.seccomp && !e.tcp_connect);
             assert_eq!(e.not_enforced, vec!["max_memory"]);
@@ -570,7 +570,7 @@ async fn confined_exec_sends_policy_and_decodes_enforcement() {
         other => panic!("{other:?}"),
     }
     match client.agent_exec(id, "true", None).await.unwrap() {
-        zyvor_fabric_fluxvm_client::AgentResponse::Exec { enforcement, .. } => {
+        sentra_fluxvm_client::AgentResponse::Exec { enforcement, .. } => {
             assert!(enforcement.is_none())
         }
         other => panic!("{other:?}"),
@@ -703,7 +703,7 @@ async fn shared_vm_calls_match_the_cross_client_contract() {
             "thaw" => drop(c.thaw(id).await),
             "delete" => drop(c.delete_vm(id).await),
             "set_network_policy" => drop(
-                c.set_network_policy(id, &zyvor_fabric_fluxvm_client::VmNetworkPolicy::default())
+                c.set_network_policy(id, &sentra_fluxvm_client::VmNetworkPolicy::default())
                     .await,
             ),
             other => panic!("contract lists `{other}` but this test does not call it"),

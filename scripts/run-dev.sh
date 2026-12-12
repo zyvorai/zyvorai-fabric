@@ -4,8 +4,8 @@
 set -e
 
 # Create dev directories
-mkdir -p /tmp/zyvor-fabricd/images
+mkdir -p /tmp/sentrad/images
 
 # Run daemon in dev mode
 cd backend
-RUST_LOG=debug cargo run --bin zyvor-fabricd
+RUST_LOG=debug cargo run --bin sentrad

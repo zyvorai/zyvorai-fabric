@@ -332,7 +332,7 @@ pub struct SiteRecoveryManager {
     /// VM driver used by `execute_step`'s `PowerOff`/`PowerOn` steps. `None`
     /// for every other method (plan/execution bookkeeping needs no driver) —
     /// `run_execution` itself requires one, see `with_driver`.
-    driver: Option<Arc<dyn zyvor_fabric_driver_core::VmDriver>>,
+    driver: Option<Arc<dyn sentra_driver_core::VmDriver>>,
 }
 
 impl SiteRecoveryManager {
@@ -349,7 +349,7 @@ impl SiteRecoveryManager {
 
     /// Attach the VM driver `run_execution` uses for `PowerOff`/`PowerOn`
     /// recovery steps.
-    pub fn with_driver(mut self, driver: Arc<dyn zyvor_fabric_driver_core::VmDriver>) -> Self {
+    pub fn with_driver(mut self, driver: Arc<dyn sentra_driver_core::VmDriver>) -> Self {
         self.driver = Some(driver);
         self
     }

@@ -1,0 +1,10 @@
+usr/bin/sentrad
+usr/bin/sentractl
+usr/lib/systemd/system/sentrad.service
+usr/lib/systemd/system/vm@.service
+usr/libexec/sentrad/backup-vms
+usr/libexec/sentrad/cleanup-store
+usr/libexec/sentrad/health-check
+etc/sentrad/zyvor-fabricd.toml
+etc/sentrad/zyvor-fabricd.env
+etc/modules-load.d/zyvor-fabricd.conf

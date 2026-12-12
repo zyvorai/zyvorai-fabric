@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
-# health-check — Deep health check for zyvor-fabricd
+# health-check — Deep health check for sentrad
 #
 # Checks: service status, API responsiveness, disk space, database,
 # VM states, backup timer, certificate expiry, and system resources.
@@ -13,7 +13,7 @@
 
 set -uo pipefail
 
-ZYVOR_FABRICD_URL="${ZYVOR_FABRICD_URL:-http://127.0.0.1:9095}"
+SENTRAD_URL="${SENTRAD_URL:-http://127.0.0.1:9095}"
 STATE_DIR="/var/lib/zyvor-fabricd"
 
 RED='\033[0;31m'
@@ -29,26 +29,26 @@ ok()   { echo -e "  ${GREEN}✓${NC} $*"; }
 warn() { echo -e "  ${YELLOW}▸${NC} $*"; ((WARNINGS++)) || true; }
 fail() { echo -e "  ${RED}✗${NC} $*"; ((ERRORS++)) || true; }
 
-echo -e "\n${BOLD}zyvor-fabricd Health Check${NC}\n"
+echo -e "\n${BOLD}sentrad Health Check${NC}\n"
 
 # ── Service ─────────────────────────────────────────────────────────
 echo -e "${BOLD}Service${NC}"
-if systemctl is-active --quiet zyvor-fabricd 2>/dev/null; then
-    ok "zyvor-fabricd service is running"
+if systemctl is-active --quiet sentrad 2>/dev/null; then
+    ok "sentrad service is running"
 else
-    fail "zyvor-fabricd service is not running"
+    fail "sentrad service is not running"
 fi
 
 # ── API ─────────────────────────────────────────────────────────────
 echo -e "\n${BOLD}API${NC}"
-HTTP_CODE=$(curl -sf -o /dev/null -w "%{http_code}" "$ZYVOR_FABRICD_URL/api/vms" --max-time 5 2>/dev/null) || HTTP_CODE="000"
+HTTP_CODE=$(curl -sf -o /dev/null -w "%{http_code}" "$SENTRAD_URL/api/vms" --max-time 5 2>/dev/null) || HTTP_CODE="000"
 if [[ "$HTTP_CODE" =~ ^(200|401)$ ]]; then
-    ok "API responding ($ZYVOR_FABRICD_URL) — HTTP $HTTP_CODE"
+    ok "API responding ($SENTRAD_URL) — HTTP $HTTP_CODE"
 else
-    fail "API not responding ($ZYVOR_FABRICD_URL) — HTTP $HTTP_CODE"
+    fail "API not responding ($SENTRAD_URL) — HTTP $HTTP_CODE"
 fi
 
-LATENCY=$(curl -sf -o /dev/null -w "%{time_total}" "$ZYVOR_FABRICD_URL/api/vms" --max-time 5 2>/dev/null) || LATENCY="0"
+LATENCY=$(curl -sf -o /dev/null -w "%{time_total}" "$SENTRAD_URL/api/vms" --max-time 5 2>/dev/null) || LATENCY="0"
 LATENCY_MS=$(echo "$LATENCY" | awk '{printf "%.0f", $1 * 1000}')
 if [[ "$LATENCY_MS" -lt 500 ]]; then
     ok "API latency: ${LATENCY_MS}ms"
@@ -123,7 +123,7 @@ done
 
 # ── Timers ──────────────────────────────────────────────────────────
 echo -e "\n${BOLD}Timers${NC}"
-for timer in zyvor-fabricd-backup zyvor-fabricd-cleanup; do
+for timer in sentrad-backup sentrad-cleanup; do
     if systemctl is-active --quiet "${timer}.timer" 2>/dev/null; then
         NEXT=$(systemctl show "${timer}.timer" --property=NextElapseUSecRealtime --value 2>/dev/null | head -1)
         ok "${timer} timer active (next: ${NEXT:-unknown})"

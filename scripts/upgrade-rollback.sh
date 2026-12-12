@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
-# N→N+1 snapshot / verify / rollback for zyvor-fabricd state + config.
+# N→N+1 snapshot / verify / rollback for sentrad state + config.
 set -euo pipefail
 
 usage() {
@@ -85,7 +85,7 @@ do_snapshot() {
     echo "created=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     echo "state_dir=$STATE_DIR"
     echo "config_dir=$CONFIG_DIR"
-    echo "fabric_version=${ZYVOR_FABRIC_VERSION:-unknown}"
+    echo "fabric_version=${SENTRA_VERSION:-unknown}"
     echo "fluxvm_version=${FLUXVM_VERSION:-unknown}"
   } >"$dest/MANIFEST"
   echo "snapshot written: $dest"

@@ -3,8 +3,8 @@
 *       @hypersdk @ssahani
 
 /backend/ @hypersdk @ssahani
-/backend/zyvor-fabricd/src/api/external_auth.rs @hypersdk @ssahani
-/backend/zyvor-fabricd/src/api/auth.rs @hypersdk @ssahani
+/backend/sentrad/src/api/external_auth.rs @hypersdk @ssahani
+/backend/sentrad/src/api/auth.rs @hypersdk @ssahani
 /backend/security/ @hypersdk @ssahani
 
 /web/ @hypersdk @ssahani

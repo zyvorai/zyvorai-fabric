@@ -34,7 +34,7 @@ export default function CpuCompat() {
     <div>
       <PageHeader
         title="CPU compatibility"
-        description="Host CPU flags, VM CPU models and whether a VM can run on each host. Hosts report nothing by themselves: record them with fabricctl cpu-report."
+        description="Host CPU flags, VM CPU models and whether a VM can run on each host. Hosts report nothing by themselves: record them with sentractl cpu-report."
       />
       {error && <p role="alert" className="mb-4 text-red-700">{error}</p>}
       {inv && <CpuInventoryView inv={inv} />}

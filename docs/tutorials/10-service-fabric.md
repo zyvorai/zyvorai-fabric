@@ -31,7 +31,7 @@ TOKEN=$(curl -sk "$FABRIC_HOST/api/auth/login" \
   -H "Content-Type: application/json" \
   -d '{"username":"admin","password":"YOUR_PASSWORD"}' | jq -r '.token')
 AUTH=(-H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json")
-export ZYVOR_FABRIC_URL="$FABRIC_HOST" ZYVOR_FABRIC_TOKEN="$TOKEN"
+export SENTRA_URL="$FABRIC_HOST" SENTRA_TOKEN="$TOKEN"
 
 curl -sk "$FABRIC_HOST/readyz" | jq '{ok, fluxvm_ok: .fluxvm.ok}'
 ```
@@ -58,8 +58,8 @@ Pass bar: schema **4**. Generation **6** on a v6 FluxVM build.
 curl -sk -X POST "$FABRIC_HOST/api/dataplane/services" "${AUTH[@]}" \
   --data @docs/examples/service-fabric-v3/ha-draining-service.json | jq .
 
-fabricctl dataplane service list
-fabricctl dataplane service status
+sentractl dataplane service list
+sentractl dataplane service status
 ```
 
 Backend fields use `"address"` (not `"ip"`). States: `ready` / `draining` /
@@ -117,7 +117,7 @@ Policy JSON uses `service` / `default_action` / `allow_identities` (not
 ```bash
 curl -sk -X DELETE "$FABRIC_HOST/api/dataplane/services/payments/policy" "${AUTH[@]}"
 curl -sk -X DELETE "$FABRIC_HOST/api/dataplane/services/payments" "${AUTH[@]}"
-# or: fabricctl dataplane service delete payments
+# or: sentractl dataplane service delete payments
 ```
 
 ---

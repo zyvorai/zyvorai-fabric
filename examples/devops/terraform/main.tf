@@ -1,6 +1,6 @@
 terraform {
   required_providers {
-    zyvor-fabricd = {
+    sentrad = {
       source  = "zyvorai/zyvor-fabricd"
       version = "~> 0.1"
     }
@@ -23,7 +23,7 @@ variable "image" {
   default = "/var/lib/zyvor-fabricd/images/ubuntu-22.04.qcow2"
 }
 
-provider "zyvor-fabricd" {
+provider "sentrad" {
   endpoint = var.endpoint
   token    = var.token
 }

@@ -78,10 +78,10 @@ Only fields Fabric actually stores are compared. Fabric does not store a disk bu
 ## CLI
 
 ```
-fabricctl vm history web-1 [--limit N] [--rev N]
-fabricctl vm diff web-1 --from 2 [--to 5]
-fabricctl vm since-good web-1
-fabricctl vm mark-good web-1 3 [--note "checked by hand"]
+sentractl vm history web-1 [--limit N] [--rev N]
+sentractl vm diff web-1 --from 2 [--to 5]
+sentractl vm since-good web-1
+sentractl vm mark-good web-1 3 [--note "checked by hand"]
 ```
 
 Table output by default; `-o json` prints the raw response.

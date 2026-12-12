@@ -24,7 +24,7 @@ if [[ -z "${ADMIN_PASS:-}" ]]; then
   elif command -v sudo >/dev/null 2>&1 && sudo test -r /var/lib/zyvor-fabricd/.admin_password; then
     ADMIN_PASS=$(sudo cat /var/lib/zyvor-fabricd/.admin_password)
   else
-    ADMIN_PASS="${ZYVOR_FABRICD_ADMIN_PASSWORD:-}"
+    ADMIN_PASS="${SENTRAD_ADMIN_PASSWORD:-}"
   fi
 fi
 [[ -n "${ADMIN_PASS:-}" ]] || { echo "Set ADMIN_PASS or provide /var/lib/zyvor-fabricd/.admin_password"; exit 1; }

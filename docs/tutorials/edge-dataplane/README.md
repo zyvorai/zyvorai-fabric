@@ -49,8 +49,8 @@ TOKEN=$(curl -sk "$FABRIC_HOST/api/auth/login" \
   -d '{"username":"admin","password":"YOUR_PASSWORD"}' | jq -r '.token')
 AUTH=(-H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json")
 # Optional CLI:
-export ZYVOR_FABRIC_URL="$FABRIC_HOST"
-export ZYVOR_FABRIC_TOKEN="$TOKEN"
+export SENTRA_URL="$FABRIC_HOST"
+export SENTRA_TOKEN="$TOKEN"
 ```
 
 3. A **bridged** VM (`network_tap: true`) so TC can attach on the host `vh…`
@@ -60,13 +60,13 @@ export ZYVOR_FABRIC_TOKEN="$TOKEN"
 
 | Task | Command |
 |------|---------|
-| Health | `fabricctl dataplane health -o json` |
-| Groups | `fabricctl dataplane group list\|get\|create\|delete` |
-| CNP | `fabricctl dataplane cnp list\|apply\|delete` |
-| Effective | `fabricctl dataplane effective NAME -o json` |
-| Observe | `fabricctl dataplane observe -o json` |
-| Ipcache / refresh | `fabricctl dataplane ipcache\|refresh-dns -o json` |
-| Per-VM | `fabricctl dataplane status\|policy\|stats\|flows NAME` |
+| Health | `sentractl dataplane health -o json` |
+| Groups | `sentractl dataplane group list\|get\|create\|delete` |
+| CNP | `sentractl dataplane cnp list\|apply\|delete` |
+| Effective | `sentractl dataplane effective NAME -o json` |
+| Observe | `sentractl dataplane observe -o json` |
+| Ipcache / refresh | `sentractl dataplane ipcache\|refresh-dns -o json` |
+| Per-VM | `sentractl dataplane status\|policy\|stats\|flows NAME` |
 
 ## Automated check
 

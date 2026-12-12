@@ -38,7 +38,7 @@ Deploy JavaScript/TypeScript agents like serverless functions while giving every
   [docs/merion/MERION.md](../docs/merion/MERION.md) · [PRODUCTION.md](../docs/merion/PRODUCTION.md) ·
   [Tutorial 16](../docs/tutorials/16-merion-workstation.md) · [CI](../.github/workflows/merion.yml)
 
-The runtime is intentionally a standalone component in the Fabric repository. It consumes FluxVM's existing `/v1/sandboxes` API directly and does not alter the existing `zyvor-fabricd` VM API or backend workspace.
+The runtime is intentionally a standalone component in the Fabric repository. It consumes FluxVM's existing `/v1/sandboxes` API directly and does not alter the existing `sentrad` VM API or backend workspace.
 
 ## Architecture
 
@@ -119,7 +119,7 @@ When the CLI prints `ZYVOR_APPROVAL <question>`, the runtime opens an operator a
 Agents can call a Fabric `InferenceEndpoint` Maglev VIP without an external
 provider API key. Add a credential with `"kind": "fabric"` (see
 `credentials.example.json`), grant it on the agent, set
-`ZYVOR_FABRIC_INFERENCE_BASE` to the VIP base URL, and optionally
+`SENTRA_INFERENCE_BASE` to the VIP base URL, and optionally
 `FABRIC_AI_API_KEY` when endpoint keys are enabled. HTTP to private Maglev
 ports is allowed for `kind: fabric` only.
 
@@ -139,7 +139,7 @@ Every approval and every brokered egress call is written to `audit.jsonl` in the
 
 Each entry commits to the previous entry's SHA-256, so editing or deleting a line breaks the chain. `GET /v1/audit` returns entries (newest last, `limit` defaults to 200, maximum 5000, optional `session_id`) plus `chain: {entries, chain_ok, broken_at?}`. Egress entries record the method, host, and path only, never the query string, headers, or credentials. Calls that fail the session capability check (401) are not journaled, because their claimed session id is unproven. A failed journal write is logged and does not fail the request.
 
-Through the Sentra daemon these are `GET/POST /api/approvals`, `POST /api/approvals/{id}`, and `GET /api/audit/agent-actions`; from the CLI, `fabricctl approval list|approve|deny` and `fabricctl agent-audit`.
+Through the Sentra daemon these are `GET/POST /api/approvals`, `POST /api/approvals/{id}`, and `GET /api/audit/agent-actions`; from the CLI, `sentractl approval list|approve|deny` and `sentractl agent-audit`.
 
 ### Asking a human before egress
 
@@ -274,7 +274,7 @@ Volumes are per FluxVM tenant and live under FluxVM's `sandbox.volumes_dir` (def
 
 ## Skills
 
-A skill is a small bundle of instructions and helper files, with a top-level `SKILL.md`, that an agent can read at run time. Publish one with `POST /v1/skills` (`{"name", "description"?, "scope"?, "files": [{"path", "content_base64", "executable"?}]}`) or `fabricctl skill publish <dir>`. Limits: 32 files, 512 KiB per file, 2 MiB in total, relative paths of `[A-Za-z0-9._/-]` only. A skill version is the SHA-256 of its content, so publishing identical content again changes nothing and `GET /v1/skills/{name}` lists every version.
+A skill is a small bundle of instructions and helper files, with a top-level `SKILL.md`, that an agent can read at run time. Publish one with `POST /v1/skills` (`{"name", "description"?, "scope"?, "files": [{"path", "content_base64", "executable"?}]}`) or `sentractl skill publish <dir>`. Limits: 32 files, 512 KiB per file, 2 MiB in total, relative paths of `[A-Za-z0-9._/-]` only. A skill version is the SHA-256 of its content, so publishing identical content again changes nothing and `GET /v1/skills/{name}` lists every version.
 
 An agent lists skills in its manifest as `name` or `name@version`. Deploy rewrites each to an exact `name@version` pin, so republishing a skill never changes what an already deployed agent version mounts. Every session writes the pinned skills into its sandbox:
 
@@ -602,7 +602,7 @@ bash agent-runtime/tests/session-ci.sh
 
 The harness writes its workspace to `/opt/zyvor/agent/workspace`. GitHub-hosted runners create that directory. If the path cannot be created, the script sets `ZYVOR_HARNESS_WORKSPACE` and the harness uses that directory instead.
 
-A push to `main` also runs [`.github/workflows/lab-deploy.yml`](../.github/workflows/lab-deploy.yml), which rebuilds `zyvor-fabricd` on the lab host and runs the end-to-end checks and the API audit. That job is separate from the agent session job above.
+A push to `main` also runs [`.github/workflows/lab-deploy.yml`](../.github/workflows/lab-deploy.yml), which rebuilds `sentrad` on the lab host and runs the end-to-end checks and the API audit. That job is separate from the agent session job above.
 
 ## Security notes
 

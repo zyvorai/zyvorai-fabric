@@ -7,8 +7,8 @@ use futures_util::StreamExt;
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::path::PathBuf;
-use zyvor_fabric_sdk::logs::LogQuery;
-use zyvor_fabric_sdk::{Client, ClientConfig, VMEvent};
+use sentra_sdk::logs::LogQuery;
+use sentra_sdk::{Client, ClientConfig, VMEvent};
 
 #[derive(Debug, Parser)]
 #[command(name = "machina-fabric", about = "Sentra CLI for Machina v0.1")]
@@ -74,9 +74,9 @@ struct ClusterEntry {
 async fn main() -> Result<()> {
     let cli = Cli::parse();
     let endpoint = resolve_endpoint(&cli.cluster)?;
-    let token = cli.token.or_else(|| std::env::var("ZYVOR_FABRIC_TOKEN").ok());
-    let user = cli.user.or_else(|| std::env::var("ZYVOR_FABRIC_USER").ok());
-    let password = cli.password.or_else(|| std::env::var("ZYVOR_FABRIC_PASSWORD").ok());
+    let token = cli.token.or_else(|| std::env::var("SENTRA_TOKEN").ok());
+    let user = cli.user.or_else(|| std::env::var("SENTRA_USER").ok());
+    let password = cli.password.or_else(|| std::env::var("SENTRA_PASSWORD").ok());
 
     let mut client = Client::new(ClientConfig {
         endpoint,

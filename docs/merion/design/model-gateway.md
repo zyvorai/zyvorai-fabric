@@ -34,7 +34,7 @@ routing, failover, caching, and per-key usage and quotas.
 - **Merion side.** `agent-runtime/src/model_call.rs` makes the host-side call for a use-case `model` step: vault check, a
   first-use approval keyed by use case, `base_url`, `model` and `credential`, a `model.call` audit row, a sanitised reply.
   The agent `model_socket` goes through the egress broker (`agent-runtime/src/egress.rs`) with the same vault rules.
-- **Fabric side.** `backend/zyvor-fabricd/src/api/ai/gateway.rs` is already an OpenAI-compatible gateway
+- **Fabric side.** `backend/sentrad/src/api/ai/gateway.rs` is already an OpenAI-compatible gateway
   (`/api/ai/openai/{endpoint}/...`) for **self-hosted deployments**: `fvai_` keys (`keys.rs`), request and token limits per
   global, tenant, project, model and user (`limits.rs` and the `*_rpm`/`*_tpm` helpers), a per-endpoint circuit breaker
   (`circuit.rs`, five failures open it for 30 s), a retry onto another replica before a stream starts

@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Emitter, State};
-use zyvor_fabric_sdk::{Client, ClientConfig};
+use sentra_sdk::{Client, ClientConfig};
 
 #[derive(Serialize)]
 struct VmSummary {

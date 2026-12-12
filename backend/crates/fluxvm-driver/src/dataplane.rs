@@ -6,12 +6,12 @@
 
 use anyhow::Result;
 use async_trait::async_trait;
-use zyvor_fabric_driver_core::{
+use sentra_driver_core::{
     CiliumEndpointView, DataplaneHealth, DataplaneStats, DataplaneStatus, FlowRecord, IdentityInfo,
     IpcacheEntry, NetworkServiceSpec, NetworkServiceStatus, SecurityGroup, VmDataplaneDriver,
     VmNetworkPolicy,
 };
-use zyvor_fabric_fluxvm_client as client;
+use sentra_fluxvm_client as client;
 
 use crate::FluxVmDriver;
 
@@ -78,13 +78,13 @@ fn to_stats(s: client::DataplaneStats) -> DataplaneStats {
         dropped_bytes: s.dropped_bytes,
         pod_policy: s
             .pod_policy
-            .map(|p| zyvor_fabric_driver_core::PodPolicyStats {
-                egress: zyvor_fabric_driver_core::PodDirectionCounters {
+            .map(|p| sentra_driver_core::PodPolicyStats {
+                egress: sentra_driver_core::PodDirectionCounters {
                     allowed: p.egress.allowed,
                     dropped: p.egress.dropped,
                     audited: p.egress.audited,
                 },
-                ingress: zyvor_fabric_driver_core::PodDirectionCounters {
+                ingress: sentra_driver_core::PodDirectionCounters {
                     allowed: p.ingress.allowed,
                     dropped: p.ingress.dropped,
                     audited: p.ingress.audited,
@@ -97,7 +97,7 @@ fn to_stats(s: client::DataplaneStats) -> DataplaneStats {
 #[cfg(test)]
 mod mapping_tests {
     use super::*;
-    use zyvor_fabric_fluxvm_client as client;
+    use sentra_fluxvm_client as client;
 
     fn sample_policy() -> client::VmNetworkPolicy {
         client::VmNetworkPolicy {
@@ -219,7 +219,7 @@ fn from_group(g: &SecurityGroup) -> client::SecurityGroup {
 }
 
 fn to_service(s: client::NetworkServiceSpec) -> NetworkServiceSpec {
-    use zyvor_fabric_driver_core::{
+    use sentra_driver_core::{
         NetworkBackendState, NetworkHealthCheckKind, NetworkServiceAlgorithm,
         NetworkServiceBackend, NetworkServiceExposure, NetworkServiceHealthCheck,
         NetworkServiceMode, NetworkServiceProtocol,
@@ -281,7 +281,7 @@ fn to_service(s: client::NetworkServiceSpec) -> NetworkServiceSpec {
 }
 
 fn from_service(s: &NetworkServiceSpec) -> client::NetworkServiceSpec {
-    use zyvor_fabric_driver_core::{
+    use sentra_driver_core::{
         NetworkBackendState, NetworkHealthCheckKind, NetworkServiceExposure, NetworkServiceMode,
         NetworkServiceProtocol,
     };
@@ -340,7 +340,7 @@ fn from_service(s: &NetworkServiceSpec) -> client::NetworkServiceSpec {
 }
 
 fn to_service_status(s: client::NetworkServiceStatus) -> NetworkServiceStatus {
-    use zyvor_fabric_driver_core::{NetworkServiceExposure, NetworkServiceMode};
+    use sentra_driver_core::{NetworkServiceExposure, NetworkServiceMode};
     NetworkServiceStatus {
         schema_version: s.schema_version,
         service_id: s.service_id,

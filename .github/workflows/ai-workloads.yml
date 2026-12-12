@@ -5,30 +5,30 @@ on:
   push:
     branches: [main]
     paths:
-      - "backend/zyvor-fabricd/src/api/ai/**"
-      - "backend/zyvor-fabricd/src/api/external_auth.rs"
-      - "backend/zyvor-fabricd/src/server.rs"
-      - "backend/fabricctl/src/**"
-      - "backend/fabricctl/src/main.rs"
+      - "backend/sentrad/src/api/ai/**"
+      - "backend/sentrad/src/api/external_auth.rs"
+      - "backend/sentrad/src/server.rs"
+      - "backend/sentractl/src/**"
+      - "backend/sentractl/src/main.rs"
       - "scripts/smoke-ai-workloads-phases.sh"
       - "docs/ai-workloads.md"
       - "scripts/test-ai-workloads-unit.sh"
-      - "operator/charts/zyvor-fabricd-operator/**"
+      - "operator/charts/sentra-operator/**"
       - "agent-runtime/src/credentials.rs"
       - "agent-runtime/src/egress.rs"
       - ".github/workflows/ai-workloads.yml"
   pull_request:
     branches: [main]
     paths:
-      - "backend/zyvor-fabricd/src/api/ai/**"
-      - "backend/zyvor-fabricd/src/api/external_auth.rs"
-      - "backend/zyvor-fabricd/src/server.rs"
-      - "backend/fabricctl/src/**"
-      - "backend/fabricctl/src/main.rs"
+      - "backend/sentrad/src/api/ai/**"
+      - "backend/sentrad/src/api/external_auth.rs"
+      - "backend/sentrad/src/server.rs"
+      - "backend/sentractl/src/**"
+      - "backend/sentractl/src/main.rs"
       - "scripts/smoke-ai-workloads-phases.sh"
       - "docs/ai-workloads.md"
       - "scripts/test-ai-workloads-unit.sh"
-      - "operator/charts/zyvor-fabricd-operator/**"
+      - "operator/charts/sentra-operator/**"
       - "agent-runtime/src/credentials.rs"
       - "agent-runtime/src/egress.rs"
       - ".github/workflows/ai-workloads.yml"
@@ -58,7 +58,7 @@ jobs:
           LOG="${GITHUB_WORKSPACE}/fabricd.log"
           copy_log() { cp "$ROOT/fabricd.log" "$LOG" 2>/dev/null || true; }
           trap 'copy_log; if [[ -f "$ROOT/pid" ]]; then kill "$(cat "$ROOT/pid")" >/dev/null 2>&1 || true; fi' EXIT
-          cargo build --manifest-path backend/Cargo.toml -p zyvor-fabricd --bin zyvor-fabricd
+          cargo build --manifest-path backend/Cargo.toml -p sentrad --bin sentrad
           mkdir -p "$ROOT/images" "$ROOT/ai-model-stub"
           cat > "$ROOT/fabricd.toml" <<EOF
           [daemon]
@@ -80,13 +80,13 @@ jobs:
           [tls]
           enabled = false
           EOF
-          export ZYVOR_FABRICD_CONFIG="$ROOT/fabricd.toml"
-          export ZYVOR_FABRICD_ADMIN_PASSWORD=smoke-pass
+          export SENTRAD_CONFIG="$ROOT/fabricd.toml"
+          export SENTRAD_ADMIN_PASSWORD=smoke-pass
           export FLUXVM_AI_DRY_RUN=1
           export FLUXVM_AI_MODEL_DIR="$ROOT/ai-model-stub"
           export FLUXVM_AI_SITE=lab
           # Janus stays unset here so CI keeps the synthetic dry-run body.
-          BIN="$GITHUB_WORKSPACE/backend/target/debug/zyvor-fabricd"
+          BIN="$GITHUB_WORKSPACE/backend/target/debug/sentrad"
           "$BIN" > "$ROOT/fabricd.log" 2>&1 &
           echo $! > "$ROOT/pid"
           for _ in $(seq 1 90); do
@@ -116,15 +116,15 @@ jobs:
       - name: Template webhook off by default
         run: |
           set -euo pipefail
-          out="$(helm template zyvor-fabricd-operator operator/charts/zyvor-fabricd-operator)"
+          out="$(helm template sentra-operator operator/charts/sentra-operator)"
           echo "$out" | grep -qv ValidatingWebhookConfiguration
       - name: Template webhook when enabled
         run: |
           set -euo pipefail
-          out="$(helm template zyvor-fabricd-operator operator/charts/zyvor-fabricd-operator \
+          out="$(helm template sentra-operator operator/charts/sentra-operator \
             --set admissionWebhook.enabled=true \
             --set admissionWebhook.token=ci-admit-token \
-            --set admissionWebhook.fabricdUrl=https://zyvor-fabricd:9095)"
+            --set admissionWebhook.fabricdUrl=https://sentrad:9095)"
           echo "$out" | grep -q ValidatingWebhookConfiguration
           echo "$out" | grep -q '/api/ai/admit/ci-admit-token'
           echo "$out" | grep -q 'failurePolicy: Fail'

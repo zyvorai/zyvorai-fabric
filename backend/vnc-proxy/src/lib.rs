@@ -14,7 +14,7 @@ use serde::Deserialize;
 use std::sync::Arc;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::UnixStream;
-use zyvor_fabric_driver_core::VmDriver;
+use sentra_driver_core::VmDriver;
 
 #[derive(Debug, Deserialize)]
 pub struct VncQuery {

@@ -481,9 +481,9 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 <li>Enter a <strong>username</strong> and click <strong>Continue</strong>.</li>
 <li>Enter your <strong>password</strong> and sign in — a failed attempt shows an inline error.</li>
 <li>On success you are taken to <code>/app</code> (dashboard).</li>
-<li>Two common ways to sign in: <strong>local admin</strong> — username <code>admin</code>, password from <code>./zyvor-fabricd-ctl password</code> or <code>/var/lib/zyvor-fabricd/.admin_password</code> — or your own <strong>system user</strong> account when PAM/OIDC is configured.</li>
+<li>Two common ways to sign in: <strong>local admin</strong> — username <code>admin</code>, password from <code>./sentrad-ctl password</code> or <code>/var/lib/zyvor-fabricd/.admin_password</code> — or your own <strong>system user</strong> account when PAM/OIDC is configured.</li>
 </ol>
-<p><strong>Empty / fail:</strong> Inline error on bad credentials, or the page never loads — confirm <code>zyvor-fabricd</code> is reachable on <code>:9095</code> and that you have the current admin password (<a href="../../admin-basics.md">Admin basics</a>).</p>
+<p><strong>Empty / fail:</strong> Inline error on bad credentials, or the page never loads — confirm <code>sentrad</code> is reachable on <code>:9095</code> and that you have the current admin password (<a href="../../admin-basics.md">Admin basics</a>).</p>
 <p><strong>Success:</strong> You land on <code>/app</code> with the console nav visible.</p>
 <h3>Related pages</h3>
 <ul>
@@ -559,7 +559,7 @@ FluxVM <code>/readyz.secure_containers</code> report it (<code>secure_containers
 Fabric uses that flag to place <a href="../operations/container-groups.md">Container Groups</a>
 — it does not talk to the Secure Containers shim directly.</li>
 </ol>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -598,7 +598,7 @@ Fabric uses that flag to place <a href="../operations/container-groups.md">Conta
 <li>Clearing site data / using another browser resets the shortlist — re-star the VMs you need.</li>
 </ol>
 <p>Typical flow: pin the VMs you will touch in a change window → use search to confirm state → open Console or detail from the pinned section → unpin when the work is done so the shortlist stays small.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -640,7 +640,7 @@ Fabric uses that flag to place <a href="../operations/container-groups.md">Conta
 <li><strong>On a fresh install with no VMs yet</strong>, use Getting Started links to create a VM, templates, API playground, or access control.</li>
 <li>For Maglev Services / Service Fabric <strong>v6</strong> cluster console, open <a href="../infrastructure/edge-dataplane.md">Edge Dataplane</a> (<code>/app/edge-dataplane</code>) — that is separate from the per-VM Network Fabric schema v4 chip.</li>
 </ol>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -687,7 +687,7 @@ backend is gone from Fabric.</p>
 <li>After creating a custom profile, use it from the create/wizard flows that offer instance-type selection — this page manages the library, it does not launch VMs by itself.</li>
 </ol>
 <p>Typical flow: decide category → create or pick a profile → create the VM from Create/Wizard using that instance type → if quotas apply, confirm the preset still fits under <a href="../operations/quotas.md">Quotas</a>.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -727,7 +727,7 @@ backend is gone from Fabric.</p>
 <li><strong>Security</strong> — enable auth, enable TLS, session timeout seconds, audit logging.</li>
 <li><strong>Notifications</strong> — email notifications toggle, webhook URL, and notify-on-start / stop / error checkboxes.</li>
 <li><strong>Save Changes</strong> persists via PUT. <strong>Reset</strong> restores the in-form defaults (save again to persist).</li>
-<li><strong>Empty / fail:</strong> Error banner on load, or toast on save failure — confirm you are signed in as admin and <code>zyvor-fabricd</code> is healthy (<code>/readyz</code>).</li>
+<li><strong>Empty / fail:</strong> Error banner on load, or toast on save failure — confirm you are signed in as admin and <code>sentrad</code> is healthy (<code>/readyz</code>).</li>
 <li><strong>Success:</strong> “Settings saved successfully” toast; subsequent page loads show the values you set.</li>
 </ol>
 <h3>Related pages</h3>
@@ -767,7 +767,7 @@ backend is gone from Fabric.</p>
 <li>There are no start/stop/snapshot actions here by design — switch to <a href="vms.md">Virtual Machines</a> or <a href="../operations/bulk-operations.md">Bulk Operations</a> for those.</li>
 </ol>
 <p>Typical flow: search by image or state → open the card → continue on detail (console, network, dataplane). For starring a daily set, use <a href="favorites.md">Favorites</a> instead of re-searching here.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -844,7 +844,7 @@ backend is gone from Fabric.</p>
 <li>If the frame stays black or disconnects: VM stopped, FluxVM unreachable, or console/VNC backend not ready — check Dashboard VM-driver health and retry.</li>
 <li>Closing the browser tab ends your view of the session; it does not stop the guest.</li>
 </ol>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -926,7 +926,7 @@ backend is gone from Fabric.</p>
 </ol>
 <p>Typical flow: scan for restarting/exited → note image and resource bars → remediate with your container runtime outside Fabric → confirm the card returns to running. VM workloads stay on <a href="../core/vms.md">Virtual Machines</a>.</p>
 <p>Operator tip: high container CPU/memory can starve VMs on the same host — correlate with Live Metrics.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -1057,7 +1057,7 @@ manage <code>…/dataplane/pod-policy</code> (see operator guide).</p>
 </tr>
 <tr>
 <td>CLI</td>
-<td><code>fabricctl dataplane policy guard|audit|open|invert|block|allow</code></td>
+<td><code>sentractl dataplane policy guard|audit|open|invert|block|allow</code></td>
 </tr>
 </tbody></table>
 <p>Tutorials: <a href="../../../tutorials/09-edge-dataplane.md">Tutorial 09</a> ·
@@ -1095,7 +1095,7 @@ manage <code>…/dataplane/pod-policy</code> (see operator guide).</p>
 <li><strong>Migrations</strong> — a read-only table of VM storage migrations: source pool, target pool, progress %, bytes transferred, and status (pending / in progress / completed / failed).</li>
 <li><strong>Datastore Clusters</strong> — a table of clusters showing datastore count, whether storage DRS (SDRS) is enabled, space threshold %, total capacity, and VM count. <strong>Create Cluster</strong> sets a name, space threshold %, and IO-latency threshold (ms) that trigger automatic rebalancing.</li>
 </ol>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -1296,7 +1296,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li><strong>Test Admission</strong> — on any pool, enter a required CPU (MHz) and memory (MB) and run the check; the result shows Admitted or Denied with a reason and the pool&#39;s currently available capacity.</li>
 <li>Delete a pool — asks for confirmation before removing it.</li>
 </ol>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -1332,7 +1332,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>For Ceph pools, a <strong>Manage RBD images</strong> action opens a panel to list, create, and delete raw RBD images in that pool. This is proxied through the Atlas storage control plane (Zyvor&#39;s Ceph system of record) and requires Atlas to be configured on the backend; image creation is queued and completes asynchronously rather than immediately.</li>
 </ol>
 <p>If the page stays empty, check service health, auth configuration, and that dependencies for this domain are installed. Ceph pool health/stats and RBD image management additionally require an Atlas connection — if that&#39;s not configured, those specific actions will show an unavailable error rather than the whole page failing.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -1370,7 +1370,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 </ol>
 <p>Typical flow: check pool fullness → add volume records for inventory → manage real pools on Storage Pools → use <a href="../more-images-migrations-managers/storage-manager.md">Storage Mgr</a> for a read-only pool/volume browser if preferred.</p>
 <p>Operator tip: if a pool bar is red, free space or expand on Storage Pools before creating large disks.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -1409,7 +1409,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li><strong>Top CPU</strong> and <strong>Top Memory</strong> process tables — PID, name, CPU%, and memory (MB).</li>
 </ol>
 <p>Entirely read-only monitoring — there&#39;s no create/edit/delete action here; data refreshes automatically every 2 seconds.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -1446,7 +1446,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li><strong>Optimization</strong> — per-VM recommendations (resource, current → recommended, reason, impact). <strong>Apply</strong> runs the change against that VM.</li>
 </ol>
 <p>Typical flow: learn topology → allocate hugepages if needed → open Optimization → Apply carefully on non-prod first → confirm on VM detail / Live Metrics. For live utilization (not layout), use System Health.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -1575,7 +1575,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>Auto-refresh every 5 seconds; failed background refresh keeps last data with an amber note. Header refresh forces reload.</li>
 </ol>
 <p>Typical flow: read critical cards → follow message to the subsystem (VM, storage, host) → remediate → wait for poll to clear. Wire Slack/email via Notifications if you need push delivery of the same signals.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -1616,7 +1616,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li><strong>System Performance Over Time</strong> — area chart of total CPU% and memory% plus averages and VM counts for the window.</li>
 </ol>
 <p>Typical flow: pick 24 Hours or 7 Days → scan Insights and Top VMs → Export if needed → right-size via <a href="resource-optimizer.md">Optimizer</a> or open the hot VM. Use <a href="explain.md">Explain</a> for a prose take on one metric.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -1656,7 +1656,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li><strong>Logs table</strong> — relative timestamp, user, action (color-coded), resource type/name, success/failed badge (error inline on fail), source IP. Footer shows filtered vs total counts.</li>
 </ol>
 <p>Typical flow: filter Failed → search VM name → Export CSV/JSON for the ticket → open Access Control if a user must be disabled. Read-only history.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -1696,7 +1696,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>Auto-refresh every 30 seconds; header refresh forces immediate reload.</li>
 </ol>
 <p>Typical flow: open Capacity → note Over 75% / Growing → open the hot resource card → plan reclaim (Optimizer, stop idle VMs) or expand storage via <a href="../infrastructure/storage-pools.md">Storage Pools</a>. No configure actions on this page.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -1736,7 +1736,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>A failed panel shows its own error without blocking the others.</li>
 </ol>
 <p>Typical flow: Refresh All → enable Auto-refresh while reproducing → disable Auto-refresh → copy the hot panel output. Pair with Live Metrics for sparklines and Processes for PID drill-down. Read-only — no process control from here.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -1776,7 +1776,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>Each line: time, level, source VM name, message. Keeps the most recent 500 events and auto-scrolls unless paused.</li>
 </ol>
 <p>Typical flow: open stream → Connected → perform create/start elsewhere → watch the matching lines → Pause to inspect → Clear when starting a new test. For historical trails use Logs / Audit / Timeline.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -1816,7 +1816,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li><strong>Recommendations</strong> — checklist of suggested actions when the backend provides any.</li>
 </ol>
 <p>Typical flow: pick the hot metric → read status + factors → follow recommendations manually on Virtual Machines / System / storage pages. Cross-check raw numbers on Analytics or Debug Tools before making invasive changes.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -1857,7 +1857,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>Auto-refresh every 10 seconds; header refresh forces immediate reload.</li>
 </ol>
 <p>Typical flow: confirm version/arch → search modules (e.g. networking/storage-related) → note relevant sysctls → continue live troubleshooting in <a href="debug.md">Debug Tools</a> or <a href="processes.md">Processes</a>. You cannot load modules or change sysctls here.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -1897,7 +1897,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>First-load failure → error banner with retry hints instead of cards.</li>
 </ul>
 <p>Typical flow: start Streaming → reproduce the issue → Pause on the spike → note which of the six cards peaked → follow up in Processes / Debug Tools / Explain.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -1939,7 +1939,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>Entries are color-coded by level and show timestamp, level, source, and message.</li>
 </ol>
 <p>Typical flow: set Level to ERROR → search by VM name → Export the slice → open <a href="audit.md">Audit</a> if you need user/IP/resource columns for compliance.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -1987,7 +1987,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>A table of everything that&#39;s actually been sent: timestamp, rule name, event type (severity-colored), affected VM (if any), channel, and delivery status (<code>SENT</code>/<code>FAILED</code>).</li>
 </ul>
 <p>If the channels list fails to load, an error banner with retry appears; rules and history failing to load independently just show as empty rather than blocking the page.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2028,7 +2028,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>Auto-refresh every 3 seconds; manual refresh in the header.</li>
 </ol>
 <p>Typical flow: sort attention to red CPU bars → open detail → note command line → correlate with FluxVM/QEMU or container workloads on <a href="../infrastructure/containers.md">Containers</a>. Read-only — no kill/signal from this page.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2067,7 +2067,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>Manual refresh is in the page header.</li>
 </ol>
 <p>Typical flow: sort attention to High Impact → review reason → Auto-Optimize one VM → confirm on Virtual Machines / Live Metrics. Respect <a href="../operations/quotas.md">Quotas</a> before applying large increases.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2108,7 +2108,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>Auto-refresh every 15 seconds; manual refresh is in the page header.</li>
 </ol>
 <p>Typical flow: find Down/Degraded cards → select one → read Dependencies → open the host VM from Virtual Machines if you need console or restart. This page is read-only discovery — it does not change networking.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2148,7 +2148,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>If a background refresh fails after data has already loaded, an amber banner reports it while the last known feed stays on screen.</li>
 </ol>
 <p>Typical flow: open Timeline → filter <strong>Errors</strong> → note timestamps → jump to Logs/Audit for the same window → clear filter to <strong>All</strong> for surrounding context. This page does not acknowledge or mute alerts.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2191,7 +2191,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 </ul>
 <p><strong>Create Schedule</strong> requires ≥1 VM and a name. <strong>Existing Schedules</strong> lists enabled/disabled, cron (raw + human), VM count, next run when available.</p>
 <p>Typical flow: select critical VMs → Daily 2 AM + retention → Create → confirm next run → restore still via Operations → Backups when needed. Watch jobs on Job Monitor if a run fails.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2232,7 +2232,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li><strong>Back to Editor</strong> — fix and re-preview without losing place.</li>
 </ol>
 <p>Typical flow: Download Template → edit names/images → Preview → Submit All → check Virtual Machines / Event Stream. Respect <a href="../operations/quotas.md">Quotas</a> before large batches.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2273,7 +2273,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li><strong>Copy</strong> (clipboard confirmation) or <strong>Download</strong> as <code>batch-migration.json</code>.</li>
 </ol>
 <p>Typical flow: Add entries → preview JSON → Download → feed your runner → watch <a href="pipeline.md">Pipeline</a> / <a href="migration-history.md">Migration History</a>. For a single guided import that actually runs, use <a href="../operations/migration-wizard.md">Migration Wizard</a>.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2313,7 +2313,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>Failure shows backend error inline; success shows output path. <strong>Reset</strong> clears form/job state.</li>
 </ol>
 <p>Typical flow: load images → convert to QCOW2 → watch Job Monitor/Pipeline → download or attach the output. Batch JSON specs without running live on <a href="batch-migration.md">Batch Migration</a>.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2353,7 +2353,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 </ol>
 <p>Typical flow: search for a format → note path → open Disk Converter or Migration Wizard with that path → refresh after jobs complete. ISOs live on <a href="iso-images.md">ISO Images</a>.</p>
 <p>Operator tip: Selected count is informational only — convert or download from their dedicated pages.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2393,7 +2393,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 </ol>
 <p>Typical flow: finish convert/migrate → open Download Disk → fetch the output path → optionally delete local copies when done. Paths are host-local under directories such as <code>/var/lib/…</code> — not remote lab URLs.</p>
 <p>Operator tip: large downloads can take time; keep the tab open until the browser finishes.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2433,7 +2433,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 </ol>
 <p>Typical flow: pick distro + packages → build → watch <a href="job-monitor.md">Job Monitor</a> → register/use the image path. For one-off format conversion of an existing disk, use Disk Converter instead.</p>
 <p>Operator tip: long builds belong in Job Monitor; do not assume a silent page means success.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2473,7 +2473,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 </ol>
 <p>Typical flow: confirm ISO present → create/boot VM with that media → return here to verify attachment listing. Disk files (not ISOs) are on <a href="disk-images.md">Disk Images</a>.</p>
 <p>Operator tip: after copying an ISO onto the host, Refresh before expecting it in Create VM media pickers.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2513,7 +2513,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 </ol>
 <p>Typical flow: start a conversion/migration → open Job Monitor → watch stage + logs → on success confirm <a href="disk-images.md">Disk Images</a> / <a href="migration-history.md">Migration History</a>. <a href="pipeline.md">Pipeline</a> is a stage-centric companion view.</p>
 <p>Operator tip: keep this tab open during long conversions; stage stalls often show up in the streaming log first.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2552,7 +2552,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>Start over by clearing fields if the draft goes wrong.</li>
 </ol>
 <p>Typical flow: draft → copy YAML → paste into Batch Import or an external pipeline → verify on Virtual Machines. For sizing presets already in the product, also see <a href="../core/profiles.md">Profiles</a> / <a href="../operations/templates.md">Templates</a>.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2593,7 +2593,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>For pre-checks before the next run, open <a href="migration-readiness.md">Migration Readiness</a>.</li>
 </ol>
 <p>Typical flow: refresh after a batch → note failed rows + errors → fix source/path → re-run wizard → confirm completed + output path.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2632,7 +2632,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>Re-run checks until the summary is clean, then proceed to Migration Wizard / Batch Migration.</li>
 </ol>
 <p>Typical flow: Readiness → fix fails → Readiness again → Migration Wizard → Pipeline/History. Dashboard capability chips should already be Live before you trust a green readiness result.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2673,7 +2673,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 </ol>
 <p>Typical flow: finish wave → Report → copy/print → attach to change ticket → fix failures and re-run readiness/wizard as needed.</p>
 <p>Operator tip: print/copy only after History shows the wave is idle so totals are not mid-flight.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2712,7 +2712,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 </ol>
 <p>Typical flow: define a QCOW2 + sizing preset → copy JSON → paste into batch work → run readiness + wizard. For VM resource templates (not migration), see Operations → <a href="../operations/templates.md">Templates</a>.</p>
 <p>Operator tip: treat copied JSON as a starting point — still run Readiness before a large wave.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2752,7 +2752,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li><strong>VM attachments</strong> — per network/bridge cards listing attached VMs; unattached VMs grouped under &quot;Unattached VMs.&quot;</li>
 </ol>
 <p>Typical flow: find Unattached VMs → open VM Network tab to attach → Refresh topology → confirm. Do not confuse this map with eBPF dataplane policy (schema v4) or Maglev Services (Service Fabric v6).</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2793,7 +2793,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>Read-only — start/cancel/retry from the tool that created the job.</li>
 </ol>
 <p>Typical flow: submit Migration Wizard / converter → open Pipeline → watch stages through deploy → on failure read the error panel and Job Monitor logs → check <a href="migration-history.md">Migration History</a>.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2833,7 +2833,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>Success banner confirms create.</li>
 </ol>
 <p>Typical flow: select VM → Disk Only snapshot → make change → revert if needed (stop VM first) → delete old snaps. For fleet-wide timestamped snaps, <a href="../operations/bulk-operations.md">Bulk Operations</a> also offers Snapshot.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2874,7 +2874,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>No create/resize/delete here — use Storage Pools / Storage for management vs ledger.</li>
 </ol>
 <p>Typical flow: scan red/amber pools → click pool → note volume paths → free space or expand via Storage Pools before new VMs. Capacity Planning gives host-level trends.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2915,7 +2915,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>Failure (format, network, cancel) shows an error banner.</li>
 </ol>
 <p>Typical flow: upload → note path → convert with <a href="disk-converter.md">Disk Converter</a> if needed → create/import VM. To pull images off the host, use <a href="download-disk.md">Download Disk</a>.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -2984,7 +2984,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 </ol>
 <p>Typical flow: set conservative max bounds → create policy → watch Recent scale events under load → tighten thresholds or cooldown if it flaps. Confirm host capacity on <a href="../monitoring/capacity-planning.md">Capacity</a> and <a href="quotas.md">Quotas</a>.</p>
 <p>Scale events only appear after real threshold crossings; idle VMs with a policy and no load will show an empty recent log.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -3020,7 +3020,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li><strong>Restore</strong> (enabled only once a backup is <code>completed</code>) opens a dialog where you either restore over the original VM, or check <strong>Restore to new VM</strong> and give it a name to clone the backup into a fresh VM instead. Restoring always brings back config and disks; VM runtime state is not restored.</li>
 <li><strong>Delete</strong> a backup permanently, after a confirmation dialog warning the action can&#39;t be undone.</li>
 </ol>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -3062,7 +3062,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 </ol>
 <p>Operator tip: double-check the filter before <strong>Select All</strong> — there is no confirm step. For disk + memory snapshots of one VM with more control, use <a href="snapshots.md">Snapshots</a> or <a href="../more-images-migrations-managers/snapshot-manager.md">Snapshot Mgr</a>.</p>
 <p>Snapshot in bulk is disk-oriented via the bulk timestamp name; for Full (disk+memory) snapshots, use the per-VM Snapshots UI instead.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -3128,7 +3128,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li><strong>Host Profiles</strong> — compliant/non-compliant host counts and status. <strong>Create Profile</strong> sets name and optional description. Delete from the row (confirmation).</li>
 </ol>
 <p>Typical flow: create a Local library with a storage path → add/browse items → create guest specs for naming/DNS → optionally track host profiles. For host patch baselines, also see <a href="lifecycle.md">Lifecycle</a>.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -3166,7 +3166,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li><strong>Rules</strong> — affinity/anti-affinity rules, each showing type, VM count, whether it&#39;s mandatory, and whether it&#39;s enabled. <strong>Create Rule</strong> sets a name, chooses <strong>Affinity</strong> (keep together) or <strong>Anti-Affinity</strong> (keep apart), lists VM IDs (comma-separated), and an optional mandatory flag. Delete a rule from its row (confirmation required).</li>
 <li><strong>Placement</strong> — a calculator: enter a hypothetical VM&#39;s CPU (MHz) and memory (MB), click <strong>Test Placement</strong>, and see the recommended host, its score and reasoning, projected CPU/memory usage after placement, and scored alternative hosts.</li>
 </ol>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -3200,7 +3200,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li><strong>Events</strong> — a timeline of failover events (test and real), each showing status, failover type, source → target host, downtime in ms, timestamp, and the error message if it failed.</li>
 <li><strong>Metrics</strong> — per protected VM: log bandwidth usage, checkpoint latency, secondary host&#39;s CPU/memory usage, failover count, and uptime percentage.</li>
 </ol>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -3237,7 +3237,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li><strong>Rolling Updates</strong> — cards with status, hosts completed vs total, parallelism, current host, progress bar, timestamps, failed-host count.</li>
 </ol>
 <p>Typical flow: create Critical patch baseline → run scan → review Compliance Scans → follow Remediation / Rolling Updates until non-compliant count drops. Pair with <a href="../security/compliance.md">Compliance</a> for config scorecards vs patch baselines.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -3272,7 +3272,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <p><strong>2. Configure</strong> — new VM name, target format (QCOW2, RAW, or VMDK), vCPUs (1–64), memory (MB, 256 MB steps), output directory (defaults to <code>/var/lib/zyvor-fabricd/images</code>), and whether to auto-start when done.</p>
 <p><strong>3. Review &amp; Submit</strong> — summary of choices, then <strong>Submit Migration</strong>. Success or failure shows inline (with hints on failure); you can&#39;t resubmit once it succeeds. Use <strong>Back</strong> before submit to revisit earlier steps.</p>
 <p>After submit, watch progress on <a href="../more-images-migrations-managers/pipeline.md">Pipeline</a> / <a href="../more-images-migrations-managers/job-monitor.md">Job Monitor</a>, then confirm the VM on <a href="../core/vms.md">Virtual Machines</a>. For format-only conversion without creating a VM, use <a href="../more-images-migrations-managers/disk-converter.md">Disk Converter</a>.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -3314,7 +3314,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li><strong>Refresh</strong> — manually reload the list; the page also polls automatically every 5 seconds.</li>
 <li>If there are no migrations at all, the page shows an empty state with a shortcut into the Start Migration dialog.</li>
 </ol>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -3352,7 +3352,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 <li>Empty state offers a shortcut to create the first quota.</li>
 </ol>
 <p>Typical flow: agree tag scheme → create tagged quotas with headroom → watch bars after create storms → disable temporarily for emergency capacity, then re-enable. Cross-check <a href="../monitoring/capacity-planning.md">Capacity</a> for host-level ceilings.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -3393,7 +3393,7 @@ optional <code>max_egress_mbps</code> / <code>flow_sample_rate</code> / <code>ho
 </ol>
 <p>Typical flow: register Recovery site → configure replication for critical VMs with an RPO → watch Dashboard health → investigate Violations before relying on Site Recovery.</p>
 <p>Endpoints should be reachable from this Sentra host (use <code>&lt;host&gt;</code> URLs you control — never paste lab-only addresses into docs).</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -3435,7 +3435,7 @@ A checkbox enables the schedule immediately on creation.</li>
 <li>Per-schedule actions: <strong>Run Now</strong> (executes immediately, confirmation required, disabled when the schedule itself is disabled), <strong>Enable/Disable</strong> (toggle without deleting), <strong>Edit</strong> (change name, action, cadence, or time), and <strong>Delete</strong> (confirmation, cannot be undone).</li>
 <li><strong>History</strong> button switches the page to an execution history table (latest 20 runs) showing schedule, VM, action, when it ran, and success/failure status with the error message if it failed.</li>
 </ol>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -3519,7 +3519,7 @@ Plans can also be <strong>deleted</strong> (confirmation dialog).</li>
 </li>
 <li><strong>Execution History tab</strong> — each past/in-progress execution shows plan name, execution type, status, VMs recovered vs. total, actual RTO once known, a live progress bar with the current step, a chip per step showing its individual status, and start/completion timestamps.</li>
 </ol>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -3656,7 +3656,7 @@ Plans can also be <strong>deleted</strong> (confirmation dialog).</li>
 <li>If no templates exist yet, the empty state points you to the VMs page to create one.</li>
 </ol>
 <p>Typical flow: tune one golden VM → save template from VMs → stamp new names from the template cards → verify on Dashboard / Virtual Machines. Pair with <a href="quotas.md">Quotas</a> if teams share the host.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -3697,7 +3697,7 @@ Plans can also be <strong>deleted</strong> (confirmation dialog).</li>
 <li>Trash icon deletes after confirmation (<code>Delete user &quot;…&quot;?</code>).</li>
 </ol>
 <p>Typical flow: Add User as Viewer first → raise to Operator when needed → keep Admin count small → Disable instead of Delete when investigating. Confirm actions in <a href="../monitoring/audit.md">Audit</a>.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -3738,7 +3738,7 @@ Plans can also be <strong>deleted</strong> (confirmation dialog).</li>
 <li><strong>Security Baselines</strong> — VM count, compliant count, checks, % bar; <strong>Create Baseline</strong> (name, description; default check attached).</li>
 </ol>
 <p>Typical flow: Dashboard for expiring-soon → approve Requests → Create CA only when standing up PKI → check Attestation after host changes. Cross-check overall posture on Compliance / Security Dashboard.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -3778,7 +3778,7 @@ Plans can also be <strong>deleted</strong> (confirmation dialog).</li>
 <li>&quot;Last scan&quot; timestamp at the bottom shows when data was collected.</li>
 </ol>
 <p>Typical flow: Run Scan → filter to Failed → apply Fix guidance on the owning page → Run Scan again until score recovers. Pair with Certificates/Access Control for PKI and account hygiene.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -3818,7 +3818,7 @@ Plans can also be <strong>deleted</strong> (confirmation dialog).</li>
 <li><strong>Encrypted VMs</strong> — encrypted yes/no, policy, algorithm, last rotation. <strong>Rotate Key</strong> on encrypted VMs (confirmation).</li>
 </ol>
 <p>Typical flow: Add Provider → Create Policy → confirm VMs appear under Encrypted VMs → Rotate Key only when required. Keep endpoints as <code>https://&lt;host&gt;/…</code> (or your KMS URL) — not lab-specific IPs in shared docs.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -3858,7 +3858,7 @@ Plans can also be <strong>deleted</strong> (confirmation dialog).</li>
 </ol>
 <p>Typical flow: scan Errors tile → open the erroring card → Disable if it is blocking, or fix backend deps then Enable again. Confirm Dashboard capability chips still look healthy after toggles.</p>
 <p>Operator tip: treat Errors &gt; 0 as blocking for change windows until the plugin is fixed or intentionally Disabled.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -3899,7 +3899,7 @@ Plans can also be <strong>deleted</strong> (confirmation dialog).</li>
 <li>Auto-refresh every 5 seconds; manual refresh in the header.</li>
 </ol>
 <p>Typical flow: check risk score → read critical alerts → if failed logins spike, disable the user on <a href="access-control.md">Access Control</a> and pull <a href="../monitoring/audit.md">Audit</a>. Unexpected listeners → correlate PID on <a href="../monitoring/processes.md">Processes</a>.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -4057,7 +4057,7 @@ Plans can also be <strong>deleted</strong> (confirmation dialog).</li>
 <li>Re-run Compare after you change either VM&#39;s config to confirm drift is gone.</li>
 </ol>
 <p>Typical flow: source = golden / template parent → target = new VM → note No rows → fix on Virtual Machines → Compare again. For health rather than config, use <a href="vm-healthcheck.md">VM Health Check</a>.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -4098,7 +4098,7 @@ Plans can also be <strong>deleted</strong> (confirmation dialog).</li>
 <li>Header refresh reloads the VM list.</li>
 </ol>
 <p>Typical flow: pick VM → Run → if Issues Found, open detail/console and fix → Run again until Healthy. Pair with <a href="vm-compare.md">VM Compare</a> when the symptom is config drift rather than runtime health.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>
@@ -4139,7 +4139,7 @@ Plans can also be <strong>deleted</strong> (confirmation dialog).</li>
 <li>Header refresh reloads the list.</li>
 </ol>
 <p>Typical flow: Add with a test URL on <code>https://&lt;host&gt;/…</code> or your chat webhook → Test → subscribe only the events you need → remove unused hooks. For richer channel/rules/history, also configure Monitoring → Notifications.</p>
-<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>zyvor-fabricd</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
+<p><strong>Empty / fail:</strong> Error banner, empty table, or failed toast — confirm you are signed in, <code>sentrad</code> is healthy (<code>/readyz</code> on <code>http://127.0.0.1:&lt;port&gt;</code> or <code>https://&lt;host&gt;</code>), and any backend this page needs (FluxVM, storage, network) is reachable. See <a href="../../admin-basics.md">Admin basics</a>.</p>
 <p><strong>Success:</strong> Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.</p>
 <h3>Related pages</h3>
 <ul>

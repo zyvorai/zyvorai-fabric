@@ -234,9 +234,9 @@ retain = 7
 type = "full"
 
 # Or via environment variables
-ZYVOR_FABRICD_BACKUP_DIR=/backups
-ZYVOR_FABRICD_BACKUP_RETAIN=7
-ZYVOR_FABRICD_BACKUP_TYPE=full</code></pre>
+SENTRAD_BACKUP_DIR=/backups
+SENTRAD_BACKUP_RETAIN=7
+SENTRAD_BACKUP_TYPE=full</code></pre>
       <h3 style="margin-top: 20px;">Management Commands</h3>
       <pre><code># Immediate backup
 zyvorctl backup now
@@ -1122,7 +1122,7 @@ curl -X POST "$HOST/api/vms/web-01/start" \
     <div>
       <h3>Features</h3>
       <ul>
-        <li>Published as the <code>zyvor-fabric-sdk</code> crate</li>
+        <li>Published as the <code>sentra-sdk</code> crate</li>
         <li>Async/await with Tokio runtime</li>
         <li>Automatic authentication and token management</li>
         <li>Type-safe request and response structs</li>
@@ -1141,9 +1141,9 @@ curl -X POST "$HOST/api/vms/web-01/start" \
       <h3>Quick Start</h3>
       <pre><code># Cargo.toml
 [dependencies]
-zyvor-fabric-sdk = "0.1"
+sentra-sdk = "0.1"
 tokio = { version = "1", features = ["full"] }</code></pre>
-      <pre><code>use zyvor_fabric_sdk::{Client, ClientConfig};
+      <pre><code>use sentra_sdk::{Client, ClientConfig};
 
 #[tokio::main]
 async fn main() -> anyhow::Result&lt;()&gt; {

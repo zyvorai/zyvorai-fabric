@@ -44,7 +44,7 @@ Private cloud control plane driving VM lifecycle over FluxVM's REST API — no l
 | Kubernetes local | `make k8s-deploy` | [KUBERNETES.md](KUBERNETES.md) |
 | Helm | `helm upgrade --install … ./charts/zyvor-fabric` | [KUBERNETES.md](KUBERNETES.md#c-helm) |
 | Docker / Podman | `make docker-up` | [DOCKER.md](DOCKER.md) |
-| Operator (CRDs) | `operator/charts/zyvor-fabricd-operator` | [operator/README.md](../operator/README.md) |
+| Operator (CRDs) | `operator/charts/sentra-operator` | [operator/README.md](../operator/README.md) |
 
 Lab K8s ports: **30095** (NodePort UI/API), **9095** (hostNetwork), **7788** (FluxVM localhost).
 

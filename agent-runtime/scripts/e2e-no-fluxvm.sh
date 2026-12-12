@@ -8,7 +8,7 @@
 #   cargo build --release && agent-runtime/scripts/e2e-no-fluxvm.sh
 set -uo pipefail
 export PATH="$HOME/.cargo/bin:$PATH"
-BIN="${BIN:-$(cd "$(dirname "$0")/.." && pwd)/target/release/zyvor-fabric-agent-runtime}"
+BIN="${BIN:-$(cd "$(dirname "$0")/.." && pwd)/target/release/sentra-agent-runtime}"
 W="$(mktemp -d /tmp/zyvor-agent-e2e.XXXXXX)"
 API=http://127.0.0.1:19096
 PROXY=127.0.0.1:19083

@@ -29,9 +29,9 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 <main><p>Your first hour on a fresh Fabric install: open the UI, sign in, read the dashboard, create a VM, and open its console.</p>
 <h2>What you need</h2>
 <ul>
-<li>A host running <code>zyvor-fabricd</code> (see <a href="admin-basics.md">Admin basics</a> for ports, auth, deploy, TLS, and the FluxVM dependency)</li>
+<li>A host running <code>sentrad</code> (see <a href="admin-basics.md">Admin basics</a> for ports, auth, deploy, TLS, and the FluxVM dependency)</li>
 <li>Browser access to <code>https://&lt;host&gt;:9095</code> (or <code>http://127.0.0.1:9095</code> on the host itself)</li>
-<li>Admin credentials — retrieve with <code>./zyvor-fabricd-ctl password</code> or <code>sudo cat /var/lib/zyvor-fabricd/.admin_password</code></li>
+<li>Admin credentials — retrieve with <code>./sentrad-ctl password</code> or <code>sudo cat /var/lib/zyvor-fabricd/.admin_password</code></li>
 </ul>
 <p>Never hardcode lab IPs in docs or scripts; use <code>&lt;host&gt;</code> or <code>127.0.0.1</code>.</p>
 <h2>1. Open the product</h2>
@@ -43,7 +43,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 <li>Enter username <code>admin</code> → <strong>Continue</strong> → paste the generated admin password.</li>
 <li>On success you land on the console dashboard at <code>/app</code>.</li>
 </ol>
-<p>Failed sign-in shows an inline error — confirm <code>zyvor-fabricd</code> is up (<code>./zyvor-fabricd-ctl status</code>) and that you have the current password.</p>
+<p>Failed sign-in shows an inline error — confirm <code>sentrad</code> is up (<code>./sentrad-ctl status</code>) and that you have the current password.</p>
 <p>Details: <a href="pages/auth/login.md">Sign in</a>.</p>
 <h2>3. Orient on the dashboard</h2>
 <p>At <code>/app</code>:</p>

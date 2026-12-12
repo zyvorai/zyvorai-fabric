@@ -6,8 +6,8 @@
 #   devops contract + live gate + proven-infra + health/readyz + edge e2e.
 #
 # Auth for edge e2e (first match wins):
-#   FABRIC_TOKEN / ZYVOR_FABRIC_TOKEN
-#   FABRIC_PASSWORD / ZYVOR_FABRICD_ADMIN_PASSWORD
+#   FABRIC_TOKEN / SENTRA_TOKEN
+#   FABRIC_PASSWORD / SENTRAD_ADMIN_PASSWORD
 #   /var/lib/zyvor-fabricd/.admin_password (if readable)
 #   lab default Admin@321 (when auth.db was seeded with FABRIC_LAB_DEFAULTS)
 #
@@ -33,8 +33,8 @@ resolve_password() {
     printf '%s' "$FABRIC_PASSWORD"
     return
   fi
-  if [[ -n "${ZYVOR_FABRICD_ADMIN_PASSWORD:-}" ]]; then
-    printf '%s' "$ZYVOR_FABRICD_ADMIN_PASSWORD"
+  if [[ -n "${SENTRAD_ADMIN_PASSWORD:-}" ]]; then
+    printf '%s' "$SENTRAD_ADMIN_PASSWORD"
     return
   fi
   local f="/var/lib/zyvor-fabricd/.admin_password"
@@ -76,7 +76,7 @@ echo "$R" | grep -qiE 'fluxvm|ok|ready' || { echo "fabric /readyz failed" >&2; e
 echo "  [PASS] fabric health+readyz"
 
 echo "########## Fabric: edge dataplane e2e ##########"
-if [[ -z "${FABRIC_TOKEN:-${ZYVOR_FABRIC_TOKEN:-}}" ]]; then
+if [[ -z "${FABRIC_TOKEN:-${SENTRA_TOKEN:-}}" ]]; then
   export FABRIC_PASSWORD
   FABRIC_PASSWORD="$(resolve_password)"
 fi

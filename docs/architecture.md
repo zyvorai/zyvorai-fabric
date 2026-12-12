@@ -8,14 +8,14 @@ Sentra is a virtual machine management platform built in Rust. It provides VM li
 
 ```
  +----------+   +----------+   +-----------+   +------------+
- | fabricctl |   |  Web UI  |   |    K8s    |   | Terraform  |
+ | sentractl |   |  Web UI  |   |    K8s    |   | Terraform  |
  |  (CLI)   |   | (React)  |   | Operator  |   | Provider   |
  +----+-----+   +----+-----+   +-----+-----+   +------+-----+
       |              |               |                 |
       +--------------+---------------+-----------------+
                                    |
                     +--------------v--------------+
-                    |      zyvor-fabricd daemon         |
+                    |      sentrad daemon         |
                     |  (Axum + Tokio async runtime)|
                     +-+--+--+--+--+--+--+--+--+---+
                       |  |  |  |  |  |  |  |  |
@@ -46,11 +46,11 @@ The backend is a Cargo workspace with 54 crates organized into functional areas.
 
 | Crate | Purpose |
 |-------|---------|
-| `zyvor-fabricd` | Main daemon -- HTTP/WebSocket server, route registration, config loading |
-| `zyvor-fabric-vm-driver` | Builds VM images via `mkosi` -- unrelated to VM lifecycle, which is entirely FluxVM's job |
+| `sentrad` | Main daemon -- HTTP/WebSocket server, route registration, config loading |
+| `sentra-vm-driver` | Builds VM images via `mkosi` -- unrelated to VM lifecycle, which is entirely FluxVM's job |
 | `vm-model` | Core data structures: VM definitions, state enums, request/response types |
 | `state-store` | Persistent VM state with JSON storage, in-memory caching, file persistence |
-| `fabricctl` | CLI -- scriptable command-line tool with JSON/YAML/table output |
+| `sentractl` | CLI -- scriptable command-line tool with JSON/YAML/table output |
 | `encryption` | Encryption at rest |
 | `certificate-manager` | TLS certificate management |
 
@@ -120,7 +120,7 @@ User --> CLI  /  Web UI / K8s Operator / Terraform / openstack CLI
      REST /api  ·  /scim/v2  ·  OpenStack /identity|/compute|…
                       |
                       v
-               Core Daemon (zyvor-fabricd)
+               Core Daemon (sentrad)
                  /          \
                 v            v
           VM Driver      State Store (/var/lib/zyvor-fabricd/)
@@ -145,11 +145,11 @@ VM state and artifacts are stored under `/var/lib/zyvor-fabricd/`:
 
 ## systemd Integration (optional)
 
-systemd is no longer required to install or run zyvor-fabricd -- packaging has no hard `Requires: systemd`, no sysusers.d/tmpfiles.d/preset (the daemon creates its own runtime directories at startup), and the backup/cleanup jobs that used to be systemd timers now run from an in-process tokio scheduler. The units below are still shipped for operators who choose to run under systemd anyway; nothing in packaging auto-enables or auto-starts them.
+systemd is no longer required to install or run sentrad -- packaging has no hard `Requires: systemd`, no sysusers.d/tmpfiles.d/preset (the daemon creates its own runtime directories at startup), and the backup/cleanup jobs that used to be systemd timers now run from an in-process tokio scheduler. The units below are still shipped for operators who choose to run under systemd anyway; nothing in packaging auto-enables or auto-starts them.
 
 | Unit | Purpose |
 |------|---------|
-| `zyvor-fabricd.service` | Main daemon (`Type=simple`; systemd hardening via `ProtectSystem=strict`, capability bounding -- no socket activation, no watchdog) |
+| `sentrad.service` | Main daemon (`Type=simple`; systemd hardening via `ProtectSystem=strict`, capability bounding -- no socket activation, no watchdog) |
 
 VMs themselves are never systemd units -- their lifecycle is owned by [FluxVM](https://github.com/zyvorai/fluxvm), which supervises each VM's QEMU / Cloud Hypervisor / Firecracker / FluxVM hypervisor process directly (see [the FluxVM driver guide](guides/vm-drivers/fluxvm.md)). There is no per-VM systemd unit template.
 

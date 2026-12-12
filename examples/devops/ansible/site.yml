@@ -8,7 +8,7 @@
     fabric_token: "{{ lookup('env', 'FABRIC_TOKEN') }}"
   tasks:
     - name: Ensure CI VM exists and is started
-      zyvor_fabric_vm:
+      sentra_vm:
         name: web-ansible
         image: /var/lib/zyvor-fabricd/images/ubuntu-22.04.qcow2
         cpus: 2

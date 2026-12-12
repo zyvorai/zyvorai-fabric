@@ -35,9 +35,9 @@ mod resource_control;
 mod shell;
 
 use anyhow::Result;
-use zyvor_fabric_fluxvm_client::FluxVmClient;
+use sentra_fluxvm_client::FluxVmClient;
 
-pub use zyvor_fabric_driver_core::{
+pub use sentra_driver_core::{
     CapabilityProvider, ConsoleDriver, DataplaneStats, DataplaneStatus, FlowRecord, ImageDriver,
     ImageInfo, LogDriver, LogEntry, MachineInfo, PoolDriver, PoolInfo, ResourceControlDriver,
     ResourceStatsDriver, ShellDriver, ShellOutput, VMDriver, VmDataplaneDriver, VmDriver,
@@ -67,9 +67,9 @@ impl FluxVmDriver {
     /// is keyed by id while `VMDriver` is keyed by name (systemd-machined's
     /// model). Fails loudly rather than silently no-op'ing on an unknown
     /// name, matching machinectl-driver's behavior for the same case.
-    async fn resolve(&self, name: &str) -> Result<zyvor_fabric_fluxvm_client::VmRecord> {
+    async fn resolve(&self, name: &str) -> Result<sentra_fluxvm_client::VmRecord> {
         self.client.find_by_name(name).await?.ok_or_else(|| {
-            anyhow::Error::new(zyvor_fabric_driver_core::VmNotFound {
+            anyhow::Error::new(sentra_driver_core::VmNotFound {
                 name: name.to_string(),
             })
         })

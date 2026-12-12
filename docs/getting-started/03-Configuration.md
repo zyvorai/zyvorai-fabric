@@ -57,7 +57,7 @@ Controls the HTTP server and API behavior.
 |-----|------|---------|-------------|
 | `listen` | String | `"127.0.0.1:9095"` | Address and port for the HTTP server |
 | `cors_origins` | Array of Strings | `["http://127.0.0.1:9095"]` | Allowed CORS origins for web UI access |
-| `public_url` | String (optional) | unset | External base URL advertised to clients (OpenStack catalog). Override with `ZYVOR_FABRICD_PUBLIC_URL`. When unset, derived from `listen` + TLS (`0.0.0.0` → `127.0.0.1`). |
+| `public_url` | String (optional) | unset | External base URL advertised to clients (OpenStack catalog). Override with `SENTRAD_PUBLIC_URL`. When unset, derived from `listen` + TLS (`0.0.0.0` → `127.0.0.1`). |
 
 #### Listen Address
 
@@ -94,8 +94,8 @@ public_url = "https://fabric.example.com:9095"
 ```
 
 ```bash
-export ZYVOR_FABRICD_PUBLIC_URL=https://fabric.example.com:9095
-export ZYVOR_FABRICD_LISTEN=0.0.0.0:9095
+export SENTRAD_PUBLIC_URL=https://fabric.example.com:9095
+export SENTRAD_LISTEN=0.0.0.0:9095
 ```
 
 See [openstack-compat.md](../openstack-compat.md) and
@@ -156,7 +156,7 @@ Controls the default network bridge and optional discovery of host-managed syste
 |-----|------|---------|-------------|
 | `bridge` | String | `"br0"` | Default network bridge for VMs |
 | `networkd_config_dir` | String | `"/etc/systemd/network"` | Directory scanned to *discover* pre-existing, host-managed systemd-networkd files (read-only) |
-| `networkd_file_prefix` | String | `"50-zyvor-fabricd-"` | Prefix historically used to distinguish zyvor-fabricd-managed files from manually created ones |
+| `networkd_file_prefix` | String | `"50-zyvor-fabricd-"` | Prefix historically used to distinguish sentrad-managed files from manually created ones |
 
 ```toml
 [network]
@@ -165,7 +165,7 @@ networkd_config_dir = "/etc/systemd/network"
 networkd_file_prefix = "50-zyvor-fabricd-"
 ```
 
-Sentra creates and configures bridges, VLANs, bonds, TAP/macvtap devices, VXLANs, and addresses directly via netlink (`rtnetlink`) — it does not write `.netdev`/`.network` files and needs no `networkctl reload` step. `networkd_config_dir` is only used to *discover* `.netdev`/`.network`/`.link` files that a host's own independent systemd-networkd setup already manages, so they can be shown (read-only) alongside zyvor-fabricd-managed devices in the network API; it plays no role in how zyvor-fabricd itself configures networking.
+Sentra creates and configures bridges, VLANs, bonds, TAP/macvtap devices, VXLANs, and addresses directly via netlink (`rtnetlink`) — it does not write `.netdev`/`.network` files and needs no `networkctl reload` step. `networkd_config_dir` is only used to *discover* `.netdev`/`.network`/`.link` files that a host's own independent systemd-networkd setup already manages, so they can be shown (read-only) alongside sentrad-managed devices in the network API; it plays no role in how sentrad itself configures networking.
 
 ---
 
@@ -194,7 +194,7 @@ token_expiration_hours = 24
 
 The JWT signing secret is resolved in the following order:
 
-1. **Environment variable** `ZYVOR_FABRICD_JWT_SECRET` (highest priority)
+1. **Environment variable** `SENTRAD_JWT_SECRET` (highest priority)
 2. **Persisted file** `/var/lib/zyvor-fabricd/.jwt_secret` (survives restarts)
 3. **Auto-generated** random 64-character string (written to the persisted file)
 
@@ -203,14 +203,14 @@ The persisted file is created with `0600` permissions (owner-only read/write).
 For production deployments, set the secret explicitly:
 
 ```bash
-export ZYVOR_FABRICD_JWT_SECRET="your-secure-random-string-at-least-64-chars"
+export SENTRAD_JWT_SECRET="your-secure-random-string-at-least-64-chars"
 ```
 
 #### Admin Password Management
 
 The default admin password follows the same resolution order:
 
-1. **Environment variable** `ZYVOR_FABRICD_ADMIN_PASSWORD` (highest priority)
+1. **Environment variable** `SENTRAD_ADMIN_PASSWORD` (highest priority)
 2. **Persisted file** `/var/lib/zyvor-fabricd/.admin_password` (survives restarts)
 3. **Auto-generated** random 64-character string (written to the persisted file)
 
@@ -220,14 +220,14 @@ Read the current admin password:
 
 ```bash
 sudo cat /var/lib/zyvor-fabricd/.admin_password
-# Or using fabricctl
-./zyvor-fabricd-ctl password
+# Or using sentractl
+./sentrad-ctl password
 ```
 
 For production, set a known password:
 
 ```bash
-export ZYVOR_FABRICD_ADMIN_PASSWORD="your-secure-admin-password"
+export SENTRAD_ADMIN_PASSWORD="your-secure-admin-password"
 ```
 
 #### Disabling Authentication
@@ -284,35 +284,35 @@ Environment variables override config file values for sensitive settings.
 
 | Variable | Overrides | Description |
 |----------|-----------|-------------|
-| `ZYVOR_FABRICD_LISTEN` | `daemon.listen` | Bind address (`host:port`, default port **9095**) |
-| `ZYVOR_FABRICD_PUBLIC_URL` | `daemon.public_url` | External base URL for OpenStack catalog / clients |
-| `ZYVOR_FABRICD_CONFIG` | — | Config file path |
-| `ZYVOR_FABRICD_LOG_LEVEL` | — | Log level |
-| `ZYVOR_FABRICD_JWT_SECRET` | `auth.jwt_secret` | JWT signing secret |
-| `ZYVOR_FABRICD_ADMIN_PASSWORD` | `auth.default_admin_password` | Default admin password |
-| `ZYVOR_FABRICD_BACKUP_DIR` | Backup directory | Override backup storage location |
-| `ZYVOR_FABRICD_BACKUP_RETAIN` | Backup retention | Number of backups to retain |
-| `ZYVOR_FABRICD_BACKUP_TYPE` | Backup type | Backup format/type |
+| `SENTRAD_LISTEN` | `daemon.listen` | Bind address (`host:port`, default port **9095**) |
+| `SENTRAD_PUBLIC_URL` | `daemon.public_url` | External base URL for OpenStack catalog / clients |
+| `SENTRAD_CONFIG` | — | Config file path |
+| `SENTRAD_LOG_LEVEL` | — | Log level |
+| `SENTRAD_JWT_SECRET` | `auth.jwt_secret` | JWT signing secret |
+| `SENTRAD_ADMIN_PASSWORD` | `auth.default_admin_password` | Default admin password |
+| `SENTRAD_BACKUP_DIR` | Backup directory | Override backup storage location |
+| `SENTRAD_BACKUP_RETAIN` | Backup retention | Number of backups to retain |
+| `SENTRAD_BACKUP_TYPE` | Backup type | Backup format/type |
 
 Set environment variables in the systemd service unit for production:
 
 ```bash
-sudo systemctl edit zyvor-fabricd
+sudo systemctl edit sentrad
 ```
 
 Add:
 
 ```ini
 [Service]
-Environment="ZYVOR_FABRICD_JWT_SECRET=your-secret-here"
-Environment="ZYVOR_FABRICD_ADMIN_PASSWORD=your-password-here"
+Environment="SENTRAD_JWT_SECRET=your-secret-here"
+Environment="SENTRAD_ADMIN_PASSWORD=your-password-here"
 ```
 
 Then reload and restart:
 
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl restart zyvor-fabricd
+sudo systemctl restart sentrad
 ```
 
 ---
@@ -400,7 +400,7 @@ dns_servers = ["8.8.8.8", "8.8.4.4"]
 domain = "vm.internal"
 ```
 
-The DHCP server is a directly-managed `dnsmasq` process per bridge (via `zyvor-fabric-dnsmasq-manager`, not systemd-networkd's built-in `[DHCPServer]`) and assigns addresses from the pool range configured on each bridge via the API (see `POST /api/networkd/dhcp`).
+The DHCP server is a directly-managed `dnsmasq` process per bridge (via `sentra-dnsmasq-manager`, not systemd-networkd's built-in `[DHCPServer]`) and assigns addresses from the pool range configured on each bridge via the API (see `POST /api/networkd/dhcp`).
 
 ---
 

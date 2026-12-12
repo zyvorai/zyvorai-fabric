@@ -1,6 +1,6 @@
 # Machina — macOS Companion (Integration Plan)
 
-**Machina** is the planned **AI-native Infrastructure Workbench for macOS**. It is a desktop client — not a replacement for the Linux `zyvor-fabricd` daemon.
+**Machina** is the planned **AI-native Infrastructure Workbench for macOS**. It is a desktop client — not a replacement for the Linux `sentrad` daemon.
 
 Sentra runs on Linux hypervisor hosts. Machina runs on the operator’s Mac and connects to one or more Sentra clusters over HTTPS.
 
@@ -24,7 +24,7 @@ Sentra runs on Linux hypervisor hosts. Machina runs on the operator’s Mac and 
                    │
          ┌─────────▼─────────┐
          │  Sentra     │
-         │  zyvor-fabricd (Linux) │
+         │  sentrad (Linux) │
          └───────────────────┘
 ```
 
@@ -32,7 +32,7 @@ Sentra runs on Linux hypervisor hosts. Machina runs on the operator’s Mac and 
 
 ## API contract (v0.1)
 
-Machina v0.1 targets these `zyvor-fabricd` surfaces:
+Machina v0.1 targets these `sentrad` surfaces:
 
 | Capability | Endpoints | WebSocket |
 |------------|-----------|-----------|
@@ -63,7 +63,7 @@ Use the in-repo SDK for early prototypes:
 
 ```toml
 # machina/Cargo.toml (future)
-zyvor-fabric-sdk = { path = "../zyvor-fabric/backend/zyvor-fabric-sdk" }
+sentra-sdk = { path = "../zyvor-fabric/backend/sentra-sdk" }
 ```
 
 Or HTTP directly against [OpenAPI](../../backend/api-docs/openapi.yaml).
@@ -107,13 +107,13 @@ cd integrations/machina/client && cargo build --release
 
 # Probe cluster
 ./target/release/machina-fabric health -c homelab
-ZYVOR_FABRIC_USER=admin ZYVOR_FABRIC_PASSWORD=... \
+SENTRA_USER=admin SENTRA_PASSWORD=... \
   ./target/release/machina-fabric vms -c homelab
 ./target/release/machina-fabric events -c homelab
 ./target/release/machina-fabric logs --lines 20 -c homelab
 ```
 
-Uses `zyvor-fabric-sdk` from this repository (including `Client::stream_events()` for SSE). A Tauri shell lives in `integrations/machina/desktop/`.
+Uses `sentra-sdk` from this repository (including `Client::stream_events()` for SSE). A Tauri shell lives in `integrations/machina/desktop/`.
 
 ### Desktop app (Tauri)
 

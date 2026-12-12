@@ -10,7 +10,7 @@ name = "machina-fabric"
 path = "src/main.rs"
 
 [dependencies]
-zyvor-fabric-sdk = { path = "../../../backend/zyvor-fabric-sdk" }
+sentra-sdk = { path = "../../../backend/sentra-sdk" }
 anyhow = "1"
 clap = { version = "4", features = ["derive", "env"] }
 serde = { version = "1", features = ["derive"] }

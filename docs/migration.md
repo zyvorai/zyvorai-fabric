@@ -12,7 +12,7 @@ Sentra supports two migration paths:
 - **Offline** — stop the VM, `rsync` its data to the target, done.
 - **Live** — `rsync` in the background while the VM runs, then pause briefly for a final sync and cutover. Downtime is the last sync, not the whole transfer.
 
-For native transport (receivers, prepare/start/status/cancel), use the APIs below and `fabricctl runtime migrate …`. Do **not** market native live migration as GA without the KVM e2e gate.
+For native transport (receivers, prepare/start/status/cancel), use the APIs below and `sentractl runtime migrate …`. Do **not** market native live migration as GA without the KVM e2e gate.
 
 ---
 
@@ -32,7 +32,7 @@ curl -X POST http://localhost:9095/api/migrations \
 
 `migration_type` is `"live"`, `"offline"`, or `"storage"`. `compress` and `bandwidth_mbps` are both
 optional and map straight to `rsync -z` / `rsync --bwlimit`. `target_host` must be reachable over
-SSH (key-based, no password prompt) as whatever user runs `zyvor-fabricd` -- that reachability is
+SSH (key-based, no password prompt) as whatever user runs `sentrad` -- that reachability is
 checked before anything else happens.
 
 ## Track and Cancel
@@ -83,7 +83,7 @@ Fabric proxies FluxVM receivers and source-side transport:
 | `POST /api/migration/receivers/{id}/activate` | Promote receiver after cutover |
 | `DELETE /api/migration/receivers/{id}` | Abort unused receiver |
 
-CLI: `fabricctl runtime capabilities` and `fabricctl runtime migrate …`. Full sequence and ownership: [FLUXVM-FABRIC-BOUNDARY.md](FLUXVM-FABRIC-BOUNDARY.md).
+CLI: `sentractl runtime capabilities` and `sentractl runtime migrate …`. Full sequence and ownership: [FLUXVM-FABRIC-BOUNDARY.md](FLUXVM-FABRIC-BOUNDARY.md).
 
 ---
 
@@ -91,7 +91,7 @@ CLI: `fabricctl runtime capabilities` and `fabricctl runtime migrate …`. Full 
 
 Pausing the source VM for the final sync goes through the FluxVM `VmDriver` on
 this host. Starting the VM on the *target* node after cutover shells
-`ssh <target> fabricctl start <vm>` (machinectl was removed). Ensure `fabricctl`
+`ssh <target> sentractl start <vm>` (machinectl was removed). Ensure `sentractl`
 is installed on the target and can reach local Fabric/FluxVM; otherwise start
 the VM via `POST /api/vms/{name}/start` on the target Sentra API.
 
@@ -119,7 +119,7 @@ the VM via `POST /api/vms/{name}/start` on the target Sentra API.
 | Problem | Solution |
 |---------|----------|
 | Migration fails at the pre-check step | Confirm `ssh <target_host> echo ok` works non-interactively (key-based, `BatchMode=yes`) |
-| Migration fails during sync | Check `journalctl -u zyvor-fabricd`, verify `rsync` is installed on both hosts |
+| Migration fails during sync | Check `journalctl -u sentrad`, verify `rsync` is installed on both hosts |
 | Insufficient disk space | Check `df -h /var/lib/zyvor-fabricd` on the target node |
 | VM won't start on the target after cutover | See [Known Gap](#known-gap-target-side-start-rsync-path) above -- this step isn't driver-generic yet |
 | Native prepare/start fails | Confirm FluxVM receivers API, shared/identical disks, and preview status in the boundary doc |

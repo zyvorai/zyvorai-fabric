@@ -4,7 +4,7 @@
 # Create or update the Fabric Kubernetes credentials Secret (not systemd files).
 #
 # Password resolution (never silent Admin@321):
-#   1. FABRIC_ADMIN_PASSWORD or ZYVOR_FABRICD_ADMIN_PASSWORD if set
+#   1. FABRIC_ADMIN_PASSWORD or SENTRAD_ADMIN_PASSWORD if set
 #   2. else FABRIC_LAB_DEFAULTS=1 → Admin@321 (convenient lab only)
 #   3. else generate a random password (openssl / python3)
 #
@@ -49,8 +49,8 @@ gen_random_password() {
 
 if [[ -n "${FABRIC_ADMIN_PASSWORD:-}" ]]; then
   ADMIN_PASS="${FABRIC_ADMIN_PASSWORD}"
-elif [[ -n "${ZYVOR_FABRICD_ADMIN_PASSWORD:-}" ]]; then
-  ADMIN_PASS="${ZYVOR_FABRICD_ADMIN_PASSWORD}"
+elif [[ -n "${SENTRAD_ADMIN_PASSWORD:-}" ]]; then
+  ADMIN_PASS="${SENTRAD_ADMIN_PASSWORD}"
 elif [[ "${FABRIC_LAB_DEFAULTS:-}" == "1" ]]; then
   ADMIN_PASS='Admin@321'
 else
@@ -80,13 +80,13 @@ if $GENERATED_PASS; then
   echo "  admin-password: (generated — not printed)"
   echo "Retrieve:"
   echo "  kubectl -n ${NAMESPACE} get secret ${SECRET_NAME} -o jsonpath='{.data.admin-password}' | base64 -d; echo"
-elif [[ "${FABRIC_LAB_DEFAULTS:-}" == "1" ]] && [[ -z "${FABRIC_ADMIN_PASSWORD:-}" ]] && [[ -z "${ZYVOR_FABRICD_ADMIN_PASSWORD:-}" ]]; then
+elif [[ "${FABRIC_LAB_DEFAULTS:-}" == "1" ]] && [[ -z "${FABRIC_ADMIN_PASSWORD:-}" ]] && [[ -z "${SENTRAD_ADMIN_PASSWORD:-}" ]]; then
   echo "  admin-password: Admin@321 (FABRIC_LAB_DEFAULTS=1)"
 else
-  echo "  admin-password: (from FABRIC_ADMIN_PASSWORD / ZYVOR_FABRICD_ADMIN_PASSWORD)"
+  echo "  admin-password: (from FABRIC_ADMIN_PASSWORD / SENTRAD_ADMIN_PASSWORD)"
 fi
 
 if $RESTART; then
-  kubectl -n "${NAMESPACE}" rollout restart daemonset/zyvor-fabricd 2>/dev/null || true
-  echo "Restarted daemonset/zyvor-fabricd (password seed only applies when auth.db is empty)."
+  kubectl -n "${NAMESPACE}" rollout restart daemonset/sentrad 2>/dev/null || true
+  echo "Restarted daemonset/sentrad (password seed only applies when auth.db is empty)."
 fi

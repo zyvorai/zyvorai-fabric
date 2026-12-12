@@ -14,9 +14,9 @@ Part of the [Zyvor](https://zyvor.dev) product family from ZyvorAI Labs.
 |-----------|-------------|
 | **Category** | Pluggable virtualization platform / private cloud control plane |
 | **Shape** | Single Rust daemon with KubeVirt-style operations |
-| **Runtime** | `zyvor-fabricd` — one binary, one config; runs under systemd (still fully supported) or standalone |
+| **Runtime** | `sentrad` — one binary, one config; runs under systemd (still fully supported) or standalone |
 | **Scope** | VMs, network fabric, security policy, storage, HA, migration, observability |
-| **Interfaces** | CLI (`fabricctl`), Web UI, K8s operator, Terraform provider |
+| **Interfaces** | CLI (`sentractl`), Web UI, K8s operator, Terraform provider |
 
 ### Elevator pitch
 
@@ -29,8 +29,8 @@ Part of the [Zyvor](https://zyvor.dev) product family from ZyvorAI Labs.
 | Persona | Role | What they care about | Where Fabric fits |
 |---------|------|----------------------|--------------------|
 | **Economic buyer** — VP Infrastructure / CTO at a mid-size org | Owns the build-vs-buy decision and the budget | Total cost of ownership, operational headcount, vendor lock-in risk, time-to-value | One binary instead of a multi-server stack; Zyvor Production Licence v2.0 (production use needs a commercial license; paid enterprise support is separate) — see [License & Support](#license--support) below |
-| **Platform engineer** ("Morgan" in [USER_STORIES.md](USER_STORIES.md)) | Builds the infrastructure other teams consume | Kubernetes operator, Terraform provider, GitOps-friendly declarative config | `VirtualMachine` CRD + `fabricctl apply -f config.yaml`, both backed by the same REST API as the UI |
-| **Private cloud admin** ("Alex" in [USER_STORIES.md](USER_STORIES.md)) | Day-2 VM lifecycle, backups, incident response | A UI and CLI that don't drift from each other, audit trail for every action | Web console + `fabricctl`, both hitting the identical 780+-endpoint API |
+| **Platform engineer** ("Morgan" in [USER_STORIES.md](USER_STORIES.md)) | Builds the infrastructure other teams consume | Kubernetes operator, Terraform provider, GitOps-friendly declarative config | `VirtualMachine` CRD + `sentractl apply -f config.yaml`, both backed by the same REST API as the UI |
+| **Private cloud admin** ("Alex" in [USER_STORIES.md](USER_STORIES.md)) | Day-2 VM lifecycle, backups, incident response | A UI and CLI that don't drift from each other, audit trail for every action | Web console + `sentractl`, both hitting the identical 780+-endpoint API |
 | **Developer** ("Jordan" in [USER_STORIES.md](USER_STORIES.md)) | Needs VMs for testing/dev without filing a ticket | Self-service, scriptable, fast | CLI + REST API, VM creation in one command |
 
 The economic-buyer row is the one most positioning docs skip. The short version for that persona: Fabric is under the Zyvor Production Licence v2.0 (a commercial license is required, sales@zyvor.dev); the cost you're actually evaluating is **operational** — one 15MB binary and one config file. Paid Enterprise support/SLAs are separate from the production license.
@@ -42,11 +42,11 @@ The economic-buyer row is the one most positioning docs skip. The short version 
 | Layer | Name | Notes |
 |-------|------|-------|
 | **Product** | Sentra | Marketing, UI, documentation, sales |
-| **Daemon** | `zyvor-fabricd` | systemd unit, config paths, APIs — stable technical identifier |
-| **CLI** | `fabricctl`, `zyvor-fabricd-ctl` | Operational tools |
+| **Daemon** | `sentrad` | systemd unit, config paths, APIs — stable technical identifier |
+| **CLI** | `sentractl`, `sentrad-ctl` | Operational tools |
 | **Repo** | [zyvorai/fabric](https://github.com/zyvorai/fabric) | Canonical GitHub org repo |
 
-Keeping `zyvor-fabricd` as the daemon name avoids breaking installs, Ansible roles, and automation. User-facing surfaces say **Sentra**; ops runbooks reference `zyvor-fabricd` where commands and paths matter.
+Keeping `sentrad` as the daemon name avoids breaking installs, Ansible roles, and automation. User-facing surfaces say **Sentra**; ops runbooks reference `sentrad` where commands and paths matter.
 
 ---
 
@@ -96,7 +96,7 @@ Fabric isn't the right fit for every case. See **[Is this for you?](why-fabric.m
 └───────────────────────────────┘
 ```
 
-Machina would consume Sentra APIs (`zyvor-fabricd`) and eventually Kubernetes, Terraform, and metrics backends. It would not replace the Linux daemon — it's conceived as the intelligent desktop shell in front of it. None of this exists yet; don't represent it as available to a buyer.
+Machina would consume Sentra APIs (`sentrad`) and eventually Kubernetes, Terraform, and metrics backends. It would not replace the Linux daemon — it's conceived as the intelligent desktop shell in front of it. None of this exists yet; don't represent it as available to a buyer.
 
 ### Roadmap (Machina, if/when built)
 
@@ -124,7 +124,7 @@ Sentra's own roadmap continues independently of Machina: HA, networking depth, o
 ### Avoid
 
 - "VM spawn tool" / "VM manager" as primary positioning
-- Renaming `zyvor-fabricd` in install docs, systemd units, or paths
+- Renaming `sentrad` in install docs, systemd units, or paths
 - Presenting the macOS Machina workbench as shipping — it is roadmap only
 - Conflating the roadmap Machina (macOS) with the shipping lowercase "machina" bare-metal-OS product, or with Fabric (Linux), in the same install flow
 - Citing "sub-millisecond" or specific RSS/latency numbers without a documented benchmark method and environment to back them
@@ -133,9 +133,9 @@ Sentra's own roadmap continues independently of Machina: HA, networking depth, o
 
 First mention in a section:
 
-> **Sentra** (`zyvor-fabricd`) provides …
+> **Sentra** (`sentrad`) provides …
 
-Then use the appropriate name for context (product in prose, `zyvor-fabricd` in commands).
+Then use the appropriate name for context (product in prose, `sentrad` in commands).
 
 ---
 

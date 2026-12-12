@@ -8,7 +8,7 @@
 //! # Usage
 //!
 //! ```no_run
-//! use zyvor_fabric_cgroup::CgroupManager;
+//! use sentra_cgroup::CgroupManager;
 //!
 //! let mgr = CgroupManager::for_machine("myvm").unwrap();
 //! let mem_usage = mgr.memory().get_current().unwrap();
