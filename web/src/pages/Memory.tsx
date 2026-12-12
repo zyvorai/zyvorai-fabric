@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import { Check, Trash2, X } from 'lucide-react'
 import {
   acceptMemory,
   deleteMemoryEntry,
   getMemory,
+  pinMemory,
   rejectMemory,
   setMemoryEnabled,
   type MemoryView,
@@ -22,6 +24,7 @@ export default function Memory() {
   const toast = useToastContext()
   const [view, setView] = useState<MemoryView | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [query, search] = useState('')
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
@@ -37,7 +40,9 @@ export default function Memory() {
     void load()
   }, [load])
 
-  const { proposed, kept } = useMemo(() => splitMemory(view?.items ?? view?.entries ?? []), [view])
+  const { proposed, kept } = useMemo(() => splitMemory(view?.items ?? view?.entries ?? [], view?.proposals), [view])
+  const filtered = kept.filter(item => item.text.toLowerCase().includes(query.trim().toLowerCase()))
+    .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned))
 
   const act = async (label: string, fn: () => Promise<unknown>) => {
     setBusy(true)
@@ -56,7 +61,7 @@ export default function Memory() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="sn-page-title">Memory</h1>
-          <p className="sn-page-sub">What agents remember about you between runs. Nothing is kept until you accept it.</p>
+          <p className="sn-page-sub">What agents remember about you between runs. Review suggestions before keeping them.</p>
         </div>
         {view ? (
           <label className="sn-switch">
@@ -71,6 +76,7 @@ export default function Memory() {
         ) : null}
       </header>
 
+      <Link className="auth-link" to="/app/knowledge">Search local documents in Knowledge</Link>
       {error ? (
         <Notice tone="error">
           Could not load memory: {error}
@@ -85,7 +91,7 @@ export default function Memory() {
           <ul className="sn-mem">
             {proposed.map((e) => (
               <li key={e.id}>
-                <span>{e.text}</span>
+                <span>{e.tainted && <strong>Untrusted source · </strong>}{e.text}</span>
                 <span className="sn-row-meta">{e.created_at ? ago(e.created_at) : ''}</span>
                 <button type="button" className="zf-btn zf-btn-ghost zf-btn-sm" disabled={busy} onClick={() => void act('Could not reject', () => rejectMemory(e.id))}>
                   <X className="w-4 h-4" aria-hidden /> Reject
@@ -101,13 +107,20 @@ export default function Memory() {
 
       <section className="glass-panel p-6">
         <h2 className="sn-section">Remembered ({kept.length})</h2>
-        {kept.length === 0 ? (
-          <p className="sn-empty">{view ? 'Nothing remembered yet.' : 'Loading…'}</p>
+        <input type="search" className="sn-input" aria-label="Search remembered notes" placeholder="Search remembered notes"
+          value={query} onChange={e => search(e.target.value)} />
+        {filtered.length === 0 ? (
+          <p className="sn-empty">{view ? query ? 'No matching notes.' : 'Nothing remembered yet.' : 'Loading…'}</p>
         ) : (
           <ul className="sn-mem">
-            {kept.map((e) => (
+            {filtered.map((e) => (
               <li key={e.id}>
-                <span>{e.text}</span>
+                <span>{e.tainted && <strong>Untrusted source · </strong>}{e.text}
+                  {e.expires_at && <small className="block">Expires {new Date(e.expires_at).toLocaleString()}</small>}
+                </span>
+                <button className="zf-btn zf-btn-sm" disabled={busy} onClick={() => void act('Could not update pin', () => pinMemory(e.id, !e.pinned))}>
+                  {e.pinned ? 'Unpin' : 'Pin'}
+                </button>
                 <span className="sn-row-meta">{e.created_at ? ago(e.created_at) : ''}</span>
                 <button
                   type="button"
