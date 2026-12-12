@@ -308,6 +308,54 @@ impl Store {
         self.agents.read().await.get(name).cloned()
     }
 
+    /// Every deployed version of an agent, newest first. Versions are immutable directories; the
+    /// one that new sessions use is whatever `current.json` points at (see [`Store::promote_agent`]).
+    pub async fn list_agent_versions(&self, name: &str) -> Result<Vec<AgentRecord>> {
+        validate_name(name)?;
+        let dir = self.root.join("agents").join(name);
+        let mut out = Vec::new();
+        let mut entries = match fs::read_dir(&dir).await {
+            Ok(entries) => entries,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(out),
+            Err(error) => return Err(error.into()),
+        };
+        while let Some(entry) = entries.next_entry().await? {
+            let path = entry.path().join("record.json");
+            let Ok(raw) = fs::read(&path).await else {
+                continue;
+            };
+            if let Ok(record) = serde_json::from_slice::<AgentRecord>(&raw) {
+                out.push(record);
+            }
+        }
+        out.sort_by(|a, b| {
+            b.created_at
+                .cmp(&a.created_at)
+                .then(a.version.cmp(&b.version))
+        });
+        Ok(out)
+    }
+
+    /// Make an existing version the one new sessions use. A rollback is a promote of an older
+    /// version. Running sessions keep the version they were pinned to; nothing is rebuilt.
+    pub async fn promote_agent(&self, name: &str, version: &str) -> Result<AgentRecord> {
+        validate_name(name)?;
+        validate_name(version)?;
+        let record = self.get_agent_version(name, version).await?;
+        if record.name != name || record.version != version {
+            bail!("version record does not match {name}@{version}");
+        }
+        // The bundle must still be on disk, or new sessions would fail to start.
+        self.agent_bundle(name, version).await?;
+        let current = self.root.join("agents").join(name).join("current.json");
+        atomic_write(&current, &serde_json::to_vec_pretty(&record)?).await?;
+        self.agents
+            .write()
+            .await
+            .insert(name.to_string(), record.clone());
+        Ok(record)
+    }
+
     /// Load one immutable historical deployment version. Sessions pin this
     /// record so a later deploy cannot change their egress or runtime policy.
     pub async fn get_agent_version(&self, name: &str, version: &str) -> Result<AgentRecord> {
@@ -1666,6 +1714,30 @@ mod tests {
             .await
             .unwrap();
         assert_ne!(one.version, two.version);
+        // Both versions are listed, the newer one is live, and a rollback is a promote of the older.
+        let versions = store.list_agent_versions("research").await.unwrap();
+        assert_eq!(versions.len(), 2);
+        assert_eq!(
+            store.get_agent("research").await.unwrap().version,
+            two.version
+        );
+        let back = store.promote_agent("research", &one.version).await.unwrap();
+        assert_eq!(back.version, one.version);
+        assert_eq!(
+            store.get_agent("research").await.unwrap().version,
+            one.version
+        );
+        let reopened = Store::open(&root).await.unwrap();
+        assert_eq!(
+            reopened.get_agent("research").await.unwrap().version,
+            one.version
+        );
+        assert!(store
+            .promote_agent("research", "does-not-exist")
+            .await
+            .is_err());
+        assert!(store.promote_agent("research", "../x").await.is_err());
+        assert!(store.list_agent_versions("nope").await.unwrap().is_empty());
         assert_eq!(
             store
                 .get_agent_version("research", &one.version)

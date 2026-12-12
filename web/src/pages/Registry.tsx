@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { AlertTriangle, Play, Plus } from 'lucide-react'
+import { AlertTriangle, History, Play, Plus } from 'lucide-react'
 import { createSession, listAgents, listSessions, type AgentRecord, type SessionView } from '../api/agents'
 import { useAuth } from '../contexts/AuthContext'
 import { useToastContext } from '../contexts/ToastContext'
@@ -12,6 +12,7 @@ import { buildRegistry, REACH_LABEL, reachSummary } from '../lib/registry'
 import { formatUserError } from '../utils/apiError'
 import { toastFailure } from '../utils/toastError'
 import DeployAgentModal from './agents/DeployAgentModal'
+import VersionHistory from './registry/VersionHistory'
 import { Notice } from '../components/ui'
 
 export default function Registry() {
@@ -24,6 +25,7 @@ export default function Registry() {
   const [loaded, setLoaded] = useState(false)
   const [deploying, setDeploying] = useState(false)
   const [starting, setStarting] = useState<string | null>(null)
+  const [history, setHistory] = useState<string | null>(null)
   const isAdmin = user?.role === 'admin'
   const canDeploy = isAdmin || user?.role === 'user'
 
@@ -144,7 +146,18 @@ export default function Registry() {
                   <Link to="/app/runs" className="zf-btn zf-btn-ghost zf-btn-sm">
                     All runs
                   </Link>
+                  {isAdmin ? (
+                    <button
+                      type="button"
+                      className="zf-btn zf-btn-ghost zf-btn-sm"
+                      aria-expanded={history === e.agent.name}
+                      onClick={() => setHistory(history === e.agent.name ? null : e.agent.name)}
+                    >
+                      <History className="w-3.5 h-3.5" aria-hidden /> Versions
+                    </button>
+                  ) : null}
                 </div>
+                {isAdmin && history === e.agent.name ? <VersionHistory entry={e} onChanged={() => void load()} /> : null}
               </li>
             )
           })}

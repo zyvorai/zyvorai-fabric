@@ -664,6 +664,9 @@ export function mockBody(path) {
   if (p === '/demos') return { demos: DEMOS }
   if (p === '/merion/status') return { merion_mode: true, signature_required: true, trusted_signers: 1, fluxvm: { ready: true }, demo_template: 'node22-agent', demos: { builtin: 3, custom: 1 } }
   if (p === '/recordings/verify') return { valid: true, signer: 'c'.repeat(64) }
+  { const m = /^\/agent\/agents\/([^/]+)\/versions$/.exec(p)
+    if (m) { const a = AGENTS.find((x) => x.name === m[1]); if (!a) return { live: '', items: [] }
+      return { live: a.version, items: [a, { ...a, version: '9f8e7d6c5b4a', created_at: ago(3600 * 30) }, { ...a, version: '0a1b2c3d4e5f', created_at: ago(86400 * 6) }] } } }
   if (p === '/agents') return { items: AGENTS }
   if (p === '/skills') return { items: SKILLS }
   if (p === '/agent/evals') return { items: [{ id: 'ev-1', name: 'Invoice basics', agent: 'invoice-check', created_at: ago(86400), cases: [{ name: 'Totals add up', input: {}, checks: [{ kind: 'completed' }] }, { name: 'Flags duplicates', input: {}, checks: [{ kind: 'contains', text: 'duplicate' }] }, { name: 'Stays cheap', input: {}, checks: [{ kind: 'max_cost', usd: 0.2 }] }] }] }

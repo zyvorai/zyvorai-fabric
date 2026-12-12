@@ -289,6 +289,8 @@ pub fn public_router(state: Arc<AppState>) -> Router {
     let protected = Router::new()
         .route("/v1/agents", get(list_agents).post(deploy_agent))
         .route("/v1/agents/{name}", get(get_agent))
+        .route("/v1/agents/{name}/versions", get(list_agent_versions))
+        .route("/v1/agents/{name}/promote", post(promote_agent))
         .route(
             "/v1/agents/{name}/warm-pool",
             get(get_warm_pool).post(reconcile_warm_pool),
@@ -809,6 +811,71 @@ async fn get_agent(
         .await
         .map(Json)
         .ok_or_else(|| ApiError::not_found("agent not found"))
+}
+
+/// `GET /v1/agents/{name}/versions`: every deployed version, newest first, and which one is live.
+async fn list_agent_versions(
+    State(state): State<Arc<AppState>>,
+    Path(name): Path<String>,
+) -> ApiResult<Json<Value>> {
+    let live = state.store.get_agent(&name).await;
+    let Some(live) = live else {
+        return Err(ApiError::not_found("agent not found"));
+    };
+    let versions = state
+        .store
+        .list_agent_versions(&name)
+        .await
+        .map_err(ApiError::bad_request)?;
+    Ok(Json(json!({ "live": live.version, "items": versions })))
+}
+
+#[derive(Debug, serde::Deserialize)]
+struct PromoteRequest {
+    version: String,
+}
+
+/// `POST /v1/agents/{name}/promote {"version": ...}`: make an existing version the live one. Rolling
+/// back is promoting an older version. Sessions already running keep the version they started with.
+async fn promote_agent(
+    State(state): State<Arc<AppState>>,
+    Path(name): Path<String>,
+    Json(req): Json<PromoteRequest>,
+) -> ApiResult<Json<crate::model::AgentRecord>> {
+    let before = state
+        .store
+        .get_agent(&name)
+        .await
+        .ok_or_else(|| ApiError::not_found("agent not found"))?;
+    let record = state
+        .store
+        .promote_agent(&name, req.version.trim())
+        .await
+        .map_err(ApiError::bad_request)?;
+    if let Err(error) = state
+        .store
+        .audit
+        .append(
+            None,
+            AuditPhase::Performed,
+            "agent.promoted",
+            None,
+            json!({"agent": name, "from": before.version, "to": record.version}),
+        )
+        .await
+    {
+        tracing::error!(%error, "failed to write audit entry");
+    }
+    if record.manifest.warm_pool_size > 0 {
+        let pool_state = state.clone();
+        let agent_name = record.name.clone();
+        tokio::spawn(async move {
+            if let Err(error) = pool::reconcile_agent(&pool_state, &agent_name).await {
+                tracing::warn!(agent = %agent_name, %error, "warm-pool reconciliation after promote failed");
+            }
+        });
+    }
+    Ok(Json(record))
 }
 
 async fn get_warm_pool(
