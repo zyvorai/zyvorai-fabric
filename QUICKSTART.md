@@ -1,4 +1,4 @@
-# Zyvor Fabric — Quick Start Guide
+# Sentra — Quick Start Guide
 
 ## Prerequisites
 
@@ -127,7 +127,7 @@ Docker / Podman eval: [docs/DOCKER.md](docs/DOCKER.md) (`make docker-up`).
 
 ## Access Web UI
 
-Once Zyvor Fabric is running, access (self-signed certificate by default; plain HTTP with the Docker config):
+Once Sentra is running, access (self-signed certificate by default; plain HTTP with the Docker config):
 
 ```
 https://localhost:9095
@@ -135,7 +135,7 @@ https://localhost:9095
 
 ## Authentication
 
-When auth is enabled (default), Zyvor Fabric creates an `admin` user on first startup:
+When auth is enabled (default), Sentra creates an `admin` user on first startup:
 
 ```bash
 # Read the auto-generated admin password
@@ -219,7 +219,7 @@ fabric/
 ├── web/                  # React web UI (baked into fabricd image)
 ├── k8s/base/             # Kubernetes manifests (DaemonSets + NodePort)
 ├── charts/zyvor-fabric/  # Platform Helm chart (fabricd + FluxVM)
-├── operator/             # Kubernetes operator (CRDs → Fabric API)
+├── operator/             # Kubernetes operator (CRDs → Sentra API)
 ├── terraform-provider/   # Terraform provider
 ├── docs/                 # Documentation (see docs/KUBERNETES.md)
 ├── systemd/              # Optional systemd unit files
@@ -264,7 +264,7 @@ curl -k https://localhost:9095/health
 
 ### Permission errors
 
-Zyvor Fabric requires root privileges to manage VMs:
+Sentra requires root privileges to manage VMs:
 
 ```bash
 sudo ./backend/target/release/zyvor-fabricd

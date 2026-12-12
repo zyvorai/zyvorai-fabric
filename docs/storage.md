@@ -1,6 +1,6 @@
 # Storage Management
 
-Zyvor Fabric supports multiple storage backends and provides a unified API for volume management, snapshots, and cloning.
+Sentra supports multiple storage backends and provides a unified API for volume management, snapshots, and cloning.
 
 ---
 
@@ -35,7 +35,7 @@ mount_point = "/mnt/zyvor-fabricd"
 # Ceph/RBD
 [storage]
 backend = "rbd"
-pool = "Zyvor Fabric"
+pool = "Sentra"
 monitors = ["mon1.example.com", "mon2.example.com"]
 ```
 

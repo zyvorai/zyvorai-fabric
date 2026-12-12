@@ -4,7 +4,7 @@ Fabric-facing infrastructure operator. Reads system alerts, VM inventory, and
 lifecycle compliance; proposes VM restart / remediation **only after approval**.
 
 > Contrast: [`examples/agent-runtime/ops-agent.ts`](../../agent-runtime/ops-agent.ts)
-> is an **in-guest** healthcheck with no Fabric API access.
+> is an **in-guest** healthcheck with no Sentra API access.
 
 ## Prerequisites
 

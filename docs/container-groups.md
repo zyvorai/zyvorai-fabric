@@ -30,7 +30,7 @@ On each capable node (see FluxVM `docs/secure-containers.md` /
    RuntimeClass + guest image paths).
 2. Confirm FluxVM `/readyz.secure_containers` reports:
    `{ "available": true, "shim_installed": true, "guest_image_present": true }`.
-3. Fabric host-agent probes that object on each heartbeat and stores both
+3. Sentra host-agent probes that object on each heartbeat and stores both
    `secure_containers_ready` and the nested detail for the Datacenters UI.
 
 There is still no fleet-wide Helm automation for the shim — DaemonSet

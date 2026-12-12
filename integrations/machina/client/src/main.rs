@@ -11,7 +11,7 @@ use zyvor_fabric_sdk::logs::LogQuery;
 use zyvor_fabric_sdk::{Client, ClientConfig, VMEvent};
 
 #[derive(Debug, Parser)]
-#[command(name = "machina-fabric", about = "Zyvor Fabric CLI for Machina v0.1")]
+#[command(name = "machina-fabric", about = "Sentra CLI for Machina v0.1")]
 struct Cli {
     #[arg(long, short = 'c', default_value = "homelab")]
     cluster: String,

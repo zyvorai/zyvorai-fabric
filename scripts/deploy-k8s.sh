@@ -20,7 +20,7 @@ NODE_PORT="${NODE_PORT:-30095}"
 
 cd "$REPO_DIR"
 
-echo "Deploying Zyvor Fabric to Kubernetes (namespace=${NAMESPACE})..."
+echo "Deploying Sentra to Kubernetes (namespace=${NAMESPACE})..."
 
 kubectl apply -f k8s/base/namespace.yaml
 kubectl apply -f k8s/base/fabricd-configmap.yaml

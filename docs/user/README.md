@@ -1,4 +1,4 @@
-# Zyvor Fabric — User Documentation
+# Sentra — User Documentation
 
 Private cloud control plane with no systemd dependency — vCenter-style VM ops, DRS, FT, replication, and distributed storage.
 
@@ -48,4 +48,4 @@ Public marketing: `/`, `/product`, `/platform`, `/security`. Sign in: `/sign-in`
 
 ---
 
-*ZyvorAI Labs · [zyvor.dev](https://zyvor.dev) · Zyvor Fabric*
+*ZyvorAI Labs · [zyvor.dev](https://zyvor.dev) · Sentra*

@@ -1,6 +1,6 @@
-# Zyvor Fabric — Product Positioning
+# Sentra — Product Positioning
 
-**Zyvor Fabric** is the Linux control plane for private cloud infrastructure: VM lifecycle, networking, security, storage, HA, operators, Terraform, and monitoring — with VM execution handled by [FluxVM](https://github.com/zyvorai/fluxvm), a disposable-VM engine with no systemd dependency.
+**Sentra** is the Linux control plane for private cloud infrastructure: VM lifecycle, networking, security, storage, HA, operators, Terraform, and monitoring — with VM execution handled by [FluxVM](https://github.com/zyvorai/fluxvm), a disposable-VM engine with no systemd dependency.
 
 It is **not** positioned as a basic VM manager. It is a **VM operations fabric** and **private cloud control plane** — without a heavyweight multi-package stack.
 
@@ -8,7 +8,7 @@ Part of the [Zyvor](https://zyvor.dev) product family from ZyvorAI Labs.
 
 ---
 
-## What Zyvor Fabric Is
+## What Sentra Is
 
 | Dimension | Positioning |
 |-----------|-------------|
@@ -20,7 +20,7 @@ Part of the [Zyvor](https://zyvor.dev) product family from ZyvorAI Labs.
 
 ### Elevator pitch
 
-> Zyvor Fabric is a production-grade private cloud control plane for Linux. Deploy in minutes with a single daemon, manage everything through four interfaces, and get enterprise features — RBAC, HA, live migration, GPU passthrough, network policies — without multi-service complexity.
+> Sentra is a production-grade private cloud control plane for Linux. Deploy in minutes with a single daemon, manage everything through four interfaces, and get enterprise features — RBAC, HA, live migration, GPU passthrough, network policies — without multi-service complexity.
 
 ---
 
@@ -41,12 +41,12 @@ The economic-buyer row is the one most positioning docs skip. The short version 
 
 | Layer | Name | Notes |
 |-------|------|-------|
-| **Product** | Zyvor Fabric | Marketing, UI, documentation, sales |
+| **Product** | Sentra | Marketing, UI, documentation, sales |
 | **Daemon** | `zyvor-fabricd` | systemd unit, config paths, APIs — stable technical identifier |
 | **CLI** | `fabricctl`, `zyvor-fabricd-ctl` | Operational tools |
 | **Repo** | [zyvorai/fabric](https://github.com/zyvorai/fabric) | Canonical GitHub org repo |
 
-Keeping `zyvor-fabricd` as the daemon name avoids breaking installs, Ansible roles, and automation. User-facing surfaces say **Zyvor Fabric**; ops runbooks reference `zyvor-fabricd` where commands and paths matter.
+Keeping `zyvor-fabricd` as the daemon name avoids breaking installs, Ansible roles, and automation. User-facing surfaces say **Sentra**; ops runbooks reference `zyvor-fabricd` where commands and paths matter.
 
 ---
 
@@ -67,11 +67,11 @@ Fabric isn't the right fit for every case. See **[Is this for you?](why-fabric.m
 
 ## Machina — macOS Companion (Roadmap)
 
-**Machina** is a separate, **not-yet-shipped** product: an **AI-native Infrastructure Workbench for macOS**. Everything in this section is roadmap/vision, not a current capability of Zyvor Fabric.
+**Machina** is a separate, **not-yet-shipped** product: an **AI-native Infrastructure Workbench for macOS**. Everything in this section is roadmap/vision, not a current capability of Sentra.
 
 > **Naming note:** the Zyvor ecosystem table (see the [Zyvor platform stack](platform-stack.md)) also lists a currently-shipping, lowercase **"machina"** described there as a physical bare-metal hypervisor OS (libvirt/KVM) — a different product from the macOS workbench described below. This naming collision predates this rewrite; flagging it here rather than guessing which name is authoritative, since that's a product-naming decision for whoever owns the Zyvor catalog, not something to resolve unilaterally in a docs pass.
 
-| | Zyvor Fabric | Machina (roadmap) |
+| | Sentra | Machina (roadmap) |
 |---|-------------|---------|
 | **Platform** | Linux hypervisor hosts | macOS desktop |
 | **Role** | Control plane / data plane | AI operator + explorer UI |
@@ -96,7 +96,7 @@ Fabric isn't the right fit for every case. See **[Is this for you?](why-fabric.m
 └───────────────────────────────┘
 ```
 
-Machina would consume Zyvor Fabric APIs (`zyvor-fabricd`) and eventually Kubernetes, Terraform, and metrics backends. It would not replace the Linux daemon — it's conceived as the intelligent desktop shell in front of it. None of this exists yet; don't represent it as available to a buyer.
+Machina would consume Sentra APIs (`zyvor-fabricd`) and eventually Kubernetes, Terraform, and metrics backends. It would not replace the Linux daemon — it's conceived as the intelligent desktop shell in front of it. None of this exists yet; don't represent it as available to a buyer.
 
 ### Roadmap (Machina, if/when built)
 
@@ -108,7 +108,7 @@ Machina would consume Zyvor Fabric APIs (`zyvor-fabricd`) and eventually Kuberne
 | **v0.4** | Local LLM, Infrastructure Time Machine, security advisor |
 | **v1.0** | Full AI Infrastructure OS — multi-cluster, VM + K8s + bare metal |
 
-Zyvor Fabric's own roadmap continues independently of Machina: HA, networking depth, operator maturity, and enterprise hardening on Linux.
+Sentra's own roadmap continues independently of Machina: HA, networking depth, operator maturity, and enterprise hardening on Linux.
 
 ---
 
@@ -116,7 +116,7 @@ Zyvor Fabric's own roadmap continues independently of Machina: HA, networking de
 
 ### Say
 
-- "Zyvor Fabric — private cloud control plane for Linux, with a pluggable VM driver"
+- "Sentra — private cloud control plane for Linux, with a pluggable VM driver"
 - "VM operations fabric for Linux"
 - "Enterprise capabilities, single-daemon simplicity"
 - "Part of the Zyvor product family"
@@ -133,7 +133,7 @@ Zyvor Fabric's own roadmap continues independently of Machina: HA, networking de
 
 First mention in a section:
 
-> **Zyvor Fabric** (`zyvor-fabricd`) provides …
+> **Sentra** (`zyvor-fabricd`) provides …
 
 Then use the appropriate name for context (product in prose, `zyvor-fabricd` in commands).
 

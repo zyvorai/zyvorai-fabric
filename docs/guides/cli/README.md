@@ -1,6 +1,6 @@
 # CLI Guide
 
-This section covers how to interact with the Zyvor Fabric REST API from the command line using standard tools like `curl` and `jq`.
+This section covers how to interact with the Sentra REST API from the command line using standard tools like `curl` and `jq`.
 
 ## Contents
 
@@ -8,7 +8,7 @@ This section covers how to interact with the Zyvor Fabric REST API from the comm
 
 ## Prerequisites
 
-- A running Zyvor Fabric daemon (`Zyvor Fabric`)
+- A running Sentra daemon (`Sentra`)
 - `curl` for HTTP requests
 - `jq` for JSON formatting (optional but recommended)
 - A valid user account (PAM-authenticated system user)

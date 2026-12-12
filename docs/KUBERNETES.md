@@ -1,6 +1,6 @@
 # Fabric on Kubernetes
 
-Run **Zyvor Fabric** (control plane + FluxVM) as in-cluster workloads — the same packaging UX as Ragnarok (manifests, Helm, remote `ctr import`), adapted for Fabric’s privilege model.
+Run **Sentra** (control plane + FluxVM) as in-cluster workloads — the same packaging UX as Ragnarok (manifests, Helm, remote `ctr import`), adapted for Fabric’s privilege model.
 
 > Fabric is **not** a restricted Deployment app. It needs `hostNetwork`, KVM, and host networking privileges — the same reasons [docker-compose.yml](../docker-compose.yml) uses `network_mode: host` and `/dev/kvm`.
 
@@ -313,7 +313,7 @@ Makefile targets: `k8s-deploy`, `k8s-undeploy`, `helm-lint`, `helm-template`.
 - [DOCKER.md](DOCKER.md) — container eval prerequisites
 - [operator/README.md](../operator/README.md) — VirtualMachine CRDs
 - [guides/vm-drivers/fluxvm.md](guides/vm-drivers/fluxvm.md) — FluxVM driver details
-- [guides/vm-drivers/fluxvm-dataplane.md](guides/vm-drivers/fluxvm-dataplane.md) — Network Fabric v3 (TC/eBPF VM edge) via Fabric API/Web/CLI
+- [guides/vm-drivers/fluxvm-dataplane.md](guides/vm-drivers/fluxvm-dataplane.md) — Network Fabric v3 (TC/eBPF VM edge) via Sentra API/Web/CLI
 
 DaemonSets that run FluxVM should mount host `/sys/fs/bpf`, raise memlock, and
 ship `configs/fluxvm-dataplane.toml` as `/etc/fluxvm.toml` when enabling

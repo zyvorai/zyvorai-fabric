@@ -332,7 +332,7 @@ pub async fn service_provider_config(
         "authenticationSchemes": [{
             "type": "oauthbearertoken",
             "name": "SCIM Bearer Token",
-            "description": "Zyvor Fabric provisioning token",
+            "description": "Sentra provisioning token",
             "specUri": "https://www.rfc-editor.org/rfc/rfc6750"
         }]
     })))
@@ -380,7 +380,7 @@ pub async fn schemas(
         "Resources": [
             { "id": SCIM_USER_SCHEMA, "name": "User" },
             { "id": SCIM_GROUP_SCHEMA, "name": "Group" },
-            { "id": enterprise_identity::FABRIC_USER_EXTENSION, "name": "Zyvor Fabric User" }
+            { "id": enterprise_identity::FABRIC_USER_EXTENSION, "name": "Sentra User" }
         ]
     })))
 }
@@ -826,7 +826,7 @@ pub fn provisioning_decision(
             "User has been deprovisioned by the enterprise identity provider".into(),
         )),
         None if profile.require_provisioned_user => Ok(ProvisioningDecision::Deny(
-            "User is not provisioned for Zyvor Fabric".into(),
+            "User is not provisioned for Sentra".into(),
         )),
         None => Ok(ProvisioningDecision::NotManaged),
     }

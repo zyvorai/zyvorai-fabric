@@ -140,7 +140,7 @@ Manage VMs as native Kubernetes resources.
 ### CRD
 
 ```yaml
-apiVersion: Zyvor Fabric.io/v1alpha1
+apiVersion: Sentra.io/v1alpha1
 kind: VirtualMachine
 metadata:
   name: ubuntu-vm
@@ -177,7 +177,7 @@ kubectl delete vm ubuntu-vm
 ### Architecture
 
 ```
-Kubernetes API --> Controller (watches VirtualMachine CRs) --> Zyvor Fabric REST API --> VMs
+Kubernetes API --> Controller (watches VirtualMachine CRs) --> Sentra REST API --> VMs
 ```
 
 The operator continuously reconciles desired state with actual VM state, handling creation, updates, deletion, and status reporting.
@@ -191,7 +191,7 @@ See [operator/README.md](../operator/README.md) for full documentation.
 Declarative VM provisioning via HashiCorp Terraform.
 
 ```hcl
-provider "Zyvor Fabric" {
+provider "Sentra" {
   url   = "http://localhost:9095"
   token = var.zyvor_fabricd_token
 }
@@ -280,7 +280,7 @@ exported as Prometheus series; use `GET /api/vms/{name}/metrics` for live per-VM
 
 ```yaml
 scrape_configs:
-  - job_name: Zyvor Fabric
+  - job_name: Sentra
     static_configs:
       - targets: ['localhost:9095']
     metrics_path: /metrics

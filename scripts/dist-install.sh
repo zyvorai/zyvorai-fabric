@@ -22,7 +22,7 @@ START=false
 [[ -f "$PKG_DIR/VERSION" ]] || { echo "Not a zyvor-fabric distribution package (VERSION missing)" >&2; exit 1; }
 
 VERSION="$(cat "$PKG_DIR/VERSION")"
-echo "=== Zyvor Fabric offline installer — v${VERSION} ==="
+echo "=== Sentra offline installer — v${VERSION} ==="
 echo "Includes: zyvor-fabricd (control plane) + FluxVM (VM engine)"
 echo ""
 

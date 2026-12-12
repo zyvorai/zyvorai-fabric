@@ -1,6 +1,6 @@
 # Security
 
-Zyvor Fabric provides authentication, authorization, TLS, audit logging, and API keys for securing access to the VM management API.
+Sentra provides authentication, authorization, TLS, audit logging, and API keys for securing access to the VM management API.
 
 For enterprise identity provider (Entra ID / Okta) lifecycle provisioning and
 group-to-role sync via SCIM 2.0, see [scim-identity.md](scim-identity.md).
@@ -30,7 +30,7 @@ enabled = true                          # Enable/disable authentication
 
 ### First Startup
 
-On first startup with authentication enabled, Zyvor Fabric:
+On first startup with authentication enabled, Sentra:
 
 1. **Creates an `admin` user** with a randomly generated password
 2. **Writes the password** to `/var/lib/zyvor-fabricd/.admin_password` (mode `0600`, root-only readable)
@@ -174,7 +174,7 @@ curl -X DELETE http://localhost:9095/api/auth/users/<user-id> \
 
 ## Credential Files
 
-Zyvor Fabric stores sensitive credentials in `/var/lib/zyvor-fabricd/` with restricted permissions:
+Sentra stores sensitive credentials in `/var/lib/zyvor-fabricd/` with restricted permissions:
 
 | File | Purpose | Permissions |
 |------|---------|-------------|
@@ -203,7 +203,7 @@ openssl req -x509 -newkey rsa:4096 \
   -keyout /etc/zyvor-fabricd/key.pem \
   -out /etc/zyvor-fabricd/cert.pem \
   -days 365 -nodes \
-  -subj "/CN=Zyvor Fabric"
+  -subj "/CN=Sentra"
 ```
 
 For production, use certificates from a trusted CA or an ACME provider (Let's Encrypt).
@@ -224,7 +224,7 @@ AUDIT: viewer DELETE vm/test DENIED at 2026-02-18T12:02:00Z
 
 ```bash
 # Via journalctl
-sudo journalctl -u Zyvor Fabric | grep AUDIT
+sudo journalctl -u Sentra | grep AUDIT
 
 # Via API (with filtering)
 curl -H "Authorization: Bearer <token>" \
@@ -262,7 +262,7 @@ sudo iptables -A INPUT -p tcp --dport 8080 -j DROP
 
 ```bash
 # On your workstation
-ssh -L 8080:localhost:9095 user@Zyvor Fabric-server
+ssh -L 8080:localhost:9095 user@Sentra-server
 
 # Then access via localhost
 curl http://localhost:9095/api/vms
@@ -292,13 +292,13 @@ curl http://localhost:9095/api/vms
 6. **Monitor audit logs** -- set up alerts for failed authentication and denied actions
 7. **Enable rate limiting** -- prevent brute-force and denial-of-service attacks
 8. **Use a firewall** -- restrict API access to management networks
-9. **Merion Zyvor Fabric updated** -- apply security patches promptly
+9. **Merion Sentra updated** -- apply security patches promptly
 10. **Delete `.admin_password`** after reading it -- avoid leaving credentials on disk
 
 ---
 
 ## Vulnerability Reporting
 
-Report security vulnerabilities to: **security@Zyvor Fabric.io**
+Report security vulnerabilities to: **security@Sentra.io**
 
 Do not disclose publicly until a patch is available.

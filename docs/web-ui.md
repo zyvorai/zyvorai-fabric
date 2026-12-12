@@ -1,6 +1,6 @@
 # Web UI
 
-Apple-hybrid React UI for Zyvor Fabric: public marketing pages plus a light authenticated console under `/app`, wired to the existing daemon API.
+Apple-hybrid React UI for Sentra: public marketing pages plus a light authenticated console under `/app`, wired to the existing daemon API.
 
 ---
 

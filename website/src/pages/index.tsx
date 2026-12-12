@@ -74,15 +74,15 @@ export default function Home(): ReactNode {
   useHashScroll();
   return (
     <Layout
-      title="Zyvor Fabric — the private cloud that fits in one daemon"
-      description="VMs, networking, storage, security and AI inference from one ~15 MB Rust daemon on any Linux server with KVM. Source-available, Zyvor Production Licence v2.0.">
+      title="Sentra — run AI agents on your own infrastructure"
+      description="Launch coding agents in sealed sandboxes on your own Linux servers, watch every step, and apply only the changes you approve. Source-available, Zyvor Production Licence v2.0.">
       <PageMetadata image="/img/social-card.png" />
       <Page>
         <HeroShell
-          eyebrow="Zyvor Fabric"
-          title="The private cloud"
-          accent="that fits in one daemon."
-          sub="VMs, networking, storage, security and AI, from one ~15 MB Rust daemon. About five minutes on any Linux server with KVM."
+          eyebrow="Sentra"
+          title="Agents propose."
+          accent="You approve."
+          sub="Run coding agents in sealed sandboxes on your own servers. Every step is recorded, and nothing is applied until you say so."
           buttons={
             <>
               <a className="button button--primary button--lg" href="#start">
@@ -94,9 +94,9 @@ export default function Home(): ReactNode {
             </>
           }
           stats={[
-            ['780+', 'REST endpoints'],
-            ['4', 'front doors, one API'],
-            ['0', 'security issues outstanding'],
+            ['1', 'microVM per session'],
+            ['3', 'coding runtimes'],
+            ['0', 'secrets in the sandbox'],
           ]}
           cueHref="#doors"
           cueLabel="Scroll to the front doors"
@@ -104,8 +104,8 @@ export default function Home(): ReactNode {
         <main>
           <Section
             id="doors"
-            eyebrow="One daemon"
-            title="Four front doors. One API."
+            eyebrow="Underneath"
+            title="One daemon. Four front doors."
             lede="The CLI, the console, Kubernetes and Terraform all talk to the same API, so nothing drifts between them."
             wide>
             <ul className={styles.four}>

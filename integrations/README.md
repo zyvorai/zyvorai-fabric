@@ -1,6 +1,6 @@
 # Machina integration assets
 
-Configuration examples and contracts for the **macOS Machina** workbench connecting to Zyvor Fabric (`zyvor-fabricd`).
+Configuration examples and contracts for the **macOS Machina** workbench connecting to Sentra (`zyvor-fabricd`).
 
 | File | Purpose |
 |------|---------|

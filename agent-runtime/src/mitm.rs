@@ -89,7 +89,7 @@ impl Mitm {
                     .push(DnType::CommonName, "Zyvor agent egress CA");
                 params
                     .distinguished_name
-                    .push(DnType::OrganizationName, "Zyvor Fabric");
+                    .push(DnType::OrganizationName, "Sentra");
                 let key = KeyPair::generate()?;
                 let cert = params.self_signed(&key)?;
                 write_private(&key_path, key.serialize_pem().as_bytes()).await?;

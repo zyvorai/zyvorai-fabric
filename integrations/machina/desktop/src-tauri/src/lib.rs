@@ -239,7 +239,7 @@ async fn fabric_copilot(req: CopilotRequest) -> Result<String, String> {
     }
 
     Ok(format!(
-        "Zyvor Fabric copilot (v0.1)\n- Health: {health}\n- VMs: {vm_count}\n- Recent events: {event_count}\n\n\
+        "Sentra copilot (v0.1)\n- Health: {health}\n- VMs: {vm_count}\n- Recent events: {event_count}\n\n\
          Try: \"list VMs\", \"any unhealthy VMs?\", \"what changed recently?\"",
         health = health,
         vm_count = vms.len(),

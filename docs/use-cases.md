@@ -1,4 +1,4 @@
-# Where Zyvor Fabric fits
+# Where Sentra fits
 
 Pick the row that sounds like your problem. Each links to the page that gets you going.
 

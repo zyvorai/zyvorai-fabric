@@ -1,6 +1,6 @@
 # Development Guide
 
-This section covers everything you need to know to contribute to the Zyvor Fabric
+This section covers everything you need to know to contribute to the Sentra
 project, from setting up your development environment to submitting pull requests.
 
 ---
@@ -108,7 +108,7 @@ zyvor-fabric/
 
 ### AppState
 
-All shared state is held in `AppState` (defined in `Zyvor Fabric/src/server.rs`),
+All shared state is held in `AppState` (defined in `Sentra/src/server.rs`),
 which is wrapped in `Arc` and injected into every Axum handler via the `State`
 extractor. Key fields include the state store, config, driver, all networking
 subsystems, the event broadcast channel, and the shutdown cancellation token.

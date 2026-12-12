@@ -1,6 +1,6 @@
-# Ansible Collection for Zyvor Fabric
+# Ansible Collection for Sentra
 
-Ansible collection for automating Zyvor Fabric virtual machine management. Provides modules for VM lifecycle, snapshots, networking, and configuration management.
+Ansible collection for automating Sentra virtual machine management. Provides modules for VM lifecycle, snapshots, networking, and configuration management.
 
 ## Module Structure
 
@@ -46,7 +46,7 @@ at `sdk/ansible/plugins/modules/` or copy the modules into your playbook's local
 
 ## Development
 
-This collection targets the Zyvor Fabric REST API (`/api/v1/`). Each module is
+This collection targets the Sentra REST API (`/api/v1/`). Each module is
 self-contained, authenticating with `api_url`/`api_token` and defaulting to
 `http://127.0.0.1:9095`, the daemon's default listen address.
 
@@ -55,7 +55,7 @@ self-contained, authenticating with `api_url`/`api_token` and defaulting to
 - Python 3.9+
 - Ansible 2.14+
 - `requests` Python library
-- Running Zyvor Fabric instance
+- Running Sentra instance
 
 ### Testing
 

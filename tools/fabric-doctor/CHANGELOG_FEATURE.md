@@ -1,10 +1,10 @@
 ## Fabric Doctor / Production Preflight
 
-Added a standalone production-readiness and support-bundle utility for Fabric hosts.
+Added a standalone production-readiness and support-bundle utility for Sentra hosts.
 
 ### Features
 - KVM/CPU/TUN/vhost/cgroup/networking/storage/time/LSM checks
-- Fabric API and FluxVM reachability checks
+- Sentra API and FluxVM reachability checks
 - optional strict production-service mode
 - human and versioned JSON output
 - safe-by-default support bundle

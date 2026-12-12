@@ -32,7 +32,7 @@ const MARKED_CANDIDATES = [
 const MARKED = MARKED_CANDIDATES.find((p) => existsSync(p))
 
 const THEMES = {
-  'Zyvor Fabric': { accent: '#2dd4bf', grad: '#042f2e,#115e59,#0d1b2a', brandHtml: 'Zyvor <span>Fabric</span>' },
+  'Sentra': { accent: '#2dd4bf', grad: '#042f2e,#115e59,#0d1b2a', brandHtml: 'Zyvor <span>Fabric</span>' },
 }
 const theme = THEMES[PRODUCT] || { accent: '#60a5fa', grad: '#0a0a1a,#1e3a5f,#0d1b2a', brandHtml: PRODUCT }
 const ACCENT = theme.accent
@@ -116,7 +116,7 @@ const PDF_OUT = resolve(ROOT, 'docs/zyvor-fabric-user-feature-guide.pdf')
 
 const raw = readFileSync(SRC, 'utf8')
 const h1Match = raw.match(/^#\s+([^\n]+)\n/)
-const title = h1Match ? h1Match[1].replace(/^Zyvor Fabric\s*—\s*/, '') : 'Feature Guide'
+const title = h1Match ? h1Match[1].replace(/^Sentra\s*—\s*/, '') : 'Feature Guide'
 const subMatch = raw.match(/^>\s*\*\*([^*]+)\*\*/m)
 const sub = subMatch ? subMatch[1] : title
 const body = raw.replace(/^#\s+[^\n]+\n+/, '').replace(/^>\s*\*\*[^*]+\*\*\n+/, '')

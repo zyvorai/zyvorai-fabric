@@ -1,4 +1,4 @@
-# Getting Started with Zyvor Fabric
+# Getting Started with Sentra
 
 This section covers everything you need to go from a fresh Linux server to a running VM management platform.
 
@@ -10,7 +10,7 @@ Follow these guides in sequence for the best experience:
 
 ### 1. [Installation](01-Installation.md)
 
-Install Zyvor Fabric on your Linux system. Covers system requirements, package installation for Fedora and Ubuntu/Debian, and building from source with the Rust toolchain.
+Install Sentra on your Linux system. Covers system requirements, package installation for Fedora and Ubuntu/Debian, and building from source with the Rust toolchain.
 
 **Time:** 5-15 minutes
 

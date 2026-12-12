@@ -1,6 +1,6 @@
-# Zyvor Fabric Kubernetes Operator
+# Sentra Kubernetes Operator
 
-Manage virtual machines as native Kubernetes resources. The operator watches `VirtualMachine` custom resources and reconciles them against the Zyvor Fabric API, handling creation, updates, deletion, and status reporting automatically.
+Manage virtual machines as native Kubernetes resources. The operator watches `VirtualMachine` custom resources and reconciles them against the Sentra API, handling creation, updates, deletion, and status reporting automatically.
 
 > **Running fabricd itself on Kubernetes?** That is the platform chart / `k8s/base` DaemonSets — see **[docs/KUBERNETES.md](../docs/KUBERNETES.md)**. This operator assumes fabricd is already reachable.
 
@@ -18,7 +18,7 @@ Manage virtual machines as native Kubernetes resources. The operator watches `Vi
 
 ### Prerequisites
 
-Fabric API must be up (bare metal, Docker, or [Kubernetes platform deploy](../docs/KUBERNETES.md)).
+Sentra API must be up (bare metal, Docker, or [Kubernetes platform deploy](../docs/KUBERNETES.md)).
 
 ### Install the operator
 
@@ -89,7 +89,7 @@ Kubernetes API Server
   (watches VirtualMachine CRs)
         |
         v
-  Zyvor Fabric REST API  (bare metal :9095 or K8s NodePort :30095)
+  Sentra REST API  (bare metal :9095 or K8s NodePort :30095)
         |
         v
   Virtual Machines (via FluxVM)
@@ -97,7 +97,7 @@ Kubernetes API Server
 
 The operator runs a reconciliation loop that:
 1. Watches for `VirtualMachine` resource changes
-2. Compares desired spec against actual VM state in Zyvor Fabric
+2. Compares desired spec against actual VM state in Sentra
 3. Creates, updates, or deletes VMs to match the declared state
 4. Reports VM status back to the Kubernetes status subresource
 
@@ -130,6 +130,6 @@ The operator is configured via environment variables:
 cd operator
 cargo build --release
 
-# Run locally (requires kubeconfig and Zyvor Fabric access)
+# Run locally (requires kubeconfig and Sentra access)
 cargo run
 ```

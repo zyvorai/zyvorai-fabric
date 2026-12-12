@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-//! OpenStack-compatible control plane for Zyvor Fabric.
+//! OpenStack-compatible control plane for Sentra.
 //!
 //! Mount the router returned by [`router`] onto `zyvor-fabricd`:
 //!

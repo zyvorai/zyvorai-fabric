@@ -1,6 +1,6 @@
-# Contributing to Zyvor Fabric
+# Contributing to Sentra
 
-Thank you for your interest in contributing to Zyvor Fabric.
+Thank you for your interest in contributing to Sentra.
 
 ## Development Setup
 

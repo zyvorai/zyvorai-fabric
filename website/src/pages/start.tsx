@@ -57,7 +57,7 @@ function focusSearch() {
 
 export default function Start(): ReactNode {
   return (
-    <Layout title="Documentation" description="Install, learn and look things up: the Zyvor Fabric documentation.">
+    <Layout title="Documentation" description="Install, learn and look things up: the Sentra documentation.">
       <PageMetadata title="Documentation" />
       <Page>
         <HeroShell

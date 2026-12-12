@@ -1,6 +1,6 @@
 # REST API Reference
 
-Complete reference for the Zyvor Fabric REST API, organized by functional category. All endpoints require JWT authentication unless noted otherwise.
+Complete reference for the Sentra REST API, organized by functional category. All endpoints require JWT authentication unless noted otherwise.
 
 **Base URL:** `http://<host>:3000`
 

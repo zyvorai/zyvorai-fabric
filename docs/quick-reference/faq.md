@@ -4,17 +4,17 @@
 
 ## General
 
-### What is Zyvor Fabric?
+### What is Sentra?
 
-Zyvor Fabric is a source-available virtual machine management platform built in Rust. It
+Sentra is a source-available virtual machine management platform built in Rust. It
 provides a REST API, web UI, and CLI for managing the full lifecycle of virtual
 machines on Linux hosts, using QEMU (and Cloud Hypervisor/Firecracker) via
 [FluxVM](https://github.com/zyvorai/fluxvm), a disposable-VM engine with
 no systemd dependency -- see "What is the role of FluxVM?" below.
 
-### How is Zyvor Fabric different from libvirt/virt-manager?
+### How is Sentra different from libvirt/virt-manager?
 
-Zyvor Fabric talks to FluxVM's own REST API instead of libvirt's abstraction
+Sentra talks to FluxVM's own REST API instead of libvirt's abstraction
 layer -- no libvirtd, no XML domain definitions. Host networking always uses
 direct netlink calls rather than systemd-networkd, and DHCP is served by a
 directly-managed `dnsmasq` process per bridge. Neither zyvor-fabricd nor
@@ -22,7 +22,7 @@ FluxVM has a systemd dependency; systemd is optional only as a way to
 supervise the zyvor-fabricd *process* itself, for operators who choose that
 supervisor.
 
-### What VM driver is Zyvor Fabric built on?
+### What VM driver is Sentra built on?
 
 VM lifecycle is handled entirely by [FluxVM](https://github.com/zyvorai/fluxvm),
 reached over its REST API (`driver.fluxvm_url` in `zyvor-fabricd.toml`).
@@ -33,29 +33,29 @@ exception: they're not supported and never will be, since a tar rootfs isn't
 a bootable disk image for a real hardware VM (that model only worked for
 `systemd-nspawn`'s shared-kernel containers, not for actual VMs).
 
-### What hypervisor does Zyvor Fabric use?
+### What hypervisor does Sentra use?
 
-Zyvor Fabric uses QEMU with KVM hardware acceleration by default (Cloud
+Sentra uses QEMU with KVM hardware acceleration by default (Cloud
 Hypervisor and Firecracker are also available through FluxVM). FluxVM
 launches and supervises each VM's hypervisor process directly -- there's no
 systemd-vmspawn or any other intermediary managing VM lifecycle.
 
-### What operating systems can Zyvor Fabric manage?
+### What operating systems can Sentra manage?
 
-Zyvor Fabric can run any operating system that QEMU/KVM supports, including Linux,
+Sentra can run any operating system that QEMU/KVM supports, including Linux,
 Windows, FreeBSD, and others. The host must be Linux; there is no systemd
 version requirement for VM lifecycle.
 
-### How many VMs can Zyvor Fabric manage?
+### How many VMs can Sentra manage?
 
 There is no hard-coded limit. The practical limit depends on host hardware
 resources (CPU, memory, disk, network). The per-VM lock map is pruned at 10,000
 entries, and the WebSocket connection limit is 50 concurrent sessions. The
 pagination API supports listing up to 1,000 VMs per request.
 
-### Is Zyvor Fabric production-ready?
+### Is Sentra production-ready?
 
-Zyvor Fabric includes production-grade features: JWT authentication with RBAC, audit
+Sentra includes production-grade features: JWT authentication with RBAC, audit
 logging, input validation and sanitization, per-VM locking, graceful shutdown,
 Prometheus metrics, and comprehensive error handling. It has undergone multiple
 rounds of security auditing. See the production deployment guide for recommended
@@ -82,7 +82,7 @@ store, and exposes cgroup delegation, log capture, image catalog, and a
 vsock-based in-guest agent (shell exec, file copy, interactive console) --
 all with no systemd dependency of its own.
 
-### Does Zyvor Fabric still use systemd-machined or systemd-vmspawn?
+### Does Sentra still use systemd-machined or systemd-vmspawn?
 
 No. Both are fully removed. VM lifecycle is FluxVM only (`driver.fluxvm_url`).
 The old `/api/machines` / machinectl UI is gone — use **Virtual Machines**
@@ -99,7 +99,7 @@ driver crates abstract the hypervisor interface.
 
 ### How does the background task system work?
 
-Zyvor Fabric uses the `spawn_bg!` macro to launch background tasks. Each task
+Sentra uses the `spawn_bg!` macro to launch background tasks. Each task
 receives a cloned `Arc<AppState>` and a `CancellationToken`. Tasks run as
 independent Tokio tasks and are cancelled during graceful shutdown. There are
 20+ background tasks handling reconciliation, monitoring, health checking,
@@ -119,7 +119,7 @@ traversal. Each entity type is stored in its own subdirectory under
 
 ### How does authentication work?
 
-Zyvor Fabric supports multiple authentication methods:
+Sentra supports multiple authentication methods:
 1. **Built-in**: Users stored in a SQLite database with bcrypt password hashing
 2. **PAM**: Authentication delegated to the system PAM stack
 3. **LDAP**: Bind authentication against an LDAP directory
@@ -164,7 +164,7 @@ All user-supplied input is validated before use:
 
 ### What networking modes are supported?
 
-Zyvor Fabric supports:
+Sentra supports:
 - **Bridge mode**: VMs connect to a host bridge (br0) for direct network access
 - **TAP mode**: Individual TAP devices for per-VM network isolation
 - **VLAN**: 802.1Q VLAN tagging for network segmentation
@@ -176,7 +176,7 @@ Zyvor Fabric supports:
 
 ### How does the firewall work?
 
-Zyvor Fabric provides per-VM firewall management:
+Sentra provides per-VM firewall management:
 1. Create firewall profiles with ingress/egress rules
 2. Assign profiles to VMs
 3. Rules are enforced via nftables
@@ -193,7 +193,7 @@ service mesh provides service discovery and load balancing across hosts.
 
 ### What storage backends are supported?
 
-Zyvor Fabric supports six storage pool types:
+Sentra supports six storage pool types:
 - **Local**: Directory on the host filesystem
 - **NFS**: Network File System mounts
 - **LVM**: Logical Volume Manager
@@ -217,7 +217,7 @@ distributions do).
 
 ### How do snapshots work?
 
-Zyvor Fabric snapshots capture the VM's disk state at a point in time. Snapshots are
+Sentra snapshots capture the VM's disk state at a point in time. Snapshots are
 stored as metadata in the state store and the actual disk delta is managed by the
 underlying storage backend (e.g., QCOW2 overlay or LVM snapshot). You can revert
 to any snapshot, and snapshot trees are supported.
@@ -245,7 +245,7 @@ Multiple monitoring options:
 
 ### How do backups work?
 
-Zyvor Fabric provides an API-driven backup system:
+Sentra provides an API-driven backup system:
 - Create on-demand backups via `POST /api/v1/backups`
 - Schedule automated backups with backup policies (cron syntax)
 - Restore from any backup via `POST /api/v1/backups/restore`
@@ -305,11 +305,11 @@ curl -s http://127.0.0.1:9095/api/v1/vms/my-vm/export/ova/download \
 
 The OVA archive includes the VM disk image, an OVF descriptor with hardware
 configuration, and a manifest file. The exported OVA can be imported into
-Zyvor Fabric, VMware, or VirtualBox.
+Sentra, VMware, or VirtualBox.
 
 ### How do I manage secrets?
 
-Zyvor Fabric includes a built-in secrets manager for storing credentials, API keys,
+Sentra includes a built-in secrets manager for storing credentials, API keys,
 and certificates. Secrets are encrypted at rest and accessible only to
 authorized users.
 
@@ -330,7 +330,7 @@ Secrets can be injected into VMs via cloud-init using
 
 ### How do I scan for compliance?
 
-Zyvor Fabric supports compliance scanning against security baselines such as CIS
+Sentra supports compliance scanning against security baselines such as CIS
 Benchmarks, DISA STIG, and PCI-DSS:
 
 ```bash
@@ -363,13 +363,13 @@ memory_rate = 0.005    # per GB per hour
 storage_rate = 0.0001  # per GB per hour
 ```
 
-Once enabled, Zyvor Fabric meters resource usage per VM. View usage with
+Once enabled, Sentra meters resource usage per VM. View usage with
 `GET /api/v1/billing/usage`, list invoices with `GET /api/v1/billing/invoices`,
 and configure custom pricing tiers with `POST /api/v1/billing/pricing`.
 
 ### How do I view VM logs?
 
-Zyvor Fabric provides centralized log aggregation for all VMs:
+Sentra provides centralized log aggregation for all VMs:
 
 ```bash
 # Get logs for a specific VM
@@ -393,7 +393,7 @@ Enable and configure iSCSI in the configuration file:
 ```toml
 [storage.iscsi]
 enabled = true
-initiator_name = "iqn.2026-01.com.example:Zyvor Fabric"
+initiator_name = "iqn.2026-01.com.example:Sentra"
 ```
 
 Then discover and connect to iSCSI targets:
@@ -418,7 +418,7 @@ Connected iSCSI LUNs can be used as storage pool backends for VM disks.
 
 Split-brain occurs when cluster nodes lose communication and each partition
 believes it is the sole authority, leading to conflicting state changes.
-Zyvor Fabric prevents split-brain using quorum-based fencing:
+Sentra prevents split-brain using quorum-based fencing:
 
 - A cluster requires a majority of nodes (quorum) to accept write operations
 - Nodes that lose quorum are automatically fenced and stop serving requests
@@ -439,16 +439,16 @@ fencing_timeout_seconds = 30
 
 ## Configuration
 
-### Where does Zyvor Fabric look for its config file?
+### Where does Sentra look for its config file?
 
-Zyvor Fabric checks the following paths in order, using the first one found:
+Sentra checks the following paths in order, using the first one found:
 1. `/etc/zyvor-fabricd/zyvor-fabricd.toml`
 2. `configs/zyvor-fabricd.toml` (relative to working directory)
 3. `zyvor-fabricd.toml` (relative to working directory)
 
 If no config file is found, default values are used.
 
-### Can I run Zyvor Fabric without authentication?
+### Can I run Sentra without authentication?
 
 Yes, set `auth.enabled = false` in the configuration file. This is acceptable for
 local development but is strongly discouraged for any deployment accessible on a
@@ -491,7 +491,7 @@ cors_origins = ["https://zyvor-fabric.example.com", "http://localhost:5173"]
 
 ## Troubleshooting
 
-### Zyvor Fabric fails to start with "Failed to initialize FluxVM driver"
+### Sentra fails to start with "Failed to initialize FluxVM driver"
 
 This means `driver.fluxvm_url` in `zyvor-fabricd.toml` doesn't point at a
 reachable `fluxvm serve` instance (wrong URL, FluxVM not started yet, or
@@ -506,10 +506,10 @@ and [PRODUCTION.md](https://github.com/zyvorai/fluxvm/blob/main/docs/PRODUCTION.
 
 ### VMs fail to start with permission errors
 
-Ensure the Zyvor Fabric process has access to `/dev/kvm`:
+Ensure the Sentra process has access to `/dev/kvm`:
 ```bash
 sudo chmod 666 /dev/kvm
-# Or add the Zyvor Fabric user to the kvm group:
+# Or add the Sentra user to the kvm group:
 sudo usermod -aG kvm zyvor-fabricd
 ```
 
@@ -527,13 +527,13 @@ If using the Vite dev server, add `http://localhost:5173`.
 
 ### VM state shows "Unknown"
 
-The VM may have been started outside of Zyvor Fabric, or FluxVM may have
+The VM may have been started outside of Sentra, or FluxVM may have
 lost track of it. Check `curl http://127.0.0.1:7788/v1/vms` and verify the VM
 is registered.
 
-### High memory usage from Zyvor Fabric process
+### High memory usage from Sentra process
 
-The Zyvor Fabric process itself should use well under 1 GB. If memory is high:
+The Sentra process itself should use well under 1 GB. If memory is high:
 - Check the number of cached entities in the state store
 - Check WebSocket connection count (max 50)
 - Check the broadcast channel for slow consumers

@@ -11,7 +11,7 @@ const OUT = resolve(ROOT, 'docs/user/PAGE_INDEX.md')
 const GUIDES = resolve(ROOT, 'docs/user/pages')
 const { routes } = JSON.parse(readFileSync(resolve(ROOT, 'scripts/user-docs/routes.json'), 'utf8'))
 const purposes = JSON.parse(readFileSync(resolve(ROOT, 'scripts/user-docs/page-purposes.json'), 'utf8'))
-const PRODUCT = process.env.USER_DOCS_PRODUCT || 'Zyvor Fabric'
+const PRODUCT = process.env.USER_DOCS_PRODUCT || 'Sentra'
 
 function discoverGuides(dir) {
   const map = new Map()

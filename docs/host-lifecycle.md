@@ -99,7 +99,7 @@ pub trait EvacuationExecutor: Send + Sync {
 }
 ```
 
-A Fabric server adapter can map these operations to the host agent / FluxVM transport without putting transport concerns into the planner.
+A Sentra server adapter can map these operations to the host agent / FluxVM transport without putting transport concerns into the planner.
 
 ## Suggested REST wiring
 

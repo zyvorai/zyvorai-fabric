@@ -1,6 +1,6 @@
 # VM Migration
 
-Zyvor Fabric supports two migration paths:
+Sentra supports two migration paths:
 
 | Path | What it does | Status |
 |------|----------------|--------|
@@ -73,7 +73,7 @@ on this host before you try).
 
 Fabric proxies FluxVM receivers and source-side transport:
 
-| Fabric API | Role |
+| Sentra API | Role |
 |---|---|
 | `POST /api/vms/{name}/migration/native/prepare-receiver` | Arm target incoming QEMU |
 | `POST /api/vms/{name}/migration/native/start` | Start prepared-target transport |
@@ -93,7 +93,7 @@ Pausing the source VM for the final sync goes through the FluxVM `VmDriver` on
 this host. Starting the VM on the *target* node after cutover shells
 `ssh <target> fabricctl start <vm>` (machinectl was removed). Ensure `fabricctl`
 is installed on the target and can reach local Fabric/FluxVM; otherwise start
-the VM via `POST /api/vms/{name}/start` on the target Fabric API.
+the VM via `POST /api/vms/{name}/start` on the target Sentra API.
 
 ---
 

@@ -2,7 +2,7 @@
 
 Pass a physical PCI device — including a GPU — through to a VM using VFIO and IOMMU.
 
-Zyvor Fabric's passthrough support is **generic PCI hotplug**: it can attach any host PCI
+Sentra's passthrough support is **generic PCI hotplug**: it can attach any host PCI
 device (a GPU, a NIC, an NVMe controller, ...) to an already-running VM once that device is
 bound to the `vfio-pci` driver. There is no GPU-specific API, no vGPU/mediated-device support,
 and no `fabricctl gpu` command — driver binding, ROM handling beyond a simple on/off flag, and
@@ -158,7 +158,7 @@ KVM/QEMU passthrough setup:
 
 Install NVIDIA drivers normally. If you hit "Error 43", NVIDIA's consumer driver is detecting a
 virtualized GPU and refusing to initialize — the usual fix is a CPU vendor-id-hiding flag QEMU
-supports (`-cpu ...,hv_vendor_id=...`/hidden-KVM-signature style options). **Zyvor Fabric doesn't
+supports (`-cpu ...,hv_vendor_id=...`/hidden-KVM-signature style options). **Sentra doesn't
 expose that knob today** — there is no API or config field for it, so this workaround currently
 requires modifying the QEMU invocation outside the platform, or isn't achievable at all through
 the supported surface.

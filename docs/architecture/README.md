@@ -1,9 +1,9 @@
-# Zyvor Fabric System Architecture
+# Sentra System Architecture
 
-This document describes the architecture of Zyvor Fabric, a comprehensive virtual machine
+This document describes the architecture of Sentra, a comprehensive virtual machine
 management platform built on the Linux KVM hypervisor, with VM lifecycle owned by
 [FluxVM](https://github.com/zyvorai/fluxvm) -- a disposable-VM engine with no
-systemd dependency of its own. Zyvor Fabric provides a production-grade REST API,
+systemd dependency of its own. Sentra provides a production-grade REST API,
 web UI, and CLI for managing the full lifecycle of virtual machines.
 
 ---
@@ -41,7 +41,7 @@ web UI, and CLI for managing the full lifecycle of virtual machines.
                          +----------+----------+
                                     |
                          +----------v----------+
-                         |      Zyvor Fabric        |
+                         |      Sentra        |
                          |   (Axum + Tokio)     |
                          |                      |
                          |  +----------------+  |
@@ -74,7 +74,7 @@ web UI, and CLI for managing the full lifecycle of virtual machines.
    +----------v----------+  +------v------+  +-----------v-----------+
    |  QEMU / KVM          |  | Filesystem  |  | nftables / tc         |
    |  (Hypervisor)        |  | /var/lib/   |  | (Firewall / QoS)      |
-   +----------------------+  | Zyvor Fabric/   |  +-----------------------+
+   +----------------------+  | Sentra/   |  +-----------------------+
                              +-------------+
 ```
 
@@ -113,9 +113,9 @@ Client Request
 
 ## Component Overview
 
-### Zyvor Fabric - The Core Daemon
+### Sentra - The Core Daemon
 
-The `Zyvor Fabric` binary is the central daemon that orchestrates all operations. It is
+The `Sentra` binary is the central daemon that orchestrates all operations. It is
 structured as an Axum web server running on Tokio with the following subsystems:
 
 | Subsystem         | Description                                                |
@@ -225,7 +225,7 @@ fallback path anymore -- everything above goes through `state.driver`.
 Authentication and authorization are handled by the `security` crate:
 
 - **PAM integration**: Authenticates users against the system PAM stack
-  (service: `Zyvor Fabric` or fallback to `login`)
+  (service: `Sentra` or fallback to `login`)
 - **JWT tokens**: Issues and validates JSON Web Tokens with configurable expiration
 - **Token revocation**: In-memory revoked token set (JTI-based)
 - **RBAC**: Three roles -- Admin, User, Viewer
@@ -243,7 +243,7 @@ The workspace contains 54 crates organized into the following domains.
 See [crate-map.md](crate-map.md) for the complete listing.
 
 ```
-                                  Zyvor Fabric
+                                  Sentra
                                      |
                  +-------------------+-------------------+
                  |                   |                   |
@@ -445,7 +445,7 @@ not written to config files -- see [Networking Stack](#networking-stack).
 
 ### Storage Pools
 
-The `Zyvor Fabric-storage` crate supports multiple storage backends:
+The `Sentra-storage` crate supports multiple storage backends:
 
 | Type      | Description                        | Use Case                    |
 |-----------|------------------------------------|-----------------------------|
@@ -468,7 +468,7 @@ The `Zyvor Fabric-storage` crate supports multiple storage backends:
 
 ## Networking Stack
 
-Zyvor Fabric includes a comprehensive networking stack spread across 12 crates:
+Sentra includes a comprehensive networking stack spread across 12 crates:
 
 ```
 +------------------------------------------------------+
@@ -571,7 +571,7 @@ to detect and correct configuration drift:
 ### Authentication Flow
 
 ```
-+-- Client ---------+      +-- Zyvor Fabric --------------------+
++-- Client ---------+      +-- Sentra --------------------+
 |                    |      |                                 |
 | POST /auth/sign-in  | ---> |  1. Lookup user in SQLite DB    |
 | { username, pass } |      |  2. Verify bcrypt password hash |
@@ -580,7 +580,7 @@ to detect and correct configuration drift:
 | { token: "eyJ..." }|      |  5. Return token + user info    |
 +--------------------+      +---------------------------------+
 
-+-- Client ---------+      +-- Zyvor Fabric --------------------+
++-- Client ---------+      +-- Sentra --------------------+
 |                    |      |                                 |
 | GET /api/v1/vms   | ---> |  1. Extract Bearer token        |
 | Authorization:     |      |  2. Validate JWT signature      |
@@ -637,7 +637,7 @@ to detect and correct configuration drift:
 
 ### External Authentication
 
-In addition to built-in PAM + JWT authentication, Zyvor Fabric supports:
+In addition to built-in PAM + JWT authentication, Sentra supports:
 
 - **LDAP**: Bind to an LDAP directory for user authentication
 - **OIDC**: OpenID Connect with any compliant identity provider
@@ -647,7 +647,7 @@ In addition to built-in PAM + JWT authentication, Zyvor Fabric supports:
 
 ## Background Task System
 
-Zyvor Fabric uses a macro-based system to spawn and manage background tasks:
+Sentra uses a macro-based system to spawn and manage background tasks:
 
 ### spawn_bg! Macro
 
@@ -755,21 +755,21 @@ web/
 
 ### API Integration
 
-The web UI communicates with Zyvor Fabric via:
+The web UI communicates with Sentra via:
 
 - **REST API**: Standard fetch calls with JWT Bearer token
 - **WebSocket**: VM console access (text terminal via xterm.js)
 - **WebSocket**: VNC proxy for graphical console (via noVNC)
 - **SSE**: Real-time event stream for VM state change notifications
 
-The UI is served as static files by Zyvor Fabric itself via `tower-http::ServeDir`,
+The UI is served as static files by Sentra itself via `tower-http::ServeDir`,
 so no separate web server is needed for development or production.
 
 ---
 
 ## Enterprise Features
 
-Zyvor Fabric includes enterprise-grade features that provide parity with commercial
+Sentra includes enterprise-grade features that provide parity with commercial
 hypervisor management platforms:
 
 ### Datacenter Management

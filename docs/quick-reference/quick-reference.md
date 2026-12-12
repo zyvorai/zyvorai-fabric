@@ -1,6 +1,6 @@
-# Zyvor Fabric Quick Reference
+# Sentra Quick Reference
 
-One-page cheat sheet for common operations with Zyvor Fabric.
+One-page cheat sheet for common operations with Sentra.
 
 ---
 
@@ -528,7 +528,7 @@ curl -sk https://127.0.0.1:9095/readyz | jq '{ok, store, fluxvm_ok: .fluxvm.ok}'
 curl -s http://127.0.0.1:9095/api/v1/vms/my-vm \
   -H "Authorization: Bearer $TOKEN" | jq '.last_error'
 
-# Check systemd journal for Zyvor Fabric errors (if running under systemd)
+# Check systemd journal for Sentra errors (if running under systemd)
 journalctl -u zyvor-fabricd --since "5 min ago" | grep -i error
 ```
 

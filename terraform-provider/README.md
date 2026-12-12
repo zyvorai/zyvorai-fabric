@@ -1,6 +1,6 @@
-# Terraform Provider for Zyvor Fabric
+# Terraform Provider for Sentra
 
-Provision and manage Zyvor Fabric virtual machines using HashiCorp Terraform. The provider type is **`zyvor-fabricd`** (stable); registry namespace is **`zyvorai/zyvor-fabricd`**.
+Provision and manage Sentra virtual machines using HashiCorp Terraform. The provider type is **`zyvor-fabricd`** (stable); registry namespace is **`zyvorai/zyvor-fabricd`**.
 
 > A future registry alias `zyvorai/fabric` may be published without breaking existing `zyvor-fabricd` provider blocks.
 
@@ -28,7 +28,7 @@ provider "zyvor-fabricd" {
 
 | Argument | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `endpoint` | Yes | -- | Zyvor Fabric API URL (`zyvor-fabricd`) |
+| `endpoint` | Yes | -- | Sentra API URL (`zyvor-fabricd`) |
 | `token` | No | -- | JWT or API key for authentication |
 
 ## Resources

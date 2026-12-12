@@ -1,6 +1,6 @@
-# Zyvor Fabric — Product Overview
+# Sentra — Product Overview
 
-This doc is the capability tour and the one authoritative metrics table for Zyvor Fabric. For the pitch and quick start, see the [README](../README.md); for who this is (and isn't) for, see [POSITIONING.md](POSITIONING.md); for the exhaustive feature checklist, see [FEATURES.md](../FEATURES.md).
+This doc is the capability tour and the one authoritative metrics table for Sentra. For the pitch and quick start, see the [README](../README.md); for who this is (and isn't) for, see [POSITIONING.md](POSITIONING.md); for the exhaustive feature checklist, see [FEATURES.md](../FEATURES.md).
 
 ## The Problem
 
@@ -10,13 +10,13 @@ Organizations running Linux infrastructure need a unified control plane for virt
 - **Too basic** — Manual QEMU/KVM management with shell scripts doesn't scale and lacks security, monitoring, or multi-user access
 - **Too locked-in** — Cloud-only solutions (AWS, Azure, GCP) create vendor dependency with unpredictable costs
 
-Zyvor Fabric fills the gap: a VM operations fabric that runs on any Linux server, with or without systemd, providing enterprise features without enterprise complexity.
+Sentra fills the gap: a VM operations fabric that runs on any Linux server, with or without systemd, providing enterprise features without enterprise complexity.
 
 ---
 
-## What Is Zyvor Fabric?
+## What Is Sentra?
 
-Zyvor Fabric is a production-grade private cloud control plane built in Rust. It provides a complete management layer over [FluxVM](https://github.com/zyvorai/fluxvm), a disposable-VM engine with no systemd dependency:
+Sentra is a production-grade private cloud control plane built in Rust. It provides a complete management layer over [FluxVM](https://github.com/zyvorai/fluxvm), a disposable-VM engine with no systemd dependency:
 
 - **One binary, one config file** — deploys in under 5 minutes (`zyvor-fabricd`), with systemd support built in but not required
 - **780+ REST API endpoints** with JWT authentication, RBAC, and audit logging
@@ -29,7 +29,7 @@ Zyvor Fabric is a production-grade private cloud control plane built in Rust. It
 
 ### 1. VM Driver (Not a Custom Hypervisor)
 
-Zyvor Fabric runs entirely without systemd via [FluxVM](https://github.com/zyvorai/fluxvm), its own disposable-VM engine (see [the FluxVM driver guide](guides/vm-drivers/fluxvm.md) for the full capability matrix). This means:
+Sentra runs entirely without systemd via [FluxVM](https://github.com/zyvorai/fluxvm), its own disposable-VM engine (see [the FluxVM driver guide](guides/vm-drivers/fluxvm.md) for the full capability matrix). This means:
 
 - No custom kernel modules or hypervisor patches
 - Works on Fedora, Ubuntu, Debian, RHEL, SUSE, and any other Linux distribution alike, with or without systemd
@@ -157,19 +157,19 @@ resource "zyvor_fabric_vm" "web" {
 
 ### Single Server
 
-One Linux server running Zyvor Fabric with local storage. Suitable for development, testing, small teams, and edge deployments.
+One Linux server running Sentra with local storage. Suitable for development, testing, small teams, and edge deployments.
 
 **Requirements:** Linux, KVM, 4GB RAM minimum. No systemd requirement.
 
 ### Multi-Node Cluster
 
-Multiple Zyvor Fabric nodes with etcd-based clustering, shared storage (NFS/Ceph), live migration, and HA failover.
+Multiple Sentra nodes with etcd-based clustering, shared storage (NFS/Ceph), live migration, and HA failover.
 
 **Requirements:** 3+ nodes, shared storage, etcd cluster
 
 ### Kubernetes-Managed
 
-Zyvor Fabric nodes managed by the Kubernetes operator. VMs defined as CRDs alongside containerized workloads.
+Sentra nodes managed by the Kubernetes operator. VMs defined as CRDs alongside containerized workloads.
 
 **Requirements:** Kubernetes cluster with zyvor-fabricd operator deployed
 

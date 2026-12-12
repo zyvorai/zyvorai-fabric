@@ -1,8 +1,8 @@
-# Zyvor Fabric Architecture
+# Sentra Architecture
 
 ## Overview
 
-Zyvor Fabric is a virtual machine management platform built in Rust. It provides VM lifecycle management through a REST and WebSocket API, a React web UI, a CLI, a Kubernetes operator, and a Terraform provider, backed by [FluxVM](https://github.com/zyvorai/fluxvm), a disposable-VM engine with no systemd dependency (`driver.fluxvm_url` in `zyvor-fabricd.toml`). systemd itself is optional for the daemon's own packaging/init too -- it runs fine under systemd or any other supervisor.
+Sentra is a virtual machine management platform built in Rust. It provides VM lifecycle management through a REST and WebSocket API, a React web UI, a CLI, a Kubernetes operator, and a Terraform provider, backed by [FluxVM](https://github.com/zyvorai/fluxvm), a disposable-VM engine with no systemd dependency (`driver.fluxvm_url` in `zyvor-fabricd.toml`). systemd itself is optional for the daemon's own packaging/init too -- it runs fine under systemd or any other supervisor.
 
 ## System Diagram
 

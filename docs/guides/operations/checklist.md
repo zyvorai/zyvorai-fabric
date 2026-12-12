@@ -1,6 +1,6 @@
 # Operational Checklist
 
-Step-by-step checklists for deploying, initializing, and maintaining Zyvor Fabric in production environments.
+Step-by-step checklists for deploying, initializing, and maintaining Sentra in production environments.
 
 ## Table of Contents
 
@@ -13,7 +13,7 @@ Step-by-step checklists for deploying, initializing, and maintaining Zyvor Fabri
 
 ## Pre-Deployment Checklist
 
-Complete these items before deploying Zyvor Fabric to production.
+Complete these items before deploying Sentra to production.
 
 ### Host Requirements
 
@@ -42,7 +42,7 @@ Complete these items before deploying Zyvor Fabric to production.
 ### Security
 
 - [ ] **JWT secret** -- Strong random secret configured (at least 32 characters)
-- [ ] **TLS termination** -- Reverse proxy (nginx, caddy) with TLS in front of Zyvor Fabric for production use
+- [ ] **TLS termination** -- Reverse proxy (nginx, caddy) with TLS in front of Sentra for production use
 - [ ] **System users** -- Administrative user accounts created with appropriate group memberships (wheel/sudo for admin role)
 - [ ] **File permissions** -- `/var/lib/zyvor-fabricd/` owned by the zyvor-fabricd service user with restricted permissions
 
@@ -50,12 +50,12 @@ Complete these items before deploying Zyvor Fabric to production.
 
 ## Day 1 Operations
 
-Initial setup tasks after deploying Zyvor Fabric.
+Initial setup tasks after deploying Sentra.
 
 ### 1. Start the Service
 
 ```bash
-# Enable and start Zyvor Fabric
+# Enable and start Sentra
 sudo systemctl enable --now zyvor-fabricd
 
 # Verify it is running
@@ -244,7 +244,7 @@ curl -N http://localhost:3000/api/events/stream \
 
 ## Day 2 Operations
 
-Ongoing operational tasks for a running Zyvor Fabric deployment.
+Ongoing operational tasks for a running Sentra deployment.
 
 ### Monitoring
 
@@ -273,7 +273,7 @@ See the [Backup Strategy Guide](backup-strategy.md) for detailed procedures.
 
 ### Updates
 
-- [ ] **Zyvor Fabric updates** -- Test new versions in a staging environment before production
+- [ ] **Sentra updates** -- Test new versions in a staging environment before production
 - [ ] **FluxVM updates** -- Test new FluxVM versions in staging before rolling out to hosts running production VMs
 - [ ] **Image maintenance** -- Rebuild base images monthly to include OS security patches
 - [ ] **Certificate rotation** -- Rotate TLS certificates on the reverse proxy before expiration
@@ -296,7 +296,7 @@ See the [Backup Strategy Guide](backup-strategy.md) for detailed procedures.
 
 ## Disaster Recovery Procedures
 
-### Scenario 1: Zyvor Fabric Service Failure
+### Scenario 1: Sentra Service Failure
 
 **Symptoms:** API returns connection refused; systemd reports `zyvor-fabricd` as failed (if running under systemd).
 
@@ -355,7 +355,7 @@ curl -s -X POST http://localhost:3000/api/vms/my-vm/start \
 **Recovery:**
 
 ```bash
-# 1. Ensure Zyvor Fabric starts automatically
+# 1. Ensure Sentra starts automatically
 sudo systemctl enable zyvor-fabricd
 
 # 2. List VMs that need manual start
@@ -455,7 +455,7 @@ ip addr show br0
 # 2. Check nftables rules
 sudo nft list ruleset
 
-# 3. Verify network configurations managed by Zyvor Fabric
+# 3. Verify network configurations managed by Sentra
 curl -s http://localhost:3000/api/networkd/bridges \
   -H "Authorization: Bearer $TOKEN" | jq
 ```

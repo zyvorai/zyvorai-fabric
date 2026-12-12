@@ -1,6 +1,6 @@
-# Zyvor Fabric Integrations
+# Sentra Integrations
 
-Third-party and companion products that connect to the Zyvor Fabric control plane (`zyvor-fabricd`).
+Third-party and companion products that connect to the Sentra control plane (`zyvor-fabricd`).
 
 | Integration | Status | Document |
 |-------------|--------|----------|

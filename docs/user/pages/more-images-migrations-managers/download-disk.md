@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Download Disk — browse the disk images available on the Fabric host and download any of them straight to your machine.
+Download Disk — browse the disk images available on the Sentra host and download any of them straight to your machine.
 
 Read inventory + download. Uploading is the inverse flow on [Upload Disk](upload-disk.md).
 

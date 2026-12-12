@@ -1,7 +1,7 @@
 # Edge dataplane tutorials (Fabric → FluxVM schema v4)
 
 Hands-on guides for the **VM edge** plane: FluxVM Network Fabric TC/eBPF,
-proxied by Zyvor Fabric. These are **not** Fabric SDN Net Security
+proxied by Sentra. These are **not** Fabric SDN Net Security
 (`/api/network-policies`).
 
 | Tutorial | Focus | Time |

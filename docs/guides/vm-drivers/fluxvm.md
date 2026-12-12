@@ -1,6 +1,6 @@
 # The VM driver: FluxVM
 
-Zyvor Fabric's VM lifecycle runs through `driver-core::VmDriver`, implemented against [FluxVM](https://github.com/zyvorai/fluxvm) — a standalone disposable-VM control plane with no systemd dependency, spoken to over its REST API and its vsock guest agent. FluxVM itself can run guests on **QEMU/KVM, Cloud Hypervisor, Firecracker, or the in-tree FluxVM hypervisor** (`backend: "flux-vm"`, agent-sandbox track). Fabric talks to whichever backends FluxVM has configured; there is no separate Fabric-side VMM picker.
+Sentra's VM lifecycle runs through `driver-core::VmDriver`, implemented against [FluxVM](https://github.com/zyvorai/fluxvm) — a standalone disposable-VM control plane with no systemd dependency, spoken to over its REST API and its vsock guest agent. FluxVM itself can run guests on **QEMU/KVM, Cloud Hypervisor, Firecracker, or the in-tree FluxVM hypervisor** (`backend: "flux-vm"`, agent-sandbox track). Fabric talks to whichever backends FluxVM has configured; there is no separate Fabric-side VMM picker.
 
 This page covers what's wired up today, what isn't yet, and how to configure it.
 
@@ -108,7 +108,7 @@ On Fabric that is `direct_uplink` plus optional `direct_guest_ips` on create (`f
 | **Network Fabric (VM edge dataplane, schema 11 on a current attach)** | `VmDataplaneDriver` | `/v1/vms/{id}/network/{policy,status,stats,flows,effective,drop-reasons,pod-policy}` + `/v1/network/{groups,cnp,identities,observe,health,ipcache,refresh-dns}` — proxied as Fabric `/api/vms/{name}/dataplane/*` and `/api/dataplane/*`. Status shows the schema FluxVM returns; Service Fabric is not attached to direct taps |
 | **Service Fabric v6 (BPF schema 4 — Maglev VIP LB)** | `service-lb` + FluxVM services API | `/v1/network/services…` — proxied as `/api/dataplane/services…` (status/health/ads/GC/flows/delta/policy); see [ebpf-service-fabric.md](../../ebpf-service-fabric.md) |
 
-### Fabric API and CLI for the dataplane
+### Sentra API and CLI for the dataplane
 
 | Fabric | FluxVM |
 | --- | --- |

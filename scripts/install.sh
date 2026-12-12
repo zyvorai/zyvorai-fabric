@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 set -euo pipefail
 
-echo "=== Zyvor Fabric installer (zyvor-fabricd) ==="
+echo "=== Sentra installer (zyvor-fabricd) ==="
 echo "Zyvor suite — zyvor.dev · HyperSDK · © 2026"
 echo "No git clone required after you have this tree."
 echo ""

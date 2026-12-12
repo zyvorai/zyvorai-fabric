@@ -1,6 +1,6 @@
 # Using the Dashboard
 
-Zyvor Fabric’s authenticated console lives under `/app` after you sign in at `/sign-in`. Public marketing stays on `/`, `/product`, `/platform`, `/security`. Use the left nav groups, top-bar quick links (Settings, API Playground), or `Ctrl/Cmd+K` command palette.
+Sentra’s authenticated console lives under `/app` after you sign in at `/sign-in`. Public marketing stays on `/`, `/product`, `/platform`, `/security`. Use the left nav groups, top-bar quick links (Settings, API Playground), or `Ctrl/Cmd+K` command palette.
 
 Open the UI at `https://<host>:9095` (never hardcode lab IPs).
 

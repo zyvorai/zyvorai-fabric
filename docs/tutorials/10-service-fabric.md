@@ -15,7 +15,7 @@ Service Fabric **v6** (BPF schema **4** / program generation **6**).
 
 ## What you will learn
 
-1. Check Service Fabric host status via Fabric
+1. Check Service Sentra host status via Fabric
 2. Upsert a Maglev service (NAT / backends / health)
 3. Reconcile health, inspect ads and flows
 4. Apply a v6 identity policy and Envoy contract lookup

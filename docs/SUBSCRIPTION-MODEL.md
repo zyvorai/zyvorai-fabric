@@ -1,6 +1,6 @@
-# Zyvor Fabric: support subscriptions
+# Sentra: support subscriptions
 
-Zyvor Fabric is source-available software under the Zyvor Production Licence v2.0. A 30-day trial is available on request from sales@zyvor.dev (a paid evaluation Order at no charge); production and any other use needs a paid Order under the Zyvor Production Licence v2.0.
+Sentra is source-available software under the Zyvor Production Licence v2.0. A 30-day trial is available on request from sales@zyvor.dev (a paid evaluation Order at no charge); production and any other use needs a paid Order under the Zyvor Production Licence v2.0.
 
 Teams that want supported releases and defined response targets can buy an annual **support subscription** from Zyvor.
 

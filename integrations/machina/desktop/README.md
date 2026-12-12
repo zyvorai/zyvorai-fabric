@@ -1,6 +1,6 @@
 # Machina Desktop (Tauri v2)
 
-macOS/Linux/Windows shell for **Zyvor Fabric** — v0.1 workbench with VM dashboard.
+macOS/Linux/Windows shell for **Sentra** — v0.1 workbench with VM dashboard.
 
 ## Prerequisites
 

@@ -1,6 +1,6 @@
 # Glossary
 
-Definitions of terms used throughout the Zyvor Fabric documentation and codebase.
+Definitions of terms used throughout the Sentra documentation and codebase.
 
 ---
 
@@ -12,17 +12,17 @@ on the same host (affinity) or on different hosts (anti-affinity).
 **Anti-Affinity**: A scheduling constraint that ensures two or more VMs are placed
 on different physical hosts, improving fault tolerance.
 
-**AppState**: The central shared state structure in Zyvor Fabric, wrapped in `Arc` and
+**AppState**: The central shared state structure in Sentra, wrapped in `Arc` and
 injected into every Axum handler. Contains the state store, config, drivers, and
 all subsystem managers.
 
 **Audit Log**: A structured record of every state-changing operation performed
-through the Zyvor Fabric API, including the user, action, resource, and outcome.
+through the Sentra API, including the user, action, resource, and outcome.
 
 **Autoscale**: Automatic adjustment of the number of VM instances based on
 resource utilization metrics or custom triggers.
 
-**Axum**: The async Rust web framework used by Zyvor Fabric. Built on top of
+**Axum**: The async Rust web framework used by Sentra. Built on top of
 `tower` and `hyper`, running on the Tokio async runtime.
 
 ## B
@@ -52,7 +52,7 @@ hierarchical groups with resource limits (CPU, memory, I/O).
 expiration, and token ID.
 
 **Cloud-Init**: An industry-standard tool for early initialization of cloud
-instances. Zyvor Fabric generates cloud-init NoCloud datasource ISOs for VM
+instances. Sentra generates cloud-init NoCloud datasource ISOs for VM
 provisioning.
 
 **Clone**: Creating a copy of an existing VM, including its disk image and
@@ -69,7 +69,7 @@ origins can make API requests. Configured via `daemon.cors_origins`.
 
 ## D
 
-**Datacenter**: The top level of the Zyvor Fabric organizational hierarchy, containing
+**Datacenter**: The top level of the Sentra organizational hierarchy, containing
 one or more clusters.
 
 **DHCP Server**: Dynamic Host Configuration Protocol server for automatic VM IP
@@ -88,7 +88,7 @@ clusters based on capacity and I/O load.
 **DNS Policy**: Per-VM DNS configuration including zone assignments, custom
 records, and resolution policies.
 
-**Driver**: An abstraction layer between Zyvor Fabric and the underlying VM
+**Driver**: An abstraction layer between Sentra and the underlying VM
 lifecycle tooling. The `VmDriver` trait family defines lifecycle, resource
 control, logs, images, shell, and console operations. Implemented against
 FluxVM (see "FluxVM") -- there's no other backend to choose.
@@ -97,7 +97,7 @@ FluxVM (see "FluxVM") -- there's no other backend to choose.
 
 **FluxVM**: A disposable-VM engine ([github.com/zyvorai/fluxvm](https://github.com/zyvorai/fluxvm))
 with no systemd dependency, reached over its REST API and vsock guest agent
-(`driver.fluxvm_url` in `zyvor-fabricd.toml`). Zyvor Fabric's only VM
+(`driver.fluxvm_url` in `zyvor-fabricd.toml`). Sentra's only VM
 driver.
 
 **Encryption**: VM disk encryption using key management providers. Supports
@@ -161,7 +161,7 @@ VM memory access performance.
 ## J
 
 **journald**: The systemd journal daemon that captures and stores log messages.
-Zyvor Fabric logs are available via `journalctl -u Zyvor Fabric`.
+Sentra logs are available via `journalctl -u Sentra`.
 
 **JSON Web Token (JWT)**: A compact, URL-safe token format used for
 authentication. Contains encoded claims (user, role, expiration).
@@ -195,7 +195,7 @@ receivers is preview until KVM shared-disk e2e gates pass.
 concurrent conflicting operations.
 
 **LVM (Logical Volume Manager)**: A Linux storage management system that provides
-flexible disk partitioning. Zyvor Fabric supports LVM and LVM-thin storage pools.
+flexible disk partitioning. Sentra supports LVM and LVM-thin storage pools.
 
 ## M
 
@@ -217,7 +217,7 @@ from a source to a destination for analysis.
 ## N
 
 **NAT (Network Address Translation)**: Remapping IP addresses in network packets.
-Zyvor Fabric supports SNAT, DNAT, and NAT pools.
+Sentra supports SNAT, DNAT, and NAT pools.
 
 **Nested Virtualization**: Running a hypervisor inside a VM, enabling VMs to host
 their own VMs.
@@ -229,7 +229,7 @@ userspace processes, used for network configuration.
 network status.
 
 **nftables**: The Linux kernel packet filtering framework that replaced iptables.
-Used by Zyvor Fabric for firewall rules and NAT.
+Used by Sentra for firewall rules and NAT.
 
 **NoCloud**: A cloud-init datasource that reads configuration from a local
 filesystem or attached ISO, without requiring a metadata service.
@@ -258,11 +258,11 @@ Keystone / Nova / Glance / Neutron / Cinder wire protocols at `/identity`,
 
 ## P
 
-**Pagination**: Splitting large result sets into pages. Zyvor Fabric uses
+**Pagination**: Splitting large result sets into pages. Sentra uses
 `offset`/`limit` query parameters with a maximum limit of 1000.
 
 **PAM (Pluggable Authentication Module)**: A Linux framework for authentication.
-Zyvor Fabric uses PAM to authenticate users against the system.
+Sentra uses PAM to authenticate users against the system.
 
 **Pause**: Suspending VM execution (freezing all vCPUs) without deallocating
 resources. The VM can be resumed instantly.
@@ -270,7 +270,7 @@ resources. The VM can be resumed instantly.
 **Per-VM Lock**: A mutex acquired before performing state-changing operations on
 a specific VM, preventing race conditions.
 
-**Plugin**: An extension module registered with the Zyvor Fabric plugin registry for
+**Plugin**: An extension module registered with the Sentra plugin registry for
 custom functionality.
 
 **Policy Engine**: The `network-policy` component that evaluates network access
@@ -282,7 +282,7 @@ analysis to proactively place VMs before resource contention occurs.
 **Profile**: A predefined set of VM resource specifications (CPU, memory, disk)
 similar to cloud instance types.
 
-**Prometheus**: An open-source monitoring system. Zyvor Fabric exposes metrics in
+**Prometheus**: An open-source monitoring system. Sentra exposes metrics in
 Prometheus format at the `/metrics` endpoint.
 
 **Public URL**: External base URL (`daemon.public_url` /
@@ -295,7 +295,7 @@ similar client-facing links. When unset, derived from `daemon.listen` and TLS.
 provisioning, snapshots, compression, and encryption.
 
 **QEMU**: Quick Emulator. A generic machine emulator and virtualizer used by
-Zyvor Fabric (via KVM) as the hypervisor.
+Sentra (via KVM) as the hypervisor.
 
 **QoS (Quality of Service)**: Traffic management policies that prioritize,
 rate-limit, or guarantee bandwidth for VM network traffic.
@@ -312,7 +312,7 @@ assigned to roles (Admin, User, Viewer) rather than individual users.
 actual state and corrects any drift.
 
 **Recovery Point Objective (RPO)**: The maximum acceptable amount of data loss
-measured in time. Zyvor Fabric monitors RPO violations for replicated VMs.
+measured in time. Sentra monitors RPO violations for replicated VMs.
 
 **Remediation**: The process of bringing a non-compliant host into compliance with
 a defined baseline by applying updates or configuration changes.
@@ -323,7 +323,7 @@ site for disaster recovery.
 **Resource Pool**: A logical partition of cluster resources (CPU, memory) assigned
 to a group of VMs, with admission control to enforce limits.
 
-**Reverse Proxy**: A server (nginx, Caddy) that sits in front of Zyvor Fabric,
+**Reverse Proxy**: A server (nginx, Caddy) that sits in front of Sentra,
 handling TLS termination and request routing.
 
 **Rolling Update**: Updating hosts in a cluster one at a time, ensuring continuous
@@ -348,7 +348,7 @@ OpenStack Keystone-compat `/identity` surface. See `docs/scim-identity.md`.
 planned migration, disaster failover, and reprotection workflows.
 
 **SMBIOS**: System Management BIOS. Firmware tables that describe hardware
-configuration. Zyvor Fabric can inject custom SMBIOS data into VMs.
+configuration. Sentra can inject custom SMBIOS data into VMs.
 
 **Snapshot**: A point-in-time capture of a VM's state (disk and optionally memory)
 that can be reverted to later.
@@ -356,7 +356,7 @@ that can be reverted to later.
 **Socket Activation**: A systemd feature where a service is started on-demand when
 a connection arrives on its listening socket.
 
-**spawn_bg!**: A Rust macro defined in Zyvor Fabric that spawns a cancellable
+**spawn_bg!**: A Rust macro defined in Sentra that spawns a cancellable
 background task with shared state access.
 
 **Spot Instance**: A VM that can be preempted (evicted) when resources are needed,
@@ -367,7 +367,7 @@ single physical network adapter to present multiple virtual functions to VMs for
 near-native network performance.
 
 **SSE (Server-Sent Events)**: A web technology for pushing real-time updates from
-server to client over HTTP. Zyvor Fabric uses SSE for VM state change notifications.
+server to client over HTTP. Sentra uses SSE for VM state change notifications.
 
 **State Store**: The `state-store` crate providing persistent JSON file storage
 with an in-memory cache.
@@ -375,7 +375,7 @@ with an in-memory cache.
 **systemd-machined**: Removed from Fabric — see "machinectl / Machined". Use FluxVM / Virtual Machines.
 
 **systemd-networkd**: A systemd service that manages network configuration on
-Linux. Zyvor Fabric does not depend on it -- host networking (bridges, VLANs,
+Linux. Sentra does not depend on it -- host networking (bridges, VLANs,
 bonds, VXLAN, etc.) is applied directly via netlink calls.
 
 **systemd-vmspawn**: Historical systemd VM spawn tool. Not used by Fabric; FluxVM owns VM lifecycle.
@@ -388,12 +388,12 @@ bonds, VXLAN, etc.) is applied directly via netlink calls.
 VMs connect to host networking via TAP devices bridged to a host bridge.
 
 **tc (Traffic Control)**: A Linux kernel subsystem for network traffic management,
-used by Zyvor Fabric for QoS and traffic shaping.
+used by Sentra for QoS and traffic shaping.
 
 **Template**: A VM configuration blueprint that can be used to quickly deploy new
 VMs with predefined settings.
 
-**Tokio**: The async runtime used by Zyvor Fabric. Provides task scheduling, async
+**Tokio**: The async runtime used by Sentra. Provides task scheduling, async
 I/O, timers, and synchronization primitives.
 
 **tower**: A Rust library of modular and reusable components for building robust
@@ -407,7 +407,7 @@ provides cryptographic functions for secure boot, key storage, and attestation.
 **UEFI (Unified Extensible Firmware Interface)**: A modern firmware interface
 replacing legacy BIOS. Supports Secure Boot and larger disk support via GPT.
 
-**User Database**: The SQLite database (`auth.db`) that stores Zyvor Fabric user
+**User Database**: The SQLite database (`auth.db`) that stores Sentra user
 accounts, password hashes, and roles.
 
 ## V
@@ -416,24 +416,24 @@ accounts, password hashes, and roles.
 the hypervisor.
 
 **VLAN (Virtual LAN)**: A logical network partition at the data link layer
-(IEEE 802.1Q). Zyvor Fabric can create VLAN devices directly via netlink.
+(IEEE 802.1Q). Sentra can create VLAN devices directly via netlink.
 
 **VM (Virtual Machine)**: An isolated computing environment with its own virtual
 hardware (CPU, memory, disk, network), running its own operating system.
 
-**fabricctl**: The Zyvor Fabric command-line client for managing VMs via the REST API.
+**fabricctl**: The Sentra command-line client for managing VMs via the REST API.
 
 
-**VMDriver**: The trait defined in `Zyvor Fabric-driver-core` that abstracts VM
+**VMDriver**: The trait defined in `Sentra-driver-core` that abstracts VM
 lifecycle operations (start, stop, reboot, state query).
 
-**Zyvor Fabric**: The main daemon process that hosts the REST API, WebSocket server,
+**Sentra**: The main daemon process that hosts the REST API, WebSocket server,
 and background task system.
 
 **VMState**: An enumeration of possible VM states: Running, Stopped, Paused,
 Starting, Stopping, Failed, Unknown.
 
-**VNC (Virtual Network Computing)**: A graphical desktop sharing system. Zyvor Fabric
+**VNC (Virtual Network Computing)**: A graphical desktop sharing system. Sentra
 provides a VNC proxy for browser-based graphical VM console access.
 
 **VPN Mesh**: A network of WireGuard VPN tunnels connecting VMs across hosts or
@@ -449,17 +449,17 @@ networking.
 ## W
 
 **WebSocket**: A full-duplex communication protocol over a single TCP connection.
-Zyvor Fabric uses WebSockets for real-time VM console access.
+Sentra uses WebSockets for real-time VM console access.
 
-**Webhook**: An HTTP callback triggered by Zyvor Fabric when specific events occur,
+**Webhook**: An HTTP callback triggered by Sentra when specific events occur,
 allowing integration with external systems.
 
-**WireGuard**: A modern, high-performance VPN protocol used by Zyvor Fabric for VPN
+**WireGuard**: A modern, high-performance VPN protocol used by Sentra for VPN
 mesh networking between VMs.
 
 ## Z
 
-**zbus**: A Rust crate for D-Bus communication. No longer a Zyvor Fabric
+**zbus**: A Rust crate for D-Bus communication. No longer a Sentra
 dependency -- it was used by the `machinectl`/`machined-dbus` VM driver,
 which is deleted (see "Driver").
 
@@ -470,9 +470,9 @@ datacenter, used for fault isolation and placement decisions.
 interfaces, similar to firewalld zones.
 
 **ZFS**: A combined file system and volume manager originally designed by Sun
-Microsystems. Zyvor Fabric supports ZFS as a storage pool backend.
+Microsystems. Sentra supports ZFS as a storage pool backend.
 
 
-**/app**: Authenticated Zyvor Fabric console (VMs, network, storage, ops).
+**/app**: Authenticated Sentra console (VMs, network, storage, ops).
 
 **/sign-in**: Sign-in page for the console (legacy `/sign-in` redirects here).

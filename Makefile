@@ -96,7 +96,7 @@ run-debug:
 	cd backend && ZYVOR_FABRICD_LOG_LEVEL=debug cargo run --bin zyvor-fabricd
 
 dev:
-	@echo "Starting Zyvor Fabric (zyvor-fabricd) in development mode..."
+	@echo "Starting Sentra (zyvor-fabricd) in development mode..."
 	@cd backend && ZYVOR_FABRICD_LOG_LEVEL=debug cargo run --bin zyvor-fabricd &
 	@cd web && npm run dev
 

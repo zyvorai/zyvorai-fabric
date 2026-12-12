@@ -1,6 +1,6 @@
 # Fabric Doctor
 
-`fabric-doctor` is the production preflight and safe support-bundle utility for Zyvor Fabric.
+`fabric-doctor` is the production preflight and safe support-bundle utility for Sentra.
 
 It answers two operator questions before a VM host is admitted into service:
 

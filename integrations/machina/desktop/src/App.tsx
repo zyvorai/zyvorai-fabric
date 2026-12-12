@@ -122,7 +122,7 @@ export default function App() {
     <div className="app">
       <header>
         <h1>Machina</h1>
-        <p className="tagline">Zyvor Fabric · Infrastructure Workbench (v0.1)</p>
+        <p className="tagline">Sentra · Infrastructure Workbench (v0.1)</p>
         <nav className="tabs">
           {(['dashboard', 'events', 'copilot'] as Tab[]).map((t) => (
             <button

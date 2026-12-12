@@ -1,8 +1,8 @@
 # Tutorial 08: Drive Fabric with OpenStack Clients
 
-Use the standard `openstack` CLI (and curl) against Zyvor Fabric’s OpenStack
+Use the standard `openstack` CLI (and curl) against Sentra’s OpenStack
 compatibility façade. Fabric stays the control plane; OpenStack is only the
-wire dialect on the **same** daemon port as the Fabric API and web UI.
+wire dialect on the **same** daemon port as the Sentra API and web UI.
 
 **Level:** Beginner  
 **Time:** 25 minutes  

@@ -220,7 +220,7 @@ export ZYVOR_FABRIC_TOKEN="$(curl -sk -X POST "$ZYVOR_FABRIC_URL/api/auth/login"
   -d '{"username":"admin","password":"YOUR_PASSWORD"}' \
   | python3 -c 'import sys,json;print(json.load(sys.stdin)["token"])')"
 
-fabricctl status                # Fabric API + dataplane checklist
+fabricctl status                # Sentra API + dataplane checklist
 fabricctl config                # effective --server / token / color
 fabricctl list -o json          # items[] from paginated /api/vms
 fabricctl dataplane status <name> -o json
@@ -249,7 +249,7 @@ for local Docker eval. Overrides: `--server`, `--token`.
 `image`, or `qemu-img create`) so clone and start have a backing file.
 
 ```bash
-# Fabric API — network_tap enables Tap+netns
+# Sentra API — network_tap enables Tap+netns
 curl -sk -X POST "$ZYVOR_FABRIC_URL/api/vms" \
   -H "Authorization: Bearer $ZYVOR_FABRIC_TOKEN" \
   -H 'Content-Type: application/json' \

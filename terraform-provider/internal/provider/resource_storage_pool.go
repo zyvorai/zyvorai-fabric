@@ -36,7 +36,7 @@ func (r *storagePoolResource) Metadata(_ context.Context, req resource.MetadataR
 
 func (r *storagePoolResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		Description: "Manages a local Zyvor Fabric storage pool.",
+		Description: "Manages a local Sentra storage pool.",
 		Attributes: map[string]schema.Attribute{
 			"name": schema.StringAttribute{
 				Required: true,

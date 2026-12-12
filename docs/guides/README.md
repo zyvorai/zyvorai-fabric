@@ -1,18 +1,18 @@
-# Zyvor Fabric Guides
+# Sentra Guides
 
-This directory contains practical guides for installing, operating, and making informed decisions about Zyvor Fabric.
+This directory contains practical guides for installing, operating, and making informed decisions about Sentra.
 
 ## Guide Categories
 
 ### [CLI Guide](cli/)
 
-Command-line interface reference and API usage guide for interacting with the Zyvor Fabric REST API.
+Command-line interface reference and API usage guide for interacting with the Sentra REST API.
 
 - **[API Reference](cli/api-reference.md)** -- Complete REST API reference with 780+ endpoints organized by category. Includes request/response formats, authentication details, and curl examples for every endpoint group.
 
 ### [Operations Guide](operations/)
 
-Day-to-day operational procedures for running Zyvor Fabric in production environments.
+Day-to-day operational procedures for running Sentra in production environments.
 
 - **[Operational Checklist](operations/checklist.md)** -- Pre-deployment, Day 1, and Day 2 operational checklists covering installation verification, initial configuration, monitoring setup, backup schedules, and disaster recovery procedures.
 - **[Monitoring Guide](operations/monitoring.md)** -- Health checks, metrics collection, SSE event streaming, notification channel configuration (Email, Slack, Webhook, Teams), and alerting best practices.

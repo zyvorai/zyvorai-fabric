@@ -52,7 +52,7 @@ as `fabric-agent deploy` produces.
 
 ## Step 2: Open the console
 
-Sign in to the Fabric console and go to **Agents** in the left nav. If no
+Sign in to the Sentra console and go to **Agents** in the left nav. If no
 agents are deployed yet, the empty state has a **Deploy agent** button;
 otherwise it's in the page header. Click it to open the Deploy agent dialog.
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Migration Wizard — a three-step wizard (Source → Configure → Review) for converting an existing disk image (local file or remote host) into a new Zyvor Fabric VM.
+Migration Wizard — a three-step wizard (Source → Configure → Review) for converting an existing disk image (local file or remote host) into a new Sentra VM.
 
 This imports/converts a **disk image into a new VM**. Live host-to-host moves of an existing Fabric VM live on [Migrations](migrations.md). Spec-only batch builders live under More → Batch Migration.
 

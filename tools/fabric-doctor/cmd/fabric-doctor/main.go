@@ -121,7 +121,7 @@ func runBundle(args []string) int {
 }
 
 func usage() {
-	fmt.Print(`fabric-doctor - Zyvor Fabric production preflight and support bundle
+	fmt.Print(`fabric-doctor - Sentra production preflight and support bundle
 
 Usage:
   fabric-doctor check [flags]

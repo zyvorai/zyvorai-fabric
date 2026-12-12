@@ -1,5 +1,5 @@
 # ─────────────────────────────────────────────────────────────
-# Zyvor Fabric — PRODUCTION EXAMPLE
+# Sentra — PRODUCTION EXAMPLE
 #
 # Copy and customize before use:
 #   cp docker-compose.prod.example.yml docker-compose.prod.yml

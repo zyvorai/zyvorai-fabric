@@ -19,6 +19,6 @@ Where Fabric sits among the Zyvor products. Back to the [README](../README.md).
 | **Ragnarok** | AI-powered KubeVirt VM management |
 | **Veyron** | KubeVirt VM command center |
 | **IronWolf** | Metal3 bare-metal automation |
-| **Zyvor Fabric** | Private cloud control plane on FluxVM (**this repo**) |
+| **Sentra** | Private cloud control plane on FluxVM (**this repo**) |
 
 → [zyvor.dev](https://zyvor.dev)

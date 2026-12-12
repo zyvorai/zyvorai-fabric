@@ -36,7 +36,7 @@ func (r *vmSnapshotResource) Metadata(_ context.Context, req resource.MetadataRe
 
 func (r *vmSnapshotResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		Description: "Manages a Zyvor Fabric VM disk snapshot.",
+		Description: "Manages a Sentra VM disk snapshot.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed: true,

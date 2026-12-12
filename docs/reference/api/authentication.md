@@ -1,6 +1,6 @@
 # Authentication API Reference
 
-Detailed specification of the Zyvor Fabric authentication system, covering the login flow, JWT token structure, token lifecycle, role-based access control, and PAM integration.
+Detailed specification of the Sentra authentication system, covering the login flow, JWT token structure, token lifecycle, role-based access control, and PAM integration.
 
 ## Table of Contents
 
@@ -20,7 +20,7 @@ Detailed specification of the Zyvor Fabric authentication system, covering the l
 Authentication is performed by sending system credentials to the login endpoint. The backend authenticates against PAM (Pluggable Authentication Modules) and issues a signed JWT token.
 
 ```
-Client                          Zyvor Fabric                         PAM
+Client                          Sentra                         PAM
   |                                |                              |
   |  POST /api/auth/login          |                              |
   |  {"username","password"}       |                              |
@@ -197,12 +197,12 @@ Non-admin users receive sanitized error messages that do not expose internal fil
 
 ## PAM Integration
 
-Zyvor Fabric authenticates against the system's PAM stack. This means:
+Sentra authenticates against the system's PAM stack. This means:
 
-- **User accounts are system accounts.** There is no separate user database for Zyvor Fabric. Users log in with their Linux credentials.
+- **User accounts are system accounts.** There is no separate user database for Sentra. Users log in with their Linux credentials.
 - **Password policies are inherited** from PAM modules (pam_pwquality, pam_faillock, etc.).
 - **Account lockouts, password aging, and two-factor authentication** are supported if configured at the PAM level.
-- **Group membership determines the role.** After successful authentication, Zyvor Fabric checks the user's Unix groups:
+- **Group membership determines the role.** After successful authentication, Sentra checks the user's Unix groups:
   - Members of `wheel`, `sudo`, or `adm` receive the `admin` role.
   - All others receive the `user` role.
 
@@ -261,7 +261,7 @@ Content-Type: application/json
 
 ## Two-Factor Authentication (TOTP)
 
-Zyvor Fabric supports optional TOTP-based two-factor authentication. When 2FA is enabled for a user, the login flow requires an additional `totp_code` field.
+Sentra supports optional TOTP-based two-factor authentication. When 2FA is enabled for a user, the login flow requires an additional `totp_code` field.
 
 ### 2FA Setup Flow
 
@@ -271,7 +271,7 @@ Setting up 2FA is a two-step process:
 2. **Verify and enable** -- Scan the QR code or enter the secret into an authenticator app, then call `POST /api/auth/2fa/verify` with a valid TOTP code to confirm the setup.
 
 ```
-User                            Zyvor Fabric
+User                            Sentra
   |                                |
   |  POST /api/auth/2fa/setup      |
   |------------------------------->|

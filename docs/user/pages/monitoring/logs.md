@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Logs — a searchable, filterable console view of Zyvor Fabric's audit log: every recorded action and event, level-coded and continuously refreshed.
+Logs — a searchable, filterable console view of Sentra's audit log: every recorded action and event, level-coded and continuously refreshed.
 
 Polls every 5 seconds. **Clear** only clears the local view — underlying history returns on the next poll. Use **Export** for a filtered `.txt` slice.
 
