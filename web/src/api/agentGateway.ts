@@ -43,6 +43,18 @@ export interface Thread {
   title?: string
   created_at?: string
   updated_at?: string
+  message_count?: number
+  /** The run currently serving the thread, if any. */
+  session_id?: string | null
+}
+
+export interface ThreadMessage {
+  id: string
+  seq: number
+  role: 'user' | 'assistant' | 'system'
+  text: string
+  created_at?: string
+  session_id?: string | null
 }
 
 export interface MemoryEntry {
@@ -103,7 +115,7 @@ export async function patchGoal(id: string, body: { status?: string; autorun?: b
 
 // Threads
 export const listThreads = () => apiGet<{ items: Thread[] }>(agentPath('threads'))
-export const threadMessages = (id: string) => apiGet<{ items: unknown[] }>(agentPath('threads', id, 'messages'))
+export const threadMessages = (id: string) => apiGet<{ items: ThreadMessage[] }>(agentPath('threads', id, 'messages'))
 export const deleteThread = (id: string) => apiDelete(agentPath('threads', id))
 
 // Memory
@@ -203,5 +215,6 @@ export interface AgentVersions {
   items: AgentRecord[]
 }
 export const listAgentVersions = (name: string) => apiGet<AgentVersions>(agentPath('agents', name, 'versions'))
-export const promoteAgentVersion = (name: string, version: string) =>
-  apiPost<AgentRecord>(agentPath('agents', name, 'promote'), { version })
+/** `requireEval` makes the runtime refuse a version with no eval result or a clear drop (409 "eval gate: ..."). */
+export const promoteAgentVersion = (name: string, version: string, requireEval = false) =>
+  apiPost<AgentRecord>(agentPath('agents', name, 'promote'), requireEval ? { version, require_eval: true } : { version })

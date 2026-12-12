@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { Search } from 'lucide-react'
 import { listSessions, type SessionView } from '../api/agents'
 import { ago } from '../lib/agentOverview'
@@ -26,6 +26,8 @@ function tone(status: string): PillTone {
 }
 
 export default function Runs() {
+  const navigate = useNavigate()
+  const [picked, setPicked] = useState<string[]>([])
   const [sessions, setSessions] = useState<SessionView[]>([])
   const [error, setError] = useState<string | null>(null)
   const [loaded, setLoaded] = useState(false)
@@ -50,6 +52,10 @@ export default function Runs() {
     const t = setInterval(() => void load(), 5000)
     return () => clearInterval(t)
   }, [load])
+
+  /** Pick up to two; choosing a third drops the oldest pick. */
+  const toggle = (id: string) =>
+    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-2)))
 
   const agents = useMemo(() => [...new Set(sessions.map((s) => s.agent))].sort(), [sessions])
   const rows = useMemo(() => filterRuns(sessions, { status, agent, query }), [sessions, status, agent, query])
@@ -88,6 +94,23 @@ export default function Runs() {
         </label>
       </div>
 
+      {picked.length > 0 ? (
+        <div className="sn-pickbar" role="status">
+          <span>{picked.length === 1 ? 'Pick one more run to compare' : '2 runs picked'}</span>
+          <button type="button" className="zf-btn zf-btn-ghost zf-btn-sm" onClick={() => setPicked([])}>
+            Clear
+          </button>
+          <button
+            type="button"
+            className="zf-btn zf-btn-primary zf-btn-sm"
+            disabled={picked.length !== 2}
+            onClick={() => navigate(`/app/runs/compare?a=${encodeURIComponent(picked[0])}&b=${encodeURIComponent(picked[1])}`)}
+          >
+            Compare
+          </button>
+        </div>
+      ) : null}
+
       {error ? (
         <Notice tone="error">
           Could not load runs: {error}
@@ -98,6 +121,9 @@ export default function Runs() {
         <table className="sn-table">
           <thead>
             <tr>
+              <th>
+                <span className="sr-only">Compare</span>
+              </th>
               <th>Agent</th>
               <th>Status</th>
               <th>Started</th>
@@ -108,6 +134,14 @@ export default function Runs() {
           <tbody>
             {rows.map((s) => (
               <tr key={s.id}>
+                <td>
+                  <input
+                    type="checkbox"
+                    checked={picked.includes(s.id)}
+                    onChange={() => toggle(s.id)}
+                    aria-label={`Pick ${s.agent} run from ${ago(s.created_at)} to compare`}
+                  />
+                </td>
                 <td>
                   <Link to={`/app/runs/${s.id}`} className="sn-table-link">
                     {s.agent}
