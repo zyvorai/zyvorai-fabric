@@ -6,12 +6,12 @@ use std::path::PathBuf;
 
 use anyhow::{bail, Context, Result};
 use async_trait::async_trait;
-use vm_model::{VMStartOptions, VMState, VM};
 use sentra_driver_core::{MachineInfo, VMDriver};
 use sentra_fluxvm_client::{
     BackendKind, CreateVmRequest, DirectMode, DirectSpec, NetworkSpec, PortForward, QgaSpec,
     StorageBackend, VmRecord, VmStatus,
 };
+use vm_model::{VMStartOptions, VMState, VM};
 
 use crate::FluxVmDriver;
 

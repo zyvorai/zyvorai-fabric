@@ -1,9 +1,9 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+use sentra_system::{CpuTopology, NumaTopology};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
-use sentra_system::{CpuTopology, NumaTopology};
 
 use crate::firmware::Firmware;
 

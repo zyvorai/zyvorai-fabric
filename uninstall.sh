@@ -85,12 +85,12 @@ for bin in sentrad sentractl zyvorctl; do
 done
 
 # Remove libexec helpers
-rm -rf /usr/libexec/sentrad 2>/dev/null
-rm -rf /usr/local/libexec/sentrad 2>/dev/null
+rm -rf /usr/libexec/zyvor-fabricd 2>/dev/null
+rm -rf /usr/local/libexec/zyvor-fabricd 2>/dev/null
 
 # Remove web dashboard
 step "Removing web dashboard"
-for dir in /usr/share/zyvor-fabricd /usr/local/share/sentrad; do
+for dir in /usr/share/zyvor-fabricd /usr/local/share/zyvor-fabricd; do
     if [[ -d "$dir" ]]; then
         rm -rf "$dir"
         info "Removed $dir"
@@ -101,7 +101,7 @@ done
 step "Removing configuration"
 rm -rf /etc/zyvor-fabricd 2>/dev/null && info "Removed /etc/zyvor-fabricd" || true
 rm -f /etc/modules-load.d/zyvor-fabricd.conf 2>/dev/null
-rm -f /etc/logrotate.d/sentrad 2>/dev/null
+rm -f /etc/logrotate.d/zyvor-fabricd 2>/dev/null
 rm -f /etc/bash_completion.d/sentractl /etc/bash_completion.d/zyvorctl 2>/dev/null
 
 # Remove data
@@ -110,7 +110,7 @@ if $PURGE; then
     rm -rf /var/lib/zyvor-fabricd 2>/dev/null && info "Removed /var/lib/zyvor-fabricd" || true
     rm -rf /var/log/zyvor-fabricd 2>/dev/null && info "Removed /var/log/zyvor-fabricd" || true
     rm -rf /run/zyvor-fabricd 2>/dev/null
-    getent group sentrad &>/dev/null && groupdel sentrad 2>/dev/null && info "Removed sentrad group" || true
+    getent group zyvor-fabricd &>/dev/null && groupdel zyvor-fabricd 2>/dev/null && info "Removed zyvor-fabricd group" || true
 elif $MERION_DATA; then
     step "Keeping data"
     info "/var/lib/zyvor-fabricd preserved (use --purge to remove)"

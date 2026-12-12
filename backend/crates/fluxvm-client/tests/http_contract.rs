@@ -4,13 +4,13 @@
 //! HTTP contract tests against a wiremock FluxVM peer.
 
 use chrono::{Duration, Utc};
+use sentra_fluxvm_client::{
+    CreateVmRequest, FluxVmClient, ForkVmRequest, MigrationReceiverRequest, ReadyOptions, VmStatus,
+};
 use serde_json::json;
 use uuid::Uuid;
 use wiremock::matchers::{body_json, body_partial_json, header, method, path, query_param};
 use wiremock::{Mock, MockServer, ResponseTemplate};
-use sentra_fluxvm_client::{
-    CreateVmRequest, FluxVmClient, ForkVmRequest, MigrationReceiverRequest, ReadyOptions, VmStatus,
-};
 
 fn sample_create_req() -> CreateVmRequest {
     serde_json::from_value(json!({

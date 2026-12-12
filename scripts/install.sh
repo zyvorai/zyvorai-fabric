@@ -34,14 +34,14 @@ echo "[4/6] Installing configuration..."
 sudo install -d /etc/zyvor-fabricd
 sudo install -m 0644 configs/zyvor-fabricd.toml /etc/zyvor-fabricd/zyvor-fabricd.toml
 sudo install -m 0644 configs/zyvor-fabricd.env  /etc/zyvor-fabricd/zyvor-fabricd.env
-sudo install -m 0644 configs/pam.d/sentrad /etc/pam.d/sentrad
+sudo install -m 0644 configs/pam.d/zyvor-fabricd /etc/pam.d/zyvor-fabricd
 
 # Create the sentrad system group and runtime directories directly
 # (no systemd-sysusers/tmpfiles dependency — the daemon also creates these
 # defensively at startup, see daemon.rs::ensure_runtime_dirs, but creating
 # them here up front gets ownership/mode right from first boot).
 echo "[5/6] Creating system group and directories..."
-getent group sentrad >/dev/null || sudo groupadd -r sentrad
+getent group zyvor-fabricd >/dev/null || sudo groupadd -r zyvor-fabricd
 sudo install -d /var/lib/zyvor-fabricd/images
 sudo install -d -m 0750 /var/lib/zyvor-fabricd/state
 sudo install -d /run/zyvor-fabricd

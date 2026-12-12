@@ -9,16 +9,14 @@
 use anyhow::Result;
 use async_trait::async_trait;
 use futures::StreamExt;
-use vm_model::{PressureRecord, VMMetrics, VMPressure};
 use sentra_driver_core::{
     LogDriver, LogEntry, LogStream, ResourceControlDriver, ResourceStatsDriver,
 };
+use vm_model::{PressureRecord, VMMetrics, VMPressure};
 
 use crate::FluxVmDriver;
 
-fn convert_pressure(
-    p: Option<sentra_fluxvm_client::PressureRecord>,
-) -> Option<PressureRecord> {
+fn convert_pressure(p: Option<sentra_fluxvm_client::PressureRecord>) -> Option<PressureRecord> {
     p.map(|p| PressureRecord {
         avg10: p.avg10,
         avg60: p.avg60,

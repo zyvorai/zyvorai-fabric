@@ -9,10 +9,10 @@ use axum::{
     http::StatusCode,
     Json,
 };
+use sentra_fluxvm_client::{BalloonStatus, ForkVmRequest, ReadyOptions, VmMemory};
 use serde::Deserialize;
 use serde_json::json;
 use std::sync::Arc;
-use sentra_fluxvm_client::{BalloonStatus, ForkVmRequest, ReadyOptions, VmMemory};
 
 use super::qga::{fluxvm_client, resolve_id};
 use crate::server::AppState;
@@ -132,8 +132,7 @@ fn check_fork_body(body: &ForkBody) -> Result<(), ApiErr> {
         checked(prefix)?;
     }
     if let Some(key) = &body.idempotency_key {
-        sentra_fluxvm_client::validate_idempotency_key(key)
-            .map_err(|e| bad(e.to_string()))?;
+        sentra_fluxvm_client::validate_idempotency_key(key).map_err(|e| bad(e.to_string()))?;
     }
     Ok(())
 }

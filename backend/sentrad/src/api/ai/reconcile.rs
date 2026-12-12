@@ -14,13 +14,13 @@
 //! status bookkeeping.
 
 use chrono::{DateTime, Utc};
+use sentra_fluxvm_client::{
+    FluxVmClient, GpuBindRequest, GpuReleaseRequest, HostGpu, NetworkServiceSpec, VmRecord,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, OnceLock};
 use vm_model::{BindMount, CloudInitFile, VMStartOptions, VM};
-use sentra_fluxvm_client::{
-    FluxVmClient, GpuBindRequest, GpuReleaseRequest, HostGpu, NetworkServiceSpec, VmRecord,
-};
 
 use crate::server::AppState;
 

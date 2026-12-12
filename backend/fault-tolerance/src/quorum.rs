@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 use anyhow::Result;
-use std::sync::Arc;
 use sentra_driver_core::VmDriver;
+use std::sync::Arc;
 
 /// Check if quorum is held by writing/reading a heartbeat file on shared storage.
 pub fn check_quorum(quorum_path: &str, host_id: &str) -> Result<bool> {

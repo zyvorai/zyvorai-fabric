@@ -53,16 +53,16 @@ echo "[4/7] Installing configuration (existing files kept as-is)..."
 install -d /etc/zyvor-fabricd
 [[ -f /etc/zyvor-fabricd/zyvor-fabricd.toml ]] || install -m 0644 "$PKG_DIR/configs/zyvor-fabricd.toml" /etc/zyvor-fabricd/zyvor-fabricd.toml
 [[ -f /etc/zyvor-fabricd/zyvor-fabricd.env ]]  || install -m 0644 "$PKG_DIR/configs/zyvor-fabricd.env"  /etc/zyvor-fabricd/zyvor-fabricd.env
-install -m 0644 "$PKG_DIR/configs/pam.d/sentrad" /etc/pam.d/sentrad
+install -m 0644 "$PKG_DIR/configs/pam.d/zyvor-fabricd" /etc/pam.d/zyvor-fabricd
 install -d /etc/modules-load.d
 install -m 0644 "$PKG_DIR/configs/modules-load.d/zyvor-fabricd.conf" /etc/modules-load.d/zyvor-fabricd.conf
 if [[ -d /etc/logrotate.d ]]; then
-    install -m 0644 "$PKG_DIR/configs/logrotate.d/sentrad" /etc/logrotate.d/sentrad
+    install -m 0644 "$PKG_DIR/configs/logrotate.d/zyvor-fabricd" /etc/logrotate.d/zyvor-fabricd
 fi
 [[ -f /etc/fluxvm.toml ]] || install -m 0644 "$PKG_DIR/configs/fluxvm.toml" /etc/fluxvm.toml
 
 echo "[5/7] Creating runtime directories..."
-getent group sentrad >/dev/null || groupadd -r sentrad
+getent group zyvor-fabricd >/dev/null || groupadd -r zyvor-fabricd
 install -d /var/lib/zyvor-fabricd/images
 install -d -m 0750 /var/lib/zyvor-fabricd/state
 install -d /run/zyvor-fabricd

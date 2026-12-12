@@ -1,7 +1,7 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: sentrad
-Upstream-Contact: sentrad contributors <sentrad@example.com>
-Source: https://github.com/sentrad/sentrad
+Upstream-Contact: Sentra contributors
+Source: https://github.com/zyvorai/sentra
 
 Files: *
 Copyright: 2026 sentrad contributors
@@ -10,5 +10,5 @@ License: LicenseRef-Zyvor-Production-2.0
 License: LicenseRef-Zyvor-Production-2.0
  Zyvor Production Licence v2.0. A 30-day trial is available on request from
  sales@zyvor.dev (a paid evaluation Order at no charge); production and any
- other use needs a paid Order under the licence (https://zyvor.dev/buy). The full text is in /usr/share/doc/sentrad/LICENSE
+ other use needs a paid Order under the licence (https://zyvor.dev/buy). The full text is in /usr/share/doc/zyvor-fabricd/LICENSE
  and in the LICENSE file of the source repository.

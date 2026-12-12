@@ -258,7 +258,7 @@ curl -s http://127.0.0.1:9095/api/v1/auth/users \
 Sentra can authenticate against the system PAM stack. Create a PAM service file:
 
 ```bash
-sudo tee /etc/pam.d/sentrad << 'EOF'
+sudo tee /etc/pam.d/zyvor-fabricd << 'EOF'
 auth    required    pam_unix.so
 account required    pam_unix.so
 EOF

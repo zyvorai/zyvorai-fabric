@@ -21,9 +21,7 @@ const DEFAULT_ADDR: &str = "localhost:9095";
 
 /// True when neither `--server` nor `SENTRA_URL` / `FABRIC_URL` picked the server.
 fn server_is_default(server: Option<&str>) -> bool {
-    server.is_none()
-        && std::env::var("SENTRA_URL").is_err()
-        && std::env::var("FABRIC_URL").is_err()
+    server.is_none() && std::env::var("SENTRA_URL").is_err() && std::env::var("FABRIC_URL").is_err()
 }
 
 /// A default install serves TLS on 9095 (`[tls] enabled`, self-signed), while the

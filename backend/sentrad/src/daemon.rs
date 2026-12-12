@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 use anyhow::Result;
-use state_store::StateStore;
 use sentrad::{config::Config, server::Server};
+use state_store::StateStore;
 
 pub struct Daemon {
     config: Config,

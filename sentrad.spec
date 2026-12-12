@@ -6,6 +6,8 @@ Summary:        Virtual Machine Management Daemon
 License:        LicenseRef-Zyvor-Production-2.0
 URL:            https://github.com/zyvorai/fabric
 Source0:        %{name}-%{version}.tar.gz
+Obsoletes:      zyvor-fabricd
+Provides:       zyvor-fabricd = %{version}-%{release}
 
 BuildRequires:  cargo
 BuildRequires:  rust
@@ -43,7 +45,7 @@ with 37+ pages for managing VMs, storage, network security, and more.
 %make_install PREFIX=%{_prefix}
 
 %pre
-getent group sentrad >/dev/null || groupadd -r sentrad
+getent group zyvor-fabricd >/dev/null || groupadd -r zyvor-fabricd
 exit 0
 
 %post
@@ -60,24 +62,24 @@ exit 0
 %files
 %license LICENSE
 %doc README.md
-%{_bindir}/sentrad
+%{_bindir}/zyvor-fabricd
 %{_bindir}/sentractl
 # Optional: for operators who choose to run sentrad under systemd.
 # Nothing in this package enables, starts, or otherwise wires this up —
 # that's a manual `systemctl enable --now sentrad.service`.
 /usr/lib/systemd/system/sentrad.service
-%{_libexecdir}/%{name}/backup-vms
-%{_libexecdir}/%{name}/cleanup-store
-%{_libexecdir}/%{name}/health-check
-%dir %{_sysconfdir}/sentrad
-%config(noreplace) %{_sysconfdir}/sentrad/zyvor-fabricd.toml
-%config(noreplace) %{_sysconfdir}/sentrad/zyvor-fabricd.env
+%{_libexecdir}/zyvor-fabricd/backup-vms
+%{_libexecdir}/zyvor-fabricd/cleanup-store
+%{_libexecdir}/zyvor-fabricd/health-check
+%dir %{_sysconfdir}/zyvor-fabricd
+%config(noreplace) %{_sysconfdir}/zyvor-fabricd/zyvor-fabricd.toml
+%config(noreplace) %{_sysconfdir}/zyvor-fabricd/zyvor-fabricd.env
 %config(noreplace) %{_sysconfdir}/modules-load.d/zyvor-fabricd.conf
 %dir %attr(0755,root,root) /var/lib/zyvor-fabricd
 %dir %attr(0755,root,root) /var/lib/zyvor-fabricd/images
 
 %files web
-%{_datadir}/sentrad/web/
+%{_datadir}/zyvor-fabricd/web/
 
 %changelog
 * Mon Mar 03 2026 ZyvorAI Labs Private Limited <ssahani@gmail.com> - 0.1.0-1

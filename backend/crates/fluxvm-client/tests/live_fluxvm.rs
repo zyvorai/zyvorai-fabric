@@ -13,9 +13,9 @@
 //! Use a throwaway daemon (own `state_dir`, network mode `none`); the test
 //! creates and deletes its own VMs and does not touch existing ones.
 
+use sentra_fluxvm_client::{CreateVmRequest, FluxVmClient, ForkVmRequest, ReadyOptions};
 use serde_json::json;
 use uuid::Uuid;
-use sentra_fluxvm_client::{CreateVmRequest, FluxVmClient, ForkVmRequest, ReadyOptions};
 
 fn live() -> Option<(FluxVmClient, CreateVmRequest)> {
     let url = std::env::var("FLUXVM_LIVE_URL").ok()?;

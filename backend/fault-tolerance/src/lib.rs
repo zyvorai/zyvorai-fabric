@@ -1047,10 +1047,7 @@ mod tests {
         ) -> Result<sentra_driver_core::VmNetworkPolicy> {
             unimplemented!("not exercised by fault-tolerance tests")
         }
-        async fn dataplane_stats(
-            &self,
-            _name: &str,
-        ) -> Result<sentra_driver_core::DataplaneStats> {
+        async fn dataplane_stats(&self, _name: &str) -> Result<sentra_driver_core::DataplaneStats> {
             unimplemented!("not exercised by fault-tolerance tests")
         }
         async fn dataplane_flows(

@@ -10,9 +10,7 @@ use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use tokio::process::Command;
 
-use sentra_system::{
-    CpuTopology, HugepageManager, HugepageSize, MemoryController, NumaTopology,
-};
+use sentra_system::{CpuTopology, HugepageManager, HugepageSize, MemoryController, NumaTopology};
 
 use crate::server::AppState;
 use crate::validation::validate_vm_name;

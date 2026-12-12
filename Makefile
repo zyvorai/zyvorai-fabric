@@ -18,7 +18,7 @@ DATADIR     = $(PREFIX)/share
 # drops the unit files in place for operators who choose to run under it.
 UNITDIR     = $(PREFIX)/lib/systemd/system
 MODULESDIR  = $(SYSCONFDIR)/modules-load.d
-LIBEXECDIR  = $(PREFIX)/libexec/sentrad
+LIBEXECDIR  = $(PREFIX)/libexec/zyvor-fabricd
 
 all: build
 
@@ -44,9 +44,9 @@ install-bin:
 # with the right ownership/mode from first boot, without depending on
 # systemd-tmpfiles.
 install-conf:
-	install -d $(DESTDIR)$(SYSCONFDIR)/sentrad
-	install -m 0644 configs/zyvor-fabricd.toml $(DESTDIR)$(SYSCONFDIR)/sentrad/zyvor-fabricd.toml
-	install -m 0644 configs/zyvor-fabricd.env  $(DESTDIR)$(SYSCONFDIR)/sentrad/zyvor-fabricd.env
+	install -d $(DESTDIR)$(SYSCONFDIR)/zyvor-fabricd
+	install -m 0644 configs/zyvor-fabricd.toml $(DESTDIR)$(SYSCONFDIR)/zyvor-fabricd/zyvor-fabricd.toml
+	install -m 0644 configs/zyvor-fabricd.env  $(DESTDIR)$(SYSCONFDIR)/zyvor-fabricd/zyvor-fabricd.env
 	install -d $(DESTDIR)/var/lib/zyvor-fabricd/images
 	install -d -m 0750 $(DESTDIR)/var/lib/zyvor-fabricd/state
 	install -d $(DESTDIR)/var/log/zyvor-fabricd
@@ -66,14 +66,14 @@ install-libexec:
 	install -m 0755 scripts/health-check  $(DESTDIR)$(LIBEXECDIR)/health-check
 
 install-web:
-	install -d $(DESTDIR)$(DATADIR)/sentrad/web
-	cp -r web/dist/* $(DESTDIR)$(DATADIR)/sentrad/web/
+	install -d $(DESTDIR)$(DATADIR)/zyvor-fabricd/web
+	cp -r web/dist/* $(DESTDIR)$(DATADIR)/zyvor-fabricd/web/
 
 install-modules:
 	install -d $(DESTDIR)$(MODULESDIR)
 	install -m 0644 configs/modules-load.d/zyvor-fabricd.conf $(DESTDIR)$(MODULESDIR)/zyvor-fabricd.conf
 	install -d $(DESTDIR)/etc/logrotate.d
-	install -m 0644 configs/logrotate.d/sentrad $(DESTDIR)/etc/logrotate.d/sentrad
+	install -m 0644 configs/logrotate.d/zyvor-fabricd $(DESTDIR)/etc/logrotate.d/zyvor-fabricd
 	install -d $(DESTDIR)/etc/bash_completion.d
 	install -m 0644 completions/sentractl.bash $(DESTDIR)/etc/bash_completion.d/sentractl
 	rm -f  $(DESTDIR)/etc/bash_completion.d/zyvorctl
@@ -83,11 +83,11 @@ uninstall:
 	rm -f  $(DESTDIR)$(BINDIR)/sentractl $(DESTDIR)$(BINDIR)/zyvorctl
 	rm -f  $(DESTDIR)$(UNITDIR)/sentrad.service
 	rm -f  $(DESTDIR)$(UNITDIR)/vm@.service
-	rm -f  $(DESTDIR)/etc/logrotate.d/sentrad
+	rm -f  $(DESTDIR)/etc/logrotate.d/zyvor-fabricd
 	rm -f  $(DESTDIR)/etc/bash_completion.d/sentractl $(DESTDIR)/etc/bash_completion.d/zyvorctl
 	rm -rf $(DESTDIR)$(LIBEXECDIR)
-	rm -rf $(DESTDIR)$(DATADIR)/sentrad
-	rm -rf $(DESTDIR)$(SYSCONFDIR)/sentrad
+	rm -rf $(DESTDIR)$(DATADIR)/zyvor-fabricd
+	rm -rf $(DESTDIR)$(SYSCONFDIR)/zyvor-fabricd
 
 run:
 	cd backend && SENTRAD_LOG_LEVEL=info cargo run --bin sentrad

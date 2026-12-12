@@ -96,14 +96,14 @@ fi
 
 # ── Web Dashboard ──
 section "Web Dashboard"
-for dir in /usr/share/zyvor-fabricd/web /usr/local/share/sentrad/web; do
+for dir in /usr/share/zyvor-fabricd/web /usr/local/share/zyvor-fabricd/web; do
     if [[ -d "$dir" ]] && [[ -f "$dir/index.html" ]]; then
         FILE_COUNT=$(find "$dir" -type f | wc -l)
         pass "Dashboard: $dir ($FILE_COUNT files)"
         break
     fi
 done
-if [[ ! -d /usr/share/zyvor-fabricd/web ]] && [[ ! -d /usr/local/share/sentrad/web ]]; then
+if [[ ! -d /usr/share/zyvor-fabricd/web ]] && [[ ! -d /usr/local/share/zyvor-fabricd/web ]]; then
     warn "Dashboard: not deployed"
 fi
 

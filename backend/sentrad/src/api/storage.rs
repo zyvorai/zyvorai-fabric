@@ -886,10 +886,7 @@ pub async fn logout_iscsi_target(
 /// GET /api/storage/iscsi/sessions - List active iSCSI sessions
 pub async fn list_iscsi_sessions(
     RequireRead(_claims): RequireRead,
-) -> Result<
-    Json<Vec<sentra_storage::iscsi::IscsiTarget>>,
-    (StatusCode, Json<serde_json::Value>),
-> {
+) -> Result<Json<Vec<sentra_storage::iscsi::IscsiTarget>>, (StatusCode, Json<serde_json::Value>)> {
     tracing::debug!("storage::{}", stringify!(list_iscsi_sessions));
     sentra_storage::iscsi::list_sessions()
         .map(Json)

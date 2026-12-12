@@ -11,12 +11,12 @@ use axum::{
     http::StatusCode,
     Json,
 };
-use serde::Deserialize;
-use std::sync::Arc;
 use sentra_driver_core::{
     CiliumEndpointView, DataplaneHealth, DataplaneStats, DataplaneStatus, FlowRecord, IdentityInfo,
     IpcacheEntry, NetworkServiceSpec, NetworkServiceStatus, SecurityGroup, VmNetworkPolicy,
 };
+use serde::Deserialize;
+use std::sync::Arc;
 
 use crate::server::AppState;
 use crate::validation::validate_vm_name;
@@ -238,9 +238,9 @@ pub async fn dataplane_dry_run(
         .dataplane_flows(&name, q.limit)
         .await
         .unwrap_or_default();
-    Ok(Json(
-        sentra_driver_core::policy_control::dry_run_guard(&policy, &flows),
-    ))
+    Ok(Json(sentra_driver_core::policy_control::dry_run_guard(
+        &policy, &flows,
+    )))
 }
 
 /// GET /api/dataplane/templates

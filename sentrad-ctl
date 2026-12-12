@@ -606,8 +606,8 @@ cmd_backup() {
         now)
             need_root
             step "Running VM backup now"
-            if [[ -x /usr/libexec/sentrad/backup-vms ]]; then
-                /usr/libexec/sentrad/backup-vms
+            if [[ -x /usr/libexec/zyvor-fabricd/backup-vms ]]; then
+                /usr/libexec/zyvor-fabricd/backup-vms
             elif [[ -x "$SCRIPT_DIR/scripts/backup-vms" ]]; then
                 "$SCRIPT_DIR/scripts/backup-vms"
             else
@@ -650,8 +650,8 @@ cmd_backup() {
 
 # ── health: Deep health check ───────────────────────────────────────────
 cmd_health() {
-    if [[ -x /usr/libexec/sentrad/health-check ]]; then
-        /usr/libexec/sentrad/health-check
+    if [[ -x /usr/libexec/zyvor-fabricd/health-check ]]; then
+        /usr/libexec/zyvor-fabricd/health-check
     elif [[ -x "$SCRIPT_DIR/scripts/health-check" ]]; then
         "$SCRIPT_DIR/scripts/health-check"
     else

@@ -1,11 +1,11 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+use sentra_cgroup::CgroupManager;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
 use thiserror::Error;
-use sentra_cgroup::CgroupManager;
 
 #[derive(Debug, Error)]
 pub enum MemoryError {
@@ -31,18 +31,14 @@ pub enum MemoryError {
 impl From<sentra_cgroup::CgroupError> for MemoryError {
     fn from(e: sentra_cgroup::CgroupError) -> Self {
         match &e {
-            sentra_cgroup::CgroupError::NotFound(_) => {
-                MemoryError::CgroupNotFound(e.to_string())
-            }
+            sentra_cgroup::CgroupError::NotFound(_) => MemoryError::CgroupNotFound(e.to_string()),
             sentra_cgroup::CgroupError::ReadFailed { .. } => {
                 MemoryError::ReadStatsFailed(e.to_string())
             }
             sentra_cgroup::CgroupError::WriteFailed { .. } => {
                 MemoryError::SetLimitFailed(e.to_string())
             }
-            sentra_cgroup::CgroupError::ParseError { .. } => {
-                MemoryError::ParseError(e.to_string())
-            }
+            sentra_cgroup::CgroupError::ParseError { .. } => MemoryError::ParseError(e.to_string()),
             _ => MemoryError::SetLimitFailed(e.to_string()),
         }
     }

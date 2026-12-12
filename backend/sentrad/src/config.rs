@@ -627,10 +627,7 @@ impl Config {
     pub fn load() -> Result<Self> {
         let mut config = Self::load_from_file_or_default()?;
         if let Ok(listen) = std::env::var("SENTRAD_LISTEN") {
-            tracing::info!(
-                "Overriding daemon.listen from SENTRAD_LISTEN: {}",
-                listen
-            );
+            tracing::info!("Overriding daemon.listen from SENTRAD_LISTEN: {}", listen);
             config.daemon.listen = listen;
         }
         if let Ok(public_url) = std::env::var("SENTRAD_PUBLIC_URL") {

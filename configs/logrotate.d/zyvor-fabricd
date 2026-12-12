@@ -1,5 +1,5 @@
 # Logrotate configuration for sentrad
-# Installed to /etc/logrotate.d/sentrad
+# Installed to /etc/logrotate.d/zyvor-fabricd
 #
 # journald handles the main service logs, but this covers
 # any file-based logs from backup/cleanup scripts.

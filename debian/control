@@ -12,6 +12,9 @@ Homepage: https://github.com/zyvorai/fabric
 
 Package: sentrad
 Architecture: any
+Replaces: zyvor-fabricd
+Conflicts: zyvor-fabricd
+Provides: zyvor-fabricd
 Depends: ${shlibs:Depends},
          ${misc:Depends}
 Recommends: systemd-container,
@@ -27,6 +30,9 @@ Description: Virtual Machine Management Daemon
 
 Package: sentrad-web
 Architecture: all
+Replaces: zyvor-fabricd-web
+Conflicts: zyvor-fabricd-web
+Provides: zyvor-fabricd-web
 Depends: ${misc:Depends},
          sentrad (= ${binary:Version})
 Description: Web UI for sentrad

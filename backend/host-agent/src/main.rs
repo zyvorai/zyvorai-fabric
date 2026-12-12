@@ -7,12 +7,12 @@ use std::time::Duration;
 
 use anyhow::{Context, Result};
 use clap::Parser;
+use sentra_driver_core::VmDriver;
 use serde::{Deserialize, Serialize};
 use tokio::signal;
 use tokio::sync::watch;
 use tracing::{error, info, warn};
 use uuid::Uuid;
-use sentra_driver_core::VmDriver;
 
 // ---------------------------------------------------------------------------
 // CLI arguments
@@ -705,17 +705,22 @@ fn get_hostname() -> String {
 
 /// Before the Sentra rename the environment variables were `ZYVOR_FABRIC_*` and `ZYVOR_FABRICD_*`. Keep honouring them so an
 /// existing service file or env file still works: each old name is copied to its new name unless the new one is already set.
+/// The new name for a pre-rename environment variable, if `key` is one.
+fn legacy_env_name(key: &str) -> Option<String> {
+    if let Some(rest) = key.strip_prefix("ZYVOR_FABRICD_") {
+        Some(format!("SENTRAD_{rest}"))
+    } else {
+        key.strip_prefix("ZYVOR_FABRIC_")
+            .map(|rest| format!("SENTRA_{rest}"))
+    }
+}
+
 fn apply_legacy_env() {
     for (key, value) in std::env::vars() {
-        let new = if let Some(rest) = key.strip_prefix("ZYVOR_FABRICD_") {
-            format!("SENTRAD_{rest}")
-        } else if let Some(rest) = key.strip_prefix("ZYVOR_FABRIC_") {
-            format!("SENTRA_{rest}")
-        } else {
-            continue;
-        };
-        if std::env::var_os(&new).is_none() {
-            std::env::set_var(&new, value);
+        if let Some(new) = legacy_env_name(&key) {
+            if std::env::var_os(&new).is_none() {
+                std::env::set_var(&new, value);
+            }
         }
     }
 }
@@ -875,5 +880,24 @@ mod tests {
         assert_eq!(json["uptime_secs"], 86400);
         assert_eq!(json["secure_containers_ready"], true);
         assert_eq!(json["secure_containers"]["shim_installed"], true);
+    }
+}
+
+#[cfg(test)]
+mod legacy_env_tests {
+    use super::legacy_env_name;
+
+    #[test]
+    fn old_names_map_to_new_ones() {
+        assert_eq!(
+            legacy_env_name("ZYVOR_FABRICD_LISTEN").as_deref(),
+            Some("SENTRAD_LISTEN")
+        );
+        assert_eq!(
+            legacy_env_name("ZYVOR_FABRIC_TOKEN").as_deref(),
+            Some("SENTRA_TOKEN")
+        );
+        assert_eq!(legacy_env_name("SENTRAD_LISTEN"), None);
+        assert_eq!(legacy_env_name("PATH"), None);
     }
 }

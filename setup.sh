@@ -292,7 +292,7 @@ install_systemd() {
     # daemon also creates its runtime directories defensively at startup
     # (see backend/sentrad/src/daemon.rs::ensure_runtime_dirs), but
     # doing it here too gets ownership/mode right from first boot.
-    getent group sentrad &>/dev/null || groupadd -r sentrad
+    getent group zyvor-fabricd &>/dev/null || groupadd -r zyvor-fabricd
 
     # Optional: unit files for operators who choose to run sentrad
     # under systemd. Installing them here does not enable, start, or
@@ -310,7 +310,7 @@ install_systemd() {
     # in-process scheduler inside sentrad itself (no systemd timer
     # needed), but still live here since that's where it looks for them.
     if [[ -d "${SCRIPT_DIR}/scripts" ]]; then
-        local libexec_dir="${INSTALL_PREFIX}/libexec/sentrad"
+        local libexec_dir="${INSTALL_PREFIX}/libexec/zyvor-fabricd"
         install -d "${libexec_dir}"
         for helper in backup-vms cleanup-store health-check; do
             if [[ -f "${SCRIPT_DIR}/scripts/${helper}" ]]; then
@@ -329,9 +329,9 @@ install_web() {
     step "Installing web dashboard"
 
     if [[ -d "${SCRIPT_DIR}/web/dist" ]]; then
-        install -d "${INSTALL_PREFIX}/share/sentrad/web"
-        cp -r "${SCRIPT_DIR}/web/dist/"* "${INSTALL_PREFIX}/share/sentrad/web/"
-        success "Web dashboard installed to ${INSTALL_PREFIX}/share/sentrad/web/"
+        install -d "${INSTALL_PREFIX}/share/zyvor-fabricd/web"
+        cp -r "${SCRIPT_DIR}/web/dist/"* "${INSTALL_PREFIX}/share/zyvor-fabricd/web/"
+        success "Web dashboard installed to ${INSTALL_PREFIX}/share/zyvor-fabricd/web/"
     else
         warn "web/dist not found — skipping dashboard install"
     fi
@@ -388,7 +388,7 @@ print_summary() {
     echo "  Data:            /var/lib/zyvor-fabricd/"
     echo "  Logs:            /var/log/zyvor-fabricd/"
     echo "  Service:         sentrad.service"
-    echo "  Web dashboard:   ${INSTALL_PREFIX}/share/sentrad/web/"
+    echo "  Web dashboard:   ${INSTALL_PREFIX}/share/zyvor-fabricd/web/"
     echo ""
     echo "  Installed binaries:"
     for bin in "${INSTALL_PREFIX}/bin/vm"*; do

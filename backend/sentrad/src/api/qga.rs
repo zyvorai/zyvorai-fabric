@@ -8,12 +8,12 @@ use axum::{
     http::StatusCode,
     Json,
 };
-use serde::Deserialize;
-use serde_json::json;
-use std::sync::Arc;
 use sentra_fluxvm_client::{
     FluxVmClient, QgaExecRequest, QgaExecResult, QgaFirewallCloseRequest, QgaFirewallOpenRequest,
 };
+use serde::Deserialize;
+use serde_json::json;
+use std::sync::Arc;
 
 use crate::server::AppState;
 use crate::validation::validate_vm_name;

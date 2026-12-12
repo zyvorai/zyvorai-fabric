@@ -8,7 +8,7 @@ set -e
 
 case "$1" in
     configure)
-        getent group sentrad >/dev/null || addgroup --system sentrad
+        getent group zyvor-fabricd >/dev/null || addgroup --system zyvor-fabricd
         mkdir -p /var/lib/zyvor-fabricd/images
         mkdir -p /var/lib/zyvor-fabricd/state
         chmod 0750 /var/lib/zyvor-fabricd/state

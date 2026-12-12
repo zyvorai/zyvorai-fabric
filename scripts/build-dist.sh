@@ -123,9 +123,9 @@ cp -r ~/zyvor-fabric/web/dist/* "\$STAGE/web/"
 
 cp ~/zyvor-fabric/configs/zyvor-fabricd.toml "\$STAGE/configs/"
 cp ~/zyvor-fabric/configs/zyvor-fabricd.env "\$STAGE/configs/"
-cp ~/zyvor-fabric/configs/pam.d/sentrad "\$STAGE/configs/pam.d/"
+cp ~/zyvor-fabric/configs/pam.d/zyvor-fabricd "\$STAGE/configs/pam.d/"
 cp ~/zyvor-fabric/configs/modules-load.d/zyvor-fabricd.conf "\$STAGE/configs/modules-load.d/"
-cp ~/zyvor-fabric/configs/logrotate.d/sentrad "\$STAGE/configs/logrotate.d/"
+cp ~/zyvor-fabric/configs/logrotate.d/zyvor-fabricd "\$STAGE/configs/logrotate.d/"
 cp ~/FluxVM/config.example.toml "\$STAGE/configs/fluxvm.toml"
 
 cp ~/zyvor-fabric/systemd/sentrad.service "\$STAGE/systemd/"

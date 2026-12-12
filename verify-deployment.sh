@@ -110,7 +110,7 @@ check _ssh "
 echo ""
 echo "  ── Dashboard ──"
 check _ssh "
-    for dir in /usr/share/zyvor-fabricd/web /usr/local/share/sentrad/web; do
+    for dir in /usr/share/zyvor-fabricd/web /usr/local/share/zyvor-fabricd/web; do
         if [ -d \"\$dir\" ] && [ -f \"\$dir/index.html\" ]; then
             COUNT=\$(find \$dir -type f | wc -l)
             echo \"  ✅ Dashboard: \$dir (\$COUNT files)\"

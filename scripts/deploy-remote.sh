@@ -630,9 +630,9 @@ fi
 for unit in sentrad.service; do
     [ -f \"systemd/\$unit\" ] && \$SUDO install -m 644 \"systemd/\$unit\" \"/usr/lib/systemd/system/\$unit\"
 done
-if [ -f configs/pam.d/sentrad ]; then
-    \$SUDO install -m 644 configs/pam.d/sentrad /etc/pam.d/sentrad
-    echo '  ✅ PAM service -> /etc/pam.d/sentrad'
+if [ -f configs/pam.d/zyvor-fabricd ]; then
+    \$SUDO install -m 644 configs/pam.d/zyvor-fabricd /etc/pam.d/zyvor-fabricd
+    echo '  ✅ PAM service -> /etc/pam.d/zyvor-fabricd'
 fi
 
 # FluxVM's own systemd unit only grants itself write access under
@@ -755,7 +755,7 @@ tip "HOST USER also works: ./scripts/deploy-remote.sh ${HOST} ${USER} --quick"
 
 if $RUN_E2E; then
     deploy_ui_highlight "🧪 Post-deploy E2E"
-    if ssh_r_bash "$REMOTE" "SENTRAD_URL=https://127.0.0.1:${API_PORT} ${REMOTE_DIR}/sentrad-ctl verify"; then
+    if ssh_r_bash "$REMOTE" "SENTRAD_URL=https://127.0.0.1:${API_PORT} ${REMOTE_DIR}/zyvor-fabricd-ctl verify"; then
         deploy_ui_celebrate "E2E passed"
     else
         warn "E2E failed (deploy itself succeeded)"

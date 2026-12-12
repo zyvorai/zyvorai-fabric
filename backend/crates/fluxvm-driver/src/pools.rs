@@ -9,9 +9,9 @@ use std::path::PathBuf;
 
 use anyhow::Result;
 use async_trait::async_trait;
-use vm_model::VM;
 use sentra_driver_core::{PoolDriver, PoolInfo};
 use sentra_fluxvm_client::{BackendKind, ClaimOverrides, CreateVmRequest, PoolRecord};
+use vm_model::VM;
 
 use crate::lifecycle::map_status;
 use crate::FluxVmDriver;
