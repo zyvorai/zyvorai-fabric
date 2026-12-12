@@ -48,6 +48,8 @@ pub struct Inputs<'a> {
     pub audit: &'a [AuditEntry],
     pub chain: &'a ChainStatus,
     pub agents: &'a [AgentSummary],
+    /// Operator prices (`ZYVOR_AGENT_MODEL_PRICES_FILE`); without them calls are counted but have no cost.
+    pub prices: Option<&'a crate::model_gateway::Prices>,
 }
 
 fn name_of<T: serde::Serialize>(value: &T) -> String {
@@ -59,6 +61,64 @@ fn name_of<T: serde::Serialize>(value: &T) -> String {
 
 fn bump(map: &mut BTreeMap<String, u64>, key: String) {
     *map.entry(key).or_insert(0) += 1;
+}
+
+/// Model calls in `entries`: counts, tokens, and cost where a price and reported tokens allow. Calls on a model with
+/// no price, or that reported no tokens, are counted as unpriced, never as free.
+fn spend(inp: &Inputs, entries: &[&AuditEntry], agent_of: &BTreeMap<uuid::Uuid, String>) -> Value {
+    let calls: Vec<_> = entries
+        .iter()
+        .filter(|e| e.action == "model.call")
+        .collect();
+    let ok: Vec<_> = calls
+        .iter()
+        .filter(|e| e.phase == AuditPhase::Performed)
+        .collect();
+    let n = |e: &AuditEntry, k: &str| e.detail.get(k).and_then(Value::as_u64).unwrap_or(0);
+    let (mut priced, mut total) = (0u64, 0.0f64);
+    let mut by_model: BTreeMap<String, (u64, f64)> = BTreeMap::new();
+    let mut by_agent: BTreeMap<String, (u64, f64)> = BTreeMap::new();
+    for e in &ok {
+        let model = e
+            .detail
+            .get("model")
+            .and_then(Value::as_str)
+            .unwrap_or("unknown")
+            .to_string();
+        let cost = crate::model_gateway::call_cost(inp.prices, e);
+        let agent = e
+            .session_id
+            .and_then(|id| agent_of.get(&id).cloned())
+            .unwrap_or_else(|| "unknown".into());
+        for (map, key) in [(&mut by_model, model), (&mut by_agent, agent)] {
+            let slot = map.entry(key).or_insert((0, 0.0));
+            slot.0 += 1;
+            slot.1 += cost.unwrap_or(0.0);
+        }
+        if let Some(c) = cost {
+            priced += 1;
+            total += c;
+        }
+    }
+    let table = |m: BTreeMap<String, (u64, f64)>| -> Value {
+        m.into_iter()
+            .map(|(k, (calls, cost))| (k, json!({ "calls": calls, "cost": cost })))
+            .collect::<serde_json::Map<_, _>>()
+            .into()
+    };
+    json!({
+        "calls": ok.len(),
+        "failed_calls": calls.len() - ok.len(),
+        "priced_calls": priced,
+        "unpriced_calls": ok.len() as u64 - priced,
+        "prompt_tokens": ok.iter().map(|e| n(e, "prompt_tokens")).sum::<u64>(),
+        "completion_tokens": ok.iter().map(|e| n(e, "completion_tokens")).sum::<u64>(),
+        "cost": inp.prices.map(|_| total),
+        "currency": inp.prices.map(|p| p.currency.clone()),
+        "by_model": table(by_model),
+        "by_agent": table(by_agent),
+        "note": "cost covers only calls on a model with a price whose reply reported tokens; the rest are counted as unpriced",
+    })
 }
 
 pub fn build(inp: &Inputs) -> Value {
@@ -129,6 +189,12 @@ pub fn build(inp: &Inputs) -> Value {
         }
     }
     let refusal_total: u64 = refusal_counts.values().sum();
+    let agent_of: BTreeMap<uuid::Uuid, String> = inp
+        .sessions
+        .iter()
+        .map(|s| (s.id, s.agent.clone()))
+        .collect();
+    let spend = spend(inp, &entries, &agent_of);
 
     json!({
         "format": FORMAT,
@@ -156,6 +222,7 @@ pub fn build(inp: &Inputs) -> Value {
             "items": decided,
         },
         "audit": { "by_phase": by_phase },
+        "spend": spend,
         "refusals": {
             "total": refusal_total,
             "by_action": refusal_counts,
@@ -229,6 +296,9 @@ pub(crate) async fn get_evidence(
             owner: a.manifest.owner,
         })
         .collect();
+    let prices = crate::model_gateway::Prices::load(state.config.model_prices_file.as_deref())
+        .ok()
+        .flatten();
     let bundle = build(&Inputs {
         from,
         to,
@@ -238,6 +308,7 @@ pub(crate) async fn get_evidence(
         audit: &audit,
         chain: &chain,
         agents: &agents,
+        prices: prices.as_ref(),
     });
     let _ = state
         .store
@@ -293,6 +364,96 @@ mod tests {
         }
     }
 
+    fn priced_pack(sessions: &[SessionRecord], audit: &[AuditEntry], with_prices: bool) -> Value {
+        let f = std::env::temp_dir().join(format!("zyvor-ev-prices-{}.json", Uuid::new_v4()));
+        std::fs::write(
+            &f,
+            json!({"currency": "USD", "prices": {"m1": {"input_per_mtok": 1.0, "output_per_mtok": 2.0}}})
+                .to_string(),
+        )
+        .unwrap();
+        let prices = crate::model_gateway::Prices::load(Some(&f))
+            .unwrap()
+            .unwrap();
+        let chain = ChainStatus {
+            entries: audit.len() as u64,
+            chain_ok: true,
+            broken_at: None,
+        };
+        build(&Inputs {
+            from: t(0),
+            to: t(24),
+            generated_at: t(25),
+            sessions,
+            approvals: &[],
+            audit,
+            chain: &chain,
+            agents: &[],
+            prices: with_prices.then_some(&prices),
+        })
+    }
+
+    fn model_call(
+        seq: u64,
+        session: Uuid,
+        model: &str,
+        tokens: Option<(u64, u64)>,
+        phase: AuditPhase,
+    ) -> AuditEntry {
+        let mut e = entry(seq, t(2), phase, "model.call");
+        e.session_id = Some(session);
+        e.detail = match tokens {
+            Some((p, c)) => json!({"model": model, "prompt_tokens": p, "completion_tokens": c}),
+            None => json!({"model": model}),
+        };
+        e
+    }
+
+    #[test]
+    fn spend_counts_priced_calls_and_never_treats_the_rest_as_free() {
+        let s = session("billing", SessionStatus::Completed, t(1), 0);
+        let audit = vec![
+            model_call(
+                1,
+                s.id,
+                "m1",
+                Some((1_000_000, 500_000)),
+                AuditPhase::Performed,
+            ), // 1.0 + 1.0
+            model_call(2, s.id, "m1", Some((1_000_000, 0)), AuditPhase::Performed), // 1.0
+            model_call(3, s.id, "other", Some((10, 10)), AuditPhase::Performed),    // no price
+            model_call(4, s.id, "m1", None, AuditPhase::Performed),                 // no tokens
+            model_call(5, s.id, "m1", Some((5, 5)), AuditPhase::Failed),            // failed
+        ];
+        let v = priced_pack(&[s], &audit, true);
+        let sp = &v["spend"];
+        assert_eq!(sp["calls"], 4);
+        assert_eq!(sp["failed_calls"], 1);
+        assert_eq!(sp["priced_calls"], 2);
+        assert_eq!(sp["unpriced_calls"], 2);
+        assert!((sp["cost"].as_f64().unwrap() - 3.0).abs() < 1e-9);
+        assert_eq!(sp["currency"], "USD");
+        assert_eq!(sp["by_model"]["m1"]["calls"], 3);
+        assert_eq!(sp["by_agent"]["billing"]["calls"], 4);
+        assert_eq!(sp["prompt_tokens"], 2_000_010);
+    }
+
+    #[test]
+    fn without_a_price_file_spend_has_calls_but_no_cost() {
+        let s = session("billing", SessionStatus::Completed, t(1), 0);
+        let audit = vec![model_call(
+            1,
+            s.id,
+            "m1",
+            Some((100, 100)),
+            AuditPhase::Performed,
+        )];
+        let v = priced_pack(&[s], &audit, false);
+        assert_eq!(v["spend"]["calls"], 1);
+        assert_eq!(v["spend"]["unpriced_calls"], 1);
+        assert!(v["spend"]["cost"].is_null());
+    }
+
     fn pack(sessions: &[SessionRecord], audit: &[AuditEntry]) -> Value {
         let chain = ChainStatus {
             entries: audit.len() as u64,
@@ -312,6 +473,7 @@ mod tests {
                 version: "v1".into(),
                 owner: Some("finance".into()),
             }],
+            prices: None,
         })
     }
 
@@ -360,6 +522,7 @@ mod tests {
             audit: &[],
             chain: &chain,
             agents: &[],
+            prices: None,
         });
         assert_eq!(p["audit_chain"]["verified"], false);
         assert_eq!(p["audit_chain"]["broken_at"], 3);
