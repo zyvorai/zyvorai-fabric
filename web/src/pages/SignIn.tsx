@@ -178,7 +178,7 @@ export default function SignIn() {
   return (
     <AuthShell
       logo={
-        <a href="https://zyvor.dev" target="_blank" rel="noopener noreferrer" aria-label="zyvor.dev" className="inline-flex items-center gap-2">
+        <a href="https://zyvor.dev" target="_blank" rel="noopener noreferrer" aria-label="Sentra, by zyvor.dev" className="inline-flex items-center gap-2">
           <SentraMark className="w-8 h-8" />
           <span className="text-[1.05rem] font-semibold text-[var(--zf-ink)] tracking-[-0.02em]">Sentra</span>
         </a>
