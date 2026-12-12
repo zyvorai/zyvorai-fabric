@@ -720,6 +720,12 @@ async fn proxy_attempt(
         .method
         .parse::<reqwest::Method>()
         .map_err(|_| (StatusCode::BAD_REQUEST, "invalid HTTP method".into()))?;
+    if session.shadow && !matches!(method, reqwest::Method::GET | reqwest::Method::HEAD) {
+        return Err((
+            StatusCode::FORBIDDEN,
+            "shadow run: writes are not performed".into(),
+        ));
+    }
     let mut client_builder = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
         .timeout(std::time::Duration::from_secs(120))
@@ -1662,6 +1668,7 @@ pub(crate) mod ask_tests {
             tainted_by: vec![],
             writes: 0,
             tool_calls: 0,
+            shadow: false,
             confidential: None,
             agent_paused_reason: None,
             browse: Default::default(),
@@ -4045,6 +4052,28 @@ pub(crate) mod ask_tests {
             .await
             .iter()
             .any(|a| a.starts_with("guardrail")));
+    }
+
+    #[tokio::test]
+    async fn a_shadow_session_reads_but_never_writes() {
+        let (port, counter) = upstream_counter().await;
+        let (state, session) = state_and_session().await;
+        let session = deploy_local_agent(&state, &session, |_| {}).await;
+        state
+            .store
+            .update_session(session.id, |s| s.shadow = true)
+            .await
+            .unwrap();
+        assert!(plain_call(&state, &session, port, "GET", None)
+            .await
+            .is_ok());
+        let before = hits(&counter);
+        let refused = plain_call(&state, &session, port, "POST", Some("x"))
+            .await
+            .unwrap_err();
+        assert_eq!(refused.0, StatusCode::FORBIDDEN);
+        assert!(refused.1.contains("shadow run"), "{}", refused.1);
+        assert_eq!(hits(&counter), before);
     }
 
     #[tokio::test]

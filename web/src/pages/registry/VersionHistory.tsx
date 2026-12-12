@@ -6,6 +6,7 @@ import {
   listAgentVersions,
   listEvalRuns,
   promoteAgentVersion,
+  startShadowRun,
   type AgentVersions,
   type EvalRun,
 } from '../../api/agentGateway'
@@ -16,6 +17,7 @@ import type { RegistryEntry } from '../../lib/registry'
 import { formatUserError } from '../../utils/apiError'
 import { toastFailure } from '../../utils/toastError'
 import { Notice, Pill } from '../../components/ui'
+import ShadowResults from './ShadowResults'
 
 /** Every deployed version of one agent, newest first. An admin can make any of them live (a rollback is
  *  making an older one live); the latest eval of each version is shown, and a version the evals do not back asks for a second click.
@@ -29,6 +31,7 @@ export default function VersionHistory({ entry, onChanged }: { entry: RegistryEn
   const [confirm, setConfirm] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [gateWhy, setGateWhy] = useState<string | null>(null)
+  const [replays, setReplays] = useState(0)
 
   const load = useCallback(async () => {
     const [v, r] = await Promise.allSettled([listAgentVersions(name), listEvalRuns()])
@@ -49,6 +52,19 @@ export default function VersionHistory({ entry, onChanged }: { entry: RegistryEn
   const stats = useMemo(() => new Map(entry.versions.map((v) => [v.version, v])), [entry.versions])
 
   /** `enforce` asks the runtime to refuse a version the evals do not back; the override click sends it off. */
+  const replay = async (version: string) => {
+    setBusy(version)
+    try {
+      await startShadowRun(name, version)
+      toast.success('Replaying recent runs on this version. Results appear below.')
+      setReplays((n) => n + 1)
+    } catch (e) {
+      toastFailure(toast, 'Could not start the replay', e)
+    } finally {
+      setBusy(null)
+    }
+  }
+
   const promote = async (version: string, enforce: boolean) => {
     setBusy(version)
     try {
@@ -75,6 +91,7 @@ export default function VersionHistory({ entry, onChanged }: { entry: RegistryEn
   if (!data) return <p className="sn-empty">Loading…</p>
 
   return (
+    <>
     <ul className="sn-history" aria-label={`Versions of ${name}`}>
       {data.items.map((v) => {
         const live = v.version === data.live
@@ -88,6 +105,9 @@ export default function VersionHistory({ entry, onChanged }: { entry: RegistryEn
               <span>{ago(v.created_at)}</span>
               <span>{stat ? `${stat.runs} run${stat.runs === 1 ? '' : 's'}` : 'no runs'}</span>
               <span title="Pass rate of the latest eval on this version">{rate === undefined ? 'no eval' : `eval ${rate}%`}</span>
+              <button type="button" className="zf-btn zf-btn-ghost zf-btn-sm" disabled={busy !== null}
+                title="Run this agent's recent finished runs again on this version (writes are refused) and compare"
+                onClick={() => void replay(v.version)}>Replay recent runs</button>
               {live ? (
                 <Pill tone="live">live</Pill>
               ) : (
@@ -120,5 +140,7 @@ export default function VersionHistory({ entry, onChanged }: { entry: RegistryEn
         )
       })}
     </ul>
+    <ShadowResults agent={name} refresh={replays} />
+    </>
   )
 }

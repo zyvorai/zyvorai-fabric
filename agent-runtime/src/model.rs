@@ -882,6 +882,9 @@ pub struct SessionRecord {
     /// Brokered requests this session has made (see [`SequencePolicy::max_tool_calls`]).
     #[serde(default)]
     pub tool_calls: u32,
+    /// A shadow run (see `shadow`): the broker refuses writes, so replaying a past input cannot repeat its side effects.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub shadow: bool,
     /// How the sandbox was launched, when the agent asked for `confidential`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub confidential: Option<ConfidentialStatus>,

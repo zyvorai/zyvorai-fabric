@@ -606,6 +606,12 @@ pub fn public_router(state: Arc<AppState>) -> Router {
         .route("/v1/sessions/{id}/recording", get(session_recording))
         .route("/v1/recordings/verify", post(verify_recording))
         .route("/v1/evidence", get(crate::evidence::get_evidence))
+        .route(
+            "/v1/agents/{name}/shadow",
+            post(crate::shadow::start_shadow),
+        )
+        .route("/v1/shadow-runs", get(crate::shadow::list_shadow))
+        .route("/v1/shadow-runs/{id}", get(crate::shadow::get_shadow))
         .route("/v1/export-tokens", post(mint_export_token))
         .route("/v1/vault/status", get(vault_status))
         .route("/v1/vault/unwrap-tokens", post(mint_unwrap_token))
@@ -976,13 +982,27 @@ pub(crate) async fn create_session(
     State(state): State<Arc<AppState>>,
     Json(req): Json<CreateSessionRequest>,
 ) -> ApiResult<(StatusCode, Json<SessionView>)> {
+    create_session_for(state, req, None, false).await
+}
+
+/// Starts a session. `pinned` runs that stored version of the agent instead of the live one; `shadow` marks the
+/// session so the egress broker refuses its writes (see `shadow`).
+pub(crate) async fn create_session_for(
+    state: Arc<AppState>,
+    req: CreateSessionRequest,
+    pinned: Option<crate::model::AgentRecord>,
+    shadow: bool,
+) -> ApiResult<(StatusCode, Json<SessionView>)> {
     let admission_started = std::time::Instant::now();
     let admitted_at = Utc::now();
-    let agent = state
-        .store
-        .get_agent(&req.agent)
-        .await
-        .ok_or_else(|| ApiError::not_found("agent not found"))?;
+    let agent = match pinned {
+        Some(agent) => agent,
+        None => state
+            .store
+            .get_agent(&req.agent)
+            .await
+            .ok_or_else(|| ApiError::not_found("agent not found"))?,
+    };
 
     let request_id = req
         .request_id
@@ -1161,6 +1181,7 @@ pub(crate) async fn create_session(
             tainted_by: vec![],
             writes: 0,
             tool_calls: 0,
+            shadow,
             confidential: confidential.clone(),
             agent_paused_reason: None,
             browse: {
@@ -5613,6 +5634,7 @@ mod tests {
             tainted_by: vec![],
             writes: 0,
             tool_calls: 0,
+            shadow: false,
             confidential: None,
             agent_paused_reason: None,
             browse: Default::default(),

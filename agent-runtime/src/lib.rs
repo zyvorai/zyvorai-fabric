@@ -75,6 +75,7 @@ pub mod run_report;
 pub mod schedules;
 pub mod scoreboard;
 pub mod sentinel;
+pub mod shadow;
 pub mod skills;
 pub mod store;
 pub mod suggestions;
