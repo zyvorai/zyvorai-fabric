@@ -33,6 +33,7 @@ const Triggers = lazy(() => import('./pages/Triggers'))
 const Memory = lazy(() => import('./pages/Memory'))
 const Goals = lazy(() => import('./pages/Goals'))
 const Threads = lazy(() => import('./pages/Threads'))
+const Studio = lazy(() => import('./pages/Studio'))
 const RunCompare = lazy(() => import('./pages/RunCompare'))
 const Evals = lazy(() => import('./pages/Evals'))
 const Launch = lazy(() => import('./pages/Launch'))
@@ -189,6 +190,7 @@ function ConsoleRoutes() {
             <Route path="memory" element={<Memory />} />
             <Route path="goals" element={<Goals />} />
             <Route path="threads" element={<Threads />} />
+            <Route path="studio" element={<Studio />} />
             <Route path="evals" element={<Evals />} />
             <Route path="launch" element={<Launch />} />
             <Route path="sessions" element={<Sessions />} />
