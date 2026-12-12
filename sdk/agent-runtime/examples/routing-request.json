@@ -1,0 +1,6 @@
+{
+  "inputTokens": 2000,
+  "maxTokens": 500,
+  "requires": ["code"],
+  "minQuality": 85
+}

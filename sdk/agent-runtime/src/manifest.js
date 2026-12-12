@@ -45,6 +45,9 @@ export function buildManifest(flags, runtime) {
     warm_pool_size: flags.warmPool ? Number(flags.warmPool) : 0,
   };
 
+  const socket = modelSocket(flags, runtime);
+  if (socket) manifest.model_socket = socket;
+
   if (flags.egressMode !== undefined) {
     if (!EGRESS_MODES.includes(flags.egressMode)) {
       throw new Error(`--egress-mode must be one of ${EGRESS_MODES.join(", ")}`);
@@ -103,4 +106,40 @@ export function buildManifest(flags, runtime) {
   if (flags.skill.length > 0) manifest.skills = flags.skill;
   if (flags.skillScope) manifest.skill_scope = flags.skillScope;
   return manifest;
+}
+
+function modelSocket(flags, runtime) {
+  const { modelBaseUrl, modelName, modelCredential, modelChain } = flags;
+  if ([modelBaseUrl, modelName, modelCredential, modelChain].every(value => value === undefined)) {
+    return undefined;
+  }
+  if (runtime !== "node") throw new Error("model socket flags require --runtime node");
+  let url;
+  try {
+    url = new URL(modelBaseUrl);
+  } catch {
+    throw new Error("a valid --model-base-url is required");
+  }
+  if (!/^https?:\/\/[^/]/i.test(modelBaseUrl) || /[?#\\\s]/.test(modelBaseUrl) ||
+      url.username || url.password || modelBaseUrl.split("/")[2].includes("@")) {
+    throw new Error("--model-base-url must be HTTP(S) without credentials, query or fragment");
+  }
+  const socket = { base_url: url.href.replace(/\/+$/, "") };
+  if (modelName !== undefined) {
+    if (!modelName.trim() || Buffer.byteLength(modelName) > 80 || /\p{Cc}/u.test(modelName)) {
+      throw new Error("--model-name must be 1–80 bytes of plain text");
+    }
+    socket.model = modelName;
+  }
+  if (modelCredential !== undefined) {
+    if (!modelCredential.trim() || !flags.credential.includes(modelCredential)) {
+      throw new Error("--model-credential must name an explicit --credential grant");
+    }
+    socket.credential = modelCredential;
+  }
+  if (modelChain !== undefined) {
+    if (!/^[a-zA-Z0-9_-]{1,40}$/.test(modelChain)) throw new Error("invalid --model-chain name");
+    socket.fallback_chain = modelChain;
+  }
+  return socket;
 }

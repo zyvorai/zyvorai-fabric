@@ -10,6 +10,8 @@ import { runPackCommand } from "./pack-cli.js";
 
 function usage(exitCode = 0) {
   console.log(`fabric-agent deploy <agent.ts> --name <name> --template <fluxvm-template> [options]
+fabric-agent route explain <policy.json> <request.json>
+fabric-agent route simulate <policy.json> <trace.json>
 fabric-agent workflow validate <plan.json>
 fabric-agent workflow run|resume <plan.json> <checkpoint.json>
 fabric-agent workflow status <checkpoint.json>
@@ -23,6 +25,10 @@ Options (deploy):
   --allow-host <host>       repeatable egress allow host
   --credential <name>       repeatable host-side credential grant
   --allow-private-network  permit brokered private/link-local destinations
+  --model-base-url <url>    OpenAI-compatible model socket for Node agents
+  --model-name <id>         default model on that socket
+  --model-credential <id>   existing --credential grant for the socket
+  --model-chain <name>      operator-defined fallback chain
   --runtime <kind>          node (default), claude, codex, or gemini
   --runtime-port <port>     guest worker port (default 8080)
   --ttl <seconds>           default session TTL
@@ -62,12 +68,14 @@ locally.`);
 
 const args = process.argv.slice(2);
 const command = args[0];
-if (command === "workflow") {
-  const { workflowCommand } = await import("./workflow-cli.js");
+if (command === "route" || command === "workflow") {
+  const run = command === "route"
+    ? (await import("./route-cli.js")).routeCommand
+    : (await import("./workflow-cli.js")).workflowCommand;
   try {
-    process.exitCode = await workflowCommand(args.slice(1));
+    process.exitCode = await run(args.slice(1));
   } catch (error) {
-    console.error("workflow:", error.message);
+    console.error(command + ":", error.message);
     process.exitCode = 1;
   }
   await new Promise(resolve => process.stdout.write("", resolve));
@@ -191,6 +199,10 @@ function parseFlags(argv) {
     switch (arg) {
       case "--name": out.name = value; break;
       case "--template": out.template = value; break;
+      case "--model-base-url": out.modelBaseUrl = value; break;
+      case "--model-name": out.modelName = value; break;
+      case "--model-credential": out.modelCredential = value; break;
+      case "--model-chain": out.modelChain = value; break;
       case "--runtime": out.runtime = value; break;
       case "--credential": out.credential.push(value); break;
       case "--allow-host": out.allowHost.push(value); break;

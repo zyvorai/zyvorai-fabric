@@ -231,3 +231,5 @@ async function mapConcurrent(items, concurrency, fn) {
   await Promise.all(workers);
   return results;
 }
+
+export { routeModel, simulateRoutes, routedChat } from "./routing.js";

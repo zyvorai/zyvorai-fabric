@@ -88,3 +88,34 @@ test("persistent and browser port", () => {
   assert.equal(m.browser_port, 9222);
   assert.throws(() => buildManifest({ ...base(), browserPort: "0" }, "node"), /positive integer/);
 });
+
+test("model sockets preserve explicit grants and never extend the allowlist", () => {
+  assert.equal("model_socket" in buildManifest(base(), "node"), false);
+  const flags = {
+    ...base(), modelBaseUrl: "https://models.example/v1/", modelName: "lab/large",
+    modelCredential: "inference", credential: ["inference"], modelChain: "operator-v2",
+  };
+  const manifest = buildManifest(flags, "node");
+  assert.deepEqual(manifest.model_socket, {
+    base_url: "https://models.example/v1", model: "lab/large", credential: "inference",
+    fallback_chain: "operator-v2",
+  });
+  assert.deepEqual(manifest.egress_allow_hosts, []);
+  assert.deepEqual(manifest.credentials, ["inference"]);
+  assert.equal(manifest.allow_private_networks, false);
+  assert.throws(() => buildManifest(flags, "codex"), /node/);
+  assert.deepEqual(buildManifest({ ...base(), modelBaseUrl: "http://localhost:8000/v1" }, "node").model_socket,
+    { base_url: "http://localhost:8000/v1" });
+});
+
+test("reject partial socket settings, malformed destinations and implicit credentials", () => {
+  for (const modelBaseUrl of ["ftp://test", "file:///tmp/model", "https://user:secret@host",
+    "http://host/v1?", "https://host/#", "https://host/?key=secret", "not-a-url"]) {
+    assert.throws(() => buildManifest({ ...base(), modelBaseUrl }, "node"), /model-base-url/);
+  }
+  assert.throws(() => buildManifest({ ...base(), modelName: "m" }, "node"), /model-base-url/);
+  for (const options of [{ modelChain: "a/b" }, { modelChain: "x".repeat(41) },
+    { modelCredential: "unlisted" }, { modelName: "a\nb" }, { modelName: "文".repeat(27) }]) {
+    assert.throws(() => buildManifest({ ...base(), modelBaseUrl: "https://example/v1", ...options }, "node"));
+  }
+});

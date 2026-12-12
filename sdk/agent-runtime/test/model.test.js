@@ -158,3 +158,34 @@ test("ctx.model.chat sends no extra message when there is no memory", async (t) 
   await runAgent(t, chatAgent, { ZYVOR_EGRESS_BROKER: broker.url, ZYVOR_MODEL_BASE_URL: "https://api.example.com/v1", ZYVOR_MODEL_NAME: "m" }, { input: {} });
   assert.deepEqual(broker.seen[0].body.messages, [{ role: "user", content: "hi" }]);
 });
+
+test("bundled routing example uses the worker's broker and rejects over-budget input before egress", async t => {
+  const { buildBundle } = await import("../src/bundle.js");
+  const { bundle } = await buildBundle(resolve(here, "../examples/routed-agent.ts"));
+  const source = Buffer.from(bundle).toString("utf8");
+  const broker = await fakeBroker({ status: 200, body: { choices: [{ message: { content: "reviewed" } }] } });
+  t.after(broker.close);
+  const env = {
+    ZYVOR_EGRESS_BROKER: broker.url,
+    ZYVOR_MODEL_BASE_URL: "https://models.example/v1",
+    ZYVOR_MODEL_NAME: "unrouted-default",
+    ZYVOR_MODEL_CREDENTIAL: "team-key",
+  };
+  for (const [task, model] of [["summary", "lab/small"], ["code", "lab/large"]]) {
+    const { status, events } = await runAgent(t, source, env, { input: { text: "private payload", task } });
+    assert.equal(status.status, "completed", status.error);
+    const selection = events.find(event => event.kind === "model.route.selected");
+    assert.equal(selection.data.model, model);
+    assert.doesNotMatch(JSON.stringify(selection), /private payload|team-key/);
+    const call = broker.seen.at(-1);
+    assert.equal(call.url, "https://models.example/v1/chat/completions");
+    assert.equal(call.credential, "team-key");
+    assert.equal(call.body.model, model);
+    assert.equal(call.body.max_tokens, 512);
+    assert.equal(events.find(event => event.kind === "session.result").data, "reviewed");
+  }
+  const rejected = await runAgent(t, source, env, { input: { text: "x".repeat(25000), task: "code" } });
+  assert.equal(rejected.status.status, "failed");
+  assert.ok(rejected.events.some(event => event.kind === "model.route.rejected"));
+  assert.equal(broker.seen.length, 2);
+});
