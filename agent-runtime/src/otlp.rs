@@ -14,6 +14,14 @@
 //! preview, a request body, or the `subject` (which can be a recipient) unless
 //! `ZYVOR_AGENT_OTLP_INCLUDE_SUBJECT=1`. The journal stays the source of truth.
 //!
+//! Model calls (`model.call`) and MCP tool calls (`mcp.call`) are also sent as spans named after the
+//! OpenTelemetry GenAI conventions (`chat <model>`, `execute_tool <tool>`, with `gen_ai.*` attributes),
+//! so a GenAI dashboard understands them. Those conventions are still in Development: every attribute
+//! name sits in the [`genai`] table, so a rename is one edit. This adds the model id, the token counts and
+//! the MCP tool name to what leaves the host (never a prompt, a reply or an argument); set
+//! `ZYVOR_AGENT_OTLP_GENAI=0` to send none of it. No trace header is added to requests the broker sends
+//! on an agent's behalf: that would change the exact bytes an approval shows and tell a third party an id.
+//!
 //! Delivery is best effort and never blocks the caller: records go through a bounded queue and are
 //! dropped when it is full or the collector is down. Only `http/json` is spoken; gRPC and protobuf are not.
 
@@ -54,6 +62,8 @@ pub struct OtlpConfig {
     pub headers: Vec<(String, String)>,
     pub service_name: String,
     pub include_subject: bool,
+    /// Send model and MCP tool calls as GenAI spans (`ZYVOR_AGENT_OTLP_GENAI`, on unless `0`).
+    pub genai: bool,
 }
 
 impl OtlpConfig {
@@ -90,6 +100,7 @@ impl OtlpConfig {
             headers,
             service_name: get("OTEL_SERVICE_NAME").unwrap_or_else(|| "zyvor-merion-runtime".into()),
             include_subject: get("ZYVOR_AGENT_OTLP_INCLUDE_SUBJECT").is_some_and(|v| v == "1"),
+            genai: get("ZYVOR_AGENT_OTLP_GENAI").is_none_or(|v| v != "0"),
         })
     }
 }
@@ -101,7 +112,7 @@ pub enum Item {
     Span(Value),
 }
 
-static QUEUE_TX: OnceLock<(mpsc::Sender<Item>, bool)> = OnceLock::new();
+static QUEUE_TX: OnceLock<(mpsc::Sender<Item>, bool, bool)> = OnceLock::new();
 
 /// Start the exporter if the environment asks for it. Call once, inside the Tokio runtime.
 pub fn init(http: reqwest::Client) {
@@ -109,7 +120,10 @@ pub fn init(http: reqwest::Client) {
         return;
     };
     let (tx, rx) = mpsc::channel(QUEUE);
-    if QUEUE_TX.set((tx, config.include_subject)).is_err() {
+    if QUEUE_TX
+        .set((tx, config.include_subject, config.genai))
+        .is_err()
+    {
         return;
     }
     tracing::info!(endpoint = %config.endpoint, "OTLP export on");
@@ -118,14 +132,19 @@ pub fn init(http: reqwest::Client) {
 
 /// Queue a journal row. A no-op when export is off; never blocks.
 pub fn emit_entry(entry: &AuditEntry) {
-    if let Some((tx, include_subject)) = QUEUE_TX.get() {
+    if let Some((tx, include_subject, genai)) = QUEUE_TX.get() {
         let _ = tx.try_send(Item::Log(log_record(entry, *include_subject)));
+        if *genai {
+            if let Some(span) = genai_span(entry) {
+                let _ = tx.try_send(Item::Span(span));
+            }
+        }
     }
 }
 
 /// Queue a decided approval as a span. A no-op when export is off; never blocks.
 pub fn emit_approval(record: &ApprovalRecord) {
-    if let Some((tx, _)) = QUEUE_TX.get() {
+    if let Some((tx, _, _)) = QUEUE_TX.get() {
         if let Some(span) = approval_span(record) {
             let _ = tx.try_send(Item::Span(span));
         }
@@ -314,6 +333,94 @@ pub fn approval_span(r: &ApprovalRecord) -> Option<Value> {
     }))
 }
 
+/// The OpenTelemetry GenAI attribute names this exporter uses (Development status in the spec).
+pub(crate) mod genai {
+    pub const OPERATION: &str = "gen_ai.operation.name";
+    pub const REQUEST_MODEL: &str = "gen_ai.request.model";
+    pub const INPUT_TOKENS: &str = "gen_ai.usage.input_tokens";
+    pub const OUTPUT_TOKENS: &str = "gen_ai.usage.output_tokens";
+    pub const CONVERSATION: &str = "gen_ai.conversation.id";
+    pub const TOOL_NAME: &str = "gen_ai.tool.name";
+    pub const TOOL_TYPE: &str = "gen_ai.tool.type";
+    pub const ERROR_TYPE: &str = "error.type";
+    pub const CHAT: &str = "chat";
+    pub const EXECUTE_TOOL: &str = "execute_tool";
+}
+
+/// 16 hex characters naming a span, from the row's hash (or its sequence number when the hash is not hex).
+fn entry_span_id(e: &AuditEntry) -> String {
+    let hex: String = e
+        .hash
+        .chars()
+        .filter(char::is_ascii_hexdigit)
+        .take(16)
+        .collect();
+    if hex.len() == 16 {
+        hex
+    } else {
+        format!("{:016x}", e.seq)
+    }
+}
+
+/// A finished model call or MCP tool call as a GenAI span. `None` for any other row, for a call that was only
+/// planned or denied, or without a session (a span needs a trace). The session id is the conversation id.
+pub fn genai_span(e: &AuditEntry) -> Option<Value> {
+    let failed = match e.phase {
+        AuditPhase::Performed => false,
+        AuditPhase::Failed => true,
+        _ => return None,
+    };
+    let session = e.session_id?;
+    let text = |key: &str| e.detail.get(key).and_then(Value::as_str).map(bounded);
+    let number = |key: &str| e.detail.get(key).and_then(Value::as_u64);
+    let mut attributes = vec![kv(genai::CONVERSATION, json!(session.to_string()))];
+    let (name, kind_attrs, latency_ms) = match e.action.as_str() {
+        "model.call" => {
+            let model = text("model")?;
+            let mut a = vec![
+                kv(genai::OPERATION, json!(genai::CHAT)),
+                kv(genai::REQUEST_MODEL, json!(model)),
+            ];
+            if let Some(n) = number("prompt_tokens") {
+                a.push(kv(genai::INPUT_TOKENS, json!(n)));
+            }
+            if let Some(n) = number("completion_tokens") {
+                a.push(kv(genai::OUTPUT_TOKENS, json!(n)));
+            }
+            (format!("{} {model}", genai::CHAT), a, number("latency_ms"))
+        }
+        "mcp.call" => {
+            let tool = text("tool")?;
+            let a = vec![
+                kv(genai::OPERATION, json!(genai::EXECUTE_TOOL)),
+                kv(genai::TOOL_NAME, json!(tool)),
+                kv(genai::TOOL_TYPE, json!("extension")),
+            ];
+            (format!("{} {tool}", genai::EXECUTE_TOOL), a, None)
+        }
+        _ => return None,
+    };
+    attributes.extend(kind_attrs);
+    if failed {
+        attributes.push(kv(genai::ERROR_TYPE, json!("failed")));
+    }
+    let start =
+        e.at - chrono::Duration::milliseconds(latency_ms.unwrap_or(0).min(3_600_000) as i64);
+    let mut span = json!({
+        "traceId": trace_id(Some(session)),
+        "spanId": entry_span_id(e),
+        "name": name,
+        "kind": 3,
+        "startTimeUnixNano": nanos(start),
+        "endTimeUnixNano": nanos(e.at),
+        "attributes": attributes,
+    });
+    if failed {
+        span["status"] = json!({"code": 2});
+    }
+    Some(span)
+}
+
 fn resource(service: &str) -> Value {
     json!({"attributes": [kv("service.name", json!(service))]})
 }
@@ -410,6 +517,94 @@ mod tests {
         assert!(!c.include_subject);
     }
 
+    fn call_entry(action: &str, phase: AuditPhase, detail: Value) -> AuditEntry {
+        AuditEntry {
+            action: action.into(),
+            phase,
+            hash: "0123456789abcdef0123".into(),
+            ..entry(detail)
+        }
+    }
+
+    #[test]
+    fn a_model_call_is_a_genai_chat_span_with_tokens_and_no_content() {
+        let e = call_entry(
+            "model.call",
+            AuditPhase::Performed,
+            json!({"model": "m1", "prompt_tokens": 12, "completion_tokens": 5, "latency_ms": 1500,
+                   "host": "api.example", "prompt": "never leaves", "error": "never leaves"}),
+        );
+        let s = genai_span(&e).unwrap();
+        assert_eq!(s["name"], "chat m1");
+        assert_eq!(s["kind"], 3);
+        assert_eq!(s["spanId"], "0123456789abcdef");
+        assert_eq!(s["traceId"], trace_id(e.session_id).unwrap());
+        let attrs = s["attributes"].as_array().unwrap();
+        let get = |k: &str| {
+            attrs
+                .iter()
+                .find(|a| a["key"] == k)
+                .map(|a| a["value"].clone())
+        };
+        assert_eq!(get("gen_ai.operation.name").unwrap()["stringValue"], "chat");
+        assert_eq!(get("gen_ai.request.model").unwrap()["stringValue"], "m1");
+        assert_eq!(get("gen_ai.usage.input_tokens").unwrap()["intValue"], "12");
+        assert_eq!(get("gen_ai.usage.output_tokens").unwrap()["intValue"], "5");
+        assert!(get("gen_ai.conversation.id").is_some());
+        assert!(!s.to_string().contains("never leaves"));
+        // 1.5 s long, ending at the row's time.
+        let start: i64 = s["startTimeUnixNano"].as_str().unwrap().parse().unwrap();
+        let end: i64 = s["endTimeUnixNano"].as_str().unwrap().parse().unwrap();
+        assert_eq!(end - start, 1_500_000_000);
+    }
+
+    #[test]
+    fn an_mcp_call_is_an_execute_tool_span_and_a_failure_is_marked() {
+        let ok = call_entry(
+            "mcp.call",
+            AuditPhase::Performed,
+            json!({"tool": "read_file", "method": "tools/call"}),
+        );
+        let s = genai_span(&ok).unwrap();
+        assert_eq!(s["name"], "execute_tool read_file");
+        assert!(s.get("status").is_none());
+        let bad = call_entry("mcp.call", AuditPhase::Failed, json!({"tool": "read_file"}));
+        let s = genai_span(&bad).unwrap();
+        assert_eq!(s["status"]["code"], 2);
+        assert!(s["attributes"].to_string().contains("error.type"));
+    }
+
+    #[test]
+    fn other_rows_planned_denied_or_unnamed_calls_make_no_span() {
+        assert!(genai_span(&call_entry(
+            "approval.egress",
+            AuditPhase::Performed,
+            json!({})
+        ))
+        .is_none());
+        assert!(genai_span(&call_entry(
+            "model.call",
+            AuditPhase::Denied,
+            json!({"model": "m1"})
+        ))
+        .is_none());
+        assert!(genai_span(&call_entry("model.call", AuditPhase::Performed, json!({}))).is_none());
+        let mut no_session = call_entry("mcp.call", AuditPhase::Performed, json!({"tool": "t"}));
+        no_session.session_id = None;
+        assert!(genai_span(&no_session).is_none());
+    }
+
+    #[test]
+    fn genai_spans_are_on_unless_turned_off() {
+        let base = &[("OTEL_EXPORTER_OTLP_ENDPOINT", "https://otel.example:4318")];
+        assert!(OtlpConfig::from_env(env(base)).unwrap().genai);
+        let off: &'static [(&'static str, &'static str)] = &[
+            ("OTEL_EXPORTER_OTLP_ENDPOINT", "https://otel.example:4318"),
+            ("ZYVOR_AGENT_OTLP_GENAI", "0"),
+        ];
+        assert!(!OtlpConfig::from_env(env(off)).unwrap().genai);
+    }
+
     #[test]
     fn a_log_record_leaves_out_everything_not_on_the_allowlist() {
         let e = entry(json!({
@@ -498,6 +693,7 @@ mod tests {
             headers: vec![],
             service_name: "svc".into(),
             include_subject: false,
+            genai: true,
         };
         let batch = vec![
             Item::Log(log_record(&entry(json!({"approval_id": "a1"})), false)),
@@ -529,6 +725,7 @@ mod tests {
             headers: vec![],
             service_name: "svc".into(),
             include_subject: false,
+            genai: true,
         };
         send_batch(
             &reqwest::Client::new(),
