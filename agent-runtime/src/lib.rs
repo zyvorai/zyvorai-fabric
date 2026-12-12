@@ -49,6 +49,7 @@ pub mod goal_plan;
 pub mod goal_worker;
 pub mod goals;
 pub mod guard;
+pub mod guardrails;
 pub mod halt;
 pub mod l7;
 pub mod mcp;
