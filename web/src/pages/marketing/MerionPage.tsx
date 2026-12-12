@@ -10,7 +10,7 @@ import MerionInstall from '../../components/merion/MerionInstall'
 import MerionDemoFrame from '../../components/merion/MerionDemoFrame'
 import marketing from '../../../../docs/merion/marketing.json'
 
-const DOCS = 'https://github.com/zyvorai/fabric/blob/main/docs'
+const DOCS = 'https://github.com/zyvorai/sentra/blob/main/docs'
 
 export default function MerionPage() {
   const { isAuthenticated } = useAuth()
@@ -34,7 +34,7 @@ export default function MerionPage() {
               {primaryLabel}
             </Link>
             <a
-              href="https://github.com/zyvorai/fabric"
+              href="https://github.com/zyvorai/sentra"
               className="zf-btn zf-btn-secondary"
               target="_blank"
               rel="noreferrer"

@@ -55,21 +55,21 @@ done
 
 # ── Configuration ──
 section "Configuration"
-if [[ -f /etc/zyvor-fabricd/zyvor-fabricd.toml ]]; then
-    pass "Config: /etc/zyvor-fabricd/zyvor-fabricd.toml"
+if [[ -f /etc/sentrad/sentrad.toml ]]; then
+    pass "Config: /etc/sentrad/sentrad.toml"
 else
-    fail "Config: /etc/zyvor-fabricd/zyvor-fabricd.toml not found"
+    fail "Config: /etc/sentrad/sentrad.toml not found"
 fi
 
-if [[ -f /etc/zyvor-fabricd/zyvor-fabricd.env ]]; then
-    pass "Environment: /etc/zyvor-fabricd/zyvor-fabricd.env"
+if [[ -f /etc/sentrad/sentrad.env ]]; then
+    pass "Environment: /etc/sentrad/sentrad.env"
 else
-    warn "Environment: /etc/zyvor-fabricd/zyvor-fabricd.env not found (optional)"
+    warn "Environment: /etc/sentrad/sentrad.env not found (optional)"
 fi
 
 # ── Directories ──
 section "Directories"
-for dir in /var/lib/zyvor-fabricd /var/lib/zyvor-fabricd/images /var/log/zyvor-fabricd; do
+for dir in /var/lib/sentrad /var/lib/sentrad/images /var/log/sentrad; do
     if [[ -d "$dir" ]]; then
         pass "$dir ($(du -sh "$dir" 2>/dev/null | cut -f1 || echo 'exists'))"
     else
@@ -96,14 +96,14 @@ fi
 
 # ── Web Dashboard ──
 section "Web Dashboard"
-for dir in /usr/share/zyvor-fabricd/web /usr/local/share/zyvor-fabricd/web; do
+for dir in /usr/share/sentrad/web /usr/local/share/sentrad/web; do
     if [[ -d "$dir" ]] && [[ -f "$dir/index.html" ]]; then
         FILE_COUNT=$(find "$dir" -type f | wc -l)
         pass "Dashboard: $dir ($FILE_COUNT files)"
         break
     fi
 done
-if [[ ! -d /usr/share/zyvor-fabricd/web ]] && [[ ! -d /usr/local/share/zyvor-fabricd/web ]]; then
+if [[ ! -d /usr/share/sentrad/web ]] && [[ ! -d /usr/local/share/sentrad/web ]]; then
     warn "Dashboard: not deployed"
 fi
 
@@ -136,7 +136,7 @@ if ! $QUICK && curl -sf -o /dev/null "http://localhost:${API_PORT}/health" 2>/de
     fi
 
     # FluxVM control plane (optional — only relevant when
-    # driver.backend = "fluxvm" in zyvor-fabricd.toml)
+    # driver.backend = "fluxvm" in sentrad.toml)
     FLUXVM_URL="${FLUXVM_URL:-http://127.0.0.1:7788}"
     if curl -sf -o /dev/null "${FLUXVM_URL}/healthz" 2>/dev/null; then
         pass "FluxVM at ${FLUXVM_URL}: healthy"

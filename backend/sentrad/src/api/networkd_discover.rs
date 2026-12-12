@@ -370,7 +370,7 @@ pub fn merge_port_forwards(mut items: Vec<PortForwardConfig>) -> Vec<PortForward
 
     let nft = NftManager::new();
     let mut discovered = nft.discover_dnat_rules().unwrap_or_else(|e| {
-        tracing::warn!("zyvor-fabricd nftables discovery failed: {}", e);
+        tracing::warn!("sentrad nftables discovery failed: {}", e);
         Vec::new()
     });
     let external = nft.discover_external_dnat_rules().unwrap_or_else(|e| {

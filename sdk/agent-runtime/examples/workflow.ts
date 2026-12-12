@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
-import { Fabric } from "@zyvor/fabric-agent";
-import { runWorkflow, type Workflow } from "@zyvor/fabric-agent/workflow";
+import { Fabric } from "@zyvor/sentra-agent";
+import { runWorkflow, type Workflow } from "@zyvor/sentra-agent/workflow";
 
 // Supply a configured Fabric client and a private checkpoint path.
 export async function review(client: Fabric, revision: string, checkpoint: string, resume = false) {

@@ -49,9 +49,9 @@ fabric_remote_dir_for_user() {
         return
     fi
     if [[ "$user" == "root" ]]; then
-        echo "/root/zyvor-fabric"
+        echo "/root/sentra"
     else
-        echo "/home/${user}/zyvor-fabric"
+        echo "/home/${user}/sentra"
     fi
 }
 

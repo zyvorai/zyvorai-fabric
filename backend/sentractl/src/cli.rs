@@ -1127,7 +1127,7 @@ enum MonitorCmd {
 enum CephCmd {
     /// Create a Ceph storage pool
     Create {
-        /// Pool name in zyvor-fabricd
+        /// Pool name in sentrad
         name: String,
         /// Ceph monitor addresses (comma-separated)
         #[arg(long)]
@@ -5458,7 +5458,7 @@ mod container_group_cli_tests {
     }
 
     #[test]
-    fn bare_fabricctl_has_no_command() {
+    fn bare_sentractl_has_no_command() {
         let cli = Cli::try_parse_from(["sentractl"]).unwrap();
         assert!(cli.command.is_none());
     }

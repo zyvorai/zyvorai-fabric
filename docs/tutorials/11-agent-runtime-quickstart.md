@@ -206,7 +206,7 @@ FluxVM daemon's own log for the guest boot state.
 | `apt-get install nodejs` fails with `Temporary failure resolving ...` during `build-image` | DNS isn't staged for the `commands` step — use the host-download + local `tar -xf` approach in Step 1 instead |
 | `connecting to vsock proxy socket ... No such file or directory` right after session create | Expected transiently on a cold start; `agent-runtime` retries this internally now. If it persists past `ZYVOR_AGENT_GUEST_START_TIMEOUT_SECS` (default 30s), the guest never finished booting — see the Known limitation |
 | `ZYVOR_AGENT_API_TOKEN is not set` on `agent-runtime` startup | Set it, or explicitly opt out with `ZYVOR_AGENT_ALLOW_NO_AUTH=1` (only for a loopback-only dev instance) |
-| `Could not resolve "@zyvor/fabric-agent"` from `fabric-agent deploy` | Fixed as of the version that shipped alongside this tutorial — update if you see this |
+| `Could not resolve "@zyvor/sentra-agent"` from `fabric-agent deploy` | Fixed as of the version that shipped alongside this tutorial — update if you see this |
 
 ---
 

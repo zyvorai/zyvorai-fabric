@@ -19,7 +19,7 @@ pub struct InstanceInfo {
 pub async fn get_instance() -> Json<InstanceInfo> {
     Json(InstanceInfo {
         product: "Sentra".into(),
-        product_id: "zyvor-fabric".into(),
+        product_id: "sentra".into(),
     })
 }
 

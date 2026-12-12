@@ -4,10 +4,10 @@ Release:        1%{?dist}
 Summary:        Virtual Machine Management Daemon
 
 License:        LicenseRef-Zyvor-Production-2.0
-URL:            https://github.com/zyvorai/fabric
+URL:            https://github.com/zyvorai/sentra
 Source0:        %{name}-%{version}.tar.gz
-Obsoletes:      zyvor-fabricd
-Provides:       zyvor-fabricd = %{version}-%{release}
+Obsoletes:      sentrad
+Provides:       sentrad = %{version}-%{release}
 
 BuildRequires:  cargo
 BuildRequires:  rust
@@ -20,7 +20,7 @@ Recommends:     wireguard-tools
 sentrad is a daemon for managing virtual machines, with VM lifecycle
 handled by FluxVM (https://github.com/zyvorai/fluxvm), a standalone
 disposable-VM control plane with no systemd dependency of its own — see
-driver.fluxvm_url in zyvor-fabricd.toml. Provides REST API, WebSocket
+driver.fluxvm_url in sentrad.toml. Provides REST API, WebSocket
 console, VNC proxy, and comprehensive VM lifecycle management. Runs under
 systemd or any other supervisor — nothing in this package requires it.
 
@@ -45,7 +45,7 @@ with 37+ pages for managing VMs, storage, network security, and more.
 %make_install PREFIX=%{_prefix}
 
 %pre
-getent group zyvor-fabricd >/dev/null || groupadd -r zyvor-fabricd
+getent group sentrad >/dev/null || groupadd -r sentrad
 exit 0
 
 %post
@@ -53,33 +53,33 @@ exit 0
 # (see backend/sentrad/src/daemon.rs::ensure_runtime_dirs) — created
 # here too so they exist with the right ownership/mode from first boot,
 # without a systemd-tmpfiles dependency.
-mkdir -p /var/lib/zyvor-fabricd/images
-mkdir -p /var/lib/zyvor-fabricd/state && chmod 0750 /var/lib/zyvor-fabricd/state
-mkdir -p /run/zyvor-fabricd
-mkdir -p /var/log/zyvor-fabricd
+mkdir -p /var/lib/sentrad/images
+mkdir -p /var/lib/sentrad/state && chmod 0750 /var/lib/sentrad/state
+mkdir -p /run/sentrad
+mkdir -p /var/log/sentrad
 exit 0
 
 %files
 %license LICENSE
 %doc README.md
-%{_bindir}/zyvor-fabricd
+%{_bindir}/sentrad
 %{_bindir}/sentractl
 # Optional: for operators who choose to run sentrad under systemd.
 # Nothing in this package enables, starts, or otherwise wires this up —
 # that's a manual `systemctl enable --now sentrad.service`.
 /usr/lib/systemd/system/sentrad.service
-%{_libexecdir}/zyvor-fabricd/backup-vms
-%{_libexecdir}/zyvor-fabricd/cleanup-store
-%{_libexecdir}/zyvor-fabricd/health-check
-%dir %{_sysconfdir}/zyvor-fabricd
-%config(noreplace) %{_sysconfdir}/zyvor-fabricd/zyvor-fabricd.toml
-%config(noreplace) %{_sysconfdir}/zyvor-fabricd/zyvor-fabricd.env
-%config(noreplace) %{_sysconfdir}/modules-load.d/zyvor-fabricd.conf
-%dir %attr(0755,root,root) /var/lib/zyvor-fabricd
-%dir %attr(0755,root,root) /var/lib/zyvor-fabricd/images
+%{_libexecdir}/sentrad/backup-vms
+%{_libexecdir}/sentrad/cleanup-store
+%{_libexecdir}/sentrad/health-check
+%dir %{_sysconfdir}/sentrad
+%config(noreplace) %{_sysconfdir}/sentrad/sentrad.toml
+%config(noreplace) %{_sysconfdir}/sentrad/sentrad.env
+%config(noreplace) %{_sysconfdir}/modules-load.d/sentrad.conf
+%dir %attr(0755,root,root) /var/lib/sentrad
+%dir %attr(0755,root,root) /var/lib/sentrad/images
 
 %files web
-%{_datadir}/zyvor-fabricd/web/
+%{_datadir}/sentrad/web/
 
 %changelog
 * Mon Mar 03 2026 ZyvorAI Labs Private Limited <ssahani@gmail.com> - 0.1.0-1

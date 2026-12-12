@@ -65,7 +65,7 @@ jobs:
       - name: Prepare data dirs and config
         run: |
           mkdir -p "$FABRIC_DATA_DIR"/{images,storage} /tmp/e2e-etc
-          cat > /tmp/e2e-etc/zyvor-fabricd.toml <<EOF
+          cat > /tmp/e2e-etc/sentrad.toml <<EOF
           [daemon]
           listen = "127.0.0.1:9095"
           cors_origins = ["http://127.0.0.1:9095"]
@@ -93,8 +93,8 @@ jobs:
       - name: Start sentrad
         run: |
           # Persist paths used by default_admin_password / jwt helpers when unset
-          sudo mkdir -p /var/lib/zyvor-fabricd
-          sudo chmod 777 /var/lib/zyvor-fabricd
+          sudo mkdir -p /var/lib/sentrad
+          sudo chmod 777 /var/lib/sentrad
           # routes.rs::clone_vm asks FluxVM for the source VM's real disk
           # path first (get_disk_path) and only falls back to guessing a
           # path by naming convention (validation::find_vm_image, one of
@@ -103,11 +103,11 @@ jobs:
           # created on the FluxVM side. Pre-seed the fallback's
           # naming-convention path so the e2e clone test has something real
           # to find.
-          mkdir -p /var/lib/zyvor-fabricd/images
-          touch /var/lib/zyvor-fabricd/images/e2e-vm.qcow2
-          touch /var/lib/zyvor-fabricd/images/test.qcow2
-          touch /var/lib/zyvor-fabricd/images/e2e-catchup.qcow2
-          export SENTRAD_CONFIG=/tmp/e2e-etc/zyvor-fabricd.toml
+          mkdir -p /var/lib/sentrad/images
+          touch /var/lib/sentrad/images/e2e-vm.qcow2
+          touch /var/lib/sentrad/images/test.qcow2
+          touch /var/lib/sentrad/images/e2e-catchup.qcow2
+          export SENTRAD_CONFIG=/tmp/e2e-etc/sentrad.toml
           ./backend/target/release/sentrad \
             > /tmp/fabricd-e2e.log 2>&1 &
           echo $! > /tmp/fabricd.pid

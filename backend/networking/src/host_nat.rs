@@ -6,7 +6,7 @@ use std::process::Command;
 
 use crate::nftables::NftManager;
 
-/// NAT rule discovered from the host nftables ruleset (not zyvor-fabricd-managed).
+/// NAT rule discovered from the host nftables ruleset (not sentrad-managed).
 #[derive(Debug, Clone)]
 pub struct DiscoveredHostNatRule {
     pub key: String,

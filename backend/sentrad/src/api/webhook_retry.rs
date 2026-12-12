@@ -137,7 +137,7 @@ pub async fn send_webhook_with_retry(
             .http_client
             .post(url)
             .header("Content-Type", "application/json")
-            .header("User-Agent", "zyvor-fabricd-webhook/1.0")
+            .header("User-Agent", "sentrad-webhook/1.0")
             .body(body.clone())
             .timeout(std::time::Duration::from_secs(10))
             .send()

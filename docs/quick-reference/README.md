@@ -18,8 +18,8 @@ developers.
 ## At a Glance
 
 - **Default listen address**: `127.0.0.1:9095`
-- **Config file**: `/etc/zyvor-fabricd/zyvor-fabricd.toml`
-- **Data directory**: `/var/lib/zyvor-fabricd/`
+- **Config file**: `/etc/sentrad/sentrad.toml`
+- **Data directory**: `/var/lib/sentrad/`
 - **API base path**: `/api/v1/`
 - **OpenStack façade**: `/identity`, `/compute`, `/image`, `/network`, `/volume` (see [openstack-compat.md](../openstack-compat.md))
 - **SCIM**: `/scim/v2`

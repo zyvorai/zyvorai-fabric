@@ -179,7 +179,7 @@ pub async fn delete_qos_policy(
             return (
                 StatusCode::BAD_REQUEST,
                 Json(json!({
-                    "error": "This QoS policy reflects host traffic control and is not managed by zyvor-fabricd"
+                    "error": "This QoS policy reflects host traffic control and is not managed by sentrad"
                 })),
             )
                 .into_response();
@@ -222,7 +222,7 @@ pub async fn adopt_qos_policy(
         return (
             StatusCode::CONFLICT,
             Json(json!({
-                "error": format!("QoS policy '{}' is already managed by zyvor-fabricd", host.name)
+                "error": format!("QoS policy '{}' is already managed by sentrad", host.name)
             })),
         )
             .into_response();

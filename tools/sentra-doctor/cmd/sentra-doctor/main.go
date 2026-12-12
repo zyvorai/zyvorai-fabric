@@ -10,8 +10,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/zyvorai/fabric/tools/sentra-doctor/internal/bundle"
-	"github.com/zyvorai/fabric/tools/sentra-doctor/internal/doctor"
+	"github.com/zyvorai/sentra/tools/sentra-doctor/internal/bundle"
+	"github.com/zyvorai/sentra/tools/sentra-doctor/internal/doctor"
 )
 
 var version = "dev"
@@ -94,7 +94,7 @@ func runBundle(args []string) int {
 	fs.SetOutput(os.Stderr)
 	commonFlags(fs, &cfg, &format)
 	fs.StringVar(&output, "file", "", "output .tar.gz path")
-	fs.StringVar(&configPath, "config", "/etc/zyvor-fabricd/zyvor-fabricd.toml", "Fabric config path; only metadata is included by default")
+	fs.StringVar(&configPath, "config", "/etc/sentrad/sentrad.toml", "Fabric config path; only metadata is included by default")
 	fs.BoolVar(&includeConfig, "include-config", false, "include a redacted copy of the Fabric config")
 	fs.BoolVar(&includeLogs, "include-logs", false, "include redacted recent service journal output")
 	if err := fs.Parse(args); err != nil {

@@ -78,15 +78,15 @@ For a minimal deployment on a single host:
 cd backend && cargo build --release
 
 # 2. Create directories
-sudo mkdir -p /var/lib/zyvor-fabricd/images /etc/zyvor-fabricd
+sudo mkdir -p /var/lib/sentrad/images /etc/sentrad
 
 # 3. Write minimal config
-sudo tee /etc/zyvor-fabricd/zyvor-fabricd.toml << 'EOF'
+sudo tee /etc/sentrad/sentrad.toml << 'EOF'
 [daemon]
 listen = "127.0.0.1:9095"
 
 [storage]
-path = "/var/lib/zyvor-fabricd"
+path = "/var/lib/sentrad"
 
 [network]
 bridge = "br0"
@@ -98,7 +98,7 @@ sudo ./target/release/sentrad
 
 The daemon will start listening on `127.0.0.1:9095`. Authentication is enabled
 by default; the generated admin password will be written to
-`/var/lib/zyvor-fabricd/.admin_password`.
+`/var/lib/sentrad/.admin_password`.
 
 ---
 

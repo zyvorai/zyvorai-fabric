@@ -36,7 +36,7 @@ Advanced (Fabric only):
 ./scripts/deploy check sus@HOST
 ```
 
-Installs `sentrad` + web UI, opens `0.0.0.0:9095` (HTTPS, self-signed by default). Admin password is generated on deploy unless you set `FABRIC_ADMIN_PASSWORD` / `SENTRAD_ADMIN_PASSWORD`, or `FABRIC_LAB_DEFAULTS=1` for convenient lab default `Admin@321`. Retrieve: `sudo cat /var/lib/zyvor-fabricd/.admin_password`. Reseed with `FORCE_ADMIN_RESET=1 ./scripts/deploy remote USER@HOST --quick`.
+Installs `sentrad` + web UI, opens `0.0.0.0:9095` (HTTPS, self-signed by default). Admin password is generated on deploy unless you set `FABRIC_ADMIN_PASSWORD` / `SENTRAD_ADMIN_PASSWORD`, or `FABRIC_LAB_DEFAULTS=1` for convenient lab default `Admin@321`. Retrieve: `sudo cat /var/lib/sentrad/.admin_password`. Reseed with `FORCE_ADMIN_RESET=1 ./scripts/deploy remote USER@HOST --quick`.
 
 ### Docker / Podman
 
@@ -71,7 +71,7 @@ Fabric on Kubernetes uses the same **lab packaging pattern as Ragnarok** (manife
 | UI + API (hostNetwork) | **9095** |
 | FluxVM | **7788** (node-local) |
 
-Open `http://HOST:30095/` after deploy. **Login:** `admin` + password from Secret `zyvor-fabric-secrets` (generated unless `FABRIC_ADMIN_PASSWORD` or `FABRIC_LAB_DEFAULTS=1`). Retrieve: `kubectl -n zyvor-fabric get secret zyvor-fabric-secrets -o jsonpath='{.data.admin-password}' | base64 -d; echo`.
+Open `http://HOST:30095/` after deploy. **Login:** `admin` + password from Secret `sentra-secrets` (generated unless `FABRIC_ADMIN_PASSWORD` or `FABRIC_LAB_DEFAULTS=1`). Retrieve: `kubectl -n sentra get secret sentra-secrets -o jsonpath='{.data.admin-password}' | base64 -d; echo`.
 
 **Local kubectl / Helm:**
 
@@ -81,8 +81,8 @@ make k8s-deploy
 # or: BUILD_IMAGES=true ./scripts/deploy-k8s.sh
 
 # Helm
-helm upgrade --install zyvor-fabric ./charts/zyvor-fabric \
-  --namespace zyvor-fabric --create-namespace \
+helm upgrade --install sentra ./charts/sentra \
+  --namespace sentra --create-namespace \
   --set security.adminPassword='...' \
   --set security.jwtSecret="$(openssl rand -base64 32)"
 ```
@@ -91,7 +91,7 @@ helm upgrade --install zyvor-fabric ./charts/zyvor-fabric \
 
 | Piece | What it does |
 |-------|----------------|
-| **`charts/zyvor-fabric`** / `k8s/base/` | Runs **fabricd + FluxVM** in the cluster |
+| **`charts/sentra`** / `k8s/base/` | Runs **fabricd + FluxVM** in the cluster |
 | **`operator/charts/sentra-operator`** | Watches `VirtualMachine` CRs and calls an **already-running** fabricd API |
 
 Point the operator at NodePort or the node IP (`SENTRAD_URL=http://NODE_IP:30095`). Do not expect ClusterIP DNS to replace `hostNetwork` across nodes.

@@ -7,7 +7,7 @@
 //! FLUXVM_LIVE_URL=http://127.0.0.1:7799 \
 //! FLUXVM_LIVE_IMAGE=/var/lib/fluxvm/images/linux-agent.raw \
 //! FLUXVM_LIVE_KERNEL=/var/lib/fluxvm/kernels/vmlinux \
-//!   cargo test -p zyvor-fabric-fluxvm-client --test live_fluxvm -- --ignored --nocapture
+//!   cargo test -p sentra-fluxvm-client --test live_fluxvm -- --ignored --nocapture
 //! ```
 //!
 //! Use a throwaway daemon (own `state_dir`, network mode `none`); the test

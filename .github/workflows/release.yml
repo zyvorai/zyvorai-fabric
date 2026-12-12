@@ -127,7 +127,7 @@ jobs:
           mkdir -p release
           find artifacts -type f -name '*.tar.gz' -exec cp {} release/ \;
           find artifacts -type f -name 'SHA256SUMS*.txt' -exec cat {} \; > release/SHA256SUMS.txt
-          helm package charts/zyvor-fabric -d release
+          helm package charts/sentra -d release
           helm package charts/zyvor-merion -d release
           ls -la release/
 

@@ -45,7 +45,7 @@ Bare-metal (systemd) flags — passed to deploy-remote.sh:
 
 Kubernetes flags — passed to deploy-k8s-all-remote.sh:
   --quick           skip image build; apply manifests + rollout only
-  --uninstall       delete zyvor-fabric namespace and remote checkout
+  --uninstall       delete sentra namespace and remote checkout
 
 Examples:
   $(basename "$0") remote sus@212.8.252.194 --quick --e2e

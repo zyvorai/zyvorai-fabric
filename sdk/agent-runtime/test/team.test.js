@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { setImmediate } from "node:timers/promises";
-import { runTeam } from "@zyvor/fabric-agent/team";
+import { runTeam } from "@zyvor/sentra-agent/team";
 
 const step = (id, needs = []) => ({ id, agent: id, needs });
 

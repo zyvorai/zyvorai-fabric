@@ -3,15 +3,15 @@
 
 [Unit]
 Description=Sentra Agent Runtime
-Documentation=https://github.com/zyvorai/fabric
+Documentation=https://github.com/zyvorai/sentra
 After=network-online.target fluxvm.service
 Wants=network-online.target
 
 [Service]
 Type=simple
 ExecStart=/usr/bin/sentra-agent-runtime
-EnvironmentFile=-/etc/zyvor-fabricd/zyvor-fabric-agent.env
-ReadWritePaths=/var/lib/zyvor-fabric-agent /var/lib/fluxvm/agent-snapshots
+EnvironmentFile=-/etc/sentrad/sentra-agent.env
+ReadWritePaths=/var/lib/sentra-agent /var/lib/fluxvm/agent-snapshots
 Restart=on-failure
 RestartSec=2
 

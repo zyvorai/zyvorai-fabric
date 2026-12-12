@@ -99,10 +99,7 @@ mod tests {
     }
 
     fn scratch_path(name: &str) -> std::path::PathBuf {
-        std::env::temp_dir().join(format!(
-            "zyvor-fabricd-trial-test-{name}-{}",
-            std::process::id()
-        ))
+        std::env::temp_dir().join(format!("sentrad-trial-test-{name}-{}", std::process::id()))
     }
 
     #[test]

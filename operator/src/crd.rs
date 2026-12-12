@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(CustomResource, Debug, Clone, Deserialize, Serialize, JsonSchema)]
 #[kube(
-    group = "zyvor-fabricd.io",
+    group = "sentrad.io",
     version = "v1alpha1",
     kind = "VirtualMachine",
     plural = "virtualmachines",
@@ -90,7 +90,7 @@ fn default_tpm_version() -> String {
 
 #[derive(CustomResource, Debug, Clone, Deserialize, Serialize, JsonSchema)]
 #[kube(
-    group = "zyvor-fabricd.io",
+    group = "sentrad.io",
     version = "v1alpha1",
     kind = "ModelArtifact",
     plural = "modelartifacts",
@@ -123,7 +123,7 @@ pub struct ModelArtifactStatus {
 
 #[derive(CustomResource, Debug, Clone, Deserialize, Serialize, JsonSchema)]
 #[kube(
-    group = "zyvor-fabricd.io",
+    group = "sentrad.io",
     version = "v1alpha1",
     kind = "InferenceDeployment",
     plural = "inferencedeployments",
@@ -157,7 +157,7 @@ pub struct InferenceDeploymentStatus {
 
 #[derive(CustomResource, Debug, Clone, Deserialize, Serialize, JsonSchema)]
 #[kube(
-    group = "zyvor-fabricd.io",
+    group = "sentrad.io",
     version = "v1alpha1",
     kind = "InferenceProfile",
     plural = "inferenceprofiles",
@@ -174,7 +174,7 @@ pub struct InferenceProfileSpec {
 
 #[derive(CustomResource, Debug, Clone, Deserialize, Serialize, JsonSchema)]
 #[kube(
-    group = "zyvor-fabricd.io",
+    group = "sentrad.io",
     version = "v1alpha1",
     kind = "InferenceEndpoint",
     plural = "inferenceendpoints",
@@ -188,7 +188,7 @@ pub struct InferenceEndpointSpec {
 
 #[derive(CustomResource, Debug, Clone, Deserialize, Serialize, JsonSchema)]
 #[kube(
-    group = "zyvor-fabricd.io",
+    group = "sentrad.io",
     version = "v1alpha1",
     kind = "InferenceRollout",
     plural = "inferencerollouts",
@@ -202,7 +202,7 @@ pub struct InferenceRolloutSpec {
 
 #[derive(CustomResource, Debug, Clone, Deserialize, Serialize, JsonSchema)]
 #[kube(
-    group = "zyvor-fabricd.io",
+    group = "sentrad.io",
     version = "v1alpha1",
     kind = "GpuNode",
     plural = "gpunodes",
@@ -214,7 +214,7 @@ pub struct GpuNodeSpec {
 
 #[derive(CustomResource, Debug, Clone, Deserialize, Serialize, JsonSchema)]
 #[kube(
-    group = "zyvor-fabricd.io",
+    group = "sentrad.io",
     version = "v1alpha1",
     kind = "AiSite",
     plural = "aisites",
@@ -227,7 +227,7 @@ pub struct AiSiteSpec {
 
 #[derive(CustomResource, Debug, Clone, Deserialize, Serialize, JsonSchema)]
 #[kube(
-    group = "zyvor-fabricd.io",
+    group = "sentrad.io",
     version = "v1alpha1",
     kind = "InferenceApiKeyPolicy",
     plural = "inferenceapikeypolicies",
@@ -241,7 +241,7 @@ pub struct InferenceApiKeyPolicySpec {
 
 #[derive(CustomResource, Debug, Clone, Deserialize, Serialize, JsonSchema)]
 #[kube(
-    group = "zyvor-fabricd.io",
+    group = "sentrad.io",
     version = "v1alpha1",
     kind = "InferenceAutoscaler",
     plural = "inferenceautoscalers",
@@ -300,7 +300,7 @@ pub fn production_ai_kinds() -> &'static [&'static str] {
 
 #[derive(CustomResource, Debug, Clone, Deserialize, Serialize, JsonSchema)]
 #[kube(
-    group = "zyvor-fabricd.io",
+    group = "sentrad.io",
     version = "v1alpha1",
     kind = "ContainerGroup",
     plural = "containergroups",

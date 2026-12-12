@@ -57,7 +57,7 @@ When rules are not enough, write a TypeScript agent. It runs **inside the cell**
 ```bash
 mkdir my-agent && cd my-agent
 cat > agent.ts <<'TS'
-import { defineAgent } from "@zyvor/fabric-agent";
+import { defineAgent } from "@zyvor/sentra-agent";
 export default defineAgent({
   async run(ctx) {
     ctx.emit("hello", { text: "hello from the cell" });

@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { defineAgent } from "@zyvor/fabric-agent";
+import { defineAgent } from "@zyvor/sentra-agent";
 
 // Lists your unread Outlook inbox mail: who wrote, the subject, when. Read-only: the `outlook-read` credential can only GET (see
 // docs/merion/connectors/README.md). No model. What it shows is text from other people, so it prints it as plain data and does nothing with it.

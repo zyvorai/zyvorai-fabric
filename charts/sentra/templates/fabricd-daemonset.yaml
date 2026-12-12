@@ -1,24 +1,24 @@
 {{- if .Values.fabricd.enabled }}
-{{- $secretName := .Values.security.existingSecret | default (printf "%s-secrets" (include "zyvor-fabric.fullname" .)) }}
+{{- $secretName := .Values.security.existingSecret | default (printf "%s-secrets" (include "sentra.fullname" .)) }}
 apiVersion: apps/v1
 kind: DaemonSet
 metadata:
-  name: {{ include "zyvor-fabric.fullname" . }}-fabricd
+  name: {{ include "sentra.fullname" . }}-fabricd
   labels:
-    {{- include "zyvor-fabric.labels" . | nindent 4 }}
+    {{- include "sentra.labels" . | nindent 4 }}
     app.kubernetes.io/component: fabricd
     app: sentrad
 spec:
   selector:
     matchLabels:
-      {{- include "zyvor-fabric.selectorLabels" . | nindent 6 }}
+      {{- include "sentra.selectorLabels" . | nindent 6 }}
       app.kubernetes.io/component: fabricd
   updateStrategy:
     type: RollingUpdate
   template:
     metadata:
       labels:
-        {{- include "zyvor-fabric.selectorLabels" . | nindent 8 }}
+        {{- include "sentra.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: fabricd
         app: sentrad
     spec:
@@ -30,7 +30,7 @@ spec:
       {{- end }}
       containers:
       - name: sentrad
-        image: {{ include "zyvor-fabric.image" (dict "registry" .Values.global.imageRegistry "repository" .Values.fabricd.image.repository "tag" .Values.fabricd.image.tag) }}
+        image: {{ include "sentra.image" (dict "registry" .Values.global.imageRegistry "repository" .Values.fabricd.image.repository "tag" .Values.fabricd.image.tag) }}
         imagePullPolicy: {{ .Values.fabricd.image.pullPolicy }}
         ports:
         - name: http
@@ -40,7 +40,7 @@ spec:
         - name: SENTRAD_LISTEN
           value: {{ .Values.fabricd.listen | quote }}
         - name: SENTRAD_CONFIG
-          value: "/etc/zyvor-fabricd/zyvor-fabricd.toml"
+          value: "/etc/sentrad/sentrad.toml"
         - name: SENTRAD_ADMIN_PASSWORD
           valueFrom:
             secretKeyRef:
@@ -84,10 +84,10 @@ spec:
               - SYS_CHROOT
         volumeMounts:
         - name: data
-          mountPath: /var/lib/zyvor-fabricd
+          mountPath: /var/lib/sentrad
         - name: config
-          mountPath: /etc/zyvor-fabricd/zyvor-fabricd.toml
-          subPath: zyvor-fabricd.toml
+          mountPath: /etc/sentrad/sentrad.toml
+          subPath: sentrad.toml
           readOnly: true
         livenessProbe:
           httpGet:
@@ -114,7 +114,7 @@ spec:
           type: DirectoryOrCreate
       - name: config
         configMap:
-          name: {{ include "zyvor-fabric.fullname" . }}-config
+          name: {{ include "sentra.fullname" . }}-config
       tolerations:
       - operator: Exists
 {{- end }}

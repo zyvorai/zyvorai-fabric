@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 /**
- * Regenerate docs/zyvor-fabric-user-feature-guide.{html,pdf} from the
- * current docs/zyvor-fabric-user-feature-guide.md, using the same
+ * Regenerate docs/sentra-user-feature-guide.{html,pdf} from the
+ * current docs/sentra-user-feature-guide.md, using the same
  * theme/wrapHtml pipeline as build-user-pdfs.mjs -- kept as a separate
  * script because that one's `books` array is hardcoded to docs/user/*,
  * a different directory this top-level guide isn't part of.
@@ -110,9 +110,9 @@ if (!MARKED) fail('marked not found at any known path')
 const chrome = findChrome()
 if (!chrome) fail('Chrome/Chromium required')
 
-const SRC = resolve(ROOT, 'docs/zyvor-fabric-user-feature-guide.md')
-const HTML_OUT = resolve(ROOT, 'docs/zyvor-fabric-user-feature-guide.html')
-const PDF_OUT = resolve(ROOT, 'docs/zyvor-fabric-user-feature-guide.pdf')
+const SRC = resolve(ROOT, 'docs/sentra-user-feature-guide.md')
+const HTML_OUT = resolve(ROOT, 'docs/sentra-user-feature-guide.html')
+const PDF_OUT = resolve(ROOT, 'docs/sentra-user-feature-guide.pdf')
 
 const raw = readFileSync(SRC, 'utf8')
 const h1Match = raw.match(/^#\s+([^\n]+)\n/)

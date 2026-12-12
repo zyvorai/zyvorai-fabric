@@ -85,7 +85,7 @@ mod tests {
         let out = prometheus_exporter::render_text();
         for line in out
             .lines()
-            .filter(|l| l.starts_with("zyvor_fabricd_http_requests_total"))
+            .filter(|l| l.starts_with("sentrad_http_requests_total"))
         {
             assert!(
                 !line.contains("alpha") && !line.contains("beta"),

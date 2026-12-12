@@ -241,7 +241,7 @@ pub async fn delete_nat_rule(
             return (
                 StatusCode::BAD_REQUEST,
                 Json(json!({
-                    "error": "This NAT rule exists on the host and is not managed by zyvor-fabricd"
+                    "error": "This NAT rule exists on the host and is not managed by sentrad"
                 })),
             )
                 .into_response();
@@ -287,7 +287,7 @@ pub async fn adopt_nat_rule(
         return (
             StatusCode::CONFLICT,
             Json(json!({
-                "error": format!("NAT rule '{}' is already managed by zyvor-fabricd", host.name)
+                "error": format!("NAT rule '{}' is already managed by sentrad", host.name)
             })),
         )
             .into_response();

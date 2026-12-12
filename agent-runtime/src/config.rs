@@ -104,10 +104,7 @@ impl Config {
                         .context("invalid ZYVOR_AGENT_PROXY_CONNECT_PORTS")
                 })
                 .collect::<Result<_>>()?,
-            state_dir: PathBuf::from(env_or(
-                "ZYVOR_AGENT_STATE_DIR",
-                "/var/lib/zyvor-fabric-agent",
-            )),
+            state_dir: PathBuf::from(env_or("ZYVOR_AGENT_STATE_DIR", "/var/lib/sentra-agent")),
             snapshot_dir: PathBuf::from(env_or(
                 "ZYVOR_AGENT_SNAPSHOT_DIR",
                 "/var/lib/fluxvm/agent-snapshots",

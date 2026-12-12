@@ -14,7 +14,7 @@ import { useToastContext } from '../contexts/ToastContext'
 
 interface FavoriteVM { name: string; added_at: string }
 
-const STORAGE_KEY = 'zyvor_fabric_favorites'
+const STORAGE_KEY = 'sentra_favorites'
 const LEGACY_STORAGE_KEY = 'vmspawnd_favorites'
 
 function loadFavorites(): FavoriteVM[] {

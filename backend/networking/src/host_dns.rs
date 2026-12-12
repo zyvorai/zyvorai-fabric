@@ -120,11 +120,11 @@ mod tests {
 zone "example.com" IN {
     type master;
 };
-zone "zyvor-fabricd.local" {
+zone "sentrad.local" {
 };
 "#;
         let names = parse_bind_zone_names(conf);
         assert!(names.contains(&"example.com".to_string()));
-        assert!(names.contains(&"zyvor-fabricd.local".to_string()));
+        assert!(names.contains(&"sentrad.local".to_string()));
     }
 }

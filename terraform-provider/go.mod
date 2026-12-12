@@ -1,4 +1,4 @@
-module github.com/zyvorai/terraform-provider-zyvor-fabricd
+module github.com/zyvorai/terraform-provider-sentrad
 
 go 1.26.0
 

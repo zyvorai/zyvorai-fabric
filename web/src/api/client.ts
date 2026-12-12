@@ -4,7 +4,7 @@
 import { formatHttpErrorBody } from '../utils/apiError'
 import { parseJsonResponse } from '../utils/parseJsonResponse'
 
-const TOKEN_KEY = 'zyvor_fabric_token'
+const TOKEN_KEY = 'sentra_token'
 const LEGACY_TOKEN_KEY = 'vmspawnd_token'
 
 export function getToken(): string | null {

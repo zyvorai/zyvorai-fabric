@@ -11,7 +11,7 @@ import {GALLERY_PACKS} from '../../data/packGallery.generated';
 import styles from '../../components/PackGallery/styles.module.css';
 
 const GROUPS = ['All', ...Array.from(new Set(GALLERY_PACKS.map((p) => p.group))).sort()];
-const README = 'https://github.com/zyvorai/fabric/tree/main/examples/merion-agents/';
+const README = 'https://github.com/zyvorai/sentra/tree/main/examples/merion-agents/';
 
 export default function PackGalleryPage(): ReactNode {
   useHashScroll();

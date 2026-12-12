@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
-# install.sh — offline installer bundled inside the zyvor-fabric distribution
+# install.sh — offline installer bundled inside the sentra distribution
 # tar.gz. Installs prebuilt binaries only: no git, no cargo, no npm, no
 # network access required. Run as root (or with sudo) from the extracted
 # package directory:
 #
-#   tar xzf zyvor-fabric-<version>-linux-<arch>.tar.gz
-#   cd zyvor-fabric-<version>-linux-<arch>
+#   tar xzf sentra-<version>-linux-<arch>.tar.gz
+#   cd sentra-<version>-linux-<arch>
 #   sudo ./install.sh [--start]
 #
 # --start   also enable+start sentrad.service and fluxvm.service
@@ -19,14 +19,14 @@ START=false
 [[ "${1:-}" == "--start" ]] && START=true
 
 [[ $EUID -eq 0 ]] || { echo "Run as root: sudo ./install.sh" >&2; exit 1; }
-[[ -f "$PKG_DIR/VERSION" ]] || { echo "Not a zyvor-fabric distribution package (VERSION missing)" >&2; exit 1; }
+[[ -f "$PKG_DIR/VERSION" ]] || { echo "Not a sentra distribution package (VERSION missing)" >&2; exit 1; }
 
 VERSION="$(cat "$PKG_DIR/VERSION")"
 echo "=== Sentra offline installer — v${VERSION} ==="
 echo "Includes: sentrad (control plane) + FluxVM (VM engine)"
 echo ""
 
-echo "[1/7] Installing zyvor-fabric binaries..."
+echo "[1/7] Installing sentra binaries..."
 install -d /usr/bin
 for bin in sentrad sentractl; do
     [[ -f "$PKG_DIR/bin/$bin" ]] && install -m 0755 "$PKG_DIR/bin/$bin" "/usr/bin/$bin" && echo "  + /usr/bin/$bin"
@@ -39,34 +39,34 @@ install -d /usr/local/bin
 [[ -f "$PKG_DIR/bin/fluxvm" ]] && install -m 0755 "$PKG_DIR/bin/fluxvm" /usr/local/bin/fluxvm && echo "  + /usr/local/bin/fluxvm"
 
 echo "[3/7] Installing vendor guest-side binaries..."
-install -d -m 0755 /var/lib/zyvor-fabricd/vendor
+install -d -m 0755 /var/lib/sentrad/vendor
 for f in guestkit-agent-cli zyvor-guest-agent fluxvm-guest-agent; do
     if [[ -f "$PKG_DIR/vendor/$f" ]]; then
-        install -m 0755 "$PKG_DIR/vendor/$f" "/var/lib/zyvor-fabricd/vendor/$f"
-        echo "  + /var/lib/zyvor-fabricd/vendor/$f"
+        install -m 0755 "$PKG_DIR/vendor/$f" "/var/lib/sentrad/vendor/$f"
+        echo "  + /var/lib/sentrad/vendor/$f"
     fi
 done
 [[ -f "$PKG_DIR/vendor/fluxvm-guest-agent.service" ]] && \
-    install -m 0644 "$PKG_DIR/vendor/fluxvm-guest-agent.service" /var/lib/zyvor-fabricd/vendor/fluxvm-guest-agent.service
+    install -m 0644 "$PKG_DIR/vendor/fluxvm-guest-agent.service" /var/lib/sentrad/vendor/fluxvm-guest-agent.service
 
 echo "[4/7] Installing configuration (existing files kept as-is)..."
-install -d /etc/zyvor-fabricd
-[[ -f /etc/zyvor-fabricd/zyvor-fabricd.toml ]] || install -m 0644 "$PKG_DIR/configs/zyvor-fabricd.toml" /etc/zyvor-fabricd/zyvor-fabricd.toml
-[[ -f /etc/zyvor-fabricd/zyvor-fabricd.env ]]  || install -m 0644 "$PKG_DIR/configs/zyvor-fabricd.env"  /etc/zyvor-fabricd/zyvor-fabricd.env
-install -m 0644 "$PKG_DIR/configs/pam.d/zyvor-fabricd" /etc/pam.d/zyvor-fabricd
+install -d /etc/sentrad
+[[ -f /etc/sentrad/sentrad.toml ]] || install -m 0644 "$PKG_DIR/configs/sentrad.toml" /etc/sentrad/sentrad.toml
+[[ -f /etc/sentrad/sentrad.env ]]  || install -m 0644 "$PKG_DIR/configs/sentrad.env"  /etc/sentrad/sentrad.env
+install -m 0644 "$PKG_DIR/configs/pam.d/sentrad" /etc/pam.d/sentrad
 install -d /etc/modules-load.d
-install -m 0644 "$PKG_DIR/configs/modules-load.d/zyvor-fabricd.conf" /etc/modules-load.d/zyvor-fabricd.conf
+install -m 0644 "$PKG_DIR/configs/modules-load.d/sentrad.conf" /etc/modules-load.d/sentrad.conf
 if [[ -d /etc/logrotate.d ]]; then
-    install -m 0644 "$PKG_DIR/configs/logrotate.d/zyvor-fabricd" /etc/logrotate.d/zyvor-fabricd
+    install -m 0644 "$PKG_DIR/configs/logrotate.d/sentrad" /etc/logrotate.d/sentrad
 fi
 [[ -f /etc/fluxvm.toml ]] || install -m 0644 "$PKG_DIR/configs/fluxvm.toml" /etc/fluxvm.toml
 
 echo "[5/7] Creating runtime directories..."
-getent group zyvor-fabricd >/dev/null || groupadd -r zyvor-fabricd
-install -d /var/lib/zyvor-fabricd/images
-install -d -m 0750 /var/lib/zyvor-fabricd/state
-install -d /run/zyvor-fabricd
-install -d /var/log/zyvor-fabricd
+getent group sentrad >/dev/null || groupadd -r sentrad
+install -d /var/lib/sentrad/images
+install -d -m 0750 /var/lib/sentrad/state
+install -d /run/sentrad
+install -d /var/log/sentrad
 install -d /var/lib/fluxvm
 install -d /run/fluxvm
 
@@ -77,8 +77,8 @@ install -m 0644 "$PKG_DIR/systemd/fluxvm.service" /usr/lib/systemd/system/fluxvm
 command -v systemctl &>/dev/null && systemctl daemon-reload
 
 echo "[7/7] Installing web dashboard..."
-install -d /usr/share/zyvor-fabricd/web
-cp -r "$PKG_DIR"/web/* /usr/share/zyvor-fabricd/web/
+install -d /usr/share/sentrad/web
+cp -r "$PKG_DIR"/web/* /usr/share/sentrad/web/
 
 echo ""
 echo "=== Installation complete (v${VERSION}) ==="
@@ -96,6 +96,6 @@ else
 fi
 echo ""
 echo "Dashboard (self-signed TLS by default): https://localhost:9095"
-echo "Admin password: sudo cat /var/lib/zyvor-fabricd/.admin_password"
+echo "Admin password: sudo cat /var/lib/sentrad/.admin_password"
 echo "Manage:         sentrad-ctl status · sentrad-ctl verify"
 echo ""

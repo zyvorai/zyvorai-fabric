@@ -101,7 +101,7 @@ sentractl list
 ```bash
 ./scripts/deploy remote sus@HOST
 ./scripts/deploy remote sus@HOST --quick
-# UI: https://HOST:9095/   password: sudo cat /var/lib/zyvor-fabricd/.admin_password
+# UI: https://HOST:9095/   password: sudo cat /var/lib/sentrad/.admin_password
 ```
 
 ## Run on Kubernetes
@@ -117,8 +117,8 @@ Privileged `hostNetwork` DaemonSets (fabricd + FluxVM). Full guide: [docs/KUBERN
 make k8s-deploy
 
 # Helm
-helm upgrade --install zyvor-fabric ./charts/zyvor-fabric \
-  --namespace zyvor-fabric --create-namespace \
+helm upgrade --install sentra ./charts/sentra \
+  --namespace sentra --create-namespace \
   --set security.adminPassword='...' \
   --set security.jwtSecret="$(openssl rand -base64 32)"
 ```
@@ -139,7 +139,7 @@ When auth is enabled (default), Sentra creates an `admin` user on first startup:
 
 ```bash
 # Read the auto-generated admin password
-sudo cat /var/lib/zyvor-fabricd/.admin_password
+sudo cat /var/lib/sentrad/.admin_password
 
 # Login to get a JWT token
 TOKEN=$(curl -s -X POST http://localhost:9095/api/auth/login \
@@ -218,7 +218,7 @@ fabric/
 ├── backend/              # Rust backend (daemon, CLI, drivers, enterprise)
 ├── web/                  # React web UI (baked into fabricd image)
 ├── k8s/base/             # Kubernetes manifests (DaemonSets + NodePort)
-├── charts/zyvor-fabric/  # Platform Helm chart (fabricd + FluxVM)
+├── charts/sentra/  # Platform Helm chart (fabricd + FluxVM)
 ├── operator/             # Kubernetes operator (CRDs → Sentra API)
 ├── terraform-provider/   # Terraform provider
 ├── docs/                 # Documentation (see docs/KUBERNETES.md)

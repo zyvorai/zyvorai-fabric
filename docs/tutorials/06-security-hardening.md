@@ -397,7 +397,7 @@ curl -s -X POST "$FABRIC_HOST/api/encryption/providers" \
     "provider_type": "local",
     "description": "Local key management for development",
     "config": {
-      "key_store_path": "/var/lib/zyvor-fabricd/keys"
+      "key_store_path": "/var/lib/sentrad/keys"
     }
   }' | jq .
 ```
@@ -411,7 +411,7 @@ Expected response:
   "provider_type": "local",
   "description": "Local key management for development",
   "config": {
-    "key_store_path": "/var/lib/zyvor-fabricd/keys"
+    "key_store_path": "/var/lib/sentrad/keys"
   },
   "created": "2026-04-12T15:10:00Z",
   "updated": "2026-04-12T15:10:00Z"

@@ -1,16 +1,16 @@
 # Terraform Provider for Sentra
 
-Provision and manage Sentra virtual machines using HashiCorp Terraform. The provider type is **`zyvor-fabricd`** (stable); registry namespace is **`zyvorai/zyvor-fabricd`**.
+Provision and manage Sentra virtual machines using HashiCorp Terraform. The provider type is **`sentrad`** (stable); registry namespace is **`zyvorai/sentrad`**.
 
-> A future registry alias `zyvorai/fabric` may be published without breaking existing `zyvor-fabricd` provider blocks.
+> A future registry alias `zyvorai/fabric` may be published without breaking existing `sentrad` provider blocks.
 
 ## Installation
 
 ```hcl
 terraform {
   required_providers {
-    zyvor-fabricd = {
-      source  = "zyvorai/zyvor-fabricd"
+    sentrad = {
+      source  = "zyvorai/sentrad"
       version = "~> 0.1"
     }
   }
@@ -20,27 +20,27 @@ terraform {
 ## Provider Configuration
 
 ```hcl
-provider "zyvor-fabricd" {
+provider "sentrad" {
   endpoint = "http://localhost:9095"
-  # token  = var.zyvor_fabricd_token    # Required when auth is enabled
+  # token  = var.sentrad_token    # Required when auth is enabled
 }
 ```
 
 | Argument | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `endpoint` | Yes | -- | Sentra API URL (`zyvor-fabricd`) |
+| `endpoint` | Yes | -- | Sentra API URL (`sentrad`) |
 | `token` | No | -- | JWT or API key for authentication |
 
 ## Resources
 
-### zyvor-fabricd_vm
+### sentrad_vm
 
 Manages a virtual machine through its full lifecycle (create, update, delete).
 
 ```hcl
-resource "zyvor-fabricd_vm" "web_server" {
+resource "sentrad_vm" "web_server" {
   name   = "web-server"
-  image  = "/var/lib/zyvor-fabricd/images/ubuntu-22.04.qcow2"
+  image  = "/var/lib/sentrad/images/ubuntu-22.04.qcow2"
   cpus   = 4
   memory = 4096
 
@@ -88,21 +88,21 @@ resource "zyvor-fabricd_vm" "web_server" {
 
 ## Data Sources
 
-### zyvor-fabricd_vm
+### sentrad_vm
 
 Read information about an existing VM.
 
 ```hcl
-data "zyvor-fabricd_vm" "existing" {
+data "sentrad_vm" "existing" {
   name = "my-vm"
 }
 
 output "vm_state" {
-  value = data.zyvor-fabricd_vm.existing.state
+  value = data.sentrad_vm.existing.state
 }
 
 output "vm_ip" {
-  value = data.zyvor-fabricd_vm.existing.ip_address
+  value = data.sentrad_vm.existing.ip_address
 }
 ```
 
@@ -113,11 +113,11 @@ variable "app_servers" {
   default = ["app-1", "app-2", "app-3"]
 }
 
-resource "zyvor-fabricd_vm" "app" {
+resource "sentrad_vm" "app" {
   for_each = toset(var.app_servers)
 
   name   = each.key
-  image  = "/var/lib/zyvor-fabricd/images/ubuntu-22.04.qcow2"
+  image  = "/var/lib/sentrad/images/ubuntu-22.04.qcow2"
   cpus   = 2
   memory = 4096
 
@@ -136,7 +136,7 @@ resource "zyvor-fabricd_vm" "app" {
 ```bash
 cd terraform-provider
 make tidy build
-# or: go build -o terraform-provider-zyvor-fabricd .
+# or: go build -o terraform-provider-sentrad .
 ```
 
 Example configuration: [examples/basic/main.tf](examples/basic/main.tf)
@@ -144,8 +144,8 @@ Example configuration: [examples/basic/main.tf](examples/basic/main.tf)
 ### Install Locally
 
 ```bash
-mkdir -p ~/.terraform.d/plugins/zyvorai/zyvor-fabricd/0.1.0/linux_amd64
-cp terraform-provider-zyvor-fabricd ~/.terraform.d/plugins/zyvorai/zyvor-fabricd/0.1.0/linux_amd64/
+mkdir -p ~/.terraform.d/plugins/zyvorai/sentrad/0.1.0/linux_amd64
+cp terraform-provider-sentrad ~/.terraform.d/plugins/zyvorai/sentrad/0.1.0/linux_amd64/
 ```
 
 ### Run Tests
@@ -169,7 +169,7 @@ When `zyvorai/fabric` is published to the Terraform Registry:
 ```hcl
 terraform {
   required_providers {
-    zyvor-fabricd = {
+    sentrad = {
       source  = "zyvorai/fabric"
       version = "~> 0.1"
     }
@@ -177,4 +177,4 @@ terraform {
 }
 ```
 
-Provider type name `zyvor-fabricd` and resource names remain unchanged — only the `source` address changes.
+Provider type name `sentrad` and resource names remain unchanged — only the `source` address changes.

@@ -5,7 +5,7 @@
    {{- if .Values.security.existingSecret }}
    secret: {{ .Values.security.existingSecret }}
    {{- else }}
-   secret: {{ include "zyvor-fabric.fullname" . }}-secrets
+   secret: {{ include "sentra.fullname" . }}-secrets
    {{- if .Values.security.adminPassword }}
    password: (from values security.adminPassword)
    {{- else }}
@@ -13,7 +13,7 @@
    {{- end }}
    {{- end }}
    Retrieve admin password:
-     kubectl -n {{ .Release.Namespace }} get secret {{ if .Values.security.existingSecret }}{{ .Values.security.existingSecret }}{{ else }}{{ include "zyvor-fabric.fullname" . }}-secrets{{ end }} -o jsonpath='{.data.admin-password}' | base64 -d; echo
+     kubectl -n {{ .Release.Namespace }} get secret {{ if .Values.security.existingSecret }}{{ .Values.security.existingSecret }}{{ else }}{{ include "sentra.fullname" . }}-secrets{{ end }} -o jsonpath='{.data.admin-password}' | base64 -d; echo
    Rotate: ./scripts/k8s-set-admin-secret.sh --apply --restart
 4. Operator (separate chart): point SENTRAD_URL at http://NODE_IP:30095 or http://127.0.0.1:9095 on the same node.
 5. See docs/KUBERNETES.md for remote lab deploy and Docker/systemd alternatives.

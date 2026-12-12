@@ -345,7 +345,7 @@ async fn run_migration(state: Arc<AppState>, migration_id: String, req: Migratio
         bandwidth_mbps: req.bandwidth_mbps,
     };
 
-    let workspace = "/var/lib/zyvor-fabricd/migrations";
+    let workspace = "/var/lib/sentrad/migrations";
     let manager = match migration::MigrationManager::new(workspace, state.driver.clone()) {
         Ok(m) => m,
         Err(e) => {

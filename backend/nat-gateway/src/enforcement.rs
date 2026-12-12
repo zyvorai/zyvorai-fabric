@@ -53,13 +53,13 @@ fn validate_nat_action(action: &str) -> Result<()> {
 }
 
 /// nftables table name for NAT.
-const TABLE_NAME: &str = "zyvor-fabricd_nat";
+const TABLE_NAME: &str = "sentrad_nat";
 
-/// Generates and applies nftables rules in the `zyvor-fabricd_nat` table.
+/// Generates and applies nftables rules in the `sentrad_nat` table.
 ///
 /// nftables structure:
 /// ```text
-/// table ip zyvor-fabricd_nat {
+/// table ip sentrad_nat {
 ///     chain nat_prerouting { type nat hook prerouting priority -100; }
 ///     chain nat_postrouting { type nat hook postrouting priority 100; }
 /// }

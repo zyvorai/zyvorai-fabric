@@ -168,7 +168,7 @@ Create a script that scans all running VMs on a regular schedule:
 #!/bin/bash
 # compliance-scan.sh -- Run via cron daily
 HOST="http://localhost:3000"
-TOKEN="$(cat /etc/zyvor-fabricd/api-token)"
+TOKEN="$(cat /etc/sentrad/api-token)"
 AUTH="Authorization: Bearer $TOKEN"
 PROFILE="cis-level1"
 
@@ -188,7 +188,7 @@ Add to cron for daily execution:
 
 ```bash
 # Run compliance scan daily at 2:00 AM
-0 2 * * * /usr/local/bin/compliance-scan.sh >> /var/log/zyvor-fabricd/compliance.log 2>&1
+0 2 * * * /usr/local/bin/compliance-scan.sh >> /var/log/sentrad/compliance.log 2>&1
 ```
 
 ### Alerting on Failures
@@ -199,7 +199,7 @@ Combine compliance scanning with the notification system. After a scan completes
 #!/bin/bash
 # check-compliance-results.sh
 HOST="http://localhost:3000"
-TOKEN="$(cat /etc/zyvor-fabricd/api-token)"
+TOKEN="$(cat /etc/sentrad/api-token)"
 AUTH="Authorization: Bearer $TOKEN"
 THRESHOLD=85
 

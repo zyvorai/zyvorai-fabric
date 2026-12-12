@@ -19,11 +19,7 @@ pub struct DiscoveredNftPolicyChain {
 fn skip_table(table: &str) -> bool {
     matches!(
         table,
-        "zyvor-fabricd"
-            | "zyvor-fabricd6"
-            | "zyvor-fabricd_policy"
-            | "zyvor-fabricd_nat"
-            | "zyvor-fabricd_dnat"
+        "sentrad" | "sentrad6" | "sentrad_policy" | "sentrad_nat" | "sentrad_dnat"
     )
 }
 

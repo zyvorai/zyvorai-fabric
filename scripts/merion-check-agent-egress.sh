@@ -3,9 +3,9 @@
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 # Fail closed if this Merion/Keep host is missing the agent egress advertise address.
 #   sudo ./scripts/merion-check-agent-egress.sh
-# Optional: ENV_FILE=/etc/zyvor-fabricd/zyvor-fabric-agent.env
+# Optional: ENV_FILE=/etc/sentrad/sentra-agent.env
 set -euo pipefail
-ENV_FILE="${ENV_FILE:-/etc/zyvor-fabricd/zyvor-fabric-agent.env}"
+ENV_FILE="${ENV_FILE:-/etc/sentrad/sentra-agent.env}"
 MERION_URL="${MERION_URL:-http://127.0.0.1:9096}"
 
 if [[ ! -r "$ENV_FILE" ]]; then

@@ -27,7 +27,7 @@ blockquote{border-left:3px solid #2dd4bf;padding:.2em .9em;color:#475569;margin:
 <div class="sub">A private cloud control plane with no systemd dependency.</div>
 <div class="badge">2026-09-02</div>
 <div class="foot">zyvor.dev · Zyvor Production Licence v2.0</div></section>
-<main><p>Sentra is a complete Rust control plane giving you VM-platform and KubeVirt-style capabilities without a heavyweight stack. Manage the same infrastructure four ways — CLI, web dashboard, Kubernetes operator, or Terraform — over a single daemon exposing 480+ REST endpoints and live WebSocket channels. VM lifecycle runs through <a href="https://github.com/zyvorai/fluxvm">FluxVM</a>, a disposable-VM engine with no systemd dependency of its own (<code>driver.fluxvm_url</code> in <code>zyvor-fabricd.toml</code>). There are no custom hypervisor patches or kernel modules to maintain, and the daemon itself runs fine under systemd or any other supervisor — it&#39;s no longer a hard requirement.</p>
+<main><p>Sentra is a complete Rust control plane giving you VM-platform and KubeVirt-style capabilities without a heavyweight stack. Manage the same infrastructure four ways — CLI, web dashboard, Kubernetes operator, or Terraform — over a single daemon exposing 480+ REST endpoints and live WebSocket channels. VM lifecycle runs through <a href="https://github.com/zyvorai/fluxvm">FluxVM</a>, a disposable-VM engine with no systemd dependency of its own (<code>driver.fluxvm_url</code> in <code>sentrad.toml</code>). There are no custom hypervisor patches or kernel modules to maintain, and the daemon itself runs fine under systemd or any other supervisor — it&#39;s no longer a hard requirement.</p>
 <p><strong>480+</strong> REST API endpoints · <strong>4</strong> management interfaces · <strong>40+</strong> Rust backend crates · <strong>6</strong> storage backends · <strong>37+</strong> web dashboard pages · <strong>1</strong> binary, one config, one service</p>
 <p>This is the user-facing onboarding guide — how to access the product, your first workflows, and how to use every feature. A print-ready PDF of the same content sits alongside this file.</p>
 <h2>Contents</h2>
@@ -49,13 +49,13 @@ blockquote{border-left:3px solid #2dd4bf;padding:.2em .9em;color:#475569;margin:
 <li><strong>Web:</strong> React dashboard served by the <code>sentrad</code> daemon at <a href="http://localhost:9095">http://localhost:9095</a> — light Apple-style console with marketing site.  It shares the daemon&#39;s origin (no separate web server); generate the TLS cert with <code>./sentrad-ctl tls</code>.</li>
 <li><strong>CLI:</strong> <code>sentractl</code> — scriptable client with table/JSON/YAML output (<code>--output json</code>). Examples: <code>sentractl list</code>, <code>sentractl create web-01 --image fedora-41 --cpus 2 --memory 4096</code>, <code>sentractl start web-01</code>, <code>sentractl apply -f config.yaml</code>. </li>
 <li><strong>API:</strong> REST + WebSocket exposed by the <code>sentrad</code> daemon (480+ endpoints under <code>/api/...</code>). Obtain a token with <code>POST /api/auth/login</code>, then pass <code>Authorization: Bearer </code> on every call. The same API also backs the Terraform provider, the Kubernetes <code>VirtualMachine</code> CRD operator, and the Rust/Python/Ansible SDKs.</li>
-<li><strong>Login:</strong> Username <code>admin</code>; the initial password is auto-generated on first run — read it with <code>./sentrad-ctl password</code> (or <code>sudo cat /var/lib/zyvor-fabricd/.admin_password</code>). JWT tokens last 24h by default (<code>auth.token_expiration_hours</code>); 3-tier RBAC (admin/user/viewer) is enforced on every endpoint, with optional TOTP 2FA.</li>
-<li><strong>Needs:</strong> A Linux host with systemd 256+ and KVM; install and bring the daemon up with <code>sudo systemctl enable --now zyvor-fabric</code>.</li>
+<li><strong>Login:</strong> Username <code>admin</code>; the initial password is auto-generated on first run — read it with <code>./sentrad-ctl password</code> (or <code>sudo cat /var/lib/sentrad/.admin_password</code>). JWT tokens last 24h by default (<code>auth.token_expiration_hours</code>); 3-tier RBAC (admin/user/viewer) is enforced on every endpoint, with optional TOTP 2FA.</li>
+<li><strong>Needs:</strong> A Linux host with systemd 256+ and KVM; install and bring the daemon up with <code>sudo systemctl enable --now sentra</code>.</li>
 </ul>
 <p><strong>Your first workflows</strong></p>
 <ul>
 <li><strong>Launch your first VM in five minutes</strong><ol>
-<li>Start the daemon: <code>sudo systemctl enable --now zyvor-fabric</code>, then read the admin password with <code>./sentrad-ctl password</code>.</li>
+<li>Start the daemon: <code>sudo systemctl enable --now sentra</code>, then read the admin password with <code>./sentrad-ctl password</code>.</li>
 <li>Pull a cloud image from the built-in catalog (<code>POST /api/images/cloud/download</code> with <code>{&quot;name&quot;:&quot;fedora-41&quot;}</code>), or list options first with <code>GET /api/images/cloud</code>.</li>
 <li>Create the VM: <code>sentractl create web-01 --image fedora-41 --cpus 2 --memory 4096</code>.</li>
 <li>Start it: <code>sentractl start web-01</code>, then confirm <code>state: running</code> with <code>sentractl list</code>.</li>
@@ -163,7 +163,7 @@ blockquote{border-left:3px solid #2dd4bf;padding:.2em .9em;color:#475569;margin:
 </ul>
 </li>
 <li><strong>Cloud Image &amp; ISO Catalog</strong> — Built-in downloader for Ubuntu, Fedora, Debian, and Alma images plus ISO download/list/delete. — <em>Boot a fresh distro without hunting for images.</em><ul>
-<li><strong>How:</strong> REST <code>GET /api/images/cloud</code>, <code>POST /api/images/cloud/download</code>, ISOs under <code>GET /api/images/iso</code> · Web Content Library / Images · files land in <code>/var/lib/zyvor-fabricd/images</code>.</li>
+<li><strong>How:</strong> REST <code>GET /api/images/cloud</code>, <code>POST /api/images/cloud/download</code>, ISOs under <code>GET /api/images/iso</code> · Web Content Library / Images · files land in <code>/var/lib/sentrad/images</code>.</li>
 </ul>
 </li>
 </ul>
@@ -207,7 +207,7 @@ blockquote{border-left:3px solid #2dd4bf;padding:.2em .9em;color:#475569;margin:
 </ul>
 </li>
 <li><strong>Enterprise SSO</strong> — LDAP and OIDC/OAuth2 integration plus API keys for service-to-service auth. — <em>Plug into existing identity providers instead of a new user silo.</em><ul>
-<li><strong>How:</strong> Configure LDAP/OIDC in <code>zyvor-fabricd.toml</code> <code>[auth]</code>; issue API keys for service-to-service calls · Web Administration → users/roles.</li>
+<li><strong>How:</strong> Configure LDAP/OIDC in <code>sentrad.toml</code> <code>[auth]</code>; issue API keys for service-to-service calls · Web Administration → users/roles.</li>
 </ul>
 </li>
 <li><strong>Multi-Tenancy</strong> — Project isolation with member roles and per-project quotas. — <em>Give teams their own bounded slice of the fabric.</em><ul>
@@ -402,7 +402,7 @@ blockquote{border-left:3px solid #2dd4bf;padding:.2em .9em;color:#475569;margin:
 <h2>Getting started</h2>
 <ol>
 <li><strong>Install in one command</strong> — Clone the repo and run make build &amp;&amp; sudo make install, or ./sentrad-ctl deploy for an auto-sudo end-to-end setup.</li>
-<li><strong>Start the service</strong> — Run sudo systemctl enable --now zyvor-fabric, then read the auto-generated admin password with ./sentrad-ctl password.</li>
+<li><strong>Start the service</strong> — Run sudo systemctl enable --now sentra, then read the auto-generated admin password with ./sentrad-ctl password.</li>
 <li><strong>Create your first VM</strong> — Use sentractl create web-01 --image fedora-41 --cpus 2 --memory 4096, or declare it in YAML and run sentractl apply -f config.yaml.</li>
 <li><strong>Open your interface of choice</strong> — Open the web dashboard at <a href="http://localhost:9095">http://localhost:9095</a> to manage the fleet.</li>
 <li><strong>Verify and monitor</strong> — Run ./sentrad-ctl verify and ./sentrad-ctl health, then scrape /metrics into Prometheus and import the bundled Grafana dashboard.</li>

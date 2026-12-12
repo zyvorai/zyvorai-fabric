@@ -235,7 +235,7 @@ impl K8sPodClient {
     /// uses the client's configured default (an untenanted group).
     pub async fn create_pod(&self, req: &PodRequest, namespace: Option<&str>) -> Result<Pod> {
         let pod = build_pod(req);
-        let pp = PatchParams::apply("zyvor-fabricd").force();
+        let pp = PatchParams::apply("sentrad").force();
         self.pods_in(namespace)
             .patch(&req.name, &pp, &kube::api::Patch::Apply(&pod))
             .await
@@ -281,7 +281,7 @@ impl K8sPodClient {
         namespace: Option<&str>,
     ) -> Result<()> {
         let policy = build_network_policy(req);
-        let pp = PatchParams::apply("zyvor-fabricd").force();
+        let pp = PatchParams::apply("sentrad").force();
         self.network_policies_in(namespace)
             .patch(&req.name, &pp, &kube::api::Patch::Apply(&policy))
             .await

@@ -25,7 +25,7 @@ trap cleanup EXIT
 
 mkdir -p "$WORKDIR/data/images"
 
-cat > "$WORKDIR/zyvor-fabricd.toml" <<EOF
+cat > "$WORKDIR/sentrad.toml" <<EOF
 [daemon]
 listen = "127.0.0.1:${API_PORT}"
 
@@ -44,7 +44,7 @@ default_admin_password = "$ADMIN_PASS"
 
 # This script only ever talks to $API_HOST over plain HTTP, so there's no
 # reason to generate a self-signed cert -- and TlsConfig's own defaults
-# point at root-owned /etc/zyvor-fabricd/tls, which a CI runner can't write
+# point at root-owned /etc/sentrad/tls, which a CI runner can't write
 # to. TLS has no env-var override, only this file, so it must be set here.
 [tls]
 enabled = false
@@ -53,8 +53,8 @@ EOF
 echo "==> Building sentrad (release)..."
 (cd "$BACKEND" && cargo build --release -p sentrad)
 
-echo "==> Starting sentrad (config: $WORKDIR/zyvor-fabricd.toml)..."
-export SENTRAD_CONFIG="$WORKDIR/zyvor-fabricd.toml"
+echo "==> Starting sentrad (config: $WORKDIR/sentrad.toml)..."
+export SENTRAD_CONFIG="$WORKDIR/sentrad.toml"
 export SENTRAD_ADMIN_PASSWORD="$ADMIN_PASS"
 export SENTRAD_JWT_SECRET="$JWT_SECRET"
 "$BIN" >"$WORKDIR/sentrad.log" 2>&1 &

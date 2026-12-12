@@ -305,7 +305,7 @@ pub async fn download_cloud_image(
             }
         }
 
-        let dest_dir = "/var/lib/zyvor-fabricd/images";
+        let dest_dir = "/var/lib/sentrad/images";
         if let Err(e) = tokio::fs::create_dir_all(dest_dir).await {
             tracing::error!("Failed to create dir: {}", e);
             return;
@@ -424,7 +424,7 @@ fn stable_id_from_path(path: &str) -> String {
 pub async fn list_iso_images(RequireRead(_claims): RequireRead) -> Json<Vec<IsoImage>> {
     tracing::debug!("images::{}", stringify!(list_iso_images));
     let mut isos = Vec::new();
-    let iso_dir = "/var/lib/zyvor-fabricd/iso";
+    let iso_dir = "/var/lib/sentrad/iso";
 
     let mut entries = match tokio::fs::read_dir(iso_dir).await {
         Ok(e) => e,
@@ -503,7 +503,7 @@ pub async fn download_iso(
 
     let dl_id_log = download_id.clone();
     let handle = tokio::spawn(async move {
-        let iso_dir = "/var/lib/zyvor-fabricd/iso";
+        let iso_dir = "/var/lib/sentrad/iso";
         if let Err(e) = tokio::fs::create_dir_all(iso_dir).await {
             tracing::error!("Failed to create ISO dir: {}", e);
             return;
@@ -577,7 +577,7 @@ pub async fn delete_iso(
         &name,
         crate::api_error::json_error(StatusCode::BAD_REQUEST, "invalid ISO name")
     );
-    let path = format!("/var/lib/zyvor-fabricd/iso/{name}.iso");
+    let path = format!("/var/lib/sentrad/iso/{name}.iso");
     if let Err(e) = tokio::fs::remove_file(&path).await {
         if e.kind() != std::io::ErrorKind::NotFound {
             return Err(crate::api_error::json_error(
@@ -839,7 +839,7 @@ pub async fn import_vm_image(
         .unwrap_or("raw")
         .to_string();
 
-    let dest_dir = "/var/lib/zyvor-fabricd/images";
+    let dest_dir = "/var/lib/sentrad/images";
     tokio::fs::create_dir_all(dest_dir).await.map_err(|e| {
         crate::api_error::json_error(
             StatusCode::INTERNAL_SERVER_ERROR,

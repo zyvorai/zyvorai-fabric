@@ -34,8 +34,8 @@ pull request process.
 
 ```bash
 # Clone the repository
-git clone https://github.com/zyvorai/fabric.git
-cd zyvor-fabric
+git clone https://github.com/zyvorai/sentra.git
+cd sentra
 
 # Install Rust toolchain components
 rustup component add clippy rustfmt

@@ -77,7 +77,7 @@ export const STATUS: {area: string; state: Status; note: string; href?: string}[
   {area: 'Phone-signed approvals and device enrolment (server side)', state: 'built', note: 'Covered by unit and CI end-to-end tests. Not yet run with a waiting agent on the lab host', href: '/docs/merion/mobile/'},
   {area: 'The vendor’s choice of model', state: 'built', note: 'Tested against a stub OpenAI-compatible endpoint', href: '/docs/merion/MODELS'},
   {area: 'Document use cases, triggers, batch, ready-made scenarios', state: 'built', note: '7 built-in use cases and scenario packs, run live', href: '/docs/merion/SCENARIOS'},
-  {area: 'Vendor gateway: login, placement, token minting, push relay', state: 'reference', note: 'Reference code, tested; not a product', href: 'https://github.com/zyvorai/fabric/tree/main/reference/vendor-gateway'},
+  {area: 'Vendor gateway: login, placement, token minting, push relay', state: 'reference', note: 'Reference code, tested; not a product', href: 'https://github.com/zyvorai/sentra/tree/main/reference/vendor-gateway'},
   {area: 'Node phone client and test vectors', state: 'reference', note: 'Reference client; vectors pin the signed text', href: '/docs/merion/mobile/'},
   {area: 'Benchmark script for cold start and concurrency', state: 'reference', note: 'One lab host measured; run it on yours', href: '/docs/merion/VENDORS#sizing-measure-do-not-guess'},
   {area: 'An Android app', state: 'gap', note: 'Not built. The guide has a signing sketch and test vectors to start from'},

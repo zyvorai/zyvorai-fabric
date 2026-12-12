@@ -4,10 +4,10 @@ apiVersion: apps/v1
 kind: DaemonSet
 metadata:
   name: sentrad
-  namespace: zyvor-fabric
+  namespace: sentra
   labels:
     app: sentrad
-    app.kubernetes.io/name: zyvor-fabric
+    app.kubernetes.io/name: sentra
     app.kubernetes.io/component: fabricd
 spec:
   selector:
@@ -19,7 +19,7 @@ spec:
     metadata:
       labels:
         app: sentrad
-        app.kubernetes.io/name: zyvor-fabric
+        app.kubernetes.io/name: sentra
         app.kubernetes.io/component: fabricd
     spec:
       hostNetwork: true
@@ -36,22 +36,22 @@ spec:
         - name: SENTRAD_LISTEN
           value: "0.0.0.0:9095"
         - name: SENTRAD_CONFIG
-          value: "/etc/zyvor-fabricd/zyvor-fabricd.toml"
+          value: "/etc/sentrad/sentrad.toml"
         - name: SENTRAD_ADMIN_PASSWORD
           valueFrom:
             secretKeyRef:
-              name: zyvor-fabric-secrets
+              name: sentra-secrets
               key: admin-password
         - name: SENTRAD_JWT_SECRET
           valueFrom:
             secretKeyRef:
-              name: zyvor-fabric-secrets
+              name: sentra-secrets
               key: jwt-secret
         # Username is always "admin" on first seed; kept in the Secret for operators.
         - name: SENTRAD_ADMIN_USERNAME
           valueFrom:
             secretKeyRef:
-              name: zyvor-fabric-secrets
+              name: sentra-secrets
               key: admin-username
               optional: true
         - name: SENTRAD_LOG_LEVEL
@@ -81,10 +81,10 @@ spec:
               - SYS_CHROOT
         volumeMounts:
         - name: data
-          mountPath: /var/lib/zyvor-fabricd
+          mountPath: /var/lib/sentrad
         - name: config
-          mountPath: /etc/zyvor-fabricd/zyvor-fabricd.toml
-          subPath: zyvor-fabricd.toml
+          mountPath: /etc/sentrad/sentrad.toml
+          subPath: sentrad.toml
           readOnly: true
         livenessProbe:
           httpGet:
@@ -111,7 +111,7 @@ spec:
       volumes:
       - name: data
         hostPath:
-          path: /var/lib/zyvor-fabricd
+          path: /var/lib/sentrad
           type: DirectoryOrCreate
       - name: config
         configMap:

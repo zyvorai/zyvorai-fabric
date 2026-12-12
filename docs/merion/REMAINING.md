@@ -139,7 +139,7 @@ step would be an opt-in flag that applies only the TCP connect allowlist to a No
 
 - **The test VM** `~/keepvm` on the lab host (nested KVM, built by `merion-up.sh`) stays until you say to delete it.
 - **Dependabot:** two open bumps in `zyvorai/fabric` (`rand` in `backend`, `thiserror` in `operator`), major-version bumps in other repos, and `zorvia#28` (needs a required review). See [TODO.md](TODO.md).
-- **Old branches:** about 60 on the personal mirror `ssahani/zyvor-fabric` (mostly Dependabot) and the local `fix-pr-*`, `review/agent-runtime-v3`, `try-devops`.
+- **Old branches:** about 60 on the personal mirror `ssahani/sentra` (mostly Dependabot) and the local `fix-pr-*`, `review/agent-runtime-v3`, `try-devops`.
 - **A near miss to close:** a real Google refresh token was once staged by `git add -A` in a local checkout and blocked by GitHub push protection; it was never pushed and the commit was rewritten. An unreferenced local object still holds it until git cleans up. Revoke the access at <https://myaccount.google.com/permissions> and delete the token file and the downloaded client JSON when the demo is finished.
 - **Disk:** Rust `target` directories are several GB each on the Mac and are safe to delete; a full disk stopped work twice (the second time
   `agent-runtime/target/debug/incremental`, 3 GB, was enough to remove).

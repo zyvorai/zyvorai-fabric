@@ -30,13 +30,13 @@ class ExampleLayoutTests(unittest.TestCase):
 
     def test_gitops_vm_api_version(self):
         text = (ROOT / "gitops/virtualmachine.yaml").read_text(encoding="utf-8")
-        self.assertIn("apiVersion: zyvor-fabricd.io/v1alpha1", text)
+        self.assertIn("apiVersion: sentrad.io/v1alpha1", text)
         self.assertIn("kind: VirtualMachine", text)
 
     def test_terraform_uses_canonical_resource(self):
         text = (ROOT / "terraform/main.tf").read_text(encoding="utf-8")
-        self.assertIn('source  = "zyvorai/zyvor-fabricd"', text)
-        self.assertIn("resource \"zyvor-fabricd_vm\"", text)
+        self.assertIn('source  = "zyvorai/sentrad"', text)
+        self.assertIn("resource \"sentrad_vm\"", text)
 
     def test_apply_vm_has_tenant(self):
         text = (ROOT / "apply-vm.yaml").read_text(encoding="utf-8")

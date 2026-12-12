@@ -118,7 +118,7 @@ pub fn default_retention() -> u32 {
 /// Allowed base directories for VM images.
 const IMAGE_ALLOWED_PREFIXES: &[&str] = &[
     "/var/lib/machines",
-    "/var/lib/zyvor-fabricd/images",
+    "/var/lib/sentrad/images",
     "/var/lib/fluxvm/images",
 ];
 
@@ -143,8 +143,8 @@ pub fn find_vm_image(name: &str) -> Option<String> {
         format!("/var/lib/machines/{}.qcow2", name),
         format!("/var/lib/machines/{}.raw", name),
         format!("/var/lib/machines/{}/{}.qcow2", name, name),
-        format!("/var/lib/zyvor-fabricd/images/{}.qcow2", name),
-        format!("/var/lib/zyvor-fabricd/images/{}.raw", name),
+        format!("/var/lib/sentrad/images/{}.qcow2", name),
+        format!("/var/lib/sentrad/images/{}.raw", name),
         format!("/var/lib/fluxvm/images/{}.qcow2", name),
         format!("/var/lib/fluxvm/images/{}.raw", name),
     ];
@@ -173,7 +173,7 @@ pub fn find_vm_image(name: &str) -> Option<String> {
 
 /// Find the disk image path for a VM, returning a default path if not found.
 pub fn find_vm_image_or_default(name: &str) -> String {
-    find_vm_image(name).unwrap_or_else(|| format!("/var/lib/zyvor-fabricd/images/{}.qcow2", name))
+    find_vm_image(name).unwrap_or_else(|| format!("/var/lib/sentrad/images/{}.qcow2", name))
 }
 
 // === Input validation helpers ===
@@ -260,11 +260,7 @@ pub fn validate_host_path(path: &str) -> Result<(), (StatusCode, String)> {
         }
     }
 
-    let allowed_prefixes = [
-        "/var/lib/machines",
-        "/var/lib/zyvor-fabricd",
-        "/var/lib/fluxvm",
-    ];
+    let allowed_prefixes = ["/var/lib/machines", "/var/lib/sentrad", "/var/lib/fluxvm"];
 
     // Try to canonicalize to resolve symlinks. If the file doesn't exist yet,
     // canonicalize the parent directory to prevent symlink-based traversal.
@@ -435,7 +431,7 @@ pub fn validate_image_format(format: &str) -> Result<(), (StatusCode, serde_json
 }
 
 /// Sanitize an error message by redacting filesystem paths.
-/// Replaces absolute paths like /var/lib/zyvor-fabricd/images/foo.qcow2 with <path>.
+/// Replaces absolute paths like /var/lib/sentrad/images/foo.qcow2 with <path>.
 /// Use for error messages returned to non-admin users.
 pub fn sanitize_error(msg: &str) -> String {
     // Match absolute paths: / followed by path characters with at least one more /
@@ -472,7 +468,7 @@ mod tests {
 
     #[test]
     fn host_path_prefixes_match_whole_components() {
-        for sibling in ["/var/lib/zyvor-fabricd-other", "/var/lib/fluxvm_x"] {
+        for sibling in ["/var/lib/sentrad-other", "/var/lib/fluxvm_x"] {
             assert!(validate_host_path(sibling).is_err(), "{sibling}");
         }
     }

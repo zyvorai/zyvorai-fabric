@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 import test from "node:test";
 import assert from "node:assert/strict";
-import { routeModel, routedChat, simulateRoutes } from "@zyvor/fabric-agent";
+import { routeModel, routedChat, simulateRoutes } from "@zyvor/sentra-agent";
 
 const profile = {
   id: "standard", contextTokens: 8192, outputLimit: 1024, inputMicrosPerK: 100,

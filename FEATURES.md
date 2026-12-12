@@ -108,8 +108,8 @@ The former terminal UI (`zyvorctl-tui`) has been removed.
 
 ### Authentication
 
-- JWT-based authentication with auto-generated signing secret (persisted to `/var/lib/zyvor-fabricd/.jwt_secret`, mode `0600`)
-- Auto-generated admin password on first startup (written to `/var/lib/zyvor-fabricd/.admin_password`, mode `0600`)
+- JWT-based authentication with auto-generated signing secret (persisted to `/var/lib/sentrad/.jwt_secret`, mode `0600`)
+- Auto-generated admin password on first startup (written to `/var/lib/sentrad/.admin_password`, mode `0600`)
 - Configurable via `SENTRAD_JWT_SECRET` and `SENTRAD_ADMIN_PASSWORD` environment variables
 - User management with SQLite backend
 - Password hashing (bcrypt with DEFAULT_COST)
@@ -232,7 +232,7 @@ The former terminal UI (`zyvorctl-tui`) has been removed.
 - SNAT with IP address pools
 - DNAT for inbound port forwarding
 - Hairpin NAT for internal loopback
-- nftables-based enforcement (`zyvor-fabricd_nat` table)
+- nftables-based enforcement (`sentrad_nat` table)
 
 ### Network Monitor
 
@@ -306,8 +306,8 @@ The former terminal UI (`zyvorctl-tui`) has been removed.
 
 ### Terraform Provider
 
-- Resources: `zyvor-fabricd_vm`, `zyvor-fabricd_storage_pool`, `zyvor-fabricd_network_policy`, `zyvor-fabricd_vm_snapshot`
-- Data source: `zyvor-fabricd_vm`
+- Resources: `sentrad_vm`, `sentrad_storage_pool`, `sentrad_network_policy`, `sentrad_vm_snapshot`
+- Data source: `sentrad_vm`
 - Example configurations
 
 ### Monitoring
@@ -380,7 +380,7 @@ Same daemon port as Fabric (default **9095**). Catalog uses `daemon.public_url` 
 - Automated builds, formatting checks, linting
 - Makefile for common tasks (`k8s-deploy`, `helm-lint`, …)
 - Docker and Podman support -- `sentrad` + FluxVM companion, see `docs/DOCKER.md`
-- Kubernetes manifests under `k8s/base/` and chart under `charts/zyvor-fabric/`
+- Kubernetes manifests under `k8s/base/` and chart under `charts/sentra/`
 
 ## Merion (agent-runtime)
 

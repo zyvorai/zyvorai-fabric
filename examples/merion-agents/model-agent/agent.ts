@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { defineAgent } from "@zyvor/fabric-agent";
+import { defineAgent } from "@zyvor/sentra-agent";
 
 // `ctx.model` is the manifest's `model_socket`: an OpenAI-compatible endpoint that the runtime points
 // this agent at. The call goes through the egress broker, which adds the credential on the host, so

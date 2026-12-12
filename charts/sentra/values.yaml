@@ -21,7 +21,7 @@ security:
   adminPassword: ""
   # Empty → chart generates a random secret on first install and reuses it on
   # upgrade (Helm lookup of the existing Secret). Public placeholders such as
-  # the old "zyvor-fabric-lab-jwt-change-me", and secrets shorter than 16
+  # the old "sentra-lab-jwt-change-me", and secrets shorter than 16
   # characters, are rejected by the chart and the daemon; an existing Secret
   # holding one is replaced with a random value on upgrade.
   # Set explicitly (openssl rand -base64 32) or use existingSecret in production.
@@ -35,7 +35,7 @@ fabricd:
     tag: "local"
   listen: "0.0.0.0:9095"
   logLevel: info
-  hostPath: /var/lib/zyvor-fabricd
+  hostPath: /var/lib/sentrad
   resources:
     requests:
       cpu: 100m
@@ -53,8 +53,8 @@ fabricd:
     cors_origins = []
 
     [storage]
-    path = "/var/lib/zyvor-fabricd"
-    image_path = "/var/lib/zyvor-fabricd/images"
+    path = "/var/lib/sentrad"
+    image_path = "/var/lib/sentrad/images"
 
     [network]
     bridge = "br0"
@@ -68,7 +68,7 @@ fabricd:
 fluxvm:
   enabled: true
   image:
-    repository: zyvor-fabric-fluxvm
+    repository: sentra-fluxvm
     pullPolicy: IfNotPresent
     tag: "local"
   hostPath: /var/lib/fluxvm

@@ -17,7 +17,7 @@ func WriteJSON(w io.Writer, report Report) error {
 }
 
 func WriteTable(w io.Writer, report Report) {
-	fmt.Fprintf(w, "Zyvor Fabric Doctor %s\n", report.ToolVersion)
+	fmt.Fprintf(w, "Sentra Doctor %s\n", report.ToolVersion)
 	fmt.Fprintf(w, "Host: %s  OS: %s/%s\n", report.Hostname, report.OS, report.Architecture)
 	fmt.Fprintln(w, strings.Repeat("-", 92))
 	fmt.Fprintf(w, "%-7s %-10s %-31s %s\n", "STATUS", "CATEGORY", "CHECK", "MESSAGE")

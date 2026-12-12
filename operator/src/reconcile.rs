@@ -17,7 +17,7 @@ use crate::{
 };
 
 fn with_auth(ctx: &Context, req: reqwest::RequestBuilder) -> reqwest::RequestBuilder {
-    if let Some(ref token) = ctx.zyvor_fabricd_token {
+    if let Some(ref token) = ctx.sentrad_token {
         req.bearer_auth(token)
     } else {
         req
@@ -35,7 +35,7 @@ pub async fn reconcile(
 
     let vm_api: Api<VirtualMachine> = Api::namespaced(ctx.client.clone(), &namespace);
     let http_client = &ctx.http;
-    let vm_url = format!("{}/api/vms", ctx.zyvor_fabricd_url);
+    let vm_url = format!("{}/api/vms", ctx.sentrad_url);
 
     let create_req = json!({
         "name": name,
@@ -44,7 +44,7 @@ pub async fn reconcile(
         "memory": vm.spec.memory,
     });
 
-    let vm_check_url = format!("{}/api/vms/{}", ctx.zyvor_fabricd_url, name);
+    let vm_check_url = format!("{}/api/vms/{}", ctx.sentrad_url, name);
     let exists = with_auth(&ctx, http_client.get(&vm_check_url))
         .send()
         .await?
@@ -68,7 +68,7 @@ pub async fn reconcile(
         tracing::info!("Created VM {}", name);
 
         if let Some(cloud_init) = &vm.spec.cloud_init {
-            let cloud_init_url = format!("{}/api/vms/{}/cloud-init", ctx.zyvor_fabricd_url, name);
+            let cloud_init_url = format!("{}/api/vms/{}/cloud-init", ctx.sentrad_url, name);
             let cloud_init_req = json!({
                 "instance_id": name,
                 "hostname": name,
@@ -85,7 +85,7 @@ pub async fn reconcile(
             }
         }
 
-        let start_url = format!("{}/api/vms/{}/start", ctx.zyvor_fabricd_url, name);
+        let start_url = format!("{}/api/vms/{}/start", ctx.sentrad_url, name);
         if let Err(e) = with_auth(&ctx, http_client.post(&start_url)).send().await {
             tracing::error!("Failed to start VM '{}': {}", name, e);
         }
@@ -142,7 +142,7 @@ pub async fn reconcile_container_group(
     tracing::info!("Reconciling ContainerGroup {}/{}", namespace, name);
 
     let cg_api: Api<ContainerGroup> = Api::namespaced(ctx.client.clone(), &namespace);
-    let apply_url = format!("{}/api/container-groups/apply", ctx.zyvor_fabricd_url);
+    let apply_url = format!("{}/api/container-groups/apply", ctx.sentrad_url);
 
     let apply_req = json!({
         "name": name,
@@ -209,7 +209,7 @@ pub async fn reconcile_model_artifact(
     tracing::info!("Reconciling ModelArtifact {}/{}", namespace, name);
 
     let api: Api<crate::crd::ModelArtifact> = Api::namespaced(ctx.client.clone(), &namespace);
-    let get_url = format!("{}/api/ai/models/{}", ctx.zyvor_fabricd_url, name);
+    let get_url = format!("{}/api/ai/models/{}", ctx.sentrad_url, name);
     let exists = with_auth(&ctx, ctx.http.get(&get_url))
         .send()
         .await?
@@ -217,7 +217,7 @@ pub async fn reconcile_model_artifact(
         .is_success();
 
     if !exists {
-        let create_url = format!("{}/api/ai/models", ctx.zyvor_fabricd_url);
+        let create_url = format!("{}/api/ai/models", ctx.sentrad_url);
         let body = json!({
             "name": name,
             "source": ma.spec.source,
@@ -278,12 +278,12 @@ pub async fn reconcile_inference_deployment(
     tracing::info!("Reconciling InferenceDeployment {}/{}", namespace, name);
 
     let api: Api<crate::crd::InferenceDeployment> = Api::namespaced(ctx.client.clone(), &namespace);
-    let get_url = format!("{}/api/ai/deployments/{}", ctx.zyvor_fabricd_url, name);
+    let get_url = format!("{}/api/ai/deployments/{}", ctx.sentrad_url, name);
     let get_resp = with_auth(&ctx, ctx.http.get(&get_url)).send().await?;
     let exists = get_resp.status().is_success();
 
     if !exists {
-        let create_url = format!("{}/api/ai/deployments", ctx.zyvor_fabricd_url);
+        let create_url = format!("{}/api/ai/deployments", ctx.sentrad_url);
         let body = json!({
             "name": name,
             "model": dep.spec.model,
@@ -305,10 +305,7 @@ pub async fn reconcile_inference_deployment(
     } else if let Ok(body) = get_resp.json::<serde_json::Value>().await {
         let current = body.get("replicas").and_then(|v| v.as_u64()).unwrap_or(0) as u32;
         if current != dep.spec.replicas {
-            let scale_url = format!(
-                "{}/api/ai/deployments/{}/scale",
-                ctx.zyvor_fabricd_url, name
-            );
+            let scale_url = format!("{}/api/ai/deployments/{}/scale", ctx.sentrad_url, name);
             let scale_body = json!({ "replicas": dep.spec.replicas });
             let resp = with_auth(&ctx, ctx.http.post(&scale_url))
                 .json(&scale_body)
@@ -414,8 +411,8 @@ pub async fn reconcile_inference_profile(
     let name = object.name_any();
     ensure_json(
         &ctx,
-        &format!("{}/api/ai/profiles/{name}", ctx.zyvor_fabricd_url),
-        &format!("{}/api/ai/profiles", ctx.zyvor_fabricd_url),
+        &format!("{}/api/ai/profiles/{name}", ctx.sentrad_url),
+        &format!("{}/api/ai/profiles", ctx.sentrad_url),
         "POST",
         json!({
             "name": name,
@@ -437,8 +434,8 @@ pub async fn reconcile_inference_endpoint(
     let name = object.name_any();
     ensure_json(
         &ctx,
-        &format!("{}/api/ai/endpoints/{name}", ctx.zyvor_fabricd_url),
-        &format!("{}/api/ai/endpoints", ctx.zyvor_fabricd_url),
+        &format!("{}/api/ai/endpoints/{name}", ctx.sentrad_url),
+        &format!("{}/api/ai/endpoints", ctx.sentrad_url),
         "POST",
         json!({
             "name": name,
@@ -460,7 +457,7 @@ pub async fn reconcile_inference_rollout(
     ctx: Arc<Context>,
 ) -> Result<Action, OperatorError> {
     let deployment = &object.spec.deployment;
-    let get_url = format!("{}/api/ai/deployments/{deployment}", ctx.zyvor_fabricd_url);
+    let get_url = format!("{}/api/ai/deployments/{deployment}", ctx.sentrad_url);
     let response = with_auth(&ctx, ctx.http.get(&get_url)).send().await?;
     if !response.status().is_success() {
         return Ok(Action::requeue(Duration::from_secs(60)));
@@ -471,7 +468,7 @@ pub async fn reconcile_inference_rollout(
     }
     let post_url = format!(
         "{}/api/ai/deployments/{deployment}/rollouts",
-        ctx.zyvor_fabricd_url
+        ctx.sentrad_url
     );
     let created = with_auth(&ctx, ctx.http.post(&post_url))
         .json(&json!({ "strategy": object.spec.strategy }))
@@ -491,8 +488,8 @@ pub async fn reconcile_gpu_node(
     let name = object.name_any();
     ensure_json(
         &ctx,
-        &format!("{}/api/ai/nodes/{name}", ctx.zyvor_fabricd_url),
-        &format!("{}/api/ai/nodes", ctx.zyvor_fabricd_url),
+        &format!("{}/api/ai/nodes/{name}", ctx.sentrad_url),
+        &format!("{}/api/ai/nodes", ctx.sentrad_url),
         "POST",
         json!({ "id": name, "site": object.spec.site }),
     )
@@ -508,8 +505,8 @@ pub async fn reconcile_ai_site(
     let name = object.name_any();
     ensure_json(
         &ctx,
-        &format!("{}/api/ai/sites/{name}", ctx.zyvor_fabricd_url),
-        &format!("{}/api/ai/sites", ctx.zyvor_fabricd_url),
+        &format!("{}/api/ai/sites/{name}", ctx.sentrad_url),
+        &format!("{}/api/ai/sites", ctx.sentrad_url),
         "POST",
         json!({ "id": name, "residency": object.spec.residency }),
     )
@@ -525,8 +522,8 @@ pub async fn reconcile_key_policy(
     let endpoint = &object.spec.endpoint;
     ensure_json(
         &ctx,
-        &format!("{}/api/ai/key-policies/{endpoint}", ctx.zyvor_fabricd_url),
-        &format!("{}/api/ai/key-policies/{endpoint}", ctx.zyvor_fabricd_url),
+        &format!("{}/api/ai/key-policies/{endpoint}", ctx.sentrad_url),
+        &format!("{}/api/ai/key-policies/{endpoint}", ctx.sentrad_url),
         "PUT",
         json!({
             "endpoint": endpoint,
@@ -545,7 +542,7 @@ pub async fn reconcile_autoscaler(
     let deployment = &object.spec.deployment;
     let url = format!(
         "{}/api/ai/deployments/{deployment}/autoscaling",
-        ctx.zyvor_fabricd_url
+        ctx.sentrad_url
     );
     let response = with_auth(&ctx, ctx.http.put(&url))
         .json(&json!({
@@ -632,12 +629,12 @@ mod tests {
         (Client::new(service, "default"), calls)
     }
 
-    fn test_context(client: Client, zyvor_fabricd_url: String) -> StdArc<Context> {
+    fn test_context(client: Client, sentrad_url: String) -> StdArc<Context> {
         StdArc::new(Context {
             client,
             http: reqwest::Client::new(),
-            zyvor_fabricd_url,
-            zyvor_fabricd_token: None,
+            sentrad_url,
+            sentrad_token: None,
         })
     }
 
@@ -658,8 +655,8 @@ mod tests {
         let ctx_no_token = Context {
             client: mock_kube_client("x").0,
             http: http.clone(),
-            zyvor_fabricd_url: "http://127.0.0.1".to_string(),
-            zyvor_fabricd_token: None,
+            sentrad_url: "http://127.0.0.1".to_string(),
+            sentrad_token: None,
         };
         let req = with_auth(&ctx_no_token, http.get("https://example.invalid/api/vms"))
             .build()
@@ -669,8 +666,8 @@ mod tests {
         let ctx_with_token = Context {
             client: mock_kube_client("x").0,
             http: http.clone(),
-            zyvor_fabricd_url: "http://127.0.0.1".to_string(),
-            zyvor_fabricd_token: Some("s3cr3t".to_string()),
+            sentrad_url: "http://127.0.0.1".to_string(),
+            sentrad_token: Some("s3cr3t".to_string()),
         };
         let req = with_auth(&ctx_with_token, http.get("https://example.invalid/api/vms"))
             .build()
@@ -787,8 +784,8 @@ mod tests {
         let ctx = StdArc::new(Context {
             client,
             http: reqwest::Client::new(),
-            zyvor_fabricd_url: server.uri(),
-            zyvor_fabricd_token: Some("topsecret".to_string()),
+            sentrad_url: server.uri(),
+            sentrad_token: Some("topsecret".to_string()),
         });
         let vm = StdArc::new(test_vm(name));
 

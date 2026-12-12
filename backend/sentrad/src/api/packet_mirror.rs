@@ -220,7 +220,7 @@ pub async fn delete_mirror_session(
             return (
                 StatusCode::BAD_REQUEST,
                 Json(json!({
-                    "error": "This mirror session exists on the host and is not managed by zyvor-fabricd"
+                    "error": "This mirror session exists on the host and is not managed by sentrad"
                 })),
             )
                 .into_response();
@@ -263,7 +263,7 @@ pub async fn adopt_mirror_session(
         return (
             StatusCode::CONFLICT,
             Json(json!({
-                "error": format!("Mirror session '{}' is already managed by zyvor-fabricd", host.name)
+                "error": format!("Mirror session '{}' is already managed by sentrad", host.name)
             })),
         )
             .into_response();

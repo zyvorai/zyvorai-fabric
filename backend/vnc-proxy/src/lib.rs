@@ -73,8 +73,8 @@ where
     Ok(ws.on_upgrade(move |socket| handle_vnc(socket, vm_name, socket_path)))
 }
 
-/// Minimal state accessor `vnc_handler` needs from `zyvor-fabricd::AppState`,
-/// kept as a trait so this crate doesn't depend on `zyvor-fabricd` itself.
+/// Minimal state accessor `vnc_handler` needs from `sentrad::AppState`,
+/// kept as a trait so this crate doesn't depend on `sentrad` itself.
 pub trait VncProxyState {
     fn driver(&self) -> Arc<dyn VmDriver>;
     fn jwt_config(&self) -> Option<Arc<security::JwtConfig>>;

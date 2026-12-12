@@ -1,8 +1,8 @@
 # Run a team from an SDK client
 
 ```js
-import { Fabric } from "@zyvor/fabric-agent";
-import { runTeam } from "@zyvor/fabric-agent/team";
+import { Fabric } from "@zyvor/sentra-agent";
+import { runTeam } from "@zyvor/sentra-agent/team";
 
 const client = new Fabric({ token: process.env.FABRIC_AGENT_TOKEN });
 const results = await runTeam(client, [

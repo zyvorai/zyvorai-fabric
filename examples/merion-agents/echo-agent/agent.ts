@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { defineAgent } from "@zyvor/fabric-agent";
+import { defineAgent } from "@zyvor/sentra-agent";
 
 // The smallest agent you can drive from a chat client (POST /v1/agui, see docs/merion/AGUI.md): it needs no model, no credentials and no network.
 // The chat client's latest message arrives as `ctx.input.message`; a string result is shown as the assistant's reply.

@@ -5,10 +5,10 @@
 
 DOCUMENTATION = r'''
 ---
-module: zyvor_fabric_datacenter
-short_description: Manage datacenters and clusters in zyvor-fabricd
+module: sentra_datacenter
+short_description: Manage datacenters and clusters in sentrad
 description:
-    - Create and delete datacenters and clusters managed by zyvor-fabricd.
+    - Create and delete datacenters and clusters managed by sentrad.
     - Supports idempotent operations with state-based management.
     - Use C(resource_type) to specify whether you are managing a datacenter
       or a cluster.
@@ -56,7 +56,7 @@ options:
             - If not provided, the module searches by name.
         type: str
     api_url:
-        description: URL of the zyvor-fabricd API server.
+        description: URL of the sentrad API server.
         type: str
         default: "http://127.0.0.1:9095"
     api_token:
@@ -64,25 +64,25 @@ options:
         type: str
         no_log: true
 author:
-    - zyvor-fabricd contributors
+    - sentrad contributors
 '''
 
 EXAMPLES = r'''
 - name: Create a datacenter
-  zyvor_fabric_datacenter:
+  sentra_datacenter:
     name: dc-east
     resource_type: datacenter
     state: present
     description: East coast datacenter
 
 - name: Delete a datacenter by name
-  zyvor_fabric_datacenter:
+  sentra_datacenter:
     name: dc-east
     resource_type: datacenter
     state: absent
 
 - name: Create a cluster in a datacenter
-  zyvor_fabric_datacenter:
+  sentra_datacenter:
     name: prod-cluster
     resource_type: cluster
     state: present
@@ -91,7 +91,7 @@ EXAMPLES = r'''
     drs_enabled: true
 
 - name: Delete a cluster by ID
-  zyvor_fabric_datacenter:
+  sentra_datacenter:
     name: prod-cluster
     resource_type: cluster
     state: absent
@@ -130,7 +130,7 @@ from ansible.module_utils.basic import AnsibleModule
 
 
 class ZyvorFabricdAPI:
-    """Minimal API wrapper for zyvor-fabricd datacenter/cluster endpoints."""
+    """Minimal API wrapper for sentrad datacenter/cluster endpoints."""
 
     def __init__(self, base_url, token=None):
         self.base_url = base_url.rstrip("/")
@@ -318,7 +318,7 @@ def run_module():
             )
     except requests.exceptions.ConnectionError:
         module.fail_json(
-            msg=f"Cannot connect to zyvor-fabricd at {api_url}. "
+            msg=f"Cannot connect to sentrad at {api_url}. "
             "Is the daemon running?",
             exception=traceback.format_exc(),
         )
@@ -331,7 +331,7 @@ def run_module():
             except (ValueError, AttributeError):
                 error_detail = e.response.text or str(e)
         module.fail_json(
-            msg=f"zyvor-fabricd API error: {error_detail}",
+            msg=f"sentrad API error: {error_detail}",
             exception=traceback.format_exc(),
         )
         return

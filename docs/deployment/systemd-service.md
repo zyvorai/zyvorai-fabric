@@ -32,7 +32,7 @@ below is illustrative and close to it, with commentary added:
 ```ini
 [Unit]
 Description=sentrad - Virtual Machine Management Daemon
-Documentation=https://github.com/zyvorai/fabric
+Documentation=https://github.com/zyvorai/sentra
 # VM lifecycle is entirely FluxVM's job (driver.fluxvm_url) — nothing
 # here depends on systemd-machined or systemd-networkd, so there's nothing
 # service-specific to order After= beyond basic network availability.
@@ -66,8 +66,8 @@ WatchdogSec=120s
 Environment=SENTRAD_LOG_LEVEL=info
 
 # Load secrets from a dedicated environment file (mode 0600)
-# EnvironmentFile=-/etc/zyvor-fabricd/zyvor-fabricd.env
-# Example /etc/zyvor-fabricd/zyvor-fabricd.env:
+# EnvironmentFile=-/etc/sentrad/sentrad.env
+# Example /etc/sentrad/sentrad.env:
 #   SENTRAD_JWT_SECRET=your-64-char-secret
 #   SENTRAD_ADMIN_PASSWORD=your-admin-password
 
@@ -96,8 +96,8 @@ CPUWeight=200
 # Restrict filesystem access
 ProtectHome=yes
 ProtectSystem=strict
-ReadWritePaths=/var/lib/zyvor-fabricd /etc/systemd/network /run/systemd
-ReadOnlyPaths=/etc/zyvor-fabricd
+ReadWritePaths=/var/lib/sentrad /etc/systemd/network /run/systemd
+ReadOnlyPaths=/etc/sentrad
 
 # Restrict privilege escalation
 NoNewPrivileges=yes
@@ -306,7 +306,7 @@ To forward sentrad logs to an external logging system:
 journalctl -u sentrad -f --output=syslog | logger -t sentrad &
 
 # Forward to a file (for log shipping)
-journalctl -u sentrad -f --output=short-iso >> /var/log/zyvor-fabricd/sentrad.log &
+journalctl -u sentrad -f --output=short-iso >> /var/log/sentrad/sentrad.log &
 ```
 
 ---

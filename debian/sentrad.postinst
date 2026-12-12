@@ -8,12 +8,12 @@ set -e
 
 case "$1" in
     configure)
-        getent group zyvor-fabricd >/dev/null || addgroup --system zyvor-fabricd
-        mkdir -p /var/lib/zyvor-fabricd/images
-        mkdir -p /var/lib/zyvor-fabricd/state
-        chmod 0750 /var/lib/zyvor-fabricd/state
-        mkdir -p /run/zyvor-fabricd
-        mkdir -p /var/log/zyvor-fabricd
+        getent group sentrad >/dev/null || addgroup --system sentrad
+        mkdir -p /var/lib/sentrad/images
+        mkdir -p /var/lib/sentrad/state
+        chmod 0750 /var/lib/sentrad/state
+        mkdir -p /run/sentrad
+        mkdir -p /var/log/sentrad
         ;;
 esac
 

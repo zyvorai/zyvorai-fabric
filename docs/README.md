@@ -1,4 +1,4 @@
-# zyvor-fabric Documentation
+# sentra Documentation
 
 Private cloud control plane driving VM lifecycle over FluxVM's REST API — no libvirt, no systemd dependency for VM lifecycle itself.
 
@@ -42,7 +42,7 @@ Private cloud control plane driving VM lifecycle over FluxVM's REST API — no l
 | Lab deploy from GitHub | push to `main`, or run the Lab deploy workflow | [DEVOPS.md](DEVOPS.md) · [`.github/workflows/lab-deploy.yml`](../.github/workflows/lab-deploy.yml) |
 | Kubernetes lab | `./scripts/deploy k8s USER@HOST` | [KUBERNETES.md](KUBERNETES.md) |
 | Kubernetes local | `make k8s-deploy` | [KUBERNETES.md](KUBERNETES.md) |
-| Helm | `helm upgrade --install … ./charts/zyvor-fabric` | [KUBERNETES.md](KUBERNETES.md#c-helm) |
+| Helm | `helm upgrade --install … ./charts/sentra` | [KUBERNETES.md](KUBERNETES.md#c-helm) |
 | Docker / Podman | `make docker-up` | [DOCKER.md](DOCKER.md) |
 | Operator (CRDs) | `operator/charts/sentra-operator` | [operator/README.md](../operator/README.md) |
 

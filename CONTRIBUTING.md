@@ -6,7 +6,7 @@ Thank you for your interest in contributing to Sentra.
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/zyvorai/fabric.git
+git clone https://github.com/zyvorai/sentra.git
 cd fabric
 ```
 

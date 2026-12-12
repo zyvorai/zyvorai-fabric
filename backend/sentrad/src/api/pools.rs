@@ -209,7 +209,7 @@ pub async fn claim_pool(
         })?;
 
     // The claimed VM is already running in FluxVM -- mirror it into
-    // zyvor-fabric's own store so it shows up like any other VM from here.
+    // sentra's own store so it shows up like any other VM from here.
     state.store.save_vm(&vm).map_err(driver_error)?;
 
     crate::api::events::record_event(

@@ -10,6 +10,6 @@ keywords:
   - fluxvm
 maintainers:
   - name: Zyvor
-home: https://github.com/zyvorai/fabric
+home: https://github.com/zyvorai/sentra
 sources:
-  - https://github.com/zyvorai/fabric
+  - https://github.com/zyvorai/sentra

@@ -13,16 +13,16 @@ metadata:
   labels:
     {{- include "sentra-operator.labels" . | nindent 4 }}
 rules:
-  - apiGroups: ["zyvor-fabricd.io"]
+  - apiGroups: ["sentrad.io"]
     resources: ["virtualmachines", "virtualmachines/status", "virtualmachines/finalizers"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-  - apiGroups: ["zyvor-fabricd.io"]
+  - apiGroups: ["sentrad.io"]
     resources: ["containergroups", "containergroups/status", "containergroups/finalizers"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-  - apiGroups: ["zyvor-fabricd.io"]
+  - apiGroups: ["sentrad.io"]
     resources: ["modelartifacts", "modelartifacts/status", "modelartifacts/finalizers"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-  - apiGroups: ["zyvor-fabricd.io"]
+  - apiGroups: ["sentrad.io"]
     resources: ["inferencedeployments", "inferencedeployments/status", "inferencedeployments/finalizers"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
   - apiGroups: ["events.k8s.io"]

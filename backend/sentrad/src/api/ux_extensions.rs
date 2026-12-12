@@ -282,7 +282,7 @@ pub async fn test_webhook(
     let payload = json!({
         "event": "webhook.test",
         "timestamp": Utc::now().to_rfc3339(),
-        "source": "zyvor-fabricd"
+        "source": "sentrad"
     });
     let resp = client
         .post(&hook.url)
@@ -618,7 +618,7 @@ pub async fn upload_image(
     RequireWrite(_claims): RequireWrite,
     mut multipart: Multipart,
 ) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
-    let mut dest_dir = PathBuf::from("/var/lib/zyvor-fabricd/images");
+    let mut dest_dir = PathBuf::from("/var/lib/sentrad/images");
     let mut file_name: Option<String> = None;
     let mut file_data: Option<Vec<u8>> = None;
 
@@ -902,8 +902,8 @@ pub async fn create_image_from_vm(
 /// native `guestkit` CLI *also* built with `--features agent`, since the
 /// offline-only CLI normally installed system-wide refuses `agent-inject`
 /// without that feature). Both are placed here manually for now.
-const GUESTKIT_AGENT_CLI: &str = "/var/lib/zyvor-fabricd/vendor/guestkit-agent-cli";
-const GUESTKIT_AGENT_BINARY: &str = "/var/lib/zyvor-fabricd/vendor/zyvor-guest-agent";
+const GUESTKIT_AGENT_CLI: &str = "/var/lib/sentrad/vendor/guestkit-agent-cli";
+const GUESTKIT_AGENT_BINARY: &str = "/var/lib/sentrad/vendor/zyvor-guest-agent";
 
 /// Offline-injects the GuestKit in-guest agent (systemd unit + binary) into
 /// a newly materialized golden image, so VMs booted from it are reachable

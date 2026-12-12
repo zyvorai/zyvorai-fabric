@@ -31,21 +31,21 @@ sudo rm -f /usr/bin/zyvorctl /usr/local/bin/zyvorctl
 
 # Install config
 echo "[4/6] Installing configuration..."
-sudo install -d /etc/zyvor-fabricd
-sudo install -m 0644 configs/zyvor-fabricd.toml /etc/zyvor-fabricd/zyvor-fabricd.toml
-sudo install -m 0644 configs/zyvor-fabricd.env  /etc/zyvor-fabricd/zyvor-fabricd.env
-sudo install -m 0644 configs/pam.d/zyvor-fabricd /etc/pam.d/zyvor-fabricd
+sudo install -d /etc/sentrad
+sudo install -m 0644 configs/sentrad.toml /etc/sentrad/sentrad.toml
+sudo install -m 0644 configs/sentrad.env  /etc/sentrad/sentrad.env
+sudo install -m 0644 configs/pam.d/sentrad /etc/pam.d/sentrad
 
 # Create the sentrad system group and runtime directories directly
 # (no systemd-sysusers/tmpfiles dependency — the daemon also creates these
 # defensively at startup, see daemon.rs::ensure_runtime_dirs, but creating
 # them here up front gets ownership/mode right from first boot).
 echo "[5/6] Creating system group and directories..."
-getent group zyvor-fabricd >/dev/null || sudo groupadd -r zyvor-fabricd
-sudo install -d /var/lib/zyvor-fabricd/images
-sudo install -d -m 0750 /var/lib/zyvor-fabricd/state
-sudo install -d /run/zyvor-fabricd
-sudo install -d /var/log/zyvor-fabricd
+getent group sentrad >/dev/null || sudo groupadd -r sentrad
+sudo install -d /var/lib/sentrad/images
+sudo install -d -m 0750 /var/lib/sentrad/state
+sudo install -d /run/sentrad
+sudo install -d /var/log/sentrad
 
 # Install systemd units (optional — nothing here enables or starts them;
 # sentrad runs fine without systemd at all, this is only for
@@ -57,12 +57,12 @@ if command -v systemctl &>/dev/null; then
 fi
 
 sudo install -d /etc/modules-load.d
-sudo install -m 0644 configs/modules-load.d/zyvor-fabricd.conf /etc/modules-load.d/zyvor-fabricd.conf
+sudo install -m 0644 configs/modules-load.d/sentrad.conf /etc/modules-load.d/sentrad.conf
 
 # Install web UI
 echo "[6/6] Installing web UI..."
-sudo install -d /usr/share/zyvor-fabricd/web
-sudo cp -r web/dist/* /usr/share/zyvor-fabricd/web/
+sudo install -d /usr/share/sentrad/web
+sudo cp -r web/dist/* /usr/share/sentrad/web/
 
 echo ""
 echo "=== Installation complete ==="
@@ -75,7 +75,7 @@ echo "  sudo systemctl enable --now sentrad.service"
 echo "  sudo systemctl status sentrad"
 echo ""
 echo "To enable debug logging:"
-echo "  echo 'SENTRAD_LOG_LEVEL=debug' | sudo tee -a /etc/zyvor-fabricd/zyvor-fabricd.env"
+echo "  echo 'SENTRAD_LOG_LEVEL=debug' | sudo tee -a /etc/sentrad/sentrad.env"
 echo ""
 echo "Access web UI at http://localhost:9095"
 echo "Use sentractl from the command line"

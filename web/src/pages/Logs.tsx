@@ -92,7 +92,7 @@ export default function Logs() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `zyvor-fabric-logs-${new Date().toISOString()}.txt`
+    a.download = `sentra-logs-${new Date().toISOString()}.txt`
     a.click()
     URL.revokeObjectURL(url)
   }

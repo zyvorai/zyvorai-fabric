@@ -1,12 +1,12 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-//! In-process replacement for the retired zyvor-fabricd-backup.timer/
-//! zyvor-fabricd-cleanup.timer systemd units (systemd-removal migration
+//! In-process replacement for the retired sentrad-backup.timer/
+//! sentrad-cleanup.timer systemd units (systemd-removal migration
 //! plan, Phase 6): a tokio task that wakes at the same wall-clock times
 //! those timers used — daily at 02:00 for backup, Sunday at 03:00 for
 //! cleanup — and shells out to the same scripts their `.service` units
-//! ran ($libexecdir/zyvor-fabricd/{backup-vms,cleanup-store}), so the
+//! ran ($libexecdir/sentrad/{backup-vms,cleanup-store}), so the
 //! daemon needs neither a systemd timer nor a cron dependency to keep
 //! doing this on a schedule.
 
@@ -20,7 +20,7 @@ use crate::server::AppState;
 fn libexec_dir() -> PathBuf {
     std::env::var("SENTRAD_LIBEXEC_DIR")
         .map(PathBuf::from)
-        .unwrap_or_else(|_| PathBuf::from("/usr/libexec/zyvor-fabricd"))
+        .unwrap_or_else(|_| PathBuf::from("/usr/libexec/sentrad"))
 }
 
 /// Time until the next occurrence of `time` today-or-tomorrow — matches
@@ -101,7 +101,7 @@ fn local_api_url(state: &AppState) -> String {
     format!("http://127.0.0.1:{port}")
 }
 
-/// Replaces `zyvor-fabricd-backup.timer` (`OnCalendar=*-*-* 02:00:00`).
+/// Replaces `sentrad-backup.timer` (`OnCalendar=*-*-* 02:00:00`).
 pub async fn run_backup_scheduler(state: Arc<AppState>) {
     let api_url = local_api_url(&state);
     loop {
@@ -111,7 +111,7 @@ pub async fn run_backup_scheduler(state: Arc<AppState>) {
     }
 }
 
-/// Replaces `zyvor-fabricd-cleanup.timer` (`OnCalendar=Sun *-*-* 03:00:00`).
+/// Replaces `sentrad-cleanup.timer` (`OnCalendar=Sun *-*-* 03:00:00`).
 pub async fn run_cleanup_scheduler(state: Arc<AppState>) {
     let api_url = local_api_url(&state);
     loop {

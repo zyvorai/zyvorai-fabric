@@ -9,8 +9,8 @@ set -euo pipefail
 
 BASE="${BASE:-https://127.0.0.1:9095}"
 FLUX="${FLUX:-http://127.0.0.1:7788}"
-PASS="${PASS:-$(sudo cat /var/lib/zyvor-fabricd/.admin_password 2>/dev/null || echo Admin@321)}"
-FLUX_TOKEN="${FLUX_TOKEN:-$(sudo awk -F\" '/fluxvm_token/ {print $2; exit}' /etc/zyvor-fabricd/zyvor-fabricd.toml)}"
+PASS="${PASS:-$(sudo cat /var/lib/sentrad/.admin_password 2>/dev/null || echo Admin@321)}"
+FLUX_TOKEN="${FLUX_TOKEN:-$(sudo awk -F\" '/fluxvm_token/ {print $2; exit}' /etc/sentrad/sentrad.toml)}"
 
 PASS_N=0
 FAIL_N=0
@@ -79,7 +79,7 @@ code_body GET "$BASE/api/runtime/capabilities" "${AUTH[@]}"
 OWNER=$(echo "$BODY" | json_field 'd.get("orchestrationOwner","")')
 API_VER=$(echo "$BODY" | json_field 'd.get("apiVersion","")')
 MIG_N=$(echo "$BODY" | json_field 'len(d.get("migration",[]))')
-[[ "$OWNER" == "zyvor-fabric" && "$API_VER" == "runtime.fluxvm.zyvor.io/v1" ]] \
+[[ "$OWNER" == "sentra" && "$API_VER" == "runtime.fluxvm.zyvor.io/v1" ]] \
   && pass "runtime_capabilities" "owner=$OWNER mig=$MIG_N" \
   || fail "runtime_capabilities" "code=$CODE body=$(echo "$BODY"|head -c 200)"
 

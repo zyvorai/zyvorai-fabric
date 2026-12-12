@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
-import { defineAgent, routedChat, type RoutingPolicy } from "@zyvor/fabric-agent";
+import { defineAgent, routedChat, type RoutingPolicy } from "@zyvor/sentra-agent";
 import catalog from "./routing-policy.json" with { type: "json" };
 
 const policy = catalog as RoutingPolicy; // Validated at runtime by routedChat.

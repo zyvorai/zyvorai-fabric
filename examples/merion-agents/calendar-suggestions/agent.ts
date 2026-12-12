@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { defineAgent } from "@zyvor/fabric-agent";
+import { defineAgent } from "@zyvor/sentra-agent";
 
 // A proactive suggestion finder — the "keeps working after you close the app" piece of a personal agent, built the way Merion does
 // everything else: heuristic, bounded, and only ever a *suggestion* (docs/merion/suggestions/README.md). No model, no learned behaviour,

@@ -176,7 +176,7 @@ class Handler(BaseHTTPRequestHandler):
                 {
                     "apiVersion": "runtime.fluxvm.zyvor.io/v1",
                     "scope": "node-local",
-                    "orchestrationOwner": "zyvor-fabric",
+                    "orchestrationOwner": "sentra",
                     "migration": [
                         {
                             "backend": "qemu",

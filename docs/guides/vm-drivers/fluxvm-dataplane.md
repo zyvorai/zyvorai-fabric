@@ -235,7 +235,7 @@ sentractl dataplane cnp list -o json
 sentractl dataplane observe -o json
 sentractl dataplane refresh-dns -o json
 sentractl dataplane hubble --style color   # default: color on TTY, plain when piped
-sentractl completion zsh > ~/.zfunc/_fabricctl
+sentractl completion zsh > ~/.zfunc/_sentractl
 ```
 
 Aliases: `FABRIC_URL`, `FABRIC_TOKEN` (same as `SENTRA_*`). Default URL remains `http://localhost:9095`

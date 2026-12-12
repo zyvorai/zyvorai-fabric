@@ -47,7 +47,7 @@ hardening, backup strategy, and monitoring setup.
 
 sentrad's VM lifecycle runs entirely through
 [FluxVM](https://github.com/zyvorai/fluxvm) (`driver.fluxvm_url` in
-`zyvor-fabricd.toml`), which has no systemd dependency of its own:
+`sentrad.toml`), which has no systemd dependency of its own:
 
 | Component           | Minimum Version | Notes                                   |
 |---------------------|-----------------|-----------------------------------------|
@@ -83,9 +83,9 @@ grep -cE '(vmx|svm)' /proc/cpuinfo
 ls -la /dev/kvm
 
 # 3. Verify the `fluxvm` binary is installed and reachable at the URL
-#    configured in zyvor-fabricd.toml (driver.fluxvm_url):
-curl -sf "$(grep fluxvm_url /etc/zyvor-fabricd/zyvor-fabricd.toml | cut -d'"' -f2)/healthz"
-curl -sf "$(grep fluxvm_url /etc/zyvor-fabricd/zyvor-fabricd.toml | cut -d'"' -f2)/readyz"
+#    configured in sentrad.toml (driver.fluxvm_url):
+curl -sf "$(grep fluxvm_url /etc/sentrad/sentrad.toml | cut -d'"' -f2)/healthz"
+curl -sf "$(grep fluxvm_url /etc/sentrad/sentrad.toml | cut -d'"' -f2)/readyz"
 # Fabric readiness (store + FluxVM):
 curl -sf https://127.0.0.1:9095/readyz
 # Tenant filter: GET /api/vms?tenant=acme  (JWT required; JWT tenant claim force-scopes)
@@ -98,7 +98,7 @@ curl -sf https://127.0.0.1:9095/readyz
 #   hubble_ui_url = "https://hubble.example.com"
 
 # 4. Create the sentrad system user (optional, for non-root operation)
-sudo useradd --system --home-dir /var/lib/zyvor-fabricd --shell /usr/sbin/nologin sentrad
+sudo useradd --system --home-dir /var/lib/sentrad --shell /usr/sbin/nologin sentrad
 
 # 5. Ensure the user has access to KVM
 sudo usermod -aG kvm sentrad
@@ -121,7 +121,7 @@ sudo apt install -y build-essential libssl-dev libpam0g-dev libsystemd-dev libsq
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
 # Clone and build
-git clone https://github.com/zyvorai/fabric.git
+git clone https://github.com/zyvorai/sentra.git
 cd backend
 cargo build --release
 
@@ -134,20 +134,20 @@ sudo install -m 755 target/release/sentractl /usr/local/bin/
 
 ```bash
 # Create required directories
-sudo mkdir -p /var/lib/zyvor-fabricd/{images,storage,vms,snapshots,backups,cloud-init,certificates}
-sudo mkdir -p /etc/zyvor-fabricd
-sudo mkdir -p /var/log/zyvor-fabricd
+sudo mkdir -p /var/lib/sentrad/{images,storage,vms,snapshots,backups,cloud-init,certificates}
+sudo mkdir -p /etc/sentrad
+sudo mkdir -p /var/log/sentrad
 
 # Set ownership (if running as the sentrad user)
-sudo chown -R sentrad:sentrad /var/lib/zyvor-fabricd
-sudo chown -R sentrad:sentrad /var/log/zyvor-fabricd
+sudo chown -R sentrad:sentrad /var/lib/sentrad
+sudo chown -R sentrad:sentrad /var/log/sentrad
 ```
 
 ---
 
 ## Configuration
 
-Create the main configuration file at `/etc/zyvor-fabricd/zyvor-fabricd.toml`:
+Create the main configuration file at `/etc/sentrad/sentrad.toml`:
 
 ```toml
 # =============================================================================
@@ -158,18 +158,18 @@ Create the main configuration file at `/etc/zyvor-fabricd/zyvor-fabricd.toml`:
 # Bind address. Use 0.0.0.0 only behind a reverse proxy with TLS.
 listen = "127.0.0.1:9095"
 # External URL for OpenStack catalog / remote clients (scheme://host:port).
-# public_url = "https://zyvor-fabric.example.com"
+# public_url = "https://sentra.example.com"
 
 # CORS origins allowed for the web UI.
 # In production, restrict to the actual domain(s) serving the UI.
-cors_origins = ["https://zyvor-fabric.example.com"]
+cors_origins = ["https://sentra.example.com"]
 
 [storage]
 # Root directory for all persistent state.
-path = "/var/lib/zyvor-fabricd"
+path = "/var/lib/sentrad"
 
 # Directory for VM disk images.
-image_path = "/var/lib/zyvor-fabricd/images"
+image_path = "/var/lib/sentrad/images"
 
 [network]
 # Default bridge for VM networking.
@@ -187,11 +187,11 @@ enabled = true
 
 # JWT signing secret. Set this explicitly or use the environment variable
 # SENTRAD_JWT_SECRET. If not set, a random secret is generated and
-# persisted to /var/lib/zyvor-fabricd/.jwt_secret.
+# persisted to /var/lib/sentrad/.jwt_secret.
 # jwt_secret = "your-secure-random-secret-here"
 
 # Path to the SQLite user database.
-db_path = "/var/lib/zyvor-fabricd/auth.db"
+db_path = "/var/lib/sentrad/auth.db"
 
 # JWT token expiration in hours.
 token_expiration_hours = 8
@@ -223,11 +223,11 @@ On first startup with authentication enabled, Sentra creates an `admin` user:
 
 1. If `SENTRAD_ADMIN_PASSWORD` is set, that password is used
 2. Otherwise, a random password is generated and written to
-   `/var/lib/zyvor-fabricd/.admin_password` (mode 0600)
+   `/var/lib/sentrad/.admin_password` (mode 0600)
 
 ```bash
 # Read the generated admin password
-sudo cat /var/lib/zyvor-fabricd/.admin_password
+sudo cat /var/lib/sentrad/.admin_password
 
 # Log in and obtain a JWT token
 curl -s http://127.0.0.1:9095/api/v1/auth/sign-in \
@@ -258,7 +258,7 @@ curl -s http://127.0.0.1:9095/api/v1/auth/users \
 Sentra can authenticate against the system PAM stack. Create a PAM service file:
 
 ```bash
-sudo tee /etc/pam.d/zyvor-fabricd << 'EOF'
+sudo tee /etc/pam.d/sentrad << 'EOF'
 auth    required    pam_unix.so
 account required    pam_unix.so
 EOF
@@ -282,7 +282,7 @@ upstream sentrad {
 
 server {
     listen 443 ssl http2;
-    server_name zyvor-fabric.example.com;
+    server_name sentra.example.com;
 
     ssl_certificate     /etc/ssl/certs/sentrad.crt;
     ssl_certificate_key /etc/ssl/private/sentrad.key;
@@ -398,7 +398,7 @@ curl -s http://127.0.0.1:9095/api/v1/audit/logs/export \
 - [ ] Restrict CORS origins to your actual domain(s)
 - [ ] Create a dedicated system user for Sentra
 - [ ] Apply the systemd sandboxing options from [systemd-service.md](systemd-service.md)
-- [ ] Set restrictive file permissions on `/var/lib/zyvor-fabricd/` (mode 0700)
+- [ ] Set restrictive file permissions on `/var/lib/sentrad/` (mode 0700)
 - [ ] Rotate the JWT secret periodically
 - [ ] Monitor audit logs for unauthorized access attempts
 - [ ] Enable resource quotas to prevent resource exhaustion
@@ -409,14 +409,14 @@ curl -s http://127.0.0.1:9095/api/v1/audit/logs/export \
 
 ```bash
 # Lock down the data directory
-sudo chmod 700 /var/lib/zyvor-fabricd
-sudo chmod 600 /var/lib/zyvor-fabricd/.jwt_secret
-sudo chmod 600 /var/lib/zyvor-fabricd/.admin_password
-sudo chmod 600 /var/lib/zyvor-fabricd/auth.db
+sudo chmod 700 /var/lib/sentrad
+sudo chmod 600 /var/lib/sentrad/.jwt_secret
+sudo chmod 600 /var/lib/sentrad/.admin_password
+sudo chmod 600 /var/lib/sentrad/auth.db
 
 # Lock down the config directory
-sudo chmod 750 /etc/zyvor-fabricd
-sudo chmod 640 /etc/zyvor-fabricd/zyvor-fabricd.toml
+sudo chmod 750 /etc/sentrad
+sudo chmod 640 /etc/sentrad/sentrad.toml
 ```
 
 ### Network Security
@@ -440,13 +440,13 @@ sudo nft add rule inet filter input tcp dport 9095 drop
 
 | Path                           | Priority | Contents                          |
 |--------------------------------|----------|-----------------------------------|
-| `/etc/zyvor-fabricd/zyvor-fabricd.toml`  | Critical | Daemon configuration              |
-| `/var/lib/zyvor-fabricd/auth.db`    | Critical | User accounts and passwords       |
-| `/var/lib/zyvor-fabricd/.jwt_secret`| Critical | JWT signing key                   |
-| `/var/lib/zyvor-fabricd/vms/`       | High     | VM state metadata                 |
-| `/var/lib/zyvor-fabricd/images/`    | High     | VM disk images (large)            |
-| `/var/lib/zyvor-fabricd/snapshots/` | Medium   | Snapshot metadata                 |
-| `/var/lib/zyvor-fabricd/certificates/` | Medium | TLS certificates and CAs       |
+| `/etc/sentrad/sentrad.toml`  | Critical | Daemon configuration              |
+| `/var/lib/sentrad/auth.db`    | Critical | User accounts and passwords       |
+| `/var/lib/sentrad/.jwt_secret`| Critical | JWT signing key                   |
+| `/var/lib/sentrad/vms/`       | High     | VM state metadata                 |
+| `/var/lib/sentrad/images/`    | High     | VM disk images (large)            |
+| `/var/lib/sentrad/snapshots/` | Medium   | Snapshot metadata                 |
+| `/var/lib/sentrad/certificates/` | Medium | TLS certificates and CAs       |
 | `/etc/systemd/network/50-Sentra-*` | Low | Generated network configs (recreatable) |
 
 ### Backup Script Example
@@ -463,16 +463,16 @@ mkdir -p "$BACKUP_DIR"
 # sudo systemctl stop sentrad
 
 # Back up configuration and state
-sudo tar czf "$BACKUP_DIR/config.tar.gz" /etc/zyvor-fabricd/
+sudo tar czf "$BACKUP_DIR/config.tar.gz" /etc/sentrad/
 sudo tar czf "$BACKUP_DIR/state.tar.gz" \
-  /var/lib/zyvor-fabricd/auth.db \
-  /var/lib/zyvor-fabricd/.jwt_secret \
-  /var/lib/zyvor-fabricd/vms/ \
-  /var/lib/zyvor-fabricd/snapshots/ \
-  /var/lib/zyvor-fabricd/certificates/
+  /var/lib/sentrad/auth.db \
+  /var/lib/sentrad/.jwt_secret \
+  /var/lib/sentrad/vms/ \
+  /var/lib/sentrad/snapshots/ \
+  /var/lib/sentrad/certificates/
 
 # Back up VM images (incremental with rsync)
-sudo rsync -a --delete /var/lib/zyvor-fabricd/images/ "$BACKUP_DIR/images/"
+sudo rsync -a --delete /var/lib/sentrad/images/ "$BACKUP_DIR/images/"
 
 # Restart if stopped
 # sudo systemctl start sentrad
@@ -549,13 +549,13 @@ Available metrics:
 
 | Metric                        | Type    | Description                    |
 |-------------------------------|---------|--------------------------------|
-| `zyvor_fabricd_vms_total`          | Gauge   | Total number of VMs            |
-| `zyvor_fabricd_vms_running`        | Gauge   | Number of running VMs          |
-| `zyvor_fabricd_vms_stopped`        | Gauge   | Number of stopped VMs          |
-| `zyvor_fabricd_vm_starts_total`    | Counter | Total VM start operations      |
-| `zyvor_fabricd_vm_stops_total`     | Counter | Total VM stop operations       |
-| `zyvor_fabricd_vm_creates_total`   | Counter | Total VM create operations     |
-| `zyvor_fabricd_vm_deletes_total`   | Counter | Total VM delete operations     |
+| `sentrad_vms_total`          | Gauge   | Total number of VMs            |
+| `sentrad_vms_running`        | Gauge   | Number of running VMs          |
+| `sentrad_vms_stopped`        | Gauge   | Number of stopped VMs          |
+| `sentrad_vm_starts_total`    | Counter | Total VM start operations      |
+| `sentrad_vm_stops_total`     | Counter | Total VM stop operations       |
+| `sentrad_vm_creates_total`   | Counter | Total VM create operations     |
+| `sentrad_vm_deletes_total`   | Counter | Total VM delete operations     |
 
 ### Prometheus Configuration
 
@@ -594,7 +594,7 @@ groups:
           summary: "Sentra is unreachable"
 
       - alert: HighVMCount
-        expr: zyvor_fabricd_vms_running > 100
+        expr: sentrad_vms_running > 100
         for: 5m
         labels:
           severity: warning
@@ -623,7 +623,7 @@ cd backend && cargo build --release
 sudo systemctl stop sentrad
 
 # 3. Back up state
-sudo tar czf /tmp/sentrad-pre-upgrade.tar.gz /var/lib/zyvor-fabricd/
+sudo tar czf /tmp/sentrad-pre-upgrade.tar.gz /var/lib/sentrad/
 
 # 4. Install new binary
 sudo install -m 755 target/release/sentrad /usr/local/bin/
@@ -642,6 +642,6 @@ The SQLite user database requires minimal maintenance. To compact it:
 
 ```bash
 sudo systemctl stop sentrad
-sudo sqlite3 /var/lib/zyvor-fabricd/auth.db "VACUUM;"
+sudo sqlite3 /var/lib/sentrad/auth.db "VACUUM;"
 sudo systemctl start sentrad
 ```

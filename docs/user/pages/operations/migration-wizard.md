@@ -23,7 +23,7 @@ This imports/converts a **disk image into a new VM**. Live host-to-host moves of
 
 **1. Source** — choose **Local File** (disk image path, e.g. `/path/to/disk.vmdk`) or **Remote Host** (`user@hostname:/path` over SSH).
 
-**2. Configure** — new VM name, target format (QCOW2, RAW, or VMDK), vCPUs (1–64), memory (MB, 256 MB steps), output directory (defaults to `/var/lib/zyvor-fabricd/images`), and whether to auto-start when done.
+**2. Configure** — new VM name, target format (QCOW2, RAW, or VMDK), vCPUs (1–64), memory (MB, 256 MB steps), output directory (defaults to `/var/lib/sentrad/images`), and whether to auto-start when done.
 
 **3. Review & Submit** — summary of choices, then **Submit Migration**. Success or failure shows inline (with hints on failure); you can't resubmit once it succeeds. Use **Back** before submit to revisit earlier steps.
 

@@ -32,36 +32,36 @@ const HTTP_BUCKETS: [f64; 11] = [
 
 lazy_static! {
     pub static ref VMS_TOTAL: IntGauge =
-        register_int_gauge!("zyvor_fabricd_vms_total", "Total number of VMs").unwrap();
+        register_int_gauge!("sentrad_vms_total", "Total number of VMs").unwrap();
     pub static ref VMS_RUNNING: IntGauge =
-        register_int_gauge!("zyvor_fabricd_vms_running", "Number of running VMs").unwrap();
+        register_int_gauge!("sentrad_vms_running", "Number of running VMs").unwrap();
     pub static ref VMS_STOPPED: IntGauge =
-        register_int_gauge!("zyvor_fabricd_vms_stopped", "Number of stopped VMs").unwrap();
+        register_int_gauge!("sentrad_vms_stopped", "Number of stopped VMs").unwrap();
     pub static ref VM_START_COUNT: IntCounter =
-        register_int_counter!("zyvor_fabricd_vm_starts_total", "Total VM starts").unwrap();
+        register_int_counter!("sentrad_vm_starts_total", "Total VM starts").unwrap();
     pub static ref VM_STOP_COUNT: IntCounter =
-        register_int_counter!("zyvor_fabricd_vm_stops_total", "Total VM stops").unwrap();
+        register_int_counter!("sentrad_vm_stops_total", "Total VM stops").unwrap();
     pub static ref VM_CREATE_COUNT: IntCounter =
-        register_int_counter!("zyvor_fabricd_vm_creates_total", "Total VM creates").unwrap();
+        register_int_counter!("sentrad_vm_creates_total", "Total VM creates").unwrap();
     pub static ref VM_DELETE_COUNT: IntCounter =
-        register_int_counter!("zyvor_fabricd_vm_deletes_total", "Total VM deletes").unwrap();
+        register_int_counter!("sentrad_vm_deletes_total", "Total VM deletes").unwrap();
     /// VM count per lifecycle state (`state` label has a fixed 7-value domain).
     pub static ref VMS_BY_STATE: IntGaugeVec = register_int_gauge_vec!(
-        "zyvor_fabricd_vms_by_state",
+        "sentrad_vms_by_state",
         "Number of VMs in each lifecycle state",
         &["state"]
     )
     .unwrap();
     /// API requests by method, matched route template and status class.
     pub static ref HTTP_REQUESTS: IntCounterVec = register_int_counter_vec!(
-        "zyvor_fabricd_http_requests_total",
+        "sentrad_http_requests_total",
         "API requests by method, route template and status class",
         &["method", "route", "status_class"]
     )
     .unwrap();
     /// API request latency by method and matched route template.
     pub static ref HTTP_DURATION: HistogramVec = register_histogram_vec!(
-        "zyvor_fabricd_http_request_duration_seconds",
+        "sentrad_http_request_duration_seconds",
         "API request latency in seconds by method and route template",
         &["method", "route"],
         HTTP_BUCKETS.to_vec()
@@ -69,14 +69,14 @@ lazy_static! {
     .unwrap();
     /// Opt-in per-VM CPU utilisation (percent), capped VM count.
     pub static ref VM_CPU_PERCENT: GaugeVec = register_gauge_vec!(
-        "zyvor_fabricd_vm_cpu_usage_percent",
+        "sentrad_vm_cpu_usage_percent",
         "Per-VM CPU usage percent (only when per-VM metrics are enabled)",
         &["vm"]
     )
     .unwrap();
     /// Opt-in per-VM memory utilisation (percent of allocated), capped VM count.
     pub static ref VM_MEMORY_PERCENT: GaugeVec = register_gauge_vec!(
-        "zyvor_fabricd_vm_memory_usage_percent",
+        "sentrad_vm_memory_usage_percent",
         "Per-VM memory usage percent of allocation (only when per-VM metrics are enabled)",
         &["vm"]
     )
@@ -313,11 +313,11 @@ mod tests {
             .encode(&prometheus::gather(), &mut buf)
             .unwrap();
         let out = String::from_utf8(buf).unwrap();
-        assert!(out.contains("zyvor_fabricd_vms_total 5"));
-        assert!(out.contains("zyvor_fabricd_vms_running 2"));
-        assert!(out.contains("zyvor_fabricd_vms_by_state{state=\"failed\"} 1"));
-        assert!(out.contains("zyvor_fabricd_vm_cpu_usage_percent{vm=\"w\"} 10"));
-        assert!(out.contains("zyvor_fabricd_vm_cpu_usage_percent{vm=\"x\"} 10"));
+        assert!(out.contains("sentrad_vms_total 5"));
+        assert!(out.contains("sentrad_vms_running 2"));
+        assert!(out.contains("sentrad_vms_by_state{state=\"failed\"} 1"));
+        assert!(out.contains("sentrad_vm_cpu_usage_percent{vm=\"w\"} 10"));
+        assert!(out.contains("sentrad_vm_cpu_usage_percent{vm=\"x\"} 10"));
         assert!(!out.contains("vm=\"y\""));
         clear_per_vm_usage();
     }

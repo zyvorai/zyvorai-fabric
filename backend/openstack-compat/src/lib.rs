@@ -3,7 +3,7 @@
 
 //! OpenStack-compatible control plane for Sentra.
 //!
-//! Mount the router returned by [`router`] onto `zyvor-fabricd`:
+//! Mount the router returned by [`router`] onto `sentrad`:
 //!
 //! ```ignore
 //! .nest("/identity", openstack_compat::identity_router(cloud.clone()))

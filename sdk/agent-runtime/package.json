@@ -1,5 +1,5 @@
 {
-  "name": "@zyvor/fabric-agent",
+  "name": "@zyvor/sentra-agent",
   "version": "0.5.1",
   "description": "TypeScript/JavaScript SDK and deploy CLI for Sentra Agent Runtime",
   "type": "module",

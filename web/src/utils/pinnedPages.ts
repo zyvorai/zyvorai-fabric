@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-const KEY = 'zyvor-fabricd-pinned-pages'
+const KEY = 'sentrad-pinned-pages'
 const MAX_PINNED = 8
 
 function loadPinned(): string[] {

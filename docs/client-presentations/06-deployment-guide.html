@@ -160,7 +160,7 @@ systemctl --version</code></pre>
   <p class="subtitle">One config file, sensible defaults, environment variable overrides</p>
   <div class="two-col">
     <div>
-      <h3>Config File: <code>/etc/zyvor-fabricd/zyvor-fabricd.toml</code></h3>
+      <h3>Config File: <code>/etc/sentrad/sentrad.toml</code></h3>
       <pre><code># Core settings
 [server]
 listen = "0.0.0.0:9095"
@@ -174,18 +174,18 @@ session_timeout = "8h"
 # Storage
 [storage]
 default_pool = "local"
-image_dir = "/var/lib/zyvor-fabricd/images"
+image_dir = "/var/lib/sentrad/images"
 
 # Backup
 [backup]
-dir = "/var/lib/zyvor-fabricd/backups"
+dir = "/var/lib/sentrad/backups"
 retain = 7
 type = "full"
 
 # TLS (optional)
 [tls]
-cert = "/etc/zyvor-fabricd/tls/cert.pem"
-key = "/etc/zyvor-fabricd/tls/key.pem"</code></pre>
+cert = "/etc/sentrad/tls/cert.pem"
+key = "/etc/sentrad/tls/key.pem"</code></pre>
     </div>
     <div>
       <h3>Environment Variable Overrides</h3>
@@ -198,9 +198,9 @@ key = "/etc/zyvor-fabricd/tls/key.pem"</code></pre>
       </table>
       <h3 style="margin-top: 20px;">Auto-Generated Files</h3>
       <ul>
-        <li><code>/etc/zyvor-fabricd/jwt-secret</code> -- JWT signing key (0600)</li>
-        <li><code>/etc/zyvor-fabricd/admin-password</code> -- Initial admin password (0600)</li>
-        <li><code>/var/lib/zyvor-fabricd/</code> -- Data directory</li>
+        <li><code>/etc/sentrad/jwt-secret</code> -- JWT signing key (0600)</li>
+        <li><code>/etc/sentrad/admin-password</code> -- Initial admin password (0600)</li>
+        <li><code>/var/lib/sentrad/</code> -- Data directory</li>
       </ul>
       <h3 style="margin-top: 20px;">File Permissions</h3>
       <ul>

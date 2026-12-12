@@ -1,6 +1,6 @@
 version: 2
 
-project_name: terraform-provider-zyvor-fabricd
+project_name: terraform-provider-sentrad
 
 before:
   hooks:
@@ -8,7 +8,7 @@ before:
 
 builds:
   - main: .
-    binary: terraform-provider-zyvor-fabricd
+    binary: terraform-provider-sentrad
     goos:
       - freebsd
       - linux
@@ -32,11 +32,11 @@ checksum:
   name_template: "{{ .ProjectName }}_{{ .Version }}_SHA256SUMS"
 
 terraformproviders:
-  - name: registry.terraform.io/zyvorai/zyvor-fabricd
+  - name: registry.terraform.io/zyvorai/sentrad
     version: "{{ .Version }}"
 
 release:
   github:
     owner: zyvorai
     name: fabric
-  name_template: "terraform-provider-zyvor-fabricd {{.Version}}"
+  name_template: "terraform-provider-sentrad {{.Version}}"

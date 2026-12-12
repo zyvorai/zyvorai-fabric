@@ -2,7 +2,7 @@
 
 > **A private cloud control plane with no systemd dependency.**
 
-Sentra is a complete Rust control plane giving you VM-platform and KubeVirt-style capabilities without a heavyweight stack. Manage the same infrastructure four ways — CLI, web dashboard, Kubernetes operator, or Terraform — over a single daemon exposing 780+ REST endpoints and live WebSocket channels. VM lifecycle runs through [FluxVM](https://github.com/zyvorai/fluxvm), a disposable-VM engine with no systemd dependency of its own (`driver.fluxvm_url` in `zyvor-fabricd.toml`). There are no custom hypervisor patches or kernel modules to maintain, and the daemon itself runs fine under systemd or any other supervisor — it's no longer a hard requirement.
+Sentra is a complete Rust control plane giving you VM-platform and KubeVirt-style capabilities without a heavyweight stack. Manage the same infrastructure four ways — CLI, web dashboard, Kubernetes operator, or Terraform — over a single daemon exposing 780+ REST endpoints and live WebSocket channels. VM lifecycle runs through [FluxVM](https://github.com/zyvorai/fluxvm), a disposable-VM engine with no systemd dependency of its own (`driver.fluxvm_url` in `sentrad.toml`). There are no custom hypervisor patches or kernel modules to maintain, and the daemon itself runs fine under systemd or any other supervisor — it's no longer a hard requirement.
 
 **780+** REST API endpoints · **4** management interfaces · **54** Rust backend crates · **6** storage backends · **90+** web dashboard pages · **1** binary, one config, one service
 
@@ -28,13 +28,13 @@ This is the user-facing onboarding guide — how to access the product, your fir
 - **Web:** React dashboard served by the `sentrad` daemon at http://localhost:9095 — light Apple-style console with marketing site.  It shares the daemon's origin (no separate web server); generate the TLS cert with `./sentrad-ctl tls`.
 - **CLI:** `sentractl` — scriptable client with table/JSON/YAML output (`--output json`). Examples: `sentractl list`, `sentractl create web-01 --image fedora-41 --cpus 2 --memory 4096`, `sentractl start web-01`, `sentractl apply -f config.yaml`. 
 - **API:** REST + WebSocket exposed by the `sentrad` daemon (780+ endpoints under `/api/...`). Obtain a token with `POST /api/auth/login`, then pass `Authorization: Bearer ` on every call. The same API also backs the Terraform provider, the Kubernetes `VirtualMachine` CRD operator, and the Rust/Python/Ansible SDKs.
-- **Login:** Username `admin`; the initial password is auto-generated on first run — read it with `./sentrad-ctl password` (or `sudo cat /var/lib/zyvor-fabricd/.admin_password`). JWT tokens last 24h by default (`auth.token_expiration_hours`); 3-tier RBAC (admin/user/viewer) is enforced on every endpoint, with optional TOTP 2FA.
-- **Needs:** A Linux host with systemd 256+ and KVM; install and bring the daemon up with `sudo systemctl enable --now zyvor-fabric`.
+- **Login:** Username `admin`; the initial password is auto-generated on first run — read it with `./sentrad-ctl password` (or `sudo cat /var/lib/sentrad/.admin_password`). JWT tokens last 24h by default (`auth.token_expiration_hours`); 3-tier RBAC (admin/user/viewer) is enforced on every endpoint, with optional TOTP 2FA.
+- **Needs:** A Linux host with systemd 256+ and KVM; install and bring the daemon up with `sudo systemctl enable --now sentra`.
 
 **Your first workflows**
 
 - **Launch your first VM in five minutes**
-  1. Start the daemon: `sudo systemctl enable --now zyvor-fabric`, then read the admin password with `./sentrad-ctl password`.
+  1. Start the daemon: `sudo systemctl enable --now sentra`, then read the admin password with `./sentrad-ctl password`.
   1. Pull a cloud image from the built-in catalog (`POST /api/images/cloud/download` with `{"name":"fedora-41"}`), or list options first with `GET /api/images/cloud`.
   1. Create the VM: `sentractl create web-01 --image fedora-41 --cpus 2 --memory 4096`.
   1. Start it: `sentractl start web-01`, then confirm `state: running` with `sentractl list`.
@@ -125,7 +125,7 @@ _Six pluggable backends, live disk mobility, and a built-in cloud-image catalog.
 - **ZFS Replication** — Incremental ZFS send/receive replication between hosts and sites. — _Efficient, block-level DR copies that only ship the delta._
   - **How:** Configure incremental send/receive between hosts via the replication REST endpoints · Web replication page · requires ZFS pools on both ends.
 - **Cloud Image & ISO Catalog** — Built-in downloader for Ubuntu, Fedora, Debian, and Alma images plus ISO download/list/delete. — _Boot a fresh distro without hunting for images._
-  - **How:** REST `GET /api/images/cloud`, `POST /api/images/cloud/download`, ISOs under `GET /api/images/iso` · Web Content Library / Images · files land in `/var/lib/zyvor-fabricd/images`.
+  - **How:** REST `GET /api/images/cloud`, `POST /api/images/cloud/download`, ISOs under `GET /api/images/iso` · Web Content Library / Images · files land in `/var/lib/sentrad/images`.
 
 ## 3. Software-Defined Networking
 
@@ -153,7 +153,7 @@ _JWT auth, enterprise SSO, RBAC, multi-tenancy, and encryption on every endpoint
 - **JWT Auth + RBAC** — JWT authentication with configurable expiry and 3-tier RBAC (Admin/User/Viewer) enforced on every endpoint. — _Least-privilege access is the default, not an add-on._
   - **How:** `POST /api/auth/login` returns a bearer JWT (`auth.token_expiration_hours`, default 24); roles admin/user/viewer are enforced per endpoint · Web login form · CLI/SDK send the token in `Authorization`.
 - **Enterprise SSO** — LDAP and OIDC/OAuth2 integration plus API keys for service-to-service auth. — _Plug into existing identity providers instead of a new user silo._
-  - **How:** Configure LDAP/OIDC in `zyvor-fabricd.toml` `[auth]`; issue API keys for service-to-service calls · Web Administration → users/roles.
+  - **How:** Configure LDAP/OIDC in `sentrad.toml` `[auth]`; issue API keys for service-to-service calls · Web Administration → users/roles.
 - **Multi-Tenancy** — Project isolation with member roles and per-project quotas. — _Give teams their own bounded slice of the fabric._
   - **How:** Projects with member roles and per-project quotas via the tenant/project REST endpoints · Web Quotas + Administration pages.
 - **Encryption & Secrets** — Encryption at rest, per-VM disk encryption with key rotation, and an encrypted secrets store with access policies. — _Protect data and credentials without external KMS scaffolding._
@@ -261,7 +261,7 @@ _Datacenter hierarchy, resource pools, chargeback, and lifecycle compliance at s
 ## Getting started
 
 1. **Install in one command** — Clone the repo and run make build && sudo make install, or ./sentrad-ctl deploy for an auto-sudo end-to-end setup.
-2. **Start the service** — Run sudo systemctl enable --now zyvor-fabric, then read the auto-generated admin password with ./sentrad-ctl password.
+2. **Start the service** — Run sudo systemctl enable --now sentra, then read the auto-generated admin password with ./sentrad-ctl password.
 3. **Create your first VM** — Use sentractl create web-01 --image fedora-41 --cpus 2 --memory 4096, or declare it in YAML and run sentractl apply -f config.yaml.
 4. **Open your interface of choice** — Open the web dashboard at http://localhost:9095 to manage the fleet.
 5. **Verify and monitor** — Run ./sentrad-ctl verify and ./sentrad-ctl health, then scrape /metrics into Prometheus and import the bundled Grafana dashboard.

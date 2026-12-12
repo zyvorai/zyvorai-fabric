@@ -2,7 +2,7 @@
 
 ## Overview
 
-Sentra is a virtual machine management platform built in Rust. It provides VM lifecycle management through a REST and WebSocket API, a React web UI, a CLI, a Kubernetes operator, and a Terraform provider, backed by [FluxVM](https://github.com/zyvorai/fluxvm), a disposable-VM engine with no systemd dependency (`driver.fluxvm_url` in `zyvor-fabricd.toml`). systemd itself is optional for the daemon's own packaging/init too -- it runs fine under systemd or any other supervisor.
+Sentra is a virtual machine management platform built in Rust. It provides VM lifecycle management through a REST and WebSocket API, a React web UI, a CLI, a Kubernetes operator, and a Terraform provider, backed by [FluxVM](https://github.com/zyvorai/fluxvm), a disposable-VM engine with no systemd dependency (`driver.fluxvm_url` in `sentrad.toml`). systemd itself is optional for the daemon's own packaging/init too -- it runs fine under systemd or any other supervisor.
 
 ## System Diagram
 
@@ -123,7 +123,7 @@ User --> CLI  /  Web UI / K8s Operator / Terraform / openstack CLI
                Core Daemon (sentrad)
                  /          \
                 v            v
-          VM Driver      State Store (/var/lib/zyvor-fabricd/)
+          VM Driver      State Store (/var/lib/sentrad/)
               |
               v
           FluxVM --> Virtual Machines
@@ -131,10 +131,10 @@ User --> CLI  /  Web UI / K8s Operator / Terraform / openstack CLI
 
 ## Storage Layout
 
-VM state and artifacts are stored under `/var/lib/zyvor-fabricd/`:
+VM state and artifacts are stored under `/var/lib/sentrad/`:
 
 ```
-/var/lib/zyvor-fabricd/
+/var/lib/sentrad/
   *.json              VM metadata and configuration
   images/             VM disk images
   tpm/                Per-VM vTPM state directories
@@ -158,8 +158,8 @@ VMs themselves are never systemd units -- their lifecycle is owned by [FluxVM](h
 - Runs as root (required for VM management and networking)
 - When run under systemd, its hardening directives further restrict filesystem and network access -- not required when run another way
 - JWT-based API authentication with SQLite user store
-- Auto-generated JWT secret persisted to `/var/lib/zyvor-fabricd/.jwt_secret` (mode `0600`)
-- Auto-generated admin password written to `/var/lib/zyvor-fabricd/.admin_password` (mode `0600`) on first startup
+- Auto-generated JWT secret persisted to `/var/lib/sentrad/.jwt_secret` (mode `0600`)
+- Auto-generated admin password written to `/var/lib/sentrad/.admin_password` (mode `0600`) on first startup
 - RBAC with three roles: Admin, User, Viewer
 - TLS support for production deployments
 - vTPM for guest attestation and secure boot

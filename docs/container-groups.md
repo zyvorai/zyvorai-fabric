@@ -41,12 +41,12 @@ install remains FluxVM's responsibility; Fabric only consumes readiness.
 
 ## 2. Enable `ContainerGroup` support in fabric
 
-Off by default. In `zyvor-fabricd.toml`:
+Off by default. In `sentrad.toml`:
 
 ```toml
 [container_groups]
 enabled = true
-kubeconfig_path = "/etc/zyvor-fabricd/container-groups.kubeconfig"
+kubeconfig_path = "/etc/sentrad/container-groups.kubeconfig"
 # namespace = "default"                 # default shown
 # namespace_per_tenant = true           # default shown
 ```

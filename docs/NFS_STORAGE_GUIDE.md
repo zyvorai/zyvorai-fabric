@@ -75,7 +75,7 @@ curl -X POST http://localhost:9095/api/storage/pools/nfs \
 ### Via Configuration File
 
 ```toml
-# /etc/zyvor-fabricd/zyvor-fabricd.toml
+# /etc/sentrad/sentrad.toml
 
 [storage.pools.nfs1]
 type = "nfs"

@@ -208,7 +208,7 @@ Sentra authenticates against the system's PAM stack. This means:
 
 ### PAM Service Configuration
 
-The PAM authentication call uses the service name configured in the sentrad binary (typically `sentrad` or `login`). Ensure the PAM service file exists at `/etc/pam.d/zyvor-fabricd` or that the fallback service (`/etc/pam.d/other`) is permissive enough for your use case.
+The PAM authentication call uses the service name configured in the sentrad binary (typically `sentrad` or `login`). Ensure the PAM service file exists at `/etc/pam.d/sentrad` or that the fallback service (`/etc/pam.d/other`) is permissive enough for your use case.
 
 ### Security Notes
 

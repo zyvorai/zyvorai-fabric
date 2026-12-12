@@ -2,14 +2,14 @@
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 # scripts/build-dist.sh — build a self-contained user distribution
-# tar.gz: prebuilt zyvor-fabric + FluxVM (+ guestkit vendor agents)
+# tar.gz: prebuilt sentra + FluxVM (+ guestkit vendor agents)
 # binaries, web dashboard, configs, systemd units, and an offline
 # install.sh. No cargo/npm/rustc required on the user's machine to
 # install it — only to build it here.
 #
 # This repo can't produce Linux binaries on macOS, so the actual `cargo
 # build --release` runs on a remote Linux host over SSH (reuses the same
-# source trees build-vendor-binaries.sh expects: ~/zyvor-fabric,
+# source trees build-vendor-binaries.sh expects: ~/sentra,
 # ~/FluxVM, ~/guestkit). The finished tar.gz is pulled back to this
 # machine under dist/.
 #
@@ -44,26 +44,26 @@ GUESTKIT_LOCAL="${GUESTKIT_LOCAL:-$REPO/../guestkit}"
 
 RSYNC_EXCLUDES=(--exclude='.git' --exclude='target/' --exclude='node_modules/' --exclude='web/dist/')
 
-deploy_ui_banner "Build distribution package → ${REMOTE}" "zyvor-fabric v${VERSION}"
+deploy_ui_banner "Build distribution package → ${REMOTE}" "sentra v${VERSION}"
 deploy_ui_kv "🎯" "Build host" "$REMOTE"
-deploy_ui_kv "📦" "Bundles" "zyvor-fabric + FluxVM + guestkit vendor agents"
+deploy_ui_kv "📦" "Bundles" "sentra + FluxVM + guestkit vendor agents"
 
-phase 1 6 "Sync source trees to build host" "zyvor-fabric · FluxVM · guestkit"
-ssh "$REMOTE" 'mkdir -p ~/zyvor-fabric ~/FluxVM ~/guestkit'
-rsync -az --delete "${RSYNC_EXCLUDES[@]}" -e ssh "$REPO/" "$REMOTE:zyvor-fabric/"
+phase 1 6 "Sync source trees to build host" "sentra · FluxVM · guestkit"
+ssh "$REMOTE" 'mkdir -p ~/sentra ~/FluxVM ~/guestkit'
+rsync -az --delete "${RSYNC_EXCLUDES[@]}" -e ssh "$REPO/" "$REMOTE:sentra/"
 rsync -az --delete "${RSYNC_EXCLUDES[@]}" -e ssh "$FLUXVM_LOCAL/" "$REMOTE:FluxVM/"
 rsync -az --delete "${RSYNC_EXCLUDES[@]}" -e ssh "$GUESTKIT_LOCAL/" "$REMOTE:guestkit/"
 ok "Sources synced"
 
-phase 2 6 "Build zyvor-fabric (release)" "sentrad · sentractl"
+phase 2 6 "Build sentra (release)" "sentrad · sentractl"
 ssh "$REMOTE" bash -s <<'EOS'
 set -euo pipefail
 export PATH="${HOME}/.cargo/bin:/usr/local/cargo/bin:/usr/local/bin:/usr/bin:${PATH}"
-cd ~/zyvor-fabric/backend
+cd ~/sentra/backend
 cargo build --release -p sentrad -p sentractl
 echo "  built sentrad, sentractl"
 EOS
-ok "zyvor-fabric built"
+ok "sentra built"
 
 phase 3 6 "Build FluxVM (release + musl guest agent)" "fluxvm · fluxvm-guest-agent"
 ssh "$REMOTE" bash -s <<'EOS'
@@ -95,7 +95,7 @@ phase 5 6 "Build web dashboard" "npm install · npm run build"
 ssh "$REMOTE" bash -s <<'EOS'
 set -euo pipefail
 export PATH="${HOME}/.cargo/bin:/usr/local/bin:/usr/bin:${PATH}"
-cd ~/zyvor-fabric/web
+cd ~/sentra/web
 npm install --silent
 npm run build
 EOS
@@ -103,15 +103,15 @@ ok "Web dashboard built"
 
 phase 6 6 "Stage package and create tar.gz" "bin/ vendor/ web/ configs/ systemd/ install.sh"
 ARCH="$(ssh "$REMOTE" uname -m)"
-PKG="zyvor-fabric-${VERSION}-linux-${ARCH}"
+PKG="sentra-${VERSION}-linux-${ARCH}"
 ssh "$REMOTE" bash -s <<EOS
 set -euo pipefail
 STAGE=~/dist-stage/${PKG}
 rm -rf "\$STAGE"
 mkdir -p "\$STAGE"/{bin,vendor,web,configs/pam.d,configs/modules-load.d,configs/logrotate.d,systemd}
 
-cp ~/zyvor-fabric/backend/target/release/sentrad "\$STAGE/bin/"
-cp ~/zyvor-fabric/backend/target/release/sentractl "\$STAGE/bin/"
+cp ~/sentra/backend/target/release/sentrad "\$STAGE/bin/"
+cp ~/sentra/backend/target/release/sentractl "\$STAGE/bin/"
 cp ~/FluxVM/target/release/fluxvm "\$STAGE/bin/"
 
 cp ~/guestkit/target/release/guestkit "\$STAGE/vendor/guestkit-agent-cli"
@@ -119,16 +119,16 @@ cp ~/guestkit/target/release/zyvor-guest-agent "\$STAGE/vendor/zyvor-guest-agent
 cp ~/FluxVM/target/x86_64-unknown-linux-musl/release/fluxvm-guest-agent "\$STAGE/vendor/fluxvm-guest-agent"
 [ -f ~/FluxVM/systemd/fluxvm-guest-agent.service ] && cp ~/FluxVM/systemd/fluxvm-guest-agent.service "\$STAGE/vendor/"
 
-cp -r ~/zyvor-fabric/web/dist/* "\$STAGE/web/"
+cp -r ~/sentra/web/dist/* "\$STAGE/web/"
 
-cp ~/zyvor-fabric/configs/zyvor-fabricd.toml "\$STAGE/configs/"
-cp ~/zyvor-fabric/configs/zyvor-fabricd.env "\$STAGE/configs/"
-cp ~/zyvor-fabric/configs/pam.d/zyvor-fabricd "\$STAGE/configs/pam.d/"
-cp ~/zyvor-fabric/configs/modules-load.d/zyvor-fabricd.conf "\$STAGE/configs/modules-load.d/"
-cp ~/zyvor-fabric/configs/logrotate.d/zyvor-fabricd "\$STAGE/configs/logrotate.d/"
+cp ~/sentra/configs/sentrad.toml "\$STAGE/configs/"
+cp ~/sentra/configs/sentrad.env "\$STAGE/configs/"
+cp ~/sentra/configs/pam.d/sentrad "\$STAGE/configs/pam.d/"
+cp ~/sentra/configs/modules-load.d/sentrad.conf "\$STAGE/configs/modules-load.d/"
+cp ~/sentra/configs/logrotate.d/sentrad "\$STAGE/configs/logrotate.d/"
 cp ~/FluxVM/config.example.toml "\$STAGE/configs/fluxvm.toml"
 
-cp ~/zyvor-fabric/systemd/sentrad.service "\$STAGE/systemd/"
+cp ~/sentra/systemd/sentrad.service "\$STAGE/systemd/"
 cp ~/FluxVM/systemd/fluxvm.service "\$STAGE/systemd/"
 
 echo "${VERSION}" > "\$STAGE/VERSION"

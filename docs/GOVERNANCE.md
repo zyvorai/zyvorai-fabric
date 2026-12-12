@@ -1,6 +1,6 @@
 # Repository governance
 
-Notes for the canonical repo [`zyvorai/fabric`](https://github.com/zyvorai/fabric).
+Notes for the canonical repo [`zyvorai/fabric`](https://github.com/zyvorai/sentra).
 
 ## Branch protection
 

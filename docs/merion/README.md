@@ -9,7 +9,7 @@
 Merion gives an untrusted AI agent its own sealed computer on hardware you control,
 while you hold the policy, the credentials and the approvals. Source-available, Zyvor Production Licence v2.0.
 
-[![Merion CI](https://github.com/zyvorai/fabric/actions/workflows/merion.yml/badge.svg)](../../.github/workflows/merion.yml)
+[![Merion CI](https://github.com/zyvorai/sentra/actions/workflows/merion.yml/badge.svg)](../../.github/workflows/merion.yml)
 [![License: Zyvor Production](https://img.shields.io/badge/license-Zyvor%20Production-blue.svg)](../../LICENSE)
 ![Rust](https://img.shields.io/badge/runtime-Rust-orange)
 ![Evidence](https://img.shields.io/badge/evidence-software--test-lightgrey)
@@ -205,7 +205,7 @@ The cockpit reports `egress_connects` from Merion's own audit journal, and the d
 **See what the use cases give you, on this laptop, with no KVM, Docker or root** (a macOS or Linux machine with Python, Node 20 and Rust):
 
 ```bash
-git clone https://github.com/zyvorai/fabric && cd fabric
+git clone https://github.com/zyvorai/sentra && cd fabric
 ./scripts/merion-demo-local.sh            # prints a token and a first command; Ctrl-C stops it and deletes its state
 ```
 
@@ -217,7 +217,7 @@ on Linux with KVM. Do not feed the simulator files you would not run a script on
 **Or the developer path.** No KVM needed for the first two steps.
 
 ```bash
-git clone https://github.com/zyvorai/fabric && cd fabric
+git clone https://github.com/zyvorai/sentra && cd fabric
 
 # 1. Unit tests for the runtime (Sentinel, vault, egress, approvals)
 cargo test --manifest-path agent-runtime/Cargo.toml --lib

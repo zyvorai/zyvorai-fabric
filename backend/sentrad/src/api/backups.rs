@@ -17,7 +17,7 @@ use security::{RequireAdmin, RequireRead, RequireWrite};
 
 /// Backup directory, read once from the BACKUP_DIR environment variable (or default).
 static BACKUP_DIR: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
-    std::env::var("BACKUP_DIR").unwrap_or_else(|_| "/var/lib/zyvor-fabricd/backups".to_string())
+    std::env::var("BACKUP_DIR").unwrap_or_else(|_| "/var/lib/sentrad/backups".to_string())
 });
 
 // ============================================================================

@@ -16,7 +16,7 @@ sudo systemctl status sentrad
 # CLI
 # the CLI needs a token; creating VMs for real also needs FluxVM running on this host (port 7788)
 export SENTRA_TOKEN=$(curl -sk -X POST https://localhost:9095/api/auth/login -H 'Content-Type: application/json' \
-  -d "{\"username\":\"admin\",\"password\":\"$(sudo cat /var/lib/zyvor-fabricd/.admin_password)\"}" | jq -r .token)
+  -d "{\"username\":\"admin\",\"password\":\"$(sudo cat /var/lib/sentrad/.admin_password)\"}" | jq -r .token)
 sentractl list
 sentractl create web-01 --image fedora-41 --cpus 2 --memory 4096 --tenant acme
 
@@ -46,5 +46,5 @@ curl -skf https://127.0.0.1:9095/health
 curl -skf https://127.0.0.1:9095/readyz | jq '{ok, store, fluxvm_ok: .fluxvm.ok}'
 curl -sf http://127.0.0.1:7788/readyz | jq .
 # Multi-tenant: sentractl create … --tenant acme; JWT tenant claim scopes list/get/mutate
-# When FluxVM auth is on: set driver.fluxvm_token in zyvor-fabricd.toml
+# When FluxVM auth is on: set driver.fluxvm_token in sentrad.toml
 ```

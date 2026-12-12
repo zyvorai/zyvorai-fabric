@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync, readFileSync, statSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { runWorkflow, validateWorkflow, workflowStatus } from "@zyvor/fabric-agent/workflow";
+import { runWorkflow, validateWorkflow, workflowStatus } from "@zyvor/sentra-agent/workflow";
 
 const step = (id, agent = id, extra = {}) => ({ id, agent, ...extra });
 const single = { steps: [step("first")] };

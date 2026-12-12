@@ -24,8 +24,8 @@ Base Fabric commit reviewed: `5c5fecf33022117422c6d02245a414f84be1cbc0`
 ## Unit-test packages
 
 ```text
-github.com/zyvorai/fabric/tools/sentra-doctor/internal/bundle  PASS
-github.com/zyvorai/fabric/tools/sentra-doctor/internal/doctor  PASS
+github.com/zyvorai/sentra/tools/sentra-doctor/internal/bundle  PASS
+github.com/zyvorai/sentra/tools/sentra-doctor/internal/doctor  PASS
 ```
 
 ## Build outputs verified

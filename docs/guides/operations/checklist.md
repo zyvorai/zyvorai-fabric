@@ -44,7 +44,7 @@ Complete these items before deploying Sentra to production.
 - [ ] **JWT secret** -- Strong random secret configured (at least 32 characters)
 - [ ] **TLS termination** -- Reverse proxy (nginx, caddy) with TLS in front of Sentra for production use
 - [ ] **System users** -- Administrative user accounts created with appropriate group memberships (wheel/sudo for admin role)
-- [ ] **File permissions** -- `/var/lib/zyvor-fabricd/` owned by the sentrad service user with restricted permissions
+- [ ] **File permissions** -- `/var/lib/sentrad/` owned by the sentrad service user with restricted permissions
 
 ---
 
@@ -88,7 +88,7 @@ curl -s -X POST http://localhost:3000/api/storage/pools/local \
   -H "Content-Type: application/json" \
   -d '{
     "name": "default",
-    "path": "/var/lib/zyvor-fabricd/images",
+    "path": "/var/lib/sentrad/images",
     "auto_start": true
   }' | jq
 

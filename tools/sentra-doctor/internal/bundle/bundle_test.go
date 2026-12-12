@@ -12,12 +12,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/zyvorai/fabric/tools/sentra-doctor/internal/doctor"
+	"github.com/zyvorai/sentra/tools/sentra-doctor/internal/doctor"
 )
 
 func TestCreateBundleDoesNotIncludeConfigByDefault(t *testing.T) {
 	dir := t.TempDir()
-	config := filepath.Join(dir, "zyvor-fabricd.toml")
+	config := filepath.Join(dir, "sentrad.toml")
 	if err := os.WriteFile(config, []byte("password = should-not-leak\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -37,7 +37,7 @@ func TestCreateBundleDoesNotIncludeConfigByDefault(t *testing.T) {
 
 func TestCreateBundleRedactsIncludedConfig(t *testing.T) {
 	dir := t.TempDir()
-	config := filepath.Join(dir, "zyvor-fabricd.toml")
+	config := filepath.Join(dir, "sentrad.toml")
 	if err := os.WriteFile(config, []byte("jwt_secret = topsecret\n"), 0600); err != nil {
 		t.Fatal(err)
 	}

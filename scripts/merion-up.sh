@@ -39,7 +39,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FLUXVM_URL="${MERION_FLUXVM_URL:-http://127.0.0.1:7788}"
 MERION_URL="${MERION_URL:-http://127.0.0.1:9096}"
-ENV_FILE="${MERION_ENV_FILE:-/etc/zyvor-fabricd/zyvor-fabric-agent.env}"
+ENV_FILE="${MERION_ENV_FILE:-/etc/sentrad/sentra-agent.env}"
 
 DRY=0; INSTALL_FLUXVM=0; TOKEN_ONLY=0; NO_TEMPLATE=0
 # the person, not root: under sudo the login name is in SUDO_USER

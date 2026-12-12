@@ -106,7 +106,7 @@ pub struct LdapConfig {
     pub use_tls: bool,
     pub username_attribute: String,
     pub email_attribute: Option<String>,
-    /// Role mapping: LDAP group -> zyvor-fabricd role
+    /// Role mapping: LDAP group -> sentrad role
     pub role_mapping: std::collections::HashMap<String, String>,
 }
 
@@ -124,7 +124,7 @@ pub struct OidcConfig {
     pub username_claim: String,
     /// Claim to use for role mapping
     pub role_claim: Option<String>,
-    /// Role mapping: OIDC role value -> zyvor-fabricd role
+    /// Role mapping: OIDC role value -> sentrad role
     pub role_mapping: std::collections::HashMap<String, String>,
 }
 

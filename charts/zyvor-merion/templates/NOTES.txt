@@ -1,6 +1,6 @@
 Keep runtime installed as a hostNetwork DaemonSet: {{ include "zyvor-merion.fullname" . }}
 
-1. It needs FluxVM on the same node ({{ .Values.runtime.fluxvmUrl }}) and /dev/kvm. This chart does not install FluxVM; the zyvor-fabric chart does.
+1. It needs FluxVM on the same node ({{ .Values.runtime.fluxvmUrl }}) and /dev/kvm. This chart does not install FluxVM; the sentra chart does.
 2. Keep mode is {{ if .Values.merion.mode }}ON: policy and agent deployments need a signature from one of {{ len .Values.merion.trustedSigners }} trusted signer(s){{ else }}OFF (lab only): unsigned policy is accepted{{ end }}.
 3. The API listens on {{ .Values.runtime.listen }}. Reach it from your machine:
      kubectl -n {{ .Release.Namespace }} get pods -l app.kubernetes.io/instance={{ .Release.Name }} -o name

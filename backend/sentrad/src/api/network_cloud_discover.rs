@@ -17,7 +17,7 @@ pub fn is_host_managed_floating_ip(fip: &FloatingIp) -> bool {
 fn host_floating_ip_uuid(iface: &str, address: &str) -> Uuid {
     Uuid::new_v5(
         &Uuid::NAMESPACE_DNS,
-        format!("zyvor-fabricd:host:fip:{iface}:{address}").as_bytes(),
+        format!("sentrad:host:fip:{iface}:{address}").as_bytes(),
     )
 }
 

@@ -3,7 +3,7 @@
 
 //! Thin REST client for [FluxVM](https://github.com/zyvorai/fluxvm)'s
 //! `/v1/vms...` API — the disposable-VM control plane that is replacing
-//! systemd-machined/systemd-vmspawn as zyvor-fabricd's VM lifecycle backend.
+//! systemd-machined/systemd-vmspawn as sentrad's VM lifecycle backend.
 //!
 //! This crate only wraps the wire protocol (request/response types + HTTP
 //! calls); it does not implement `driver-core`'s `VMDriver` trait family —
@@ -14,7 +14,7 @@
 //! Because integration is out-of-process (REST, not a Cargo path/git
 //! dependency on FluxVM's own crates), these types must be kept in sync
 //! by hand when FluxVM's API changes — that's the deliberate trade for
-//! not coupling zyvor-fabric's build to FluxVM's crate versions. FluxVM
+//! not coupling sentra's build to FluxVM's crate versions. FluxVM
 //! has grown a bearer-token auth layer (`Role::Admin`/`Role::ReadOnly`)
 //! since this client was first written; `FluxVmClient::with_token` covers
 //! it, and stays a no-op against a deployment that leaves `auth.tokens`
@@ -2917,7 +2917,7 @@ impl FluxVmClient {
 }
 
 /// A live console WebSocket, adapted to plain `AsyncRead`/`AsyncWrite` —
-/// callers (e.g. `zyvor-fabricd`'s own browser-facing console WebSocket)
+/// callers (e.g. `sentrad`'s own browser-facing console WebSocket)
 /// just read/write raw bytes; the WS binary-frame boundary underneath is
 /// invisible on this side, matching FluxVM's own console protocol (see
 /// `fluxvm_api::relay_console`'s doc comment on the other end of this
@@ -3019,7 +3019,7 @@ mod runtime_boundary_contract_tests {
         let caps: RuntimeCapabilities = serde_json::from_value(serde_json::json!({
             "apiVersion": "runtime.fluxvm.zyvor.io/v1",
             "scope": "node-local",
-            "orchestrationOwner": "zyvor-fabric",
+            "orchestrationOwner": "sentra",
             "migration": [{
                 "backend": "qemu",
                 "live": true,

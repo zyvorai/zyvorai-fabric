@@ -36,7 +36,7 @@ fn reject_host_delete(id: &str, kind: &str) -> Option<axum::response::Response> 
             crate::api_error::json_error(
                 StatusCode::BAD_REQUEST,
                 format!(
-                    "This {} exists on the host and is not managed by zyvor-fabricd",
+                    "This {} exists on the host and is not managed by sentrad",
                     kind
                 ),
             )
@@ -249,7 +249,7 @@ pub async fn adopt_bridge(
     if stored.iter().any(|b| b.name == host.name) {
         return crate::api_error::json_error(
             StatusCode::CONFLICT,
-            format!("Bridge '{}' is already managed by zyvor-fabricd", host.name),
+            format!("Bridge '{}' is already managed by sentrad", host.name),
         )
         .into_response();
     }
@@ -301,7 +301,7 @@ pub async fn delete_bridge(
     if id.starts_with("host:") {
         return crate::api_error::json_error(
             StatusCode::BAD_REQUEST,
-            "This bridge exists on the host (e.g. libvirt virbr0) and is not managed by zyvor-fabricd",
+            "This bridge exists on the host (e.g. libvirt virbr0) and is not managed by sentrad",
         )
         .into_response();
     }
@@ -1396,7 +1396,7 @@ pub async fn adopt_network_file(
         return crate::api_error::json_error(
             StatusCode::CONFLICT,
             format!(
-                "Interface '{}' is already managed by zyvor-fabricd",
+                "Interface '{}' is already managed by sentrad",
                 host.match_name
             ),
         )
@@ -1700,10 +1700,7 @@ pub async fn adopt_port_forward(
     if stored.iter().any(|p| p.name == host.name) {
         return crate::api_error::json_error(
             StatusCode::CONFLICT,
-            format!(
-                "Port forward '{}' is already managed by zyvor-fabricd",
-                host.name
-            ),
+            format!("Port forward '{}' is already managed by sentrad", host.name),
         )
         .into_response();
     }
@@ -1900,7 +1897,7 @@ pub async fn adopt_vxlan(
     if stored.iter().any(|v| v.name == host.name) {
         return crate::api_error::json_error(
             StatusCode::CONFLICT,
-            format!("VXLAN '{}' is already managed by zyvor-fabricd", host.name),
+            format!("VXLAN '{}' is already managed by sentrad", host.name),
         )
         .into_response();
     }
@@ -2077,10 +2074,7 @@ pub async fn adopt_sriov(
     if stored.iter().any(|s| s.pf_name == host.pf_name) {
         return crate::api_error::json_error(
             StatusCode::CONFLICT,
-            format!(
-                "SR-IOV on '{}' is already managed by zyvor-fabricd",
-                host.pf_name
-            ),
+            format!("SR-IOV on '{}' is already managed by sentrad", host.pf_name),
         )
         .into_response();
     }

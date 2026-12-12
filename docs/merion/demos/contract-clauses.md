@@ -10,7 +10,7 @@ Contract PDF in → `clauses.md` out: the term, renewal, termination, payment, l
 | Script | `./scripts/merion-demo.sh contract-clauses [file.pdf]` |
 | Runtime API | `POST /v1/demos/contract-clauses` (multipart field `file`, optional) |
 | fabricd proxy | `POST /api/demos/contract-clauses` (JWT) |
-| Pack | [`examples/merion-agents/contract-clauses/`](https://github.com/zyvorai/fabric/tree/main/examples/merion-agents/contract-clauses) |
+| Pack | [`examples/merion-agents/contract-clauses/`](https://github.com/zyvorai/sentra/tree/main/examples/merion-agents/contract-clauses) |
 
 ## Pass bar
 

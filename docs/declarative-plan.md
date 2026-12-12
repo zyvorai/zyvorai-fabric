@@ -68,7 +68,7 @@ apply will try to start the VM regardless.
 kind: vm-spec
 spec:
   name: web-ci
-  image: /var/lib/zyvor-fabricd/images/ubuntu-22.04.qcow2
+  image: /var/lib/sentrad/images/ubuntu-22.04.qcow2
   resources: { cpus: 2, memory: 2G }
 ```
 

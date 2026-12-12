@@ -105,7 +105,7 @@ process restart are outside the scope of this local runner.
 ## SDK usage
 
 See [workflow.ts](examples/workflow.ts). Import runWorkflow, validateWorkflow
-and workflowStatus from `@zyvor/fabric-agent/workflow`. Use an AbortSignal to
+and workflowStatus from `@zyvor/sentra-agent/workflow`. Use an AbortSignal to
 stop scheduling and detach event readers. The caller should also configure
 timeouts for its own HTTP transport. Jobs are returned in declaration order.
 The SDK exposes completed values, while workflowStatus omits them.

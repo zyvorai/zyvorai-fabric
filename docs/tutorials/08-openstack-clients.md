@@ -76,7 +76,7 @@ The OpenStack **service catalog** advertises absolute URLs. They must match how
 you reach the daemon.
 
 ```toml
-# /etc/zyvor-fabricd/zyvor-fabricd.toml
+# /etc/sentrad/sentrad.toml
 [daemon]
 listen = "0.0.0.0:9095"
 public_url = "https://YOUR_HOST:9095"

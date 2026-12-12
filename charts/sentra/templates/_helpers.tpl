@@ -1,14 +1,14 @@
 {{/*
 Expand the name of the chart.
 */}}
-{{- define "zyvor-fabric.name" -}}
+{{- define "sentra.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
 Create a default fully qualified app name.
 */}}
-{{- define "zyvor-fabric.fullname" -}}
+{{- define "sentra.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -24,23 +24,23 @@ Create a default fully qualified app name.
 {{/*
 Common labels
 */}}
-{{- define "zyvor-fabric.labels" -}}
-helm.sh/chart: {{ include "zyvor-fabric.chart" . }}
-{{ include "zyvor-fabric.selectorLabels" . }}
+{{- define "sentra.labels" -}}
+helm.sh/chart: {{ include "sentra.chart" . }}
+{{ include "sentra.selectorLabels" . }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{- define "zyvor-fabric.chart" -}}
+{{- define "sentra.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "zyvor-fabric.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "zyvor-fabric.name" . }}
+{{- define "sentra.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "sentra.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{- define "zyvor-fabric.image" -}}
+{{- define "sentra.image" -}}
 {{- $registry := .registry -}}
 {{- $repository := .repository -}}
 {{- $tag := .tag -}}

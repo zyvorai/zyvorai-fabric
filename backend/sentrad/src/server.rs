@@ -211,7 +211,7 @@ impl Server {
             net_monitor: Arc::new(net_monitor::NetMonitor::new()),
             secrets_manager: Arc::new(secrets_manager::SecretsManager::from_env()?),
             dnsmasq_manager: Arc::new(sentra_dnsmasq_manager::DnsmasqManager::new(
-                "/run/zyvor-fabricd/dnsmasq",
+                "/run/sentrad/dnsmasq",
             )),
             k8s_pod_client,
             vm_locks: Arc::new(std::sync::Mutex::new(std::collections::HashMap::new())),
@@ -324,7 +324,7 @@ impl Server {
         spawn_bg!(self.state, "net_monitor", run_net_monitor);
         spawn_bg!(self.state, "oidc_state_cleanup", run_oidc_state_cleanup);
         spawn_bg!(self.state, "snapshot_retention", run_snapshot_retention);
-        // Replaces zyvor-fabricd-backup.timer/-cleanup.timer (systemd-removal
+        // Replaces sentrad-backup.timer/-cleanup.timer (systemd-removal
         // migration plan, Phase 6) — see schedulers.rs.
         spawn_bg!(
             self.state,
@@ -3044,7 +3044,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         // instead of needing an externally-hosted mirror.
         .route_service(
             "/vendor/zyvor-guest-agent",
-            ServeFile::new("/var/lib/zyvor-fabricd/vendor/zyvor-guest-agent"),
+            ServeFile::new("/var/lib/sentrad/vendor/zyvor-guest-agent"),
         )
         .fallback({
             let web_dir = web_dir();
@@ -3077,17 +3077,17 @@ pub fn build_router(state: Arc<AppState>) -> Router {
 
 /// Directory holding the built SPA.
 fn web_dir() -> &'static str {
-    if std::path::Path::new("/usr/share/zyvor-fabricd/web").exists() {
-        "/usr/share/zyvor-fabricd/web"
-    } else if std::path::Path::new("/var/lib/zyvor-fabricd/web").exists() {
-        "/var/lib/zyvor-fabricd/web"
+    if std::path::Path::new("/usr/share/sentrad/web").exists() {
+        "/usr/share/sentrad/web"
+    } else if std::path::Path::new("/var/lib/sentrad/web").exists() {
+        "/var/lib/sentrad/web"
     } else {
         // Development fallback — resolve to absolute path
         // to avoid serving files relative to an unexpected working directory
         static DEV_WEB: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
             std::fs::canonicalize("../web/dist")
                 .map(|p| p.to_string_lossy().to_string())
-                .unwrap_or_else(|_| "/usr/share/zyvor-fabricd/web".to_string())
+                .unwrap_or_else(|_| "/usr/share/sentrad/web".to_string())
         });
         &DEV_WEB
     }

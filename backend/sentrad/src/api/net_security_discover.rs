@@ -83,84 +83,81 @@ pub fn is_host_managed_identity(identity: &SecurityIdentity) -> bool {
 fn host_nat_uuid(key: &str) -> Uuid {
     Uuid::new_v5(
         &Uuid::NAMESPACE_DNS,
-        format!("zyvor-fabricd:host:nat:{key}").as_bytes(),
+        format!("sentrad:host:nat:{key}").as_bytes(),
     )
 }
 
 fn host_service_uuid(key: &str) -> Uuid {
     Uuid::new_v5(
         &Uuid::NAMESPACE_DNS,
-        format!("zyvor-fabricd:host:svc:{key}").as_bytes(),
+        format!("sentrad:host:svc:{key}").as_bytes(),
     )
 }
 
 fn host_zone_uuid(name: &str) -> Uuid {
     Uuid::new_v5(
         &Uuid::NAMESPACE_DNS,
-        format!("zyvor-fabricd:host:fwzone:{name}").as_bytes(),
+        format!("sentrad:host:fwzone:{name}").as_bytes(),
     )
 }
 
 fn host_qos_uuid(key: &str) -> Uuid {
     Uuid::new_v5(
         &Uuid::NAMESPACE_DNS,
-        format!("zyvor-fabricd:host:qos:{key}").as_bytes(),
+        format!("sentrad:host:qos:{key}").as_bytes(),
     )
 }
 
 fn host_profile_uuid(key: &str) -> Uuid {
     Uuid::new_v5(
         &Uuid::NAMESPACE_DNS,
-        format!("zyvor-fabricd:host:fwprof:{key}").as_bytes(),
+        format!("sentrad:host:fwprof:{key}").as_bytes(),
     )
 }
 
 fn host_vpn_uuid(interface_name: &str) -> Uuid {
     Uuid::new_v5(
         &Uuid::NAMESPACE_DNS,
-        format!("zyvor-fabricd:host:vpn:{interface_name}").as_bytes(),
+        format!("sentrad:host:vpn:{interface_name}").as_bytes(),
     )
 }
 
 fn host_dns_zone_uuid(name: &str) -> Uuid {
     Uuid::new_v5(
         &Uuid::NAMESPACE_DNS,
-        format!("zyvor-fabricd:host:dnszone:{name}").as_bytes(),
+        format!("sentrad:host:dnszone:{name}").as_bytes(),
     )
 }
 
 fn host_dns_policy_uuid(key: &str) -> Uuid {
     Uuid::new_v5(
         &Uuid::NAMESPACE_DNS,
-        format!("zyvor-fabricd:host:dnspol:{key}").as_bytes(),
+        format!("sentrad:host:dnspol:{key}").as_bytes(),
     )
 }
 
 fn host_dns_upstream_zone_id() -> Uuid {
-    Uuid::new_v5(
-        &Uuid::NAMESPACE_DNS,
-        b"zyvor-fabricd:host:dns:upstream-zone",
-    )
+    Uuid::new_v5(&Uuid::NAMESPACE_DNS, b"sentrad:host:dns:upstream-zone")
 }
 
 fn host_mirror_uuid(key: &str) -> Uuid {
     Uuid::new_v5(
         &Uuid::NAMESPACE_DNS,
-        format!("zyvor-fabricd:host:mirror:{key}").as_bytes(),
+        format!("sentrad:host:mirror:{key}").as_bytes(),
     )
 }
 
 fn host_monitor_uuid(key: &str) -> Uuid {
     Uuid::new_v5(
         &Uuid::NAMESPACE_DNS,
-        format!("zyvor-fabricd:host:monitor:{key}").as_bytes(),
+        format!("sentrad:host:monitor:{key}").as_bytes(),
     )
 }
 
 fn host_network_policy_uuid(key: &str) -> Uuid {
     Uuid::new_v5(
         &Uuid::NAMESPACE_DNS,
-        format!("zyvor-fabricd:host:netpol:{key}").as_bytes(),
+        format!("sentrad:host:netpol:{key}").as_bytes(),
     )
 }
 
@@ -793,7 +790,7 @@ const HOST_IDENTITY_BASE: u32 = 200_000;
 fn host_identity_id(key: &str) -> u32 {
     let uuid = Uuid::new_v5(
         &Uuid::NAMESPACE_DNS,
-        format!("zyvor-fabricd:host:identity:{key}").as_bytes(),
+        format!("sentrad:host:identity:{key}").as_bytes(),
     );
     let bytes = uuid.as_bytes();
     let n = u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);

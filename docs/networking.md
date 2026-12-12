@@ -51,7 +51,7 @@ Bridged VMs get an address one of two ways:
 - **Static** — set `network_static_ip: true` on the VM (or check "Assign the IP statically via cloud-init" in the Create VM wizard) to bake a fixed address into the guest's netplan config via cloud-init at boot, instead of depending on a DHCP client running inside the guest.
 
 ```toml
-# /etc/zyvor-fabricd/zyvor-fabricd.toml
+# /etc/sentrad/sentrad.toml
 [network]
 mode = "bridge"
 bridge = "br0"
@@ -417,7 +417,7 @@ sudo iptables -t nat -L PREROUTING -n -v
 sudo wg show
 
 # NAT rules
-sudo nft list table ip zyvor-fabricd_nat
+sudo nft list table ip sentrad_nat
 
 # Mirror rules
 sudo tc -s qdisc show

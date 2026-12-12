@@ -38,7 +38,7 @@ fn not_configured() -> Response {
     (
         StatusCode::SERVICE_UNAVAILABLE,
         Json(json!({
-            "error": "agent_runtime.base_url is not configured — start sentra-agent-runtime and set [agent_runtime] in zyvor-fabricd.toml"
+            "error": "agent_runtime.base_url is not configured — start sentra-agent-runtime and set [agent_runtime] in sentrad.toml"
         })),
     )
         .into_response()

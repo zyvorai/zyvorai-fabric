@@ -62,14 +62,14 @@ Prefer: ./scripts/deploy remote USER@HOST [flags]  |  ./scripts/deploy status
 
 deploy-remote.sh check [USER@HOST | USER HOST]
 
-Flow: rsync → ~/zyvor-fabric (or DEPLOY_DIR) → build on server → install → systemd → web.
+Flow: rsync → ~/sentra (or DEPLOY_DIR) → build on server → install → systemd → web.
 Full install: system deps + cargo build + systemd + dashboard.
 Quick: skip system deps (rsync + build + install + web).
 Open the UI at https://HOST:9095 (self-signed cert by default; config listens on 0.0.0.0 for remote IPv4 deploys).
 
 --remote-build   After rsync+chown, run `cargo build --release -p sentrad -p sentractl` only.
 --remote-check   Same but `cargo check` (faster compile smoke).
---uninstall      Stop service, remove binaries/units; keeps /var/lib/zyvor-fabricd data.
+--uninstall      Stop service, remove binaries/units; keeps /var/lib/sentrad data.
 
 Vendor binaries (guestkit-agent-cli, zyvor-guest-agent, fluxvm-guest-agent)
 live outside this repo's build and are NOT rebuilt by this script -- run
@@ -183,7 +183,7 @@ run() {
     else
         warn "curl missing — skip HTTP check"
     fi
-    ctl="${REMOTE_DIR:-$HOME/zyvor-fabric}/sentrad-ctl"
+    ctl="${REMOTE_DIR:-$HOME/sentra}/sentrad-ctl"
     if [[ -x "$ctl" ]]; then
         printf '\n🧪 sentrad-ctl verify\n'
         SENTRAD_URL="https://127.0.0.1:${API_PORT}" "$ctl" verify 2>/dev/null && ok "verify passed" || warn "verify failed (check admin password / service logs)"
@@ -282,7 +282,7 @@ fi
 
 HEALTH_URL="${HEALTH_URL/127.0.0.1/${HOST}}"
 
-[[ -f "$REPO/backend/Cargo.toml" ]] || die "run from zyvor-fabric repo root"
+[[ -f "$REPO/backend/Cargo.toml" ]] || die "run from sentra repo root"
 [[ -n "${SSHPASS:-}" ]] && ! command -v sshpass &>/dev/null && die "install sshpass for password auth"
 command -v rsync &>/dev/null || die "rsync required"
 
@@ -290,7 +290,7 @@ if $UNINSTALL; then
     deploy_ui_uninstall_banner
     deploy_ui_kv "🎯" "Target" "$REMOTE"
     deploy_ui_kv "📁" "Remote dir" "$REMOTE_DIR"
-    phase 1 1 "Uninstall sentrad" "stop services · remove binaries · keep /var/lib/zyvor-fabricd"
+    phase 1 1 "Uninstall sentrad" "stop services · remove binaries · keep /var/lib/sentrad"
     ssh_r_bash "$REMOTE" "
 set -euo pipefail
 SUDO='${SUDO}'
@@ -305,14 +305,14 @@ done
 for bin in sentrad sentractl zyvorctl; do
   \$SUDO rm -f /usr/bin/\$bin 2>/dev/null || true
 done
-\$SUDO rm -rf /usr/share/zyvor-fabricd 2>/dev/null || true
-\$SUDO rm -rf /etc/zyvor-fabricd 2>/dev/null || true
+\$SUDO rm -rf /usr/share/sentrad 2>/dev/null || true
+\$SUDO rm -rf /etc/sentrad 2>/dev/null || true
 rm -rf \"\$REMOTE_DIR\"
 \$SUDO systemctl daemon-reload
 echo 'Done'
 " || die "uninstall failed"
     ok "sentrad removed from ${HOST}"
-    tip "Kept: /var/lib/zyvor-fabricd (user data, images, auth.db)"
+    tip "Kept: /var/lib/sentrad (user data, images, auth.db)"
     exit 0
 fi
 
@@ -521,7 +521,7 @@ phase "$install_step" "$TOTAL_STEPS" "Install binaries and systemd units" "confi
 # FORCE_ADMIN_RESET=1 wipes it first. Detect that up front so we don't
 # overwrite .admin_password with a value that silently never applies.
 AUTH_DB_EXISTS=false
-if ssh_r_bash "$REMOTE" "[ -f /var/lib/zyvor-fabricd/auth.db ] && echo yes || echo no" | tr -d '\r' | grep -q '^yes$'; then
+if ssh_r_bash "$REMOTE" "[ -f /var/lib/sentrad/auth.db ] && echo yes || echo no" | tr -d '\r' | grep -q '^yes$'; then
     AUTH_DB_EXISTS=true
 fi
 ADMIN_APPLIES=true
@@ -576,11 +576,11 @@ fi
 # sentractl was named zyvorctl before the rename; drop stale copies
 \$SUDO rm -f /usr/bin/zyvorctl /usr/local/bin/zyvorctl
 
-\$SUDO install -d /etc/zyvor-fabricd /var/lib/zyvor-fabricd/images /var/lib/zyvor-fabricd/state /var/log/zyvor-fabricd /run/zyvor-fabricd
+\$SUDO install -d /etc/sentrad /var/lib/sentrad/images /var/lib/sentrad/state /var/log/sentrad /run/sentrad
 
-if [ ! -f /etc/zyvor-fabricd/zyvor-fabricd.toml ] && [ -f configs/zyvor-fabricd.toml ]; then
-    \$SUDO install -m 0644 configs/zyvor-fabricd.toml /etc/zyvor-fabricd/zyvor-fabricd.toml
-    echo '  ✅ Created /etc/zyvor-fabricd/zyvor-fabricd.toml'
+if [ ! -f /etc/sentrad/sentrad.toml ] && [ -f configs/sentrad.toml ]; then
+    \$SUDO install -m 0644 configs/sentrad.toml /etc/sentrad/sentrad.toml
+    echo '  ✅ Created /etc/sentrad/sentrad.toml'
 fi
 
 # Admin password (resolved on deploy host; never silent Admin@321).
@@ -588,9 +588,9 @@ fi
 # FORCE_ADMIN_RESET=1 wipes auth.db and reseeds -- note this deletes ALL
 # accounts (auth.db is a single `users` table), not just admin.
 ADMIN_PASS='${ADMIN_PASS}'
-ENV_FILE=/etc/zyvor-fabricd/zyvor-fabricd.env
-if [ ! -f \"\$ENV_FILE\" ] && [ -f configs/zyvor-fabricd.env ]; then
-    \$SUDO install -m 0644 configs/zyvor-fabricd.env \"\$ENV_FILE\"
+ENV_FILE=/etc/sentrad/sentrad.env
+if [ ! -f \"\$ENV_FILE\" ] && [ -f configs/sentrad.env ]; then
+    \$SUDO install -m 0644 configs/sentrad.env \"\$ENV_FILE\"
 fi
 \$SUDO touch \"\$ENV_FILE\"
 if \$SUDO grep -q '^SENTRAD_ADMIN_PASSWORD=' \"\$ENV_FILE\" 2>/dev/null; then
@@ -599,30 +599,30 @@ else
     echo \"SENTRAD_ADMIN_PASSWORD=\${ADMIN_PASS}\" | \$SUDO tee -a \"\$ENV_FILE\" >/dev/null
 fi
 if [ \"\$ADMIN_APPLIES\" = true ]; then
-    printf '%s' \"\$ADMIN_PASS\" | \$SUDO tee /var/lib/zyvor-fabricd/.admin_password >/dev/null
-    \$SUDO chmod 600 /var/lib/zyvor-fabricd/.admin_password
+    printf '%s' \"\$ADMIN_PASS\" | \$SUDO tee /var/lib/sentrad/.admin_password >/dev/null
+    \$SUDO chmod 600 /var/lib/sentrad/.admin_password
 fi
 if [ '${FORCE_ADMIN_RESET:-0}' = 1 ]; then
     \$SUDO systemctl stop sentrad 2>/dev/null || true
-    \$SUDO rm -f /var/lib/zyvor-fabricd/auth.db /var/lib/zyvor-fabricd/auth.db-wal /var/lib/zyvor-fabricd/auth.db-shm
+    \$SUDO rm -f /var/lib/sentrad/auth.db /var/lib/sentrad/auth.db-wal /var/lib/sentrad/auth.db-shm
     echo '  ✅ Reset auth.db (all accounts wiped) — admin will be reseeded on start'
 fi
 if [ \"\$ADMIN_APPLIES\" = true ]; then
-    echo '  ✅ Admin password set (admin · see /var/lib/zyvor-fabricd/.admin_password)'
+    echo '  ✅ Admin password set (admin · see /var/lib/sentrad/.admin_password)'
 else
     echo '  ⚠️  auth.db already existed — admin password NOT changed (daemon only seeds a password into an empty auth.db). Rerun with FORCE_ADMIN_RESET=1 to reset it (wipes ALL accounts, not just admin).'
 fi
 
-if [ -n \"\$BIND\" ] && [ -f /etc/zyvor-fabricd/zyvor-fabricd.toml ]; then
-    \$SUDO sed -i \"s/listen = \\\"127.0.0.1:/listen = \\\"\${BIND}:/\" /etc/zyvor-fabricd/zyvor-fabricd.toml
-    \$SUDO sed -i \"s/listen = \\\"0.0.0.0:/listen = \\\"\${BIND}:/\" /etc/zyvor-fabricd/zyvor-fabricd.toml
+if [ -n \"\$BIND\" ] && [ -f /etc/sentrad/sentrad.toml ]; then
+    \$SUDO sed -i \"s/listen = \\\"127.0.0.1:/listen = \\\"\${BIND}:/\" /etc/sentrad/sentrad.toml
+    \$SUDO sed -i \"s/listen = \\\"0.0.0.0:/listen = \\\"\${BIND}:/\" /etc/sentrad/sentrad.toml
     echo \"  ✅ listen bound to \${BIND}:\${API_PORT}\"
     # Advertise a reachable OpenStack catalog URL (not 0.0.0.0 / 127.0.0.1).
     PUBLIC_URL=\"https://${HOST}:\${API_PORT}\"
-    if \$SUDO grep -qE '^[[:space:]]*public_url[[:space:]]*=' /etc/zyvor-fabricd/zyvor-fabricd.toml; then
-        \$SUDO sed -i \"s|^[[:space:]]*public_url[[:space:]]*=.*|public_url = \\\"\${PUBLIC_URL}\\\"|\" /etc/zyvor-fabricd/zyvor-fabricd.toml
+    if \$SUDO grep -qE '^[[:space:]]*public_url[[:space:]]*=' /etc/sentrad/sentrad.toml; then
+        \$SUDO sed -i \"s|^[[:space:]]*public_url[[:space:]]*=.*|public_url = \\\"\${PUBLIC_URL}\\\"|\" /etc/sentrad/sentrad.toml
     else
-        \$SUDO sed -i \"/listen = /a public_url = \\\"\${PUBLIC_URL}\\\"\" /etc/zyvor-fabricd/zyvor-fabricd.toml
+        \$SUDO sed -i \"/listen = /a public_url = \\\"\${PUBLIC_URL}\\\"\" /etc/sentrad/sentrad.toml
     fi
     echo \"  ✅ public_url = \${PUBLIC_URL}\"
 fi
@@ -630,29 +630,29 @@ fi
 for unit in sentrad.service; do
     [ -f \"systemd/\$unit\" ] && \$SUDO install -m 644 \"systemd/\$unit\" \"/usr/lib/systemd/system/\$unit\"
 done
-if [ -f configs/pam.d/zyvor-fabricd ]; then
-    \$SUDO install -m 644 configs/pam.d/zyvor-fabricd /etc/pam.d/zyvor-fabricd
-    echo '  ✅ PAM service -> /etc/pam.d/zyvor-fabricd'
+if [ -f configs/pam.d/sentrad ]; then
+    \$SUDO install -m 644 configs/pam.d/sentrad /etc/pam.d/sentrad
+    echo '  ✅ PAM service -> /etc/pam.d/sentrad'
 fi
 
 # FluxVM's own systemd unit only grants itself write access under
 # /var/lib/fluxvm (ProtectSystem=strict) -- deliberately, since FluxVM
-# is a standalone product with no reason to know zyvor-fabric's directory
-# layout. Disk hotplug (attaching an image from zyvor-fabric's own catalog
+# is a standalone product with no reason to know sentra's directory
+# layout. Disk hotplug (attaching an image from sentra's own catalog
 # as a second, writable drive on a running VM) needs FluxVM's QEMU child
-# to open a file under /var/lib/zyvor-fabricd/images though -- found live:
+# to open a file under /var/lib/sentrad/images though -- found live:
 # 'blockdev-add failed ... Read-only file system'. Granted via a drop-in
 # on fluxvm.service instead of editing FluxVM's unit directly, so this
-# zyvor-fabric-specific grant lives in zyvor-fabric's own install step.
+# sentra-specific grant lives in sentra's own install step.
 if \$SUDO test -f /usr/lib/systemd/system/fluxvm.service -o -f /etc/systemd/system/fluxvm.service; then
     FLUXVM_DROPIN_DIR=/etc/systemd/system/fluxvm.service.d
-    FLUXVM_DROPIN=\"\$FLUXVM_DROPIN_DIR/zyvor-fabricd-images.conf\"
+    FLUXVM_DROPIN=\"\$FLUXVM_DROPIN_DIR/sentrad-images.conf\"
     if [ ! -f \"\$FLUXVM_DROPIN\" ]; then
         \$SUDO install -d -m 755 \"\$FLUXVM_DROPIN_DIR\"
-        printf '[Service]\nReadWritePaths=/var/lib/zyvor-fabricd/images\n' | \$SUDO tee \"\$FLUXVM_DROPIN\" >/dev/null
+        printf '[Service]\nReadWritePaths=/var/lib/sentrad/images\n' | \$SUDO tee \"\$FLUXVM_DROPIN\" >/dev/null
         \$SUDO systemctl daemon-reload
         \$SUDO systemctl restart fluxvm 2>/dev/null || true
-        echo '  ✅ Granted fluxvm write access to /var/lib/zyvor-fabricd/images (disk hotplug)'
+        echo '  ✅ Granted fluxvm write access to /var/lib/sentrad/images (disk hotplug)'
     fi
 fi
 
@@ -690,7 +690,7 @@ fi
 ok "Binaries and systemd installed"
 install_step=$((install_step + 1))
 
-phase "$install_step" "$TOTAL_STEPS" "Deploy web dashboard" "npm install · npm run build · /usr/share/zyvor-fabricd/web"
+phase "$install_step" "$TOTAL_STEPS" "Deploy web dashboard" "npm install · npm run build · /usr/share/sentrad/web"
 ssh_r_bash "$REMOTE" "
 set -euo pipefail
 SUDO='${SUDO}'
@@ -704,12 +704,12 @@ if [ -f web/package.json ] && command -v npm &>/dev/null; then
     tail -3 /tmp/zyvor-web-npm-build.log
     cd \"\$REMOTE_DIR\"
     if [ -d web/dist ]; then
-        \$SUDO rm -rf /usr/share/zyvor-fabricd/web
-        \$SUDO install -d /usr/share/zyvor-fabricd/web
-        \$SUDO cp -r web/dist/* /usr/share/zyvor-fabricd/web/
-        echo \"  ✅ Dashboard deployed: \$(find /usr/share/zyvor-fabricd/web -type f | wc -l) files\"
+        \$SUDO rm -rf /usr/share/sentrad/web
+        \$SUDO install -d /usr/share/sentrad/web
+        \$SUDO cp -r web/dist/* /usr/share/sentrad/web/
+        echo \"  ✅ Dashboard deployed: \$(find /usr/share/sentrad/web -type f | wc -l) files\"
     fi
-elif [ -f /usr/share/zyvor-fabricd/web/index.html ]; then
+elif [ -f /usr/share/sentrad/web/index.html ]; then
     echo '  ℹ️  Dashboard already deployed'
 else
     echo '  ⚠️  npm not found — skipping dashboard build'
@@ -746,7 +746,7 @@ if [[ "${ADMIN_APPLIES:-true}" != true ]]; then
 elif [[ "${FABRIC_LAB_DEFAULTS:-}" == "1" ]] && [[ -z "${FABRIC_ADMIN_PASSWORD:-}" ]] && [[ -z "${SENTRAD_ADMIN_PASSWORD:-}" ]]; then
     deploy_ui_kv "🔑" "Login" "admin / Admin@321  (FABRIC_LAB_DEFAULTS=1 · reset: FORCE_ADMIN_RESET=1)"
 elif $GENERATED_ADMIN_PASS; then
-    deploy_ui_kv "🔑" "Login" "admin / (generated · sudo cat /var/lib/zyvor-fabricd/.admin_password)"
+    deploy_ui_kv "🔑" "Login" "admin / (generated · sudo cat /var/lib/sentrad/.admin_password)"
 else
     deploy_ui_kv "🔑" "Login" "admin / (from env · see .admin_password · reset: FORCE_ADMIN_RESET=1)"
 fi
@@ -755,7 +755,7 @@ tip "HOST USER also works: ./scripts/deploy-remote.sh ${HOST} ${USER} --quick"
 
 if $RUN_E2E; then
     deploy_ui_highlight "🧪 Post-deploy E2E"
-    if ssh_r_bash "$REMOTE" "SENTRAD_URL=https://127.0.0.1:${API_PORT} ${REMOTE_DIR}/zyvor-fabricd-ctl verify"; then
+    if ssh_r_bash "$REMOTE" "SENTRAD_URL=https://127.0.0.1:${API_PORT} ${REMOTE_DIR}/sentrad-ctl verify"; then
         deploy_ui_celebrate "E2E passed"
     else
         warn "E2E failed (deploy itself succeeded)"
@@ -764,7 +764,7 @@ fi
 
 if $VERIFY_APIS; then
     deploy_ui_highlight "🔍 UX API audit"
-    ADMIN_PW="$(ssh_r_bash "$REMOTE" "sudo cat /var/lib/zyvor-fabricd/.admin_password 2>/dev/null | tr -d '\r'" || true)"
+    ADMIN_PW="$(ssh_r_bash "$REMOTE" "sudo cat /var/lib/sentrad/.admin_password 2>/dev/null | tr -d '\r'" || true)"
     if [[ -z "$ADMIN_PW" ]]; then
         if [[ -n "${FABRIC_ADMIN_PASSWORD:-}" ]]; then
             ADMIN_PW="${FABRIC_ADMIN_PASSWORD}"

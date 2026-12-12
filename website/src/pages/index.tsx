@@ -23,7 +23,7 @@ const DOORS: [string, string][] = [
 
 const PILLARS: [string, string, string, string][] = [
   ['Compute and network', 'VM lifecycle and software-defined networking, with a TC/eBPF dataplane that enforces per-VM policy and rate limits.', '/docs/network-fabric-architecture', 'Network Fabric'],
-  ['Secure by default', 'PAM, LDAP and OIDC sign-in, JWT auth, three-tier RBAC, audit export and encryption at rest. Built in, not bolted on.', 'https://github.com/zyvorai/fabric/blob/main/SECURITY.md', 'Security'],
+  ['Secure by default', 'PAM, LDAP and OIDC sign-in, JWT auth, three-tier RBAC, audit export and encryption at rest. Built in, not bolted on.', 'https://github.com/zyvorai/sentra/blob/main/SECURITY.md', 'Security'],
   ['Private inference (Beta)', 'OpenAI-compatible endpoints on the same daemon: models, Maglev-weighted backends and API keys. Single-cluster Beta, not GA.', '/docs/ai-workloads-at-a-glance', 'AI Workloads'],
 ];
 
@@ -39,7 +39,7 @@ const QUICK: Quick[] = [
     id: 'source',
     label: 'From source',
     blurb: 'Build, install, start the daemon, and create your first VM. Needs a Linux server with KVM.',
-    code: `git clone https://github.com/zyvorai/fabric.git && cd fabric
+    code: `git clone https://github.com/zyvorai/sentra.git && cd fabric
 make build && sudo make install
 sudo systemctl enable --now sentrad
 sentractl create web-01 --image fedora-41 --cpus 2 --memory 4096 --tenant acme`,

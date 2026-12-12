@@ -10,7 +10,7 @@ Private cloud control plane with no systemd dependency — vCenter-style VM ops,
 | Look up any screen | [Complete page index](PAGE_INDEX.md) |
 | Deploy, auth, ports | [Admin basics](admin-basics.md) |
 | Multi-page jobs | [Common workflows](workflows.md) |
-| Capability map | [Feature Guide](../zyvor-fabric-user-feature-guide.md) |
+| Capability map | [Feature Guide](../sentra-user-feature-guide.md) |
 
 ## Printable PDFs
 
@@ -22,10 +22,10 @@ Output lands in [`pdf/`](pdf/):
 
 | PDF | Contents |
 |-----|----------|
-| `Zyvor-Fabric-User-README.pdf` | This overview |
-| `Zyvor-Fabric-Getting-Started.pdf` | Access, basics, workflows |
-| `Zyvor-Fabric-Page-by-Page.pdf` | Complete page manual |
-| `Zyvor-Fabric-Admin-Basics.pdf` | Deploy, auth, ports |
+| `Sentra-User-README.pdf` | This overview |
+| `Sentra-Getting-Started.pdf` | Access, basics, workflows |
+| `Sentra-Page-by-Page.pdf` | Complete page manual |
+| `Sentra-Admin-Basics.pdf` | Deploy, auth, ports |
 
 ## Product at a glance
 

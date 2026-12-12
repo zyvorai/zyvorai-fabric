@@ -44,7 +44,7 @@ The economic-buyer row is the one most positioning docs skip. The short version 
 | **Product** | Sentra | Marketing, UI, documentation, sales |
 | **Daemon** | `sentrad` | systemd unit, config paths, APIs — stable technical identifier |
 | **CLI** | `sentractl`, `sentrad-ctl` | Operational tools |
-| **Repo** | [zyvorai/fabric](https://github.com/zyvorai/fabric) | Canonical GitHub org repo |
+| **Repo** | [zyvorai/fabric](https://github.com/zyvorai/sentra) | Canonical GitHub org repo |
 
 Keeping `sentrad` as the daemon name avoids breaking installs, Ansible roles, and automation. User-facing surfaces say **Sentra**; ops runbooks reference `sentrad` where commands and paths matter.
 
@@ -148,7 +148,7 @@ Zyvor Production Licence v2.0 (SPDX: LicenseRef-Zyvor-Production-2.0), applied t
 ## Links
 
 - Product: [zyvor.dev](https://zyvor.dev)
-- Repository: [github.com/zyvorai/fabric](https://github.com/zyvorai/fabric)
+- Repository: [github.com/zyvorai/sentra](https://github.com/zyvorai/sentra)
 - Naming: [NAMING.md](NAMING.md)
 - Documentation: [docs/index.md](index.md)
 - Client decks: [client-presentations/](client-presentations/)

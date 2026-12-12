@@ -340,7 +340,7 @@ Configuration:
 |---|---|---|
 | `ZYVOR_AGENT_LISTEN` | `127.0.0.1:9096` | public Agent Runtime API |
 | `ZYVOR_AGENT_EGRESS_LISTEN` | `0.0.0.0:18082` | guest-accessible host egress broker |
-| `ZYVOR_AGENT_STATE_DIR` | `/var/lib/zyvor-fabric-agent` | deployment/session/event state |
+| `ZYVOR_AGENT_STATE_DIR` | `/var/lib/sentra-agent` | deployment/session/event state |
 | `ZYVOR_AGENT_SNAPSHOT_DIR` | `/var/lib/fluxvm/agent-snapshots` | FluxVM hibernation snapshots |
 | `ZYVOR_AGENT_FLUXVM_URL` | `http://127.0.0.1:7788` | FluxVM API |
 | `ZYVOR_AGENT_FLUXVM_TOKEN` | unset | FluxVM bearer token |
@@ -366,7 +366,7 @@ The Agent Runtime refuses to start unless `ZYVOR_AGENT_API_TOKEN` is set, or `ZY
 ## Write an agent
 
 ```ts
-import { defineAgent } from "@zyvor/fabric-agent";
+import { defineAgent } from "@zyvor/sentra-agent";
 
 export default defineAgent({
   async run(ctx) {
@@ -417,7 +417,7 @@ Prefer deploying from the web console instead of the CLI? Build the bundle local
 ## Start, stream and steer
 
 ```ts
-import { Fabric } from "@zyvor/fabric-agent";
+import { Fabric } from "@zyvor/sentra-agent";
 
 const fabric = new Fabric({
   baseUrl: process.env.FABRIC_AGENT_URL,

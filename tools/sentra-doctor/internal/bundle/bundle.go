@@ -18,7 +18,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/zyvorai/fabric/tools/sentra-doctor/internal/doctor"
+	"github.com/zyvorai/sentra/tools/sentra-doctor/internal/doctor"
 )
 
 const maxCollectedBytes = 2 * 1024 * 1024
@@ -74,7 +74,7 @@ func Create(report doctor.Report, opts Options) (string, error) {
 	if opts.ConfigPath != "" {
 		_ = c.addConfigMetadata(opts.ConfigPath)
 		if opts.IncludeConfig {
-			_ = c.addRedactedFile("config/zyvor-fabricd.toml.redacted", opts.ConfigPath)
+			_ = c.addRedactedFile("config/sentrad.toml.redacted", opts.ConfigPath)
 		}
 	}
 	if opts.IncludeLogs {

@@ -97,7 +97,7 @@ FluxVM (see "FluxVM") -- there's no other backend to choose.
 
 **FluxVM**: A disposable-VM engine ([github.com/zyvorai/fluxvm](https://github.com/zyvorai/fluxvm))
 with no systemd dependency, reached over its REST API and vsock guest agent
-(`driver.fluxvm_url` in `zyvor-fabricd.toml`). Sentra's only VM
+(`driver.fluxvm_url` in `sentrad.toml`). Sentra's only VM
 driver.
 
 **Encryption**: VM disk encryption using key management providers. Supports

@@ -83,8 +83,8 @@ done
 echo ""
 echo "  ── Configuration ──"
 check _ssh "
-    if [ -f /etc/zyvor-fabricd/zyvor-fabricd.toml ]; then
-        echo '  ✅ Config: /etc/zyvor-fabricd/zyvor-fabricd.toml'
+    if [ -f /etc/sentrad/sentrad.toml ]; then
+        echo '  ✅ Config: /etc/sentrad/sentrad.toml'
         true
     else
         echo '  ❌ Config: not found'
@@ -96,12 +96,12 @@ check _ssh "
 echo ""
 echo "  ── Storage ──"
 check _ssh "
-    if [ -d /var/lib/zyvor-fabricd ]; then
-        SIZE=\$(du -sh /var/lib/zyvor-fabricd 2>/dev/null | cut -f1)
-        echo \"  ✅ /var/lib/zyvor-fabricd: \$SIZE\"
+    if [ -d /var/lib/sentrad ]; then
+        SIZE=\$(du -sh /var/lib/sentrad 2>/dev/null | cut -f1)
+        echo \"  ✅ /var/lib/sentrad: \$SIZE\"
         true
     else
-        echo '  ❌ /var/lib/zyvor-fabricd: not found'
+        echo '  ❌ /var/lib/sentrad: not found'
         false
     fi
 "
@@ -110,7 +110,7 @@ check _ssh "
 echo ""
 echo "  ── Dashboard ──"
 check _ssh "
-    for dir in /usr/share/zyvor-fabricd/web /usr/local/share/zyvor-fabricd/web; do
+    for dir in /usr/share/sentrad/web /usr/local/share/sentrad/web; do
         if [ -d \"\$dir\" ] && [ -f \"\$dir/index.html\" ]; then
             COUNT=\$(find \$dir -type f | wc -l)
             echo \"  ✅ Dashboard: \$dir (\$COUNT files)\"

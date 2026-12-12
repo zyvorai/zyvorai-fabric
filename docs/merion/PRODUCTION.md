@@ -21,7 +21,7 @@ Check a running install any time with `./scripts/merionctl doctor [--smoke]`.
 ## Install Merion on Kubernetes
 
 `charts/zyvor-merion` runs the Merion runtime as a `hostNetwork` DaemonSet next to FluxVM on each node. It does not install
-FluxVM: install the `zyvor-fabric` chart (or run FluxVM yourself) on the same nodes, which need `/dev/kvm`.
+FluxVM: install the `sentra` chart (or run FluxVM yourself) on the same nodes, which need `/dev/kvm`.
 
 ```bash
 # 1. build and push the runtime image (agent-runtime/Dockerfile), then:

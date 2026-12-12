@@ -26,8 +26,8 @@ jobs:
         run: |
           helm template test operator/charts/sentra-operator > /tmp/operator.yaml
           grep -q 'SENTRAD_URL' /tmp/operator.yaml
-          grep -q 'virtualmachines.zyvor-fabricd.io' /tmp/operator.yaml
-          grep -q 'containergroups.zyvor-fabricd.io' /tmp/operator.yaml
+          grep -q 'virtualmachines.sentrad.io' /tmp/operator.yaml
+          grep -q 'containergroups.sentrad.io' /tmp/operator.yaml
           grep -q 'resources: \["containergroups"' /tmp/operator.yaml
 
   kind-e2e:
@@ -174,7 +174,7 @@ jobs:
       - name: Create VirtualMachine CR and wait for status
         run: |
           kubectl apply -f - <<'EOF'
-          apiVersion: zyvor-fabricd.io/v1alpha1
+          apiVersion: sentrad.io/v1alpha1
           kind: VirtualMachine
           metadata:
             name: e2e-vm

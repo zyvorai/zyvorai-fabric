@@ -5,10 +5,10 @@
 
 DOCUMENTATION = r'''
 ---
-module: zyvor_fabric_vm
-short_description: Manage VMs in zyvor-fabricd
+module: sentra_vm
+short_description: Manage VMs in sentrad
 description:
-    - Create, delete, start, and stop virtual machines managed by zyvor-fabricd.
+    - Create, delete, start, and stop virtual machines managed by sentrad.
     - Supports idempotent operations with state-based management.
 version_added: "1.0.0"
 options:
@@ -43,7 +43,7 @@ options:
         type: list
         elements: str
     api_url:
-        description: URL of the zyvor-fabricd API server.
+        description: URL of the sentrad API server.
         type: str
         default: "http://127.0.0.1:9095"
     api_token:
@@ -51,36 +51,36 @@ options:
         type: str
         no_log: true
 author:
-    - zyvor-fabricd contributors
+    - sentrad contributors
 '''
 
 EXAMPLES = r'''
 - name: Create a VM
-  zyvor_fabric_vm:
+  sentra_vm:
     name: web-01
     state: present
-    image: /var/lib/zyvor-fabricd/images/ubuntu.img
+    image: /var/lib/sentrad/images/ubuntu.img
     cpus: 4
     memory: 4096
     disk: 40
 
 - name: Start a VM
-  zyvor_fabric_vm:
+  sentra_vm:
     name: web-01
     state: started
 
 - name: Stop a VM
-  zyvor_fabric_vm:
+  sentra_vm:
     name: web-01
     state: stopped
 
 - name: Restart a VM
-  zyvor_fabric_vm:
+  sentra_vm:
     name: web-01
     state: restarted
 
 - name: Delete a VM
-  zyvor_fabric_vm:
+  sentra_vm:
     name: web-01
     state: absent
 '''
@@ -95,7 +95,7 @@ vm:
         state: running
         cpus: 4
         memory: 4096
-        image: /var/lib/zyvor-fabricd/images/ubuntu.img
+        image: /var/lib/sentrad/images/ubuntu.img
 changed:
     description: Whether the module made any changes.
     type: bool
@@ -115,7 +115,7 @@ from ansible.module_utils.basic import AnsibleModule
 
 
 class ZyvorFabricdAPI:
-    """Minimal API wrapper for the zyvor-fabricd REST API."""
+    """Minimal API wrapper for the sentrad REST API."""
 
     def __init__(self, base_url, token=None):
         self.base_url = base_url.rstrip("/")
@@ -227,7 +227,7 @@ def run_module():
         existing_vm = api.get_vm(name)
     except requests.exceptions.ConnectionError:
         module.fail_json(
-            msg=f"Cannot connect to zyvor-fabricd at {api_url}. "
+            msg=f"Cannot connect to sentrad at {api_url}. "
             "Is the daemon running?"
         )
         return
@@ -361,13 +361,13 @@ def run_module():
             except (ValueError, AttributeError):
                 error_detail = e.response.text or str(e)
         module.fail_json(
-            msg=f"zyvor-fabricd API error: {error_detail}",
+            msg=f"sentrad API error: {error_detail}",
             exception=traceback.format_exc(),
         )
         return
     except requests.exceptions.ConnectionError:
         module.fail_json(
-            msg=f"Lost connection to zyvor-fabricd at {api_url}.",
+            msg=f"Lost connection to sentrad at {api_url}.",
             exception=traceback.format_exc(),
         )
         return

@@ -66,7 +66,7 @@ func DefaultConfig() Config {
 		FabricReadyURL: "http://127.0.0.1:9095/readyz",
 		FluxVMAddress:  "127.0.0.1:7788",
 		FluxVMReadyURL: "http://127.0.0.1:7788/readyz",
-		DataDir:        "/var/lib/zyvor-fabricd",
+		DataDir:        "/var/lib/sentrad",
 		MinimumFreeGiB: 10,
 		HTTPTimeout:    2 * time.Second,
 		TCPTimeout:     2 * time.Second,

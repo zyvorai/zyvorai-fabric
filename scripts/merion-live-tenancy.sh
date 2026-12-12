@@ -80,7 +80,7 @@ echo "== a phone-signed approval on the shard"
 # is still waiting: a "waiter" agent, started as ana, that takes two steers.
 WPACK="$WORK/waiter"; mkdir -p "$WPACK"
 cat > "$WPACK/agent.ts" <<'TS'
-import { defineAgent } from "@zyvor/fabric-agent";
+import { defineAgent } from "@zyvor/sentra-agent";
 export default defineAgent({ async run(ctx) {
   const seen = [];
   for (let i = 0; i < 2; i++) seen.push(await ctx.nextSteer({ timeoutMs: 300000 }));

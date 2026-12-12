@@ -46,16 +46,16 @@ fi
 echo "=== Building sentrad:${TAG} ==="
 "${BUILDER}" build "${build_args[@]}" -t "sentrad:${TAG}" "${ROOT}"
 
-echo "=== Building zyvor-fabric-fluxvm:${TAG} (context: ${FLUXVM_DIR}, +guestkit: ${GUESTKIT_DIR}) ==="
+echo "=== Building sentra-fluxvm:${TAG} (context: ${FLUXVM_DIR}, +guestkit: ${GUESTKIT_DIR}) ==="
 "${BUILDER}" build "${build_args[@]}" \
   --build-context "guestkit=${GUESTKIT_DIR}" \
-  -t "zyvor-fabric-fluxvm:${TAG}" \
+  -t "sentra-fluxvm:${TAG}" \
   -f "${FLUXVM_DIR}/Dockerfile" \
   "${FLUXVM_DIR}"
 
 echo ""
 echo "=== Built ==="
 echo "  sentrad:${TAG}"
-echo "  zyvor-fabric-fluxvm:${TAG}"
+echo "  sentra-fluxvm:${TAG}"
 echo ""
 echo "Run: docker compose up -d   (or: podman compose up -d)"

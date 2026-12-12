@@ -250,7 +250,7 @@ export function CreateDnsPolicyModal({ zones, onClose, onCreated }: { zones: Dns
   const [name, setName] = useState('')
   const [zoneId, setZoneId] = useState(zones[0]?.id ?? '')
   const [labels, setLabels] = useState<Record<string, string>>({})
-  const [recordTemplate, setRecordTemplate] = useState('{name}.zyvor-fabricd.local')
+  const [recordTemplate, setRecordTemplate] = useState('{name}.sentrad.local')
   const [recordType, setRecordType] = useState<DnsRecordType>('A')
   const [enabled, setEnabled] = useState(true)
   const [submitting, setSubmitting] = useState(false)
@@ -293,7 +293,7 @@ export function CreateDnsPolicyModal({ zones, onClose, onCreated }: { zones: Dns
           </select>
         </div>
         <LabelSelectorInput labels={labels} onChange={setLabels} />
-        <InputField label="Record Template" value={recordTemplate} onChange={setRecordTemplate} placeholder="{name}.zyvor-fabricd.local" />
+        <InputField label="Record Template" value={recordTemplate} onChange={setRecordTemplate} placeholder="{name}.sentrad.local" />
         <div>
           <label className="block text-xs text-[var(--zf-muted)] mb-1">Record Type</label>
           <select aria-label="Record Type" value={recordType} onChange={e => setRecordType(e.target.value as DnsRecordType)} className="w-full bg-[var(--zf-surface)] border border-[var(--zf-hairline)] rounded-lg px-3 py-2 text-[var(--zf-ink)] text-sm focus:outline-none focus:border-blue-500">
@@ -523,7 +523,7 @@ export function EditDnsPolicyModal({ id, zones, onClose, onUpdated }: { id: stri
           </select>
         </div>
         <LabelSelectorInput labels={labels} onChange={setLabels} />
-        <InputField label="Record Template" value={recordTemplate} onChange={setRecordTemplate} placeholder="{name}.zyvor-fabricd.local" />
+        <InputField label="Record Template" value={recordTemplate} onChange={setRecordTemplate} placeholder="{name}.sentrad.local" />
         <div>
           <label className="block text-xs text-[var(--zf-muted)] mb-1">Record Type</label>
           <select aria-label="Record Type" value={recordType} onChange={e => setRecordType(e.target.value as DnsRecordType)} className="w-full bg-[var(--zf-surface)] border border-[var(--zf-hairline)] rounded-lg px-3 py-2 text-[var(--zf-ink)] text-sm focus:outline-none focus:border-blue-500">

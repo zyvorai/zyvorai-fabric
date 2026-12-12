@@ -32,13 +32,13 @@ async fn metrics_exports_request_series_with_bounded_labels() {
     let (status, body) = get(&app, "/metrics").await;
     assert_eq!(status, StatusCode::OK);
     assert!(body.contains(
-        "zyvor_fabricd_http_requests_total{method=\"GET\",route=\"/health\",status_class=\"2xx\"}"
+        "sentrad_http_requests_total{method=\"GET\",route=\"/health\",status_class=\"2xx\"}"
     ));
-    assert!(body.contains("zyvor_fabricd_http_request_duration_seconds_bucket"));
+    assert!(body.contains("sentrad_http_request_duration_seconds_bucket"));
     assert!(!body.contains("definitely-not-a-route"));
     // VM gauges are refreshed from the store on scrape (fresh store: zero VMs).
-    assert!(body.contains("zyvor_fabricd_vms_total 0"));
-    assert!(body.contains("zyvor_fabricd_vms_by_state{state=\"running\"} 0"));
+    assert!(body.contains("sentrad_vms_total 0"));
+    assert!(body.contains("sentrad_vms_by_state{state=\"running\"} 0"));
     // Per-VM series are off by default.
-    assert!(!body.contains("zyvor_fabricd_vm_cpu_usage_percent{"));
+    assert!(!body.contains("sentrad_vm_cpu_usage_percent{"));
 }

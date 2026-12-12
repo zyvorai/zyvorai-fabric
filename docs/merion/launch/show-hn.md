@@ -18,7 +18,7 @@ and a preview, and approvals signed with Touch ID.
 What it is not: not confidential computing yet. The evidence class is `software-test`, meaning whoever runs the host could read cell
 memory. Hardware attestation is designed but not verified. The Solvor build is ad-hoc signed for now.
 
-Repo: https://github.com/zyvorai/fabric · Mac app: https://github.com/zyvorai/solvor
+Repo: https://github.com/zyvorai/sentra · Mac app: https://github.com/zyvorai/solvor
 
 ## Questions to be ready for
 

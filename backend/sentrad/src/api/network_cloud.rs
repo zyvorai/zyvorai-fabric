@@ -252,7 +252,7 @@ pub async fn delete_floating_ip(
             return Err((
                 StatusCode::BAD_REQUEST,
                 Json(json!({
-                    "error": "This floating IP exists on the host and is not managed by zyvor-fabricd"
+                    "error": "This floating IP exists on the host and is not managed by sentrad"
                 })),
             ));
         }
@@ -286,7 +286,7 @@ pub async fn delete_floating_ip(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// POST /api/floating-ips/adopt - Import a host secondary address into zyvor-fabricd
+/// POST /api/floating-ips/adopt - Import a host secondary address into sentrad
 pub async fn adopt_floating_ip(
     RequireAdmin(_claims): RequireAdmin,
     State(state): State<Arc<AppState>>,
@@ -315,7 +315,7 @@ pub async fn adopt_floating_ip(
             StatusCode::CONFLICT,
             Json(json!({
                 "error": format!(
-                    "Floating IP {} on {} is already managed by zyvor-fabricd",
+                    "Floating IP {} on {} is already managed by sentrad",
                     host.address, host.interface
                 )
             })),
@@ -798,7 +798,7 @@ async fn write_resolv_conf(configs: &[DnsConfig], path: &str) -> std::io::Result
         }
     }
 
-    let mut content = String::from("# Managed by zyvor-fabricd — do not edit directly\n");
+    let mut content = String::from("# Managed by sentrad — do not edit directly\n");
     if !search_domains.is_empty() {
         content.push_str(&format!("search {}\n", search_domains.join(" ")));
     }
@@ -806,7 +806,7 @@ async fn write_resolv_conf(configs: &[DnsConfig], path: &str) -> std::io::Result
         content.push_str(&format!("nameserver {ns}\n"));
     }
 
-    let tmp_path = format!("{path}.zyvor-fabricd.tmp");
+    let tmp_path = format!("{path}.sentrad.tmp");
     tokio::fs::write(&tmp_path, &content).await?;
     tokio::fs::rename(&tmp_path, path).await
 }
@@ -930,9 +930,9 @@ pub async fn delete_dns_config(
 }
 
 async fn update_hosts_file(config: &DnsConfig) {
-    let hosts_path = "/etc/zyvor-fabricd-hosts";
+    let hosts_path = "/etc/sentrad-hosts";
 
-    let mut content = String::from("# Managed by zyvor-fabricd - do not edit\n");
+    let mut content = String::from("# Managed by sentrad - do not edit\n");
     for record in &config.records {
         if record.record_type == "A" {
             let value = record.value.replace(['\n', '\r'], "");

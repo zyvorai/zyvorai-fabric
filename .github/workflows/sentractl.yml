@@ -71,7 +71,7 @@ jobs:
           cfg="$("$BIN" config --color never)"
           [[ "$cfg" == *"server:"* ]]
           bash_comp="$("$BIN" completion bash)"
-          [[ "$bash_comp" == *"_fabricctl"* ]]
+          [[ "$bash_comp" == *"_sentractl"* ]]
           zsh_comp="$("$BIN" completion zsh)"
           [[ "$zsh_comp" == *"compdef"* ]]
           fish_comp="$("$BIN" completion fish)"

@@ -3,11 +3,11 @@
 #
 # Copy and customize before use:
 #   cp docker-compose.prod.example.yml docker-compose.prod.yml
-#   cp configs/zyvor-fabricd-prod.toml.example configs/zyvor-fabricd-prod.toml
+#   cp configs/sentrad-prod.toml.example configs/sentrad-prod.toml
 #   # Edit secrets (SENTRAD_ADMIN_PASSWORD, SENTRAD_JWT_SECRET)
 #   docker compose -f docker-compose.prod.yml up -d
 #
-# Assumes sentrad and zyvor-fabric-fluxvm images are already built
+# Assumes sentrad and sentra-fluxvm images are already built
 # and pushed to a registry you control (adapt scripts/build-container-images.sh
 # with PUSH=1 and a REGISTRY, or build+tag them yourself) -- pin a real TAG,
 # do not use :latest in production. See docs/DOCKER.md for host prerequisites
@@ -29,11 +29,11 @@ services:
       SENTRAD_JWT_SECRET: ${SENTRAD_JWT_SECRET:?set SENTRAD_JWT_SECRET}
       SENTRAD_LISTEN: "0.0.0.0:${SENTRAD_PORT:-9095}"
     volumes:
-      - sentrad-data:/var/lib/zyvor-fabricd
-      - sentrad-etc:/etc/zyvor-fabricd
+      - sentrad-data:/var/lib/sentrad
+      - sentrad-etc:/etc/sentrad
       # Overrides the eval config baked into the image -- see
-      # configs/zyvor-fabricd-prod.toml.example.
-      - ./configs/zyvor-fabricd-prod.toml:/etc/zyvor-fabricd/zyvor-fabricd.toml:ro
+      # configs/sentrad-prod.toml.example.
+      - ./configs/sentrad-prod.toml:/etc/sentrad/sentrad.toml:ro
     cap_add:
       - NET_ADMIN
       - SYS_ADMIN
@@ -57,7 +57,7 @@ services:
       retries: 3
 
   fluxvm:
-    image: ${REGISTRY:?set REGISTRY}/zyvor-fabric-fluxvm:${TAG:?set TAG e.g. v1.0.1}
+    image: ${REGISTRY:?set REGISTRY}/sentra-fluxvm:${TAG:?set TAG e.g. v1.0.1}
     container_name: fluxvm
     network_mode: host
     cgroup: host

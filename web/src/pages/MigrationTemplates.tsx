@@ -9,7 +9,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 
 interface MigrationTemplate { id: string; name: string; description: string; format: string; cpus: number; memory: number; network: string; compress: boolean; created_at: string }
 
-const STORAGE_KEY = 'zyvor_fabric_migration_templates'
+const STORAGE_KEY = 'sentra_migration_templates'
 const LEGACY_STORAGE_KEY = 'vmspawnd_migration_templates'
 
 function loadCustomTemplates(): MigrationTemplate[] {

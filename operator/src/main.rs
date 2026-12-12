@@ -44,7 +44,7 @@ async fn main() -> Result<()> {
         .init();
 
     tracing::info!(
-        "Starting zyvor-fabricd Kubernetes operator; AI kinds: {}",
+        "Starting sentrad Kubernetes operator; AI kinds: {}",
         crate::crd::production_ai_kinds().join(", ")
     );
 

@@ -10,7 +10,7 @@ Log file in → `triage.md` out: lines by level, the most repeated errors (numbe
 | Script | `./scripts/merion-demo.sh log-triage [file.log]` |
 | Runtime API | `POST /v1/demos/log-triage` (multipart field `file`, optional) |
 | fabricd proxy | `POST /api/demos/log-triage` (JWT) |
-| Pack | [`examples/merion-agents/log-triage/`](https://github.com/zyvorai/fabric/tree/main/examples/merion-agents/log-triage) |
+| Pack | [`examples/merion-agents/log-triage/`](https://github.com/zyvorai/sentra/tree/main/examples/merion-agents/log-triage) |
 
 ## Pass bar
 

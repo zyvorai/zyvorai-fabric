@@ -11,8 +11,8 @@ listen = "0.0.0.0:9095"
 cors_origins = ["http://localhost:9095"]
 
 [storage]
-path = "/var/lib/zyvor-fabricd"
-image_path = "/var/lib/zyvor-fabricd/images"
+path = "/var/lib/sentrad"
+image_path = "/var/lib/sentrad/images"
 
 [network]
 bridge = "br0"

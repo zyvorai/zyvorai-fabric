@@ -162,7 +162,7 @@ section "Storage Pools"
 api GET /api/storage/pools "" 200 "GET /api/storage/pools (list)"
 api GET /api/storage/pools/nonexistent "" 404 "GET /api/storage/pools/nonexistent (not found)"
 
-api POST /api/storage/pools/local '{"name":"e2e-pool","path":"/var/lib/zyvor-fabricd/e2e-pool","auto_start":true}' 200 "POST /api/storage/pools/local (create)"
+api POST /api/storage/pools/local '{"name":"e2e-pool","path":"/var/lib/sentrad/e2e-pool","auto_start":true}' 200 "POST /api/storage/pools/local (create)"
 api GET /api/storage/pools/e2e-pool "" 200 "GET /api/storage/pools/:name"
 api DELETE /api/storage/pools/e2e-pool "" 204 "DELETE /api/storage/pools/:name"
 
