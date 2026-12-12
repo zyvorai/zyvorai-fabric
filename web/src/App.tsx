@@ -26,6 +26,7 @@ const RunDetail = lazy(() => import('./pages/RunDetail'))
 const Approvals = lazy(() => import('./pages/Approvals'))
 const AgentAudit = lazy(() => import('./pages/AgentAudit'))
 const Governance = lazy(() => import('./pages/Governance'))
+const AgentInsights = lazy(() => import("./pages/AgentInsights"))
 const Usage = lazy(() => import('./pages/Usage'))
 const ModelAccess = lazy(() => import('./pages/ModelAccess'))
 const Registry = lazy(() => import('./pages/Registry'))
@@ -169,6 +170,7 @@ function ConsoleRoutes() {
             <Route path="infrastructure" element={<Dashboard />} />
             <Route path="runs" element={<Runs />} />
             <Route path="runs/compare" element={<RunCompare />} />
+            <Route path="agent-insights" element={<AgentInsights />} />
             <Route path="runs/:id" element={<RunDetail />} />
             <Route path="approvals" element={<Approvals />} />
             <Route path="agent-audit" element={<AgentAudit />} />

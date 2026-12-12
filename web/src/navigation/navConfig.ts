@@ -228,6 +228,7 @@ const AGENT_GROUPS: NavGroup[] = [
       { label: "Marketplace", path: "/app/marketplace", icon: Store },
       { label: 'Demos and packs', path: '/app/merion', icon: Bot },
       { label: 'Runs', path: '/app/runs', icon: Activity },
+      { label: 'Agent insights', path: '/app/agent-insights', icon: BarChart3 },
       { label: 'Approvals', path: '/app/approvals', icon: CheckCircle },
       { label: 'Live sessions', path: '/app/sessions', icon: Radio },
       { label: 'Registry', path: '/app/agents', icon: Bot },
