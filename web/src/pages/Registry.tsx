@@ -92,6 +92,7 @@ export default function Registry() {
                     <p className="sn-card-sub">
                       {m?.runtime ?? 'node'} · {m?.template ?? 'custom'}
                     </p>
+                    <p className="sn-card-sub">{m?.owner ? `Owner: ${m.owner}` : 'No owner set'}</p>
                   </div>
                   <span className={`sn-tier sn-tier-${e.reach.tier}`}>{REACH_LABEL[e.reach.tier]}</span>
                 </div>

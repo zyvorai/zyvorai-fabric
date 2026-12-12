@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- **Agent owner.** An agent manifest takes `owner` (1 to 120 characters of plain text, such as a team or an email). The registry shows it ("No owner set" otherwise) and `session.created` events carry it as `agent_owner`, so every run in the audit trail names who answers for the agent.
 - **Emergency stop.** `POST /v1/halt` stops every agent: new sessions are refused with `423` (people, schedules and triggers alike) and running ones are cancelled, unless `cancel_running` is false. `DELETE /v1/halt` resumes. `POST|DELETE /v1/agents/{name}/pause` does the same for one agent. The state is stored on disk, so it survives a restart, and each change is written to the audit log. Admin only; anyone signed in can read `GET /v1/halt`. Governance has an **Emergency stop** card.
 - **Tool-call limit.** `sequence.max_tool_calls` in an agent manifest refuses every brokered request (any method, MCP calls included) past that count in one session with `429` and records `egress.tool_budget` in the audit log.
 - **Rate a run, then keep it as a regression test.** `POST /v1/sessions/{id}/feedback` takes a rating, a note and a correction. An admin can call `POST /v1/sessions/{id}/save-as-eval` to copy the run into an eval set: the run must finish, a correction becomes a `contains` check, and a good run may not cost more than twice what it did. A completed run rated down needs a correction. Eval sets can run nightly (`PATCH /v1/evals/{id}` with `nightly`). The run page has the rating form; Evals has a "Run nightly" switch.

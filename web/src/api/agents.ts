@@ -15,6 +15,8 @@ export interface AgentManifest {
   runtime_port?: number
   ttl_seconds?: number
   max_concurrent_sessions?: number
+  /** Who answers for this agent (a person or team). */
+  owner?: string
   idle_hibernate_seconds?: number
   warm_pool_size?: number
   /** Per-user home disk — sessions must pass user_id (multi-tenant Merion). */

@@ -114,6 +114,10 @@ pub struct AgentManifest {
     /// `None` keeps the runtime-wide default behavior.
     #[serde(default)]
     pub max_concurrent_sessions: Option<usize>,
+    /// Who answers for this agent: a person or team, free text such as an email or a team name. Shown in the
+    /// registry and on governance, and written to the audit log when a session starts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner: Option<String>,
     /// When set, the runtime may hibernate a session that has been waiting for
     /// steering input without activity for this many seconds.
     #[serde(default)]
@@ -289,6 +293,14 @@ impl AgentManifest {
 
     /// Deploy-time checks for `egress_rules` and `taint`.
     pub fn validate_egress_policy(&self) -> Result<(), String> {
+        if let Some(owner) = &self.owner {
+            if owner.trim().is_empty()
+                || owner.chars().count() > 120
+                || owner.chars().any(char::is_control)
+            {
+                return Err("owner must be 1 to 120 characters of plain text".into());
+            }
+        }
         for rule in &self.egress_rules {
             if rule.host.trim().is_empty() {
                 return Err("egress_rules host may not be empty".into());
@@ -1378,6 +1390,19 @@ mod home_volume_tests {
     use super::*;
 
     #[test]
+    fn an_owner_must_be_short_plain_text() {
+        let mut m = manifest(None);
+        m.owner = Some("platform-team@example.com".into());
+        assert!(m.validate_egress_policy().is_ok());
+        m.owner = Some("  ".into());
+        assert!(m.validate_egress_policy().unwrap_err().contains("owner"));
+        m.owner = Some("x".repeat(121));
+        assert!(m.validate_egress_policy().is_err());
+        m.owner = Some("a\nb".into());
+        assert!(m.validate_egress_policy().is_err());
+    }
+
+    #[test]
     fn a_zero_write_limit_is_refused_at_deploy() {
         let mut m = manifest(None);
         m.sequence = Some(SequencePolicy {
@@ -1426,6 +1451,7 @@ mod home_volume_tests {
             card: false,
             ttl_seconds: None,
             max_concurrent_sessions: Some(1),
+            owner: None,
             idle_hibernate_seconds: None,
             warm_pool_size: 0,
             runtime: Default::default(),

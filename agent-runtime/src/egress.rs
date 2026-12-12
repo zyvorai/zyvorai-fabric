@@ -1582,6 +1582,7 @@ pub(crate) mod ask_tests {
             card: false,
             ttl_seconds: None,
             max_concurrent_sessions: None,
+            owner: None,
             idle_hibernate_seconds: None,
             warm_pool_size: 0,
             runtime: Default::default(),
