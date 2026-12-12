@@ -206,11 +206,22 @@ pub(crate) fn classify(method: &Method, rest: &str) -> Option<Rule> {
         (["tool-servers", name], "PUT" | "DELETE") if valid_skill_name(name) => {
             Some(rule(format!("/v1/mcp/servers/{name}"), Access::Admin))
         }
+        // Kill switch: stopping or resuming agents is admin only; anyone signed in can read the state.
+        (["halt"], "GET") => Some(rule("/v1/halt".into(), Access::Read)),
+        (["halt"], "POST" | "DELETE") => Some(rule("/v1/halt".into(), Access::Admin)),
+        (["agents", name, "pause"], "POST" | "DELETE") if is_agent_name(name) => {
+            Some(rule(format!("/v1/agents/{name}/pause"), Access::Admin))
+        }
         // Evals start real sessions that spend model budget, so every route is admin only.
         (["evals"], "GET" | "POST") => Some(rule("/v1/evals".into(), Access::Admin)),
         (["evals", id], "DELETE") if is_uuid(id) => {
             Some(rule(format!("/v1/evals/{id}"), Access::Admin))
         }
+        (["evals", id], "PATCH") if is_uuid(id) => {
+            Some(rule(format!("/v1/evals/{id}"), Access::Admin))
+        }
+        // Every rating of every run, across users: admin only.
+        (["feedback"], "GET") => Some(rule("/v1/feedback".into(), Access::Admin)),
         (["evals", id, "run"], "POST") if is_uuid(id) => {
             Some(rule(format!("/v1/evals/{id}/run"), Access::Admin))
         }
@@ -410,8 +421,39 @@ mod tests {
             assert_eq!(r.upstream, upstream);
         }
         assert!(classify(&Method::POST, "evals/not-an-id/run").is_none());
+        let patch = classify(&Method::PATCH, &format!("evals/{ID}")).unwrap();
+        assert_eq!(
+            (patch.access, patch.upstream.as_str()),
+            (Access::Admin, format!("/v1/evals/{ID}").as_str())
+        );
+        assert_eq!(get("feedback").unwrap().access, Access::Admin);
         assert!(classify(&Method::PUT, "evals").is_none());
         assert!(classify(&Method::GET, &format!("evals/{ID}/run")).is_none());
+    }
+
+    #[test]
+    fn the_kill_switch_is_admin_only_to_change_and_readable_by_everyone() {
+        assert_eq!(get("halt").unwrap().access, Access::Read);
+        for (m, path, upstream) in [
+            (Method::POST, "halt".to_string(), "/v1/halt".to_string()),
+            (Method::DELETE, "halt".to_string(), "/v1/halt".to_string()),
+            (
+                Method::POST,
+                "agents/code-fixer/pause".to_string(),
+                "/v1/agents/code-fixer/pause".to_string(),
+            ),
+            (
+                Method::DELETE,
+                "agents/code-fixer/pause".to_string(),
+                "/v1/agents/code-fixer/pause".to_string(),
+            ),
+        ] {
+            let r = classify(&m, &path).unwrap_or_else(|| panic!("{m} {path}"));
+            assert_eq!(r.access, Access::Admin);
+            assert_eq!(r.upstream, upstream);
+        }
+        assert!(classify(&Method::PUT, "halt").is_none());
+        assert!(classify(&Method::GET, "agents/code-fixer/pause").is_none());
     }
 
     #[test]

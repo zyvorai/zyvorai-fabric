@@ -245,6 +245,12 @@ impl ApiError {
             message: e.to_string(),
         }
     }
+    pub(crate) fn locked(message: impl Into<String>) -> Self {
+        Self {
+            status: StatusCode::LOCKED,
+            message: message.into(),
+        }
+    }
     fn unavailable(message: impl Into<String>) -> Self {
         Self {
             status: StatusCode::SERVICE_UNAVAILABLE,
@@ -378,9 +384,28 @@ pub fn public_router(state: Arc<AppState>) -> Router {
         )
         .route(
             "/v1/evals/{id}",
-            axum::routing::delete(crate::evals::delete_eval),
+            axum::routing::delete(crate::evals::delete_eval).patch(crate::evals::patch_eval),
         )
         .route("/v1/evals/{id}/run", post(crate::evals::start_eval_run))
+        .route(
+            "/v1/sessions/{id}/feedback",
+            get(crate::feedback::get_feedback).post(crate::feedback::post_feedback),
+        )
+        .route("/v1/feedback", get(crate::feedback::list_feedback))
+        .route(
+            "/v1/sessions/{id}/save-as-eval",
+            post(crate::feedback::save_as_eval),
+        )
+        .route(
+            "/v1/halt",
+            get(crate::halt::get_halt)
+                .post(crate::halt::set_halt)
+                .delete(crate::halt::clear_halt),
+        )
+        .route(
+            "/v1/agents/{name}/pause",
+            post(crate::halt::pause_agent).delete(crate::halt::resume_agent),
+        )
         .route("/v1/eval-runs", get(crate::evals::list_eval_runs))
         .route(
             "/v1/schedules/{id}",
@@ -963,6 +988,9 @@ pub(crate) async fn create_session(
     if let Some(value) = request_id.as_deref() {
         validate_request_id(value)?;
     }
+    if let Some(why) = state.store.halt.blocked(&agent.name).await {
+        return Err(ApiError::locked(why));
+    }
     check_session_user(&agent, req.user_id.as_deref())?;
     let ttl = req.ttl_seconds.or(agent.manifest.ttl_seconds);
     let start_policy = req.start_policy;
@@ -1127,6 +1155,7 @@ pub(crate) async fn create_session(
             user_id: req.user_id.clone(),
             tainted_by: vec![],
             writes: 0,
+            tool_calls: 0,
             confidential: confidential.clone(),
             agent_paused_reason: None,
             browse: {
@@ -5577,6 +5606,7 @@ mod tests {
             user_id: None,
             tainted_by: vec![],
             writes: 0,
+            tool_calls: 0,
             confidential: None,
             agent_paused_reason: None,
             browse: Default::default(),

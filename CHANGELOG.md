@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+- **Emergency stop.** `POST /v1/halt` stops every agent: new sessions are refused with `423` (people, schedules and triggers alike) and running ones are cancelled, unless `cancel_running` is false. `DELETE /v1/halt` resumes. `POST|DELETE /v1/agents/{name}/pause` does the same for one agent. The state is stored on disk, so it survives a restart, and each change is written to the audit log. Admin only; anyone signed in can read `GET /v1/halt`. Governance has an **Emergency stop** card.
+- **Tool-call limit.** `sequence.max_tool_calls` in an agent manifest refuses every brokered request (any method, MCP calls included) past that count in one session with `429` and records `egress.tool_budget` in the audit log.
+- **Rate a run, then keep it as a regression test.** `POST /v1/sessions/{id}/feedback` takes a rating, a note and a correction. An admin can call `POST /v1/sessions/{id}/save-as-eval` to copy the run into an eval set: the run must finish, a correction becomes a `contains` check, and a good run may not cost more than twice what it did. A completed run rated down needs a correction. Eval sets can run nightly (`PATCH /v1/evals/{id}` with `nightly`). The run page has the rating form; Evals has a "Run nightly" switch.
+
 ### Fixed
 - **A fresh build of Machina Desktop (`integrations/machina/desktop`) no longer fails on a Tauri version mismatch.** `@tauri-apps/api` is pinned to the 2.12 line and `package-lock.json` is committed.
 - **Cloud-init requests that fail no longer change the VM.** The ISO is generated before the hostname, keys, packages, commands and files are stored; a nested-alias `user_data` document is now refused with `400` instead of being accepted as "not YAML" and clearing the stored packages, commands and files.

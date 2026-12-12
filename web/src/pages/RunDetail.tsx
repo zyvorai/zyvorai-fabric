@@ -9,6 +9,8 @@ import { buildTrace, formatDuration, layoutBars, runDurationMs, TraceStep } from
 import { TERMINAL } from '../lib/agentOverview'
 import { formatUserError } from '../utils/apiError'
 import { Notice } from '../components/ui'
+import { useAuth } from '../contexts/AuthContext'
+import RunFeedback from './RunFeedback'
 
 const KIND_LABEL: Record<TraceStep['kind'], string> = {
   model: 'Model',
@@ -20,6 +22,7 @@ const KIND_LABEL: Record<TraceStep['kind'], string> = {
 
 export default function RunDetail() {
   const { id = '' } = useParams<{ id: string }>()
+  const { user } = useAuth()
   const [session, setSession] = useState<SessionView | null>(null)
   const [rows, setRows] = useState<AuditRow[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -154,6 +157,8 @@ export default function RunDetail() {
               </p>
             ) : null}
           </section>
+
+          {!live ? <RunFeedback sessionId={session.id} agent={session.agent} status={session.status} admin={user?.role === 'admin'} /> : null}
         </>
       ) : !error ? (
         <p className="sn-empty">Loading…</p>

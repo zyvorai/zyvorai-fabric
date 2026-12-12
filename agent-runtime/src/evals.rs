@@ -64,6 +64,9 @@ pub struct EvalSet {
     pub agent: String,
     pub cases: Vec<EvalCase>,
     pub created_at: DateTime<Utc>,
+    /// Run again about every 24 hours against the live version (see [`nightly_loop`]).
+    #[serde(default)]
+    pub nightly: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -393,6 +396,7 @@ pub(crate) async fn create_eval(
         agent: req.agent,
         cases: req.cases,
         created_at: Utc::now(),
+        nightly: false,
     };
     state
         .store
@@ -421,6 +425,13 @@ pub(crate) async fn start_eval_run(
     State(state): State<Arc<AppState>>,
     Path(id): Path<Uuid>,
 ) -> Result<(StatusCode, Json<EvalRun>), ApiError> {
+    begin_run(&state, id)
+        .await
+        .map(|run| (StatusCode::ACCEPTED, Json(run)))
+}
+
+/// Starts a run of the set against the agent's live version and returns at once; the cases run in the background.
+async fn begin_run(state: &Arc<AppState>, id: Uuid) -> Result<EvalRun, ApiError> {
     let Some(set) = state.store.get_eval(id).await else {
         return Err(ApiError::not_found("eval not found"));
     };
@@ -455,7 +466,67 @@ pub(crate) async fn start_eval_run(
         .await
         .map_err(ApiError::internal)?;
     tokio::spawn(run_eval(state.clone(), set, run.clone()));
-    Ok((StatusCode::ACCEPTED, Json(run)))
+    Ok(run)
+}
+
+const NIGHTLY_EVERY: chrono::Duration = chrono::Duration::hours(24);
+
+/// Sets marked `nightly` that are due: never run, or last started at least a day ago.
+pub fn due_nightly(sets: &[EvalSet], runs: &[EvalRun], now: DateTime<Utc>) -> Vec<Uuid> {
+    sets.iter()
+        .filter(|s| s.nightly)
+        .filter(|s| {
+            runs.iter()
+                .filter(|r| r.eval_id == s.id)
+                .map(|r| r.started_at)
+                .max()
+                .is_none_or(|last| now - last >= NIGHTLY_EVERY)
+        })
+        .map(|s| s.id)
+        .collect()
+}
+
+/// Every ten minutes, starts the nightly sets that are due. A paused or halted agent is skipped, not failed.
+pub async fn nightly_loop(state: Arc<AppState>) {
+    let mut tick = tokio::time::interval(Duration::from_secs(600));
+    loop {
+        tick.tick().await;
+        let sets = state.store.list_evals().await;
+        let runs = state.store.list_eval_runs(None).await;
+        for id in due_nightly(&sets, &runs, Utc::now()) {
+            let Some(set) = sets.iter().find(|s| s.id == id) else {
+                continue;
+            };
+            if state.store.halt.blocked(&set.agent).await.is_some() {
+                continue;
+            }
+            if let Err(error) = begin_run(&state, id).await {
+                tracing::warn!(eval = %id, error = error.message(), "nightly eval did not start");
+            }
+        }
+    }
+}
+
+#[derive(Deserialize)]
+pub(crate) struct PatchEvalRequest {
+    nightly: bool,
+}
+
+pub(crate) async fn patch_eval(
+    State(state): State<Arc<AppState>>,
+    Path(id): Path<Uuid>,
+    Json(req): Json<PatchEvalRequest>,
+) -> Result<Json<EvalSet>, ApiError> {
+    let Some(mut set) = state.store.get_eval(id).await else {
+        return Err(ApiError::not_found("eval not found"));
+    };
+    set.nightly = req.nightly;
+    state
+        .store
+        .save_eval(set.clone())
+        .await
+        .map_err(ApiError::internal)?;
+    Ok(Json(set))
 }
 
 #[derive(Deserialize)]
@@ -473,6 +544,44 @@ pub(crate) async fn list_eval_runs(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn set(nightly: bool) -> EvalSet {
+        EvalSet {
+            id: Uuid::new_v4(),
+            name: "s".into(),
+            agent: "a".into(),
+            cases: vec![],
+            created_at: Utc::now(),
+            nightly,
+        }
+    }
+
+    fn run_of(set: &EvalSet, started_at: DateTime<Utc>) -> EvalRun {
+        EvalRun {
+            id: Uuid::new_v4(),
+            eval_id: set.id,
+            agent: set.agent.clone(),
+            agent_version: "v1".into(),
+            status: RunStatus::Done,
+            started_at,
+            finished_at: None,
+            total: 0,
+            results: vec![],
+        }
+    }
+
+    #[test]
+    fn nightly_sets_are_due_when_never_run_or_a_day_old() {
+        let now = Utc::now();
+        let (never, fresh, stale, off) = (set(true), set(true), set(true), set(false));
+        let runs = vec![
+            run_of(&fresh, now - chrono::Duration::hours(3)),
+            run_of(&stale, now - chrono::Duration::hours(25)),
+            run_of(&stale, now - chrono::Duration::hours(49)),
+        ];
+        let sets = vec![never.clone(), fresh, stale.clone(), off];
+        assert_eq!(due_nightly(&sets, &runs, now), vec![never.id, stale.id]);
+    }
 
     fn outcome<'a>(status: SessionStatus, result: &'a Value, cost: f64) -> Outcome<'a> {
         Outcome {

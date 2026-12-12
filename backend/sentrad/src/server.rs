@@ -1327,6 +1327,15 @@ pub fn build_router(state: Arc<AppState>) -> Router {
             get(api::agent_runtime::session_report),
         )
         .route(
+            "/sessions/{id}/feedback",
+            get(api::agent_runtime::session_feedback_get)
+                .post(api::agent_runtime::session_feedback_post),
+        )
+        .route(
+            "/sessions/{id}/save-as-eval",
+            post(api::agent_runtime::session_save_as_eval),
+        )
+        .route(
             "/sessions/{id}/recording",
             get(api::agent_runtime::session_recording),
         )

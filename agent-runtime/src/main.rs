@@ -45,6 +45,7 @@ async fn main() -> Result<()> {
     let broker = egress::broker_router(state.clone()).layer(TraceLayer::new_for_http());
 
     sentra_agent_runtime::evals::close_interrupted(&state).await;
+    tokio::spawn(sentra_agent_runtime::evals::nightly_loop(state.clone()));
     tokio::spawn(app::sync_loop(state.clone()));
     tokio::spawn(app::auto_hibernate_loop(state.clone()));
     tokio::spawn(app::expiry_loop(state.clone()));

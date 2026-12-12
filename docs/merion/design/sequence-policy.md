@@ -21,3 +21,10 @@ building agent gateways ask for rules over the sequence of calls; this adds the 
 - No rule for ordering (for example "no send after reading from host X" other than what `taint` gives), byte totals,
   or time windows.
 - Tested with unit tests and a local stub upstream; not against a real agent.
+
+## Tool-call limit
+
+`sequence.max_tool_calls` (at least 1) is a circuit breaker rather than an approval: after that many brokered
+requests in one session, of any method and including MCP calls, each further request is refused with `429` and
+`egress.tool_budget` is written to the audit log. The count is `tool_calls` on the session. Unlike `max_writes`,
+nothing waits for a person, so a runaway loop stops by itself.

@@ -373,6 +373,7 @@ mod tests {
             user_id: None,
             tainted_by: vec![],
             writes: 0,
+            tool_calls: 0,
             confidential: None,
             agent_paused_reason: None,
             browse: Default::default(),

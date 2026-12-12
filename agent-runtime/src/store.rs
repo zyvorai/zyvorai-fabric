@@ -71,6 +71,10 @@ pub struct Store {
     pub receipts: crate::receipts::ReceiptStore,
     /// A person's own connections to outside accounts (refresh tokens, write-only).
     pub connections: crate::connections::ConnectionStore,
+    /// Kill switch: all agents halted, or single agents paused.
+    pub halt: crate::halt::HaltStore,
+    /// Ratings and corrections people gave finished runs.
+    pub feedback: crate::feedback::FeedbackStore,
 }
 
 impl Store {
@@ -88,7 +92,11 @@ impl Store {
         let connections =
             crate::connections::ConnectionStore::open(root.join("connections")).await?;
 
+        let halt = crate::halt::HaltStore::open(&root).await?;
+        let feedback = crate::feedback::FeedbackStore::open(&root).await?;
         let store = Self {
+            feedback,
+            halt,
             audit,
             skills,
             threads,
@@ -1780,6 +1788,7 @@ mod tests {
                 user_id: None,
                 tainted_by: vec![],
                 writes: 0,
+                tool_calls: 0,
                 confidential: None,
                 agent_paused_reason: None,
                 browse: Default::default(),

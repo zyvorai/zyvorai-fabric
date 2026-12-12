@@ -401,6 +401,50 @@ pub(crate) async fn authenticate_session(
 
 /// `chain_credential` names a credential the operator's fallback chain uses for this one request. It stands in for the
 /// manifest's grant of that single name; the vault, the egress policy and every other check still apply to it.
+/// Counts one brokered request against the agent's `sequence.max_tool_calls`. Past the limit the request is refused
+/// (429) and the refusal is written to the audit log, so a runaway loop stops without anyone watching.
+async fn charge_tool_call(
+    state: &AppState,
+    session: &SessionRecord,
+    manifest: &AgentManifest,
+) -> Result<(), (StatusCode, String)> {
+    let Some(max) = manifest.sequence.as_ref().and_then(|s| s.max_tool_calls) else {
+        return Ok(());
+    };
+    let mut allowed = false;
+    let updated = state
+        .store
+        .update_session(session.id, |s| {
+            if s.tool_calls < max {
+                s.tool_calls += 1;
+                allowed = true;
+            }
+        })
+        .await
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    if allowed {
+        return Ok(());
+    }
+    if let Err(error) = state
+        .store
+        .audit
+        .append(
+            Some(session.id),
+            AuditPhase::Denied,
+            "egress.tool_budget",
+            None,
+            json!({ "limit": max, "made": updated.tool_calls }),
+        )
+        .await
+    {
+        tracing::error!(%error, "failed to write tool budget audit entry");
+    }
+    Err((
+        StatusCode::TOO_MANY_REQUESTS,
+        format!("tool-call budget reached: {max} requests in this session"),
+    ))
+}
+
 async fn proxy_attempt(
     state: &AppState,
     headers: &HeaderMap,
@@ -420,6 +464,8 @@ async fn proxy_attempt(
                 "pinned agent deployment no longer exists".into(),
             )
         })?;
+
+    charge_tool_call(state, &session, &agent.manifest).await?;
 
     let url = Url::parse(&request.url)
         .map_err(|e| (StatusCode::BAD_REQUEST, format!("invalid egress URL: {e}")))?;
@@ -1504,6 +1550,7 @@ pub(crate) mod ask_tests {
             user_id: None,
             tainted_by: vec![],
             writes: 0,
+            tool_calls: 0,
             confidential: None,
             agent_paused_reason: None,
             browse: Default::default(),
@@ -3780,12 +3827,51 @@ pub(crate) mod ask_tests {
     }
 
     #[tokio::test]
+    async fn requests_past_the_tool_call_limit_are_refused_and_audited() {
+        let (port, counter) = upstream_counter().await;
+        let (state, session) = state_and_session().await;
+        let session = deploy_local_agent(&state, &session, |m| {
+            m.sequence = Some(crate::model::SequencePolicy {
+                max_tool_calls: Some(2),
+                ..Default::default()
+            });
+        })
+        .await;
+        // Reads count too: the first two flow, the third is refused before it leaves the host.
+        assert!(plain_call(&state, &session, port, "GET", None)
+            .await
+            .is_ok());
+        assert!(plain_call(&state, &session, port, "GET", None)
+            .await
+            .is_ok());
+        let before = hits(&counter);
+        let refused = plain_call(&state, &session, port, "GET", None)
+            .await
+            .unwrap_err();
+        assert_eq!(refused.0, StatusCode::TOO_MANY_REQUESTS);
+        assert!(refused.1.contains("tool-call budget"), "{}", refused.1);
+        assert_eq!(hits(&counter), before);
+        assert_eq!(
+            state
+                .store
+                .get_session(session.id)
+                .await
+                .unwrap()
+                .tool_calls,
+            2
+        );
+        let entries = state.store.audit.list(Some(session.id), 100).await.unwrap();
+        assert!(entries.iter().any(|e| e.action == "egress.tool_budget"));
+    }
+
+    #[tokio::test]
     async fn writes_past_the_sequence_limit_are_held_for_a_person() {
         let (port, counter) = upstream_counter().await;
         let (state, session) = state_and_session().await;
         let session = deploy_local_agent(&state, &session, |m| {
             m.sequence = Some(crate::model::SequencePolicy {
                 max_writes: Some(2),
+                ..Default::default()
             });
         })
         .await;

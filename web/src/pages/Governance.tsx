@@ -8,6 +8,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { buildInbox } from '../lib/governance'
 import { ancestry, quotaRows, timeline, validScope } from '../lib/controlReview'
 import TimedGrant from './TimedGrant'
+import KillSwitch from './KillSwitch'
 import '../styles/governance.css'
 
 async function snapshot() {
@@ -104,6 +105,7 @@ export default function Governance() {
       <button className="zf-btn" disabled={loading} onClick={load}><RefreshCw size={16} />Refresh</button>
     </header>
     {report.missing.length > 0 && <p role="alert">Unavailable data · {report.missing.join(', ')}</p>}
+    <KillSwitch agents={report.agents.map(a => a.name)} admin={user?.role === 'admin'} />
     <div className="gov-line">
       <h2>Your execution quotas</h2>
       <Link className="auth-link" to="/app/usage">Usage and budgets</Link>
