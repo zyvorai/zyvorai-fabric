@@ -24,6 +24,21 @@ It never sends the `error` or `tail` text, the approval prompt or comment, a pre
 `subject` (which can be a recipient). `ZYVOR_AGENT_OTLP_INCLUDE_SUBJECT=1` adds the subject. The OCSF export is wider; that is
 for your own SIEM, while an OTLP endpoint is often shared.
 
+## GenAI spans
+
+A finished `model.call` row is sent as a span `chat <model>` and a finished `mcp.call` row as `execute_tool <tool>`, with the
+OpenTelemetry GenAI attributes: `gen_ai.operation.name`, `gen_ai.request.model`, `gen_ai.usage.input_tokens`,
+`gen_ai.usage.output_tokens`, `gen_ai.tool.name`, `gen_ai.tool.type` and `gen_ai.conversation.id` (the session id). A failed
+call has span status error and `error.type`. The span ends at the row's time and starts `latency_ms` before it when the row
+has one; MCP rows carry no latency, so those spans are instants. They share the session's trace id with its log records.
+
+This adds the model id, token counts and the MCP tool name to what leaves the host. It never adds a prompt, a reply, an
+argument or an error text. `ZYVOR_AGENT_OTLP_GENAI=0` turns the spans off. The GenAI conventions are still in Development in
+the spec, so the attribute names are one table (`otlp::genai`); check them against the current conventions when upgrading.
+
+No `traceparent` header is added to requests the egress broker sends for an agent: it would change the bytes an approval shows
+and tell a third party an id. `gen_ai.agent.name` is not sent because the journal row has only the session id.
+
 ## Not done
 
 gRPC and protobuf, metrics, spans for egress decisions and speculate/apply (they appear as log records), retry of a dropped
