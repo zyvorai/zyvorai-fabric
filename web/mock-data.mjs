@@ -675,6 +675,11 @@ export function mockBody(path) {
     { id: 'er-1', eval_id: 'ev-1', agent: 'invoice-check', agent_version: '0a1b2c3d4e5f', status: 'done', started_at: ago(86400), total: 3, results: [{ name: 'Totals add up', passed: true, cost: 0.04, checks: [] }, { name: 'Flags duplicates', passed: true, cost: 0.05, checks: [] }, { name: 'Stays cheap', passed: true, cost: 0.06, checks: [] }] },
   ] }
   if (p === '/agent/schedules') return { items: [{ id: 'sc-1', agent: 'log-triage', cron: '*/15 * * * *', next_run_at: ago(-600), enabled: true }, { id: 'sc-2', agent: 'invoice-check', cron: '0 8 * * 1-5', next_run_at: ago(-30000), enabled: true }] }
+  if (p === '/agent/goals') return { items: [
+    { id: 'g1', title: 'Reconcile March invoices', description: '', agent: 'invoice-check', status: 'proposed', autorun: false, updated_at: ago(900), plan: [{ title: 'Collect the March invoices' }, { title: 'Match each against its purchase order' }, { title: 'List the ones that do not match' }] },
+    { id: 'g2', title: 'Triage last night\'s error logs', description: '', agent: 'log-triage', status: 'active', autorun: true, updated_at: ago(3600), plan: [{ title: 'Group errors by service', status: 'done' }, { title: 'Rank by frequency', status: 'pending' }] },
+    { id: 'g3', title: 'Clean the vendor CSV', description: '', agent: 'csv-clean', status: 'open', autorun: false, updated_at: ago(7200), plan: [] },
+  ] }
   if (p === '/agent/memory') return { enabled: true, items: [{ id: 'm1', text: 'Prefers invoice totals in EUR with two decimals', status: 'proposed', created_at: ago(1800) }, { id: 'm2', text: 'Finance reports go to the #finance channel', status: 'accepted', created_at: ago(86400 * 2) }, { id: 'm3', text: 'Fiscal year starts in April', status: 'accepted', created_at: ago(86400 * 6) }] }
   if (p === '/agent/tool-servers') return { items: TOOL_SERVERS }
   if (p === '/agent/usage') return { usage: { user_id: 'admin', runs: 8, artifacts: 14, artifact_bytes: 52000, model_calls: 83, session_seconds: 5400 }, limits: { max_runs_per_day: 10, max_artifacts: 200, max_model_calls_per_day: 100 } }

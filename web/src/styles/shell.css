@@ -1391,3 +1391,32 @@
 .sn-field {
   grid-template-columns: minmax(0, 1fr);
 }
+
+.sn-goal-form {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: end;
+}
+@media (max-width: 700px) {
+  .sn-goal-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.sn-goal-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+.sn-goal-plan {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+  list-style: decimal;
+}
+.sn-goal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
