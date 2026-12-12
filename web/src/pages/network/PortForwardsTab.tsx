@@ -9,12 +9,12 @@ import { ModalWrapper, InputField, HostBadge, HostManagedActions, isHostManaged,
 import { ListControls, DEFAULT_PAGE_SIZE, paginateSlice } from './ListControls'
 import { useReadOnly } from '../../contexts/ReadOnlyContext'
 
-type PfOriginFilter = 'all' | 'managed' | 'host' | 'zyvor-fabricd'
+type PfOriginFilter = 'all' | 'managed' | 'host' | 'sentrad'
 
 function portForwardOrigin(pf: PortForwardConfig): Exclude<PfOriginFilter, 'all'> {
   if (!isHostManaged(pf)) return 'managed'
   if (pf.id.startsWith('host:nft-ext')) return 'host'
-  if (pf.id.startsWith('host:nft')) return 'zyvor-fabricd'
+  if (pf.id.startsWith('host:nft')) return 'sentrad'
   return 'host'
 }
 
@@ -106,7 +106,7 @@ function PortForwardsTabContent({ portForwards, onDelete, onAdopt, onCreate, onS
             {([
               ['all', 'All'],
               ['managed', 'Managed'],
-              ['zyvor-fabricd', 'zyvor-fabricd nft'],
+              ['sentrad', 'sentrad nft'],
               ['host', 'External'],
             ] as const).map(([key, label]) => (
               <button

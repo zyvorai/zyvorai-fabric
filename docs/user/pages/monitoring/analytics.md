@@ -30,7 +30,7 @@ Time range drives the chart and reloads page data. Read-only — act on VMs from
 
 Typical flow: pick 24 Hours or 7 Days → scan Insights and Top VMs → Export if needed → right-size via [Optimizer](resource-optimizer.md) or open the hot VM. Use [Explain](explain.md) for a prose take on one metric.
 
-**Empty / fail:** Error banner, empty table, or failed toast — confirm you are signed in, `zyvor-fabricd` is healthy (`/readyz` on `http://127.0.0.1:<port>` or `https://<host>`), and any backend this page needs (FluxVM, storage, network) is reachable. See [Admin basics](../../admin-basics.md).
+**Empty / fail:** Error banner, empty table, or failed toast — confirm you are signed in, `sentrad` is healthy (`/readyz` on `http://127.0.0.1:<port>` or `https://<host>`), and any backend this page needs (FluxVM, storage, network) is reachable. See [Admin basics](../../admin-basics.md).
 
 **Success:** Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.
 

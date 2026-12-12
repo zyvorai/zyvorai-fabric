@@ -55,7 +55,7 @@ export default defineAgent({
       "## Proposed host commands (operator runs these)",
       "```bash",
       "# Example — adjust paths for your lab",
-      "./scripts/fabric-doctor.sh   # if present on the host",
+      "./scripts/sentra-doctor.sh   # if present on the host",
       "curl -sk https://127.0.0.1:9095/readyz | jq .",
       "curl -sk https://127.0.0.1:9095/health | jq .",
       "```",

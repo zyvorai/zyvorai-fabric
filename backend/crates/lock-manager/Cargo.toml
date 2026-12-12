@@ -1,5 +1,5 @@
 [package]
-name = "zyvor-fabric-lock-manager"
+name = "sentra-lock-manager"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

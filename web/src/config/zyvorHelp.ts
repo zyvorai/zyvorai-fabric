@@ -25,7 +25,7 @@ export type ProductHelpMeta = {
 }
 
 /** Primary product identity — Sentra control plane. */
-export const ZYVOR_FABRIC_HELP: ProductHelpMeta = {
+export const SENTRA_HELP: ProductHelpMeta = {
   name: 'Sentra',
   tagline: 'Systemd-native private cloud control plane',
   version: '0.1.0',
@@ -33,4 +33,4 @@ export const ZYVOR_FABRIC_HELP: ProductHelpMeta = {
 }
 
 /** Technical daemon name (systemd unit, API host). */
-export const ZYVOR_FABRIC_DAEMON = 'zyvor-fabricd'
+export const SENTRA_DAEMON = 'sentrad'

@@ -2,10 +2,10 @@
 
 Fabric Doctor is designed to be used at four lifecycle points:
 
-1. **Before installation** — `fabric-doctor check --skip-service-ping`
-2. **After installation** — `fabric-doctor check --strict-services`
+1. **Before installation** — `sentra-doctor check --skip-service-ping`
+2. **After installation** — `sentra-doctor check --strict-services`
 3. **Before admitting a new host** — store the JSON report in the provisioning pipeline and reject any report with `summary.failed > 0`
-4. **During support incidents** — `fabric-doctor bundle`, with logs/config opt-in
+4. **During support incidents** — `sentra-doctor bundle`, with logs/config opt-in
 
 ## Recommended admission policy
 
@@ -28,7 +28,7 @@ When Fabric runs as a privileged host-network DaemonSet, execute Doctor with the
 
 The JSON schema is intentionally stable so the same engine can later back:
 
-- `fabricctl doctor`
+- `sentractl doctor`
 - a Fabric `/api/system/readiness` endpoint
 - the web console's **Host Readiness** page
 - a Kubernetes admission/preflight Job

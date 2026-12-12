@@ -30,7 +30,7 @@ Stat cards: total CPUs (sockets × cores), NUMA node count, total/available memo
 
 Typical flow: learn topology → allocate hugepages if needed → open Optimization → Apply carefully on non-prod first → confirm on VM detail / Live Metrics. For live utilization (not layout), use System Health.
 
-**Empty / fail:** Error banner, empty table, or failed toast — confirm you are signed in, `zyvor-fabricd` is healthy (`/readyz` on `http://127.0.0.1:<port>` or `https://<host>`), and any backend this page needs (FluxVM, storage, network) is reachable. See [Admin basics](../../admin-basics.md).
+**Empty / fail:** Error banner, empty table, or failed toast — confirm you are signed in, `sentrad` is healthy (`/readyz` on `http://127.0.0.1:<port>` or `https://<host>`), and any backend this page needs (FluxVM, storage, network) is reachable. See [Admin basics](../../admin-basics.md).
 
 **Success:** Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.
 

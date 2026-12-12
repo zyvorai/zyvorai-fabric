@@ -36,7 +36,7 @@ The page has three tabs — **Channels**, **Rules**, **History** — loaded toge
 
 If the channels list fails to load, an error banner with retry appears; rules and history failing to load independently just show as empty rather than blocking the page.
 
-**Empty / fail:** Error banner, empty table, or failed toast — confirm you are signed in, `zyvor-fabricd` is healthy (`/readyz`), and any backend this page needs (FluxVM, storage, network) is reachable. See [Admin basics](../../admin-basics.md).
+**Empty / fail:** Error banner, empty table, or failed toast — confirm you are signed in, `sentrad` is healthy (`/readyz`), and any backend this page needs (FluxVM, storage, network) is reachable. See [Admin basics](../../admin-basics.md).
 
 **Success:** Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.
 

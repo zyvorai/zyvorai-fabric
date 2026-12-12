@@ -14,7 +14,7 @@ import { usePermissions } from '../../hooks/usePermissions'
 
 // Installs GuestKit's own in-guest agent, not qemu-guest-agent -- this
 // project uses GuestKit for guest/image work throughout. There's no distro
-// package for it, so this curls the binary from zyvor-fabricd's own
+// package for it, so this curls the binary from sentrad's own
 // /vendor route (served unauthenticated, same host this dashboard is
 // already talking to) instead. Only reachable if this VM's networking can
 // actually route back to the host -- true for bridged VMs; NAT-mode VMs

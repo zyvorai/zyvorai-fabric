@@ -6,7 +6,7 @@
 # ============================================================================
 # Flow:
 #   1. Rsync repo to remote checkout
-#   2. Build zyvor-fabricd (+ fluxvm if FluxVM/guestkit siblings present) unless --quick
+#   2. Build sentrad (+ fluxvm if FluxVM/guestkit siblings present) unless --quick
 #   3. Import images into k3s/rke2/… containerd
 #   4. kubectl apply k8s/base + create secrets
 #   5. Smoke NodePort :30095 and hostNetwork :9095
@@ -34,7 +34,7 @@ SSH_PORT="${SSH_PORT:-22}"
 IMAGE_TAG="${IMAGE_TAG:-local}"
 NAMESPACE="zyvor-fabric"
 NODE_PORT="${NODE_PORT:-30095}"
-FABRIC_IMAGE="zyvor-fabricd:${IMAGE_TAG}"
+FABRIC_IMAGE="sentrad:${IMAGE_TAG}"
 FLUXVM_IMAGE="zyvor-fabric-fluxvm:${IMAGE_TAG}"
 
 QUICK=false
@@ -169,8 +169,8 @@ gen_random_password() {
 GENERATED_ADMIN_PASS=false
 if [[ -n "${FABRIC_ADMIN_PASSWORD:-}" ]]; then
   ADMIN_PASS="${FABRIC_ADMIN_PASSWORD}"
-elif [[ -n "${ZYVOR_FABRICD_ADMIN_PASSWORD:-}" ]]; then
-  ADMIN_PASS="${ZYVOR_FABRICD_ADMIN_PASSWORD}"
+elif [[ -n "${SENTRAD_ADMIN_PASSWORD:-}" ]]; then
+  ADMIN_PASS="${SENTRAD_ADMIN_PASSWORD}"
 elif [[ "${FABRIC_LAB_DEFAULTS:-}" == "1" ]]; then
   ADMIN_PASS='Admin@321'
 else
@@ -247,7 +247,7 @@ if ! $QUICK; then
     if [ -x scripts/build-container-images.sh ] && [ -d \"\$FLUXVM_DIR\" ] && [ -d \"\$GUESTKIT_DIR\" ] && [ \"${FABRIC_SKIP_FLUXVM:-}\" != \"1\" ]; then
       ./scripts/build-container-images.sh
     else
-      echo 'Building zyvor-fabricd only (FluxVM siblings missing or FABRIC_SKIP_FLUXVM=1)'
+      echo 'Building sentrad only (FluxVM siblings missing or FABRIC_SKIP_FLUXVM=1)'
       ${CTR_BUILD} build -t ${FABRIC_IMAGE} .
     fi
   " 2>&1 | sed -e 's/^/  [img] /'
@@ -331,15 +331,15 @@ _ssh "
   ${SUDO} kubectl apply -f k8s/base/fabricd-daemonset.yaml
   ${SUDO} kubectl apply -f k8s/base/fabricd-service.yaml
 
-  ${SUDO} kubectl set image daemonset/zyvor-fabricd zyvor-fabricd=${FABRIC_IMAGE} -n ${NAMESPACE} 2>/dev/null || true
+  ${SUDO} kubectl set image daemonset/sentrad sentrad=${FABRIC_IMAGE} -n ${NAMESPACE} 2>/dev/null || true
   if ${SUDO} kubectl get daemonset fluxvm -n ${NAMESPACE} >/dev/null 2>&1; then
     ${SUDO} kubectl set image daemonset/fluxvm fluxvm=${FLUXVM_IMAGE} -n ${NAMESPACE} 2>/dev/null || true
   fi
 
-  ${SUDO} kubectl rollout restart daemonset/zyvor-fabricd -n ${NAMESPACE} 2>/dev/null || true
+  ${SUDO} kubectl rollout restart daemonset/sentrad -n ${NAMESPACE} 2>/dev/null || true
   ${SUDO} kubectl rollout restart daemonset/fluxvm -n ${NAMESPACE} 2>/dev/null || true
 
-  ${SUDO} kubectl rollout status daemonset/zyvor-fabricd -n ${NAMESPACE} --timeout=300s || true
+  ${SUDO} kubectl rollout status daemonset/sentrad -n ${NAMESPACE} --timeout=300s || true
   ${SUDO} kubectl get pods,svc,secret -n ${NAMESPACE} || true
   echo \"Login: ${ADMIN_USER} / (Secret zyvor-fabric-secrets key admin-password)\"
 " 2>&1 | sed -e 's/^/  [k8s] /'
@@ -357,7 +357,7 @@ end_phase
 elapsed=$(( $(now_epoch) - RUN_STARTED_AT ))
 echo ""
 deploy_ui_kv "💚" "UI / API" "http://${HOST}:${NODE_PORT}/  (also :9095)"
-if [[ "${FABRIC_LAB_DEFAULTS:-}" == "1" ]] && [[ -z "${FABRIC_ADMIN_PASSWORD:-}" ]] && [[ -z "${ZYVOR_FABRICD_ADMIN_PASSWORD:-}" ]]; then
+if [[ "${FABRIC_LAB_DEFAULTS:-}" == "1" ]] && [[ -z "${FABRIC_ADMIN_PASSWORD:-}" ]] && [[ -z "${SENTRAD_ADMIN_PASSWORD:-}" ]]; then
   deploy_ui_kv "🔑" "Login" "${ADMIN_USER} / Admin@321 (FABRIC_LAB_DEFAULTS=1 · Secret zyvor-fabric-secrets)"
 elif $GENERATED_ADMIN_PASS; then
   deploy_ui_kv "🔑" "Login" "${ADMIN_USER} / (generated · Secret zyvor-fabric-secrets)"

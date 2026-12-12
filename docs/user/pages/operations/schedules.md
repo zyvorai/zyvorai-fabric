@@ -28,7 +28,7 @@ VM Schedules — automate a recurring lifecycle action (start, stop, restart, or
 4. Per-schedule actions: **Run Now** (executes immediately, confirmation required, disabled when the schedule itself is disabled), **Enable/Disable** (toggle without deleting), **Edit** (change name, action, cadence, or time), and **Delete** (confirmation, cannot be undone).
 5. **History** button switches the page to an execution history table (latest 20 runs) showing schedule, VM, action, when it ran, and success/failure status with the error message if it failed.
 
-**Empty / fail:** Error banner, empty table, or failed toast — confirm you are signed in, `zyvor-fabricd` is healthy (`/readyz`), and any backend this page needs (FluxVM, storage, network) is reachable. See [Admin basics](../../admin-basics.md).
+**Empty / fail:** Error banner, empty table, or failed toast — confirm you are signed in, `sentrad` is healthy (`/readyz`), and any backend this page needs (FluxVM, storage, network) is reachable. See [Admin basics](../../admin-basics.md).
 
 **Success:** Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.
 

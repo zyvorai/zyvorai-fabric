@@ -13,7 +13,7 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
   # Standalone: pull in e2e helpers by defining the catch-up block only after login.
   BASE_URL="${BASE_URL:-http://127.0.0.1:9095}"
   ADMIN_USER="${ADMIN_USER:-admin}"
-  ADMIN_PASSWORD="${ADMIN_PASSWORD:-${ZYVOR_FABRICD_ADMIN_PASSWORD:-}}"
+  ADMIN_PASSWORD="${ADMIN_PASSWORD:-${SENTRAD_ADMIN_PASSWORD:-}}"
   AUTH_HEADER=()
   PASS=0
   FAIL=0

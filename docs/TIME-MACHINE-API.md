@@ -1,6 +1,6 @@
 # Infrastructure Time Machine — Sentra API foundation
 
-Machina's Time Machine consumes these **Sentra** (`zyvor-fabricd`) APIs. Fabric remains the source of truth; Machina records and correlates exports.
+Machina's Time Machine consumes these **Sentra** (`sentrad`) APIs. Fabric remains the source of truth; Machina records and correlates exports.
 
 ## Config snapshot
 

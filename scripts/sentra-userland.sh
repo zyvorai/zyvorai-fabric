@@ -30,7 +30,7 @@ install_cmd() {
   local bins="${1:?bin dir}" web="${2:?web dist dir}"
   mkdir -p "$H"/{bin,backend,web,data/tls,state,snap,secrets,logs,run}
   chmod 700 "$H/secrets"
-  install -m 755 "$bins/zyvor-fabricd" "$bins/zyvor-fabric-agent-runtime" "$H/bin/"
+  install -m 755 "$bins/sentrad" "$bins/sentra-agent-runtime" "$H/bin/"
   rm -rf "$H/web/dist.new"; cp -R "$web" "$H/web/dist.new"
   rm -rf "$H/web/dist"; mv "$H/web/dist.new" "$H/web/dist"
   secret runtime_token openssl rand -hex 32
@@ -83,17 +83,17 @@ start_cmd() {
       ZYVOR_AGENT_STATE_DIR="$H/state" ZYVOR_AGENT_SNAPSHOT_DIR="$H/snap"
       ZYVOR_AGENT_FLUXVM_URL="${ZYVOR_AGENT_FLUXVM_URL:-http://127.0.0.1:1}"
       set +a
-      cd "$H"; setsid nohup "$H/bin/zyvor-fabric-agent-runtime" >> "$H/logs/runtime.log" 2>&1 &
+      cd "$H"; setsid nohup "$H/bin/sentra-agent-runtime" >> "$H/logs/runtime.log" 2>&1 &
       echo $! > "$H/run/runtime.pid" )
   fi
   if ! running fabricd; then
-    ( export ZYVOR_FABRICD_CONFIG="$H/fabricd.toml"
-      ZYVOR_FABRICD_JWT_SECRET="$(cat "$H/secrets/jwt_secret")"
-      ZYVOR_FABRICD_ADMIN_PASSWORD="$(cat "$H/secrets/admin_password")"
-      ZYVOR_FABRICD_AGENT_RUNTIME_TOKEN="$(cat "$H/secrets/runtime_token")"
-      ZYVOR_FABRICD_LOG_LEVEL=info
-      export ZYVOR_FABRICD_JWT_SECRET ZYVOR_FABRICD_ADMIN_PASSWORD ZYVOR_FABRICD_AGENT_RUNTIME_TOKEN
-      cd "$H/backend"; setsid nohup "$H/bin/zyvor-fabricd" >> "$H/logs/fabricd.log" 2>&1 &
+    ( export SENTRAD_CONFIG="$H/fabricd.toml"
+      SENTRAD_JWT_SECRET="$(cat "$H/secrets/jwt_secret")"
+      SENTRAD_ADMIN_PASSWORD="$(cat "$H/secrets/admin_password")"
+      SENTRAD_AGENT_RUNTIME_TOKEN="$(cat "$H/secrets/runtime_token")"
+      SENTRAD_LOG_LEVEL=info
+      export SENTRAD_JWT_SECRET SENTRAD_ADMIN_PASSWORD SENTRAD_AGENT_RUNTIME_TOKEN
+      cd "$H/backend"; setsid nohup "$H/bin/sentrad" >> "$H/logs/fabricd.log" 2>&1 &
       echo $! > "$H/run/fabricd.pid" )
   fi
   sleep 2; status_cmd

@@ -1142,7 +1142,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "fabricctl"
+name = "sentractl"
 version = "0.5.1"
 dependencies = [
  "anyhow",
@@ -1193,7 +1193,7 @@ dependencies = [
  "tracing",
  "uuid",
  "vm-model",
- "zyvor-fabric-driver-core",
+ "sentra-driver-core",
 ]
 
 [[package]]
@@ -1517,8 +1517,8 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "uuid",
- "zyvor-fabric-driver-core",
- "zyvor-fabric-fluxvm-driver",
+ "sentra-driver-core",
+ "sentra-fluxvm-driver",
 ]
 
 [[package]]
@@ -2231,8 +2231,8 @@ dependencies = [
  "tracing",
  "uuid",
  "wiremock",
- "zyvor-fabric-driver-core",
- "zyvor-fabric-fluxvm-client",
+ "sentra-driver-core",
+ "sentra-fluxvm-client",
 ]
 
 [[package]]
@@ -3887,7 +3887,7 @@ dependencies = [
  "tracing",
  "uuid",
  "vm-model",
- "zyvor-fabric-driver-core",
+ "sentra-driver-core",
 ]
 
 [[package]]
@@ -4793,7 +4793,7 @@ dependencies = [
  "serde",
  "tokio",
  "tracing",
- "zyvor-fabric-driver-core",
+ "sentra-driver-core",
 ]
 
 [[package]]
@@ -5367,7 +5367,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 
 [[package]]
-name = "zyvor-fabric-cgroup"
+name = "sentra-cgroup"
 version = "0.5.1"
 dependencies = [
  "serde",
@@ -5376,7 +5376,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "zyvor-fabric-dnsmasq-manager"
+name = "sentra-dnsmasq-manager"
 version = "0.5.1"
 dependencies = [
  "anyhow",
@@ -5387,7 +5387,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "zyvor-fabric-driver-core"
+name = "sentra-driver-core"
 version = "0.5.1"
 dependencies = [
  "anyhow",
@@ -5401,7 +5401,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "zyvor-fabric-fluxvm-client"
+name = "sentra-fluxvm-client"
 version = "0.5.1"
 dependencies = [
  "anyhow",
@@ -5421,7 +5421,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "zyvor-fabric-fluxvm-driver"
+name = "sentra-fluxvm-driver"
 version = "0.5.1"
 dependencies = [
  "anyhow",
@@ -5434,12 +5434,12 @@ dependencies = [
  "tokio",
  "tracing",
  "vm-model",
- "zyvor-fabric-driver-core",
- "zyvor-fabric-fluxvm-client",
+ "sentra-driver-core",
+ "sentra-fluxvm-client",
 ]
 
 [[package]]
-name = "zyvor-fabric-lock-manager"
+name = "sentra-lock-manager"
 version = "0.5.1"
 dependencies = [
  "anyhow",
@@ -5452,7 +5452,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "zyvor-fabric-sdk"
+name = "sentra-sdk"
 version = "0.1.0"
 dependencies = [
  "anyhow",
@@ -5466,7 +5466,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "zyvor-fabric-storage"
+name = "sentra-storage"
 version = "0.1.0"
 dependencies = [
  "anyhow",
@@ -5483,18 +5483,18 @@ dependencies = [
 ]
 
 [[package]]
-name = "zyvor-fabric-system"
+name = "sentra-system"
 version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",
  "tracing",
- "zyvor-fabric-cgroup",
+ "sentra-cgroup",
 ]
 
 [[package]]
-name = "zyvor-fabric-vm"
+name = "sentra-vm"
 version = "0.1.0"
 dependencies = [
  "serde",
@@ -5504,11 +5504,11 @@ dependencies = [
  "tokio",
  "tracing",
  "uuid",
- "zyvor-fabric-system",
+ "sentra-system",
 ]
 
 [[package]]
-name = "zyvor-fabricd"
+name = "sentrad"
 version = "0.5.1"
 dependencies = [
  "anyhow",
@@ -5586,12 +5586,12 @@ dependencies = [
  "vm-model",
  "vnc-proxy",
  "vpn-mesh",
- "zyvor-fabric-dnsmasq-manager",
- "zyvor-fabric-driver-core",
- "zyvor-fabric-fluxvm-client",
- "zyvor-fabric-fluxvm-driver",
- "zyvor-fabric-lock-manager",
- "zyvor-fabric-storage",
- "zyvor-fabric-system",
- "zyvor-fabric-vm",
+ "sentra-dnsmasq-manager",
+ "sentra-driver-core",
+ "sentra-fluxvm-client",
+ "sentra-fluxvm-driver",
+ "sentra-lock-manager",
+ "sentra-storage",
+ "sentra-system",
+ "sentra-vm",
 ]

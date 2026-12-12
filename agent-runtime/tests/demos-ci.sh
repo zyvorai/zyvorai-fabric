@@ -25,7 +25,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/zyvor-demos-ci.XXXXXX")"
-BIN="${ZYVOR_AGENT_BIN:-$ROOT/agent-runtime/target/debug/zyvor-fabric-agent-runtime}"
+BIN="${ZYVOR_AGENT_BIN:-$ROOT/agent-runtime/target/debug/sentra-agent-runtime}"
 CLI="$ROOT/sdk/agent-runtime/src/cli.js"
 DEMO="$ROOT/scripts/merion-demo.sh"
 KEEPCTL="$ROOT/scripts/merionctl"

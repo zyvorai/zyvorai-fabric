@@ -29,7 +29,7 @@ Creates VMs via the VM creation API one at a time after Preview. Use [Download T
 
 Typical flow: Download Template → edit names/images → Preview → Submit All → check Virtual Machines / Event Stream. Respect [Quotas](../operations/quotas.md) before large batches.
 
-**Empty / fail:** Error banner, empty table, or failed toast — confirm you are signed in, `zyvor-fabricd` is healthy (`/readyz` on `http://127.0.0.1:<port>` or `https://<host>`), and any backend this page needs (FluxVM, storage, network) is reachable. See [Admin basics](../../admin-basics.md).
+**Empty / fail:** Error banner, empty table, or failed toast — confirm you are signed in, `sentrad` is healthy (`/readyz` on `http://127.0.0.1:<port>` or `https://<host>`), and any backend this page needs (FluxVM, storage, network) is reachable. See [Admin basics](../../admin-basics.md).
 
 **Success:** Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.
 

@@ -183,7 +183,7 @@ export default function Logs() {
       </div>
 
       <AppleTerminalFrame
-        title="zyvor-fabricd — audit log"
+        title="sentrad — audit log"
         live={!loading}
         bodyRef={logContainerRef}
         bodyClassName="h-[600px] overflow-y-auto px-3 py-2"

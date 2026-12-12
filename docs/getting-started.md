@@ -11,14 +11,14 @@ sudo ./setup.sh
 
 # With the build tools already present (make, a C/C++ compiler, libclang, pkg-config,
 # OpenSSL and PAM headers, Rust, Node and npm): make build && sudo make install
-sudo systemctl status zyvor-fabricd
+sudo systemctl status sentrad
 
 # CLI
 # the CLI needs a token; creating VMs for real also needs FluxVM running on this host (port 7788)
-export ZYVOR_FABRIC_TOKEN=$(curl -sk -X POST https://localhost:9095/api/auth/login -H 'Content-Type: application/json' \
+export SENTRA_TOKEN=$(curl -sk -X POST https://localhost:9095/api/auth/login -H 'Content-Type: application/json' \
   -d "{\"username\":\"admin\",\"password\":\"$(sudo cat /var/lib/zyvor-fabricd/.admin_password)\"}" | jq -r .token)
-fabricctl list
-fabricctl create web-01 --image fedora-41 --cpus 2 --memory 4096 --tenant acme
+sentractl list
+sentractl create web-01 --image fedora-41 --cpus 2 --memory 4096 --tenant acme
 
 # Web UI → https://localhost:9095  (console at /app; Create VM has optional Tenant)
 ```
@@ -31,7 +31,7 @@ fabricctl create web-01 --image fedora-41 --cpus 2 --memory 4096 --tenant acme
 | **Kubernetes (k3s lab / Helm)** | [`./scripts/deploy k8s USER@HOST`](deploy.md#run-on-kubernetes) → [docs/KUBERNETES.md](KUBERNETES.md) |
 | **AI inference (Beta)** | [Tutorial 15](tutorials/15-ai-workloads.md) · [docs/ai-workloads.md](ai-workloads.md) · console `/app/ai` |
 | **Merion** (agent workstation) | [Tutorial 16](tutorials/16-merion-workstation.md) · [Tutorial 17](tutorials/17-merion-pdf-brief.md) · [docs/merion/MERION.md](merion/MERION.md) · `./scripts/merion-live-lab.sh` · console `/keep` · [Pages](https://zyvorai.github.io/sentra/merion/) · `./scripts/merionctl` |
-| Declarative VMs | `fabricctl apply -f config.yaml` |
+| Declarative VMs | `sentractl apply -f config.yaml` |
 | Terraform | [terraform-provider/](../terraform-provider/) |
 | K8s operator (CRDs → API) | [operator/](../operator/) |
 | Ansible | [ansible/](../ansible/) |
@@ -45,6 +45,6 @@ Verify after start:
 curl -skf https://127.0.0.1:9095/health
 curl -skf https://127.0.0.1:9095/readyz | jq '{ok, store, fluxvm_ok: .fluxvm.ok}'
 curl -sf http://127.0.0.1:7788/readyz | jq .
-# Multi-tenant: fabricctl create … --tenant acme; JWT tenant claim scopes list/get/mutate
+# Multi-tenant: sentractl create … --tenant acme; JWT tenant claim scopes list/get/mutate
 # When FluxVM auth is on: set driver.fluxvm_token in zyvor-fabricd.toml
 ```

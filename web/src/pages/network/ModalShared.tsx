@@ -3,9 +3,9 @@
 
 import { Trash2, X } from 'lucide-react'
 import { formatUserError } from '../../utils/apiError'
-import { ZYVOR_FABRIC_HELP } from '../../config/zyvorHelp'
+import { SENTRA_HELP } from '../../config/zyvorHelp'
 
-const FABRIC = ZYVOR_FABRIC_HELP.name
+const FABRIC = SENTRA_HELP.name
 
 export function ModalWrapper({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (

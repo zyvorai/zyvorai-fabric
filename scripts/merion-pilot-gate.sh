@@ -34,8 +34,8 @@ if [[ -z "${MERION_E2E_TEMPLATE:-}" ]]; then
   fi
 fi
 
-if [[ -x agent-runtime/target/release/zyvor-fabric-agent-runtime ]]; then
-  export MERION_E2E_BIN="${MERION_E2E_BIN:-$ROOT/agent-runtime/target/release/zyvor-fabric-agent-runtime}"
+if [[ -x agent-runtime/target/release/sentra-agent-runtime ]]; then
+  export MERION_E2E_BIN="${MERION_E2E_BIN:-$ROOT/agent-runtime/target/release/sentra-agent-runtime}"
 fi
 if [[ -x agent-runtime/target/release/examples/merion_sign_policy ]]; then
   export MERION_SIGN_BIN="${MERION_SIGN_BIN:-$ROOT/agent-runtime/target/release/examples/merion_sign_policy}"

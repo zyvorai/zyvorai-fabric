@@ -251,7 +251,7 @@ machines, containing OVF metadata and one or more disk images.
 **Overlay Network**: A virtual network built on top of an existing network,
 typically using tunneling protocols like VXLAN or WireGuard.
 
-**OpenStack Compatibility**: Experimental façade on `zyvor-fabricd` that speaks
+**OpenStack Compatibility**: Experimental façade on `sentrad` that speaks
 Keystone / Nova / Glance / Neutron / Cinder wire protocols at `/identity`,
 `/compute`, `/image`, `/network`, and `/volume`. Does not replace FluxVM; see
 `docs/openstack-compat.md`.
@@ -286,7 +286,7 @@ similar to cloud instance types.
 Prometheus format at the `/metrics` endpoint.
 
 **Public URL**: External base URL (`daemon.public_url` /
-`ZYVOR_FABRICD_PUBLIC_URL`) advertised in the OpenStack service catalog and
+`SENTRAD_PUBLIC_URL`) advertised in the OpenStack service catalog and
 similar client-facing links. When unset, derived from `daemon.listen` and TLS.
 
 ## Q
@@ -421,7 +421,7 @@ the hypervisor.
 **VM (Virtual Machine)**: An isolated computing environment with its own virtual
 hardware (CPU, memory, disk, network), running its own operating system.
 
-**fabricctl**: The Sentra command-line client for managing VMs via the REST API.
+**sentractl**: The Sentra command-line client for managing VMs via the REST API.
 
 
 **VMDriver**: The trait defined in `Sentra-driver-core` that abstracts VM

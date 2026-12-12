@@ -24,10 +24,10 @@ npm install
 
 ## Project Structure
 
-The backend is a Cargo workspace containing 54 crates. Key crates include `zyvor-fabricd` (the
-main daemon), `fabricctl` (CLI), and `crates/fluxvm-driver`
+The backend is a Cargo workspace containing 54 crates. Key crates include `sentrad` (the
+main daemon), `sentractl` (CLI), and `crates/fluxvm-driver`
 (the VM driver — [FluxVM](https://github.com/zyvorai/fluxvm), no systemd dependency).
-`zyvor-fabric-vm-driver` builds VM images via `mkosi`, unrelated to VM lifecycle. Shared
+`sentra-vm-driver` builds VM images via `mkosi`, unrelated to VM lifecycle. Shared
 libraries live under `backend/crates/` (storage, system, vm).
 
 The web frontend is a React application located in the `web/` directory.

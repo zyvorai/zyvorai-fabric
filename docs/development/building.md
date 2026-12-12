@@ -123,7 +123,7 @@ cargo build --release
 
 The debug build produces binaries in `target/debug/`:
 - `Sentra` -- the main daemon
-- `fabricctl` -- the CLI client
+- `sentractl` -- the CLI client
 
 The release build produces optimized binaries in `target/release/`.
 
@@ -161,7 +161,7 @@ cd backend
 cargo build -p vm-model
 cargo build -p state-store
 cargo build -p security
-cargo build -p zyvor-fabric-vm-driver
+cargo build -p sentra-vm-driver
 cargo build -p Sentra-driver-core
 cargo build -p networking
 cargo build -p network-policy
@@ -190,7 +190,7 @@ security (standalone)
 Sentra-driver-core (depends on vm-model)
     |
     v
-zyvor-fabric-vm-driver (depends on vm-model)
+sentra-vm-driver (depends on vm-model)
     |
     v
 Sentra (depends on everything)
@@ -247,7 +247,7 @@ cargo test -- --test-threads=1
 
 ```bash
 # Run integration tests for the main daemon
-cargo test -p zyvor-fabricd --test '*'
+cargo test -p sentrad --test '*'
 
 # Note: Some integration tests may require root access for KVM and
 # network bridge operations, plus a running `fluxvm serve` instance
@@ -313,12 +313,12 @@ frontend:
 cd backend
 
 # Option A: Manual rebuild
-cargo build && sudo ./target/debug/zyvor-fabricd
+cargo build && sudo ./target/debug/sentrad
 
 # Option B: Auto-rebuild with cargo-watch
 cargo watch -x build
 # Then in another terminal:
-sudo ./target/debug/zyvor-fabricd
+sudo ./target/debug/sentrad
 ```
 
 ### Terminal 2: Frontend
@@ -339,8 +339,8 @@ listen = "127.0.0.1:9095"
 cors_origins = ["http://127.0.0.1:9095", "http://localhost:5173"]
 
 [storage]
-path = "/tmp/zyvor-fabricd-dev"
-image_path = "/tmp/zyvor-fabricd-dev/images"
+path = "/tmp/sentrad-dev"
+image_path = "/tmp/sentrad-dev/images"
 
 [network]
 bridge = "br0"

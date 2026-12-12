@@ -1,4 +1,4 @@
-# Rebuild zyvor-fabricd on the lab host and run the same checks as a manual
+# Rebuild sentrad on the lab host and run the same checks as a manual
 # `./scripts/deploy-remote.sh 80.79.5.173 sus --quick --e2e --verify-apis`.
 # SSH uses the LAB_DEPLOY_KEY secret, a key that can log in as sus and nothing else.
 name: Lab deploy

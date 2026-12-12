@@ -58,7 +58,7 @@ code_body GET "$FLUX/readyz"
 [[ "$CODE" == "200" ]] && pass "fluxvm_readyz" "$(echo "$BODY" | head -c 120)" || fail "fluxvm_readyz" "code=$CODE"
 
 fluxvm --version 2>/dev/null | head -1 || true
-systemctl is-active zyvor-fabricd fluxvm
+systemctl is-active sentrad fluxvm
 
 # Login
 code_body POST "$BASE/api/auth/login" -H 'Content-Type: application/json' \

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
-# End-to-end API test suite for zyvor-fabricd
+# End-to-end API test suite for sentrad
 # Runs against a live server at BASE_URL (default: http://localhost:8080)
 #
 set -euo pipefail
 
 BASE_URL="${BASE_URL:-http://localhost:8080}"
 ADMIN_USER="${ADMIN_USER:-admin}"
-ADMIN_PASSWORD="${ADMIN_PASSWORD:-${ZYVOR_FABRICD_ADMIN_PASSWORD:-}}"
+ADMIN_PASSWORD="${ADMIN_PASSWORD:-${SENTRAD_ADMIN_PASSWORD:-}}"
 AUTH_HEADER=()
 PASS=0
 FAIL=0

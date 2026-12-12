@@ -81,7 +81,7 @@
 
 ## Infrastructure underneath
 
-Agents need somewhere to run. Sentra includes the private cloud they run on: VM lifecycle, software-defined networking with a TC/eBPF dataplane, pluggable storage, security policy and OpenAI-compatible inference (Beta), from one Rust daemon, `zyvor-fabricd`. The CLI (`fabricctl`), the console, the Kubernetes operator and Terraform all use the same API.
+Agents need somewhere to run. Sentra includes the private cloud they run on: VM lifecycle, software-defined networking with a TC/eBPF dataplane, pluggable storage, security policy and OpenAI-compatible inference (Beta), from one Rust daemon, `sentrad`. The CLI (`sentractl`), the console, the Kubernetes operator and Terraform all use the same API.
 
 ![Sentra, Infrastructure overview](docs/assets/dashboard.png)
 
@@ -108,16 +108,16 @@ curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt-ge
 #   Fedora / RHEL family: curl -fsSL https://rpm.nodesource.com/setup_22.x | sudo bash - && sudo dnf install -y nodejs
 
 git clone https://github.com/zyvorai/sentra.git && cd sentra
-sudo ./setup.sh                                      # installs packages and Rust, builds, installs and starts zyvor-fabricd
+sudo ./setup.sh                                      # installs packages and Rust, builds, installs and starts sentrad
 sudo cat /var/lib/zyvor-fabricd/.admin_password      # first sign-in as admin
 # the CLI needs a token (this step uses jq, which setup.sh installs); creating VMs for real also needs FluxVM on this host (port 7788)
-export ZYVOR_FABRIC_TOKEN=$(curl -sk -X POST https://localhost:9095/api/auth/login -H 'Content-Type: application/json' \
+export SENTRA_TOKEN=$(curl -sk -X POST https://localhost:9095/api/auth/login -H 'Content-Type: application/json' \
   -d "{\"username\":\"admin\",\"password\":\"$(sudo cat /var/lib/zyvor-fabricd/.admin_password)\"}" | jq -r .token)
-fabricctl create web-01 --image fedora-41 --cpus 2 --memory 4096 --tenant acme
+sentractl create web-01 --image fedora-41 --cpus 2 --memory 4096 --tenant acme
 # Web UI → https://localhost:9095   (console at /app; self-signed certificate)
 ```
 
-The daemon listens on `127.0.0.1:9095` by default. To reach the console from another machine, use an SSH tunnel (`ssh -L 9095:127.0.0.1:9095 USER@HOST`) or set `ZYVOR_FABRICD_LISTEN=0.0.0.0:9095` in `/etc/zyvor-fabricd/zyvor-fabricd.env` and restart the service (`setup.sh` rewrites that file when run again).
+The daemon listens on `127.0.0.1:9095` by default. To reach the console from another machine, use an SSH tunnel (`ssh -L 9095:127.0.0.1:9095 USER@HOST`) or set `SENTRAD_LISTEN=0.0.0.0:9095` in `/etc/zyvor-fabricd/zyvor-fabricd.env` and restart the service (`setup.sh` rewrites that file when run again).
 
 Default ports: **9095** (API and UI) and **7788** (FluxVM on localhost). The full path table, verification commands and multi-tenant notes are in [Getting started](docs/getting-started.md); a laptop dev setup is in [QUICKSTART.md](QUICKSTART.md).
 
@@ -172,7 +172,7 @@ Every release, with the details: **[CHANGELOG.md](CHANGELOG.md)**.
 | REST API, OIDC/SSO and networking | [docs/api.md](docs/api.md) · [docs/oidc.md](docs/oidc.md) · [docs/networking.md](docs/networking.md) |
 | Tutorials and user manuals | [docs/tutorials/README.md](docs/tutorials/README.md) · [docs/user/README.md](docs/user/README.md) |
 
-> **Naming:** the product is **Sentra** (formerly Sentra). The daemon, unit, binaries and paths keep the `zyvor-fabricd` names. See [docs/NAMING.md](docs/NAMING.md).
+> **Naming:** the product is **Sentra** (formerly Sentra). The daemon, unit, binaries and paths keep the `sentrad` names. See [docs/NAMING.md](docs/NAMING.md).
 
 ## Contributing
 

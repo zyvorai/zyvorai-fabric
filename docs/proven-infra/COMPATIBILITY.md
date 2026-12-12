@@ -36,7 +36,7 @@ Fabric does not execute VMs itself. Combinations without a reachable FluxVM cann
 | Kubernetes | Fabric deploy | Operator | Status |
 |------------|---------------|----------|--------|
 | kind (CI) | not required | `operator/` reconcile e2e (mocked API) | **CI** |
-| k3s / kubeadm 1.29–1.33 | Helm `charts/zyvor-fabric` hostNetwork DaemonSets, NodePort 30095 | Helm `operator/charts/zyvor-fabricd-operator` | **Lab** |
+| k3s / kubeadm 1.29–1.33 | Helm `charts/zyvor-fabric` hostNetwork DaemonSets, NodePort 30095 | Helm `operator/charts/sentra-operator` | **Lab** |
 | OpenShift / managed EKS/GKE/AKS | not packaged | Unverified | **Unverified** |
 
 ## Auth / identity

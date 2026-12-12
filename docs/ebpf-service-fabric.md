@@ -72,12 +72,12 @@ Policy JSON uses `service`, `default_action`, `allow_identities` /
 ## CLI
 
 ```bash
-fabricctl dataplane service list
-fabricctl dataplane service apply --file docs/examples/service-fabric-v3/ha-draining-service.json
-fabricctl dataplane service status
-fabricctl dataplane service flows
-fabricctl dataplane service delta payments --after-seq 0
-fabricctl dataplane service delete payments
+sentractl dataplane service list
+sentractl dataplane service apply --file docs/examples/service-fabric-v3/ha-draining-service.json
+sentractl dataplane service status
+sentractl dataplane service flows
+sentractl dataplane service delta payments --after-seq 0
+sentractl dataplane service delete payments
 ```
 
 ## Maglev DNAT and VM edge policy

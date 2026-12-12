@@ -2,7 +2,7 @@
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 # ============================================================================
-# build.sh — Build zyvor-fabricd backend and web dashboard
+# build.sh — Build sentrad backend and web dashboard
 # ============================================================================
 # Usage:
 #   ./build.sh                  # Build everything (backend + web)
@@ -47,7 +47,7 @@ START_TIME=$(date +%s)
 
 echo ""
 echo "  ╔══════════════════════════════════════════════════╗"
-echo "  ║     🔨 zyvor-fabricd Build                            ║"
+echo "  ║     🔨 sentrad Build                            ║"
 echo "  ╚══════════════════════════════════════════════════╝"
 echo ""
 
@@ -63,14 +63,14 @@ if $BUILD_BACKEND; then
         cd backend
         if [[ "$BUILD_MODE" == "release" ]]; then
             cargo build --release 2>&1
-            for bin in zyvor-fabricd fabricctl; do
+            for bin in sentrad sentractl; do
                 if [[ -f "target/release/$bin" ]]; then
                     info "$bin ($(du -h "target/release/$bin" | cut -f1))"
                 fi
             done
         else
             cargo build 2>&1
-            for bin in zyvor-fabricd fabricctl; do
+            for bin in sentrad sentractl; do
                 if [[ -f "target/debug/$bin" ]]; then
                     info "$bin (debug, $(du -h "target/debug/$bin" | cut -f1))"
                 fi

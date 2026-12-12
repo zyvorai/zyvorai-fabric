@@ -37,7 +37,7 @@ Operator UX: [fluxvm-dataplane.md](fluxvm-dataplane.md) · tutorials
 [09-edge-dataplane.md](../../tutorials/09-edge-dataplane.md).
 
 Production alignment with FluxVM: Fabric `GET /readyz`, create `tenant` /
-`labels.tenant`, `GET /api/vms?tenant=`, `fabricctl create --tenant`, and JWT
+`labels.tenant`, `GET /api/vms?tenant=`, `sentractl create --tenant`, and JWT
 `tenant` claim enforcement (create mismatch → 403; get/mutate other tenant → 404).
 When FluxVM enables `[[auth.tokens]]`, set `driver.fluxvm_token`. Optional
 `network.hubble_ui_url` is an external Hubble link only — see
@@ -80,7 +80,7 @@ Bridged VMs are created with `NetworkSpec::Tap { netns: true }` (per-VM network 
 {"network":{"mode":"tap","mac":"02:00:00:00:0a:0a","direct":{"outer":"enp1s0","mode":"l2-uplink","guest_ips":["192.168.1.50"]}}}
 ```
 
-On Fabric that is `direct_uplink` plus optional `direct_guest_ips` on create (`fabricctl create --direct-uplink enp1s0 --direct-guest-ip 192.168.1.50`). The spec is stored on the VM and sent on first start. A later change is `PUT /api/vms/{name}/direct-uplink` (`fabricctl direct-uplink`), which drops the FluxVM record so the next start creates the new tap. NIC hotplug of a direct uplink is `POST /v1/vms/{id}/hotplug/nic`; a bridged hotplug stays on QMP. A hotplug onto a VM that is not already bridged or NAT is stored on the VM so a restart keeps it.
+On Fabric that is `direct_uplink` plus optional `direct_guest_ips` on create (`sentractl create --direct-uplink enp1s0 --direct-guest-ip 192.168.1.50`). The spec is stored on the VM and sent on first start. A later change is `PUT /api/vms/{name}/direct-uplink` (`sentractl direct-uplink`), which drops the FluxVM record so the next start creates the new tap. NIC hotplug of a direct uplink is `POST /v1/vms/{id}/hotplug/nic`; a bridged hotplug stays on QMP. A hotplug onto a VM that is not already bridged or NAT is stored on the VM so a restart keeps it.
 
 | Capability | `driver-core` trait | FluxVM endpoint(s) |
 | --- | --- | --- |
@@ -98,7 +98,7 @@ On Fabric that is `direct_uplink` plus optional `direct_guest_ips` on create (`f
 | Shell exec (no SSH needed) | `ShellDriver::shell` | `POST /v1/vms/{id}/agent` — over FluxVM's vsock guest agent |
 | Interactive console (real PTY) | `ConsoleDriver::open_console` | `GET /v1/vms/{id}/console` — a WebSocket, relayed end-to-end from the browser's own console tab through to a PTY-backed shell in the guest. No live terminal resize — the PTY is sized once at open time |
 | File copy to/from the guest | `ShellDriver::{copy_to,copy_from}` | `POST /v1/vms/{id}/agent/{put,get}-file` — same vsock agent, base64-in-one-request, capped at 64MiB |
-| SSH info | — | Resolves the VM's MAC (pinned at create time) to an IP via zyvor-fabricd's own DHCP lease file — no vsock/FluxVM call at all. `key_path` is always `null`; key management is the operator's own responsibility (e.g. cloud-init) |
+| SSH info | — | Resolves the VM's MAC (pinned at create time) to an IP via sentrad's own DHCP lease file — no vsock/FluxVM call at all. `key_path` is always `null`; key management is the operator's own responsibility (e.g. cloud-init) |
 | Bind-mount replacement (virtiofs) | `VMStartOptions.bind_mounts` (create-time only) | `CreateVmRequest.shared_folders` — one `virtiofsd` per share, auto-mounted in-guest via a generated cloud-init `/etc/fstab` entry |
 | Image catalog CRUD, incl. read-only flag + orphaned-download cleanup | `ImageDriver` | `/v1/images/catalog` add/remove/rename/clone/export/read-only/clean |
 | Pluggable storage + QGA enable | create path | `CreateVmRequest.storage` / `qga` / jailer fields on `VmRecord` |
@@ -127,22 +127,22 @@ On Fabric that is `direct_uplink` plus optional `direct_guest_ips` on create (`f
 
 ```bash
 # HTTPS labs — URL + JWT (self-signed accepted when URL is https://)
-export ZYVOR_FABRIC_URL=https://127.0.0.1:9095
-export ZYVOR_FABRIC_TOKEN=…   # from POST /api/auth/login
+export SENTRA_URL=https://127.0.0.1:9095
+export SENTRA_TOKEN=…   # from POST /api/auth/login
 
-fabricctl dataplane status <name>
-fabricctl dataplane policy get <name>
-fabricctl dataplane policy set <name> --file policy.json
-fabricctl dataplane effective <name>
-fabricctl dataplane stats <name>
-fabricctl dataplane flows <name> --limit 100
-fabricctl dataplane health
-fabricctl dataplane service list
-fabricctl dataplane service status
-fabricctl dataplane service health
-fabricctl dataplane group list
-fabricctl dataplane cnp list
-fabricctl dataplane observe
+sentractl dataplane status <name>
+sentractl dataplane policy get <name>
+sentractl dataplane policy set <name> --file policy.json
+sentractl dataplane effective <name>
+sentractl dataplane stats <name>
+sentractl dataplane flows <name> --limit 100
+sentractl dataplane health
+sentractl dataplane service list
+sentractl dataplane service status
+sentractl dataplane service health
+sentractl dataplane group list
+sentractl dataplane cnp list
+sentractl dataplane observe
 ```
 
 **Do not confuse** this with Fabric's `/api/network-policies` (label→nftables SDN on the host). The VM-detail tab is labeled **Dataplane**; cluster UI is **Edge Dataplane** (`/app/edge-dataplane`).

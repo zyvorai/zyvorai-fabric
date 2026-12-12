@@ -1,4 +1,4 @@
-# Live API E2E: build zyvor-fabricd, stub FluxVM HTTP, run tests/e2e-api-test.sh
+# Live API E2E: build sentrad, stub FluxVM HTTP, run tests/e2e-api-test.sh
 # (includes scripts/ci-feat-catchup-stub.sh catch-up assertions).
 # Full QEMU/KVM FluxVM is skipped on ubuntu-latest (no /dev/kvm guarantee).
 name: Fabric E2E
@@ -15,9 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      ZYVOR_FABRICD_LISTEN: "127.0.0.1:9095"
-      ZYVOR_FABRICD_ADMIN_PASSWORD: "e2e-ci-only-not-a-secret"
-      ZYVOR_FABRICD_JWT_SECRET: "e2e-ci-jwt-secret-not-for-production"
+      SENTRAD_LISTEN: "127.0.0.1:9095"
+      SENTRAD_ADMIN_PASSWORD: "e2e-ci-only-not-a-secret"
+      SENTRAD_JWT_SECRET: "e2e-ci-jwt-secret-not-for-production"
       FABRIC_DATA_DIR: ${{ github.workspace }}/.e2e-data
       BASE_URL: "http://127.0.0.1:9095"
     steps:
@@ -33,10 +33,10 @@ jobs:
         with:
           workspaces: backend -> target
 
-      - name: Build zyvor-fabricd
-        run: cd backend && cargo build --release --bin zyvor-fabricd
+      - name: Build sentrad
+        run: cd backend && cargo build --release --bin sentrad
 
-      - name: Grant zyvor-fabricd network admin capabilities
+      - name: Grant sentrad network admin capabilities
         run: |
           # POST /api/networkd/bridges creates a real Linux bridge via
           # netlink (see backend/networking) -- without CAP_NET_ADMIN
@@ -46,7 +46,7 @@ jobs:
           # e2e check can't treat it as a soft-miss. Grant the binary the
           # capability directly rather than running the whole daemon as
           # root via sudo.
-          sudo setcap cap_net_admin,cap_net_raw+ep backend/target/release/zyvor-fabricd
+          sudo setcap cap_net_admin,cap_net_raw+ep backend/target/release/sentrad
 
       - name: Start FluxVM HTTP stub
         run: |
@@ -90,7 +90,7 @@ jobs:
           # agent_runtime intentionally unset — e2e asserts /api/agents → 503
           EOF
 
-      - name: Start zyvor-fabricd
+      - name: Start sentrad
         run: |
           # Persist paths used by default_admin_password / jwt helpers when unset
           sudo mkdir -p /var/lib/zyvor-fabricd
@@ -107,8 +107,8 @@ jobs:
           touch /var/lib/zyvor-fabricd/images/e2e-vm.qcow2
           touch /var/lib/zyvor-fabricd/images/test.qcow2
           touch /var/lib/zyvor-fabricd/images/e2e-catchup.qcow2
-          export ZYVOR_FABRICD_CONFIG=/tmp/e2e-etc/zyvor-fabricd.toml
-          ./backend/target/release/zyvor-fabricd \
+          export SENTRAD_CONFIG=/tmp/e2e-etc/zyvor-fabricd.toml
+          ./backend/target/release/sentrad \
             > /tmp/fabricd-e2e.log 2>&1 &
           echo $! > /tmp/fabricd.pid
           for i in $(seq 1 60); do

@@ -37,7 +37,7 @@ fn main() {
                 eprintln!("read {path}: {e}");
                 process::exit(1);
             });
-            let sig = zyvor_fabric_agent_runtime::policy::sign_policy_yaml(&yaml, &seed);
+            let sig = sentra_agent_runtime::policy::sign_policy_yaml(&yaml, &seed);
             println!("{sig}");
         }
         _ => {

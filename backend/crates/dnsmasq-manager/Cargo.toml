@@ -1,5 +1,5 @@
 [package]
-name = "zyvor-fabric-dnsmasq-manager"
+name = "sentra-dnsmasq-manager"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

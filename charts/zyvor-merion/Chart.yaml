@@ -1,6 +1,6 @@
 apiVersion: v2
 name: zyvor-merion
-description: Keep agent runtime (zyvor-fabric-agent-runtime) next to FluxVM on Kubernetes nodes
+description: Keep agent runtime (sentra-agent-runtime) next to FluxVM on Kubernetes nodes
 type: application
 version: 0.1.0
 appVersion: "0.5.1"

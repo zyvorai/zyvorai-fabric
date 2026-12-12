@@ -56,8 +56,8 @@ cat >/tmp/web-egress.cnp.json <<'EOF'
   }
 }
 EOF
-fabricctl dataplane cnp apply --file /tmp/web-egress.cnp.json -o json
-fabricctl dataplane cnp list -o json
+sentractl dataplane cnp apply --file /tmp/web-egress.cnp.json -o json
+sentractl dataplane cnp list -o json
 ```
 
 ## Next

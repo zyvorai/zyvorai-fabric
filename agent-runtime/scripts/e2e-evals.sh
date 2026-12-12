@@ -6,7 +6,7 @@
 # (the runtime answers 502), so every case must be recorded as failed, never left hanging.
 #   cargo build --release && agent-runtime/scripts/e2e-evals.sh
 set -uo pipefail
-BIN="${BIN:-$(cd "$(dirname "$0")/.." && pwd)/target/release/zyvor-fabric-agent-runtime}"
+BIN="${BIN:-$(cd "$(dirname "$0")/.." && pwd)/target/release/sentra-agent-runtime}"
 W="$(mktemp -d /tmp/zyvor-evals-e2e.XXXXXX)"
 API=http://127.0.0.1:19196
 TOKEN=e2e-token

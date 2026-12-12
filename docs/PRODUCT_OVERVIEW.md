@@ -18,7 +18,7 @@ Sentra fills the gap: a VM operations fabric that runs on any Linux server, with
 
 Sentra is a production-grade private cloud control plane built in Rust. It provides a complete management layer over [FluxVM](https://github.com/zyvorai/fluxvm), a disposable-VM engine with no systemd dependency:
 
-- **One binary, one config file** — deploys in under 5 minutes (`zyvor-fabricd`), with systemd support built in but not required
+- **One binary, one config file** — deploys in under 5 minutes (`sentrad`), with systemd support built in but not required
 - **780+ REST API endpoints** with JWT authentication, RBAC, and audit logging
 - **4 management interfaces** — CLI, web dashboard, Kubernetes operator, Terraform provider
 - **Enterprise features** — HA clustering, live migration, GPU passthrough, backup/restore, network policies
@@ -66,7 +66,7 @@ The entire codebase has undergone a **31-round security audit**: 194 issues iden
 
 The exhaustive, line-by-line checklist lives in **[FEATURES.md](../FEATURES.md)**. This section is the skim version — one paragraph per area.
 
-**VM lifecycle** — create, start, stop, restart, pause, resume, delete, hibernate (suspend-to-disk), full/linked cloning with CoW, templates, declarative config (`fabricctl apply -f config.yaml`), VM import from VMDK/VDI/VHD, online disk resize.
+**VM lifecycle** — create, start, stop, restart, pause, resume, delete, hibernate (suspend-to-disk), full/linked cloning with CoW, templates, declarative config (`sentractl apply -f config.yaml`), VM import from VMDK/VDI/VHD, online disk resize.
 
 **Storage** — 6 backends (Local, NFS, LVM, LVM-thin, ZFS, Ceph/RBD), volume CRUD, snapshots with retention, ZFS incremental replication, Ceph cluster health/RBD management, live storage migration between pools, built-in cloud image catalog (Ubuntu/Fedora/Debian/Alma).
 
@@ -86,22 +86,22 @@ The exhaustive, line-by-line checklist lives in **[FEATURES.md](../FEATURES.md)*
 
 ## Management Interfaces
 
-### CLI (`fabricctl`)
+### CLI (`sentractl`)
 
 Scriptable command-line tool with JSON/YAML/table output:
 
 ```bash
-fabricctl list -o json
-fabricctl create myvm --image=ubuntu.qcow2 --cpus=4 --memory=4G
-fabricctl start myvm
-fabricctl apply -f infrastructure.yaml
-fabricctl policy list
-fabricctl ceph health my-pool
+sentractl list -o json
+sentractl create myvm --image=ubuntu.qcow2 --cpus=4 --memory=4G
+sentractl start myvm
+sentractl apply -f infrastructure.yaml
+sentractl policy list
+sentractl ceph health my-pool
 ```
 
 ### Web Dashboard
 
-Hybrid UI: public marketing pages (`/`, `/product`, `/platform`, `/security`) and a light Apple-style console under `/app` (React 19, SF Pro / system UI fonts, command palette Ctrl+K, WebSocket updates, bulk operations). Sign in at `/sign-in`. The former `zyvorctl-tui` terminal dashboard has been removed — use the web console or `fabricctl`.
+Hybrid UI: public marketing pages (`/`, `/product`, `/platform`, `/security`) and a light Apple-style console under `/app` (React 19, SF Pro / system UI fonts, command palette Ctrl+K, WebSocket updates, bulk operations). Sign in at `/sign-in`. The former `zyvorctl-tui` terminal dashboard has been removed — use the web console or `sentractl`.
 
 ### Kubernetes Operator
 
@@ -123,7 +123,7 @@ spec:
 Declarative VM provisioning with full plan/apply workflow:
 
 ```hcl
-resource "zyvor_fabric_vm" "web" {
+resource "sentra_vm" "web" {
   name   = "web-server"
   image  = "ubuntu-22.04.qcow2"
   cpus   = 4
@@ -137,14 +137,14 @@ resource "zyvor_fabric_vm" "web" {
 
 ```
                     +-----------+    +----------+    +-----------+    +------------+
-                    |  fabricctl |    |  Web UI  |    |    K8s    |    | Terraform  |
+                    |  sentractl |    |  Web UI  |    |    K8s    |    | Terraform  |
                     |   (CLI)   |    | (React)  |    | Operator  |    | Provider   |
                     +-----+-----+    +----+-----+    +-----+-----+    +------+-----+
                           |               |                |                  |
                           +---------------+----------------+------------------+
                                             |
                               +-------------v-------------+
-                              |    zyvor-fabricd daemon   |
+                              |    sentrad daemon   |
                               |   REST API + WebSocket    |
                               +-------------+-------------+
                                             |
@@ -171,7 +171,7 @@ Multiple Sentra nodes with etcd-based clustering, shared storage (NFS/Ceph), liv
 
 Sentra nodes managed by the Kubernetes operator. VMs defined as CRDs alongside containerized workloads.
 
-**Requirements:** Kubernetes cluster with zyvor-fabricd operator deployed
+**Requirements:** Kubernetes cluster with sentrad operator deployed
 
 ---
 
@@ -201,7 +201,7 @@ Every figure below is counted directly from source, not estimated — see the me
 | Rust source files | 165 | file count |
 | TypeScript source files | 130 | file count |
 | Total lines of code | ~87,000 (60K Rust + 27K TypeScript) | line count |
-| REST API endpoints (main API) | 780+ | deduped (path, HTTP method) pairs parsed from `backend/zyvor-fabricd/src/server.rs`'s route registrations (785 exact at time of writing) |
+| REST API endpoints (main API) | 780+ | deduped (path, HTTP method) pairs parsed from `backend/sentrad/src/server.rs`'s route registrations (785 exact at time of writing) |
 | REST API endpoints (incl. OpenStack-compat shim) | 824 | adds 39 endpoints from `backend/openstack-compat/` |
 | WebSocket endpoints | 3 | console, VNC, events |
 | Web pages | 92 (87 console + 5 marketing) | React Router route entries in `web/src/App.tsx`, excluding redirects and catch-alls |
@@ -221,16 +221,16 @@ Zyvor Production Licence v2.0 for the entire repository: A 30-day trial is avail
 
 ## Getting Started
 
-See the [README Quick Start](../README.md#quick-start) for the primary install path (`git clone` + `make build && sudo make install`, or `./scripts/ship`). The `zyvor-fabricd-ctl` wrapper below is an alternative entry point some environments use for one-command deploy plus day-2 operations:
+See the [README Quick Start](../README.md#quick-start) for the primary install path (`git clone` + `make build && sudo make install`, or `./scripts/ship`). The `sentrad-ctl` wrapper below is an alternative entry point some environments use for one-command deploy plus day-2 operations:
 
 ```bash
-./zyvor-fabricd-ctl deploy    # deploy everything, auto-sudo
-./zyvor-fabricd-ctl verify    # post-install smoke test (API, auth, VM CRUD, backups)
-./zyvor-fabricd-ctl health    # deep health check (disk, DB, timers, resources)
-./zyvor-fabricd-ctl backup now
+./sentrad-ctl deploy    # deploy everything, auto-sudo
+./sentrad-ctl verify    # post-install smoke test (API, auth, VM CRUD, backups)
+./sentrad-ctl health    # deep health check (disk, DB, timers, resources)
+./sentrad-ctl backup now
 ```
 
-Full command reference: `./zyvor-fabricd-ctl --help`.
+Full command reference: `./sentrad-ctl --help`.
 
 ---
 

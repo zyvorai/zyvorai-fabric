@@ -10,7 +10,7 @@ fullnameOverride: ""
 ## the zyvor-fabric chart (or run FluxVM some other way) on every node this runs on. Nodes need /dev/kvm.
 runtime:
   image:
-    repository: zyvor-fabric-agent-runtime
+    repository: sentra-agent-runtime
     pullPolicy: IfNotPresent
     tag: "local"
   ## Runs with hostNetwork, like the FluxVM daemonset, so cells can reach the egress broker and

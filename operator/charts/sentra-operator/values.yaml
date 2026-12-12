@@ -1,0 +1,33 @@
+replicaCount: 1
+
+image:
+  repository: sentra-operator
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+serviceAccount:
+  create: true
+  name: sentra-operator
+
+rbac:
+  create: true
+
+sentrad:
+  url: "http://sentrad:9095"
+  # Set tokenSecret to mount JWT for authenticated Fabric clusters
+  tokenSecret: ""
+  tokenSecretKey: "token"
+
+resources:
+  limits:
+    cpu: 200m
+    memory: 128Mi
+  requests:
+    cpu: 100m
+    memory: 64Mi
+
+admissionWebhook:
+  enabled: false
+  fabricdUrl: "https://sentrad:9095"
+  token: ""
+  caBundle: ""

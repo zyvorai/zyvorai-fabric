@@ -2,9 +2,9 @@
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 # ============================================================================
-# selftest.sh — Post-install verification for zyvor-fabricd
+# selftest.sh — Post-install verification for sentrad
 # ============================================================================
-# Checks that zyvor-fabricd is correctly installed and running.
+# Checks that sentrad is correctly installed and running.
 #
 # Usage:
 #   ./scripts/selftest.sh              # Run all checks
@@ -17,7 +17,7 @@ PASS=0
 FAIL=0
 WARN=0
 QUICK=false
-API_PORT="${ZYVOR_FABRICD_PORT:-9095}"
+API_PORT="${SENTRAD_PORT:-9095}"
 
 [[ "${1:-}" == "--quick" ]] && QUICK=true
 
@@ -28,13 +28,13 @@ section() { echo ""; echo "  ── $* ──"; }
 
 echo ""
 echo "  ╔══════════════════════════════════════════════════╗"
-echo "  ║     🩺 zyvor-fabricd Self-Test                        ║"
+echo "  ║     🩺 sentrad Self-Test                        ║"
 echo "  ╚══════════════════════════════════════════════════╝"
 echo ""
 
 # ── Binaries ──
 section "Binaries"
-for bin in zyvor-fabricd fabricctl; do
+for bin in sentrad sentractl; do
     if command -v "$bin" &>/dev/null; then
         ver=$("$bin" --version 2>/dev/null || echo "installed")
         pass "$bin: $ver"
@@ -77,21 +77,21 @@ for dir in /var/lib/zyvor-fabricd /var/lib/zyvor-fabricd/images /var/log/zyvor-f
     fi
 done
 
-# ── Systemd (optional — zyvor-fabricd runs fine without it) ──
+# ── Systemd (optional — sentrad runs fine without it) ──
 if command -v systemctl &>/dev/null; then
     section "Systemd (optional)"
-    if systemctl list-unit-files zyvor-fabricd.service &>/dev/null 2>&1; then
-        if systemctl is-active zyvor-fabricd.service &>/dev/null; then
-            pass "zyvor-fabricd.service: running under systemd"
+    if systemctl list-unit-files sentrad.service &>/dev/null 2>&1; then
+        if systemctl is-active sentrad.service &>/dev/null; then
+            pass "sentrad.service: running under systemd"
         else
-            warn "zyvor-fabricd.service: installed but not running under systemd (fine if it's supervised another way)"
+            warn "sentrad.service: installed but not running under systemd (fine if it's supervised another way)"
         fi
     else
-        warn "zyvor-fabricd.service: not installed (fine — it's optional)"
+        warn "sentrad.service: not installed (fine — it's optional)"
     fi
 else
     section "Systemd (optional)"
-    warn "systemctl not found — zyvor-fabricd doesn't require it, checking via HTTP instead"
+    warn "systemctl not found — sentrad doesn't require it, checking via HTTP instead"
 fi
 
 # ── Web Dashboard ──
@@ -145,7 +145,7 @@ if ! $QUICK && curl -sf -o /dev/null "http://localhost:${API_PORT}/health" 2>/de
     fi
 elif ! $QUICK; then
     section "API Health"
-    warn "Skipped — zyvor-fabricd not answering on port ${API_PORT}"
+    warn "Skipped — sentrad not answering on port ${API_PORT}"
 fi
 
 # ── Summary ──
@@ -158,9 +158,9 @@ echo ""
 if [[ $FAIL -gt 0 ]]; then
     echo "  Some checks failed. Run these to investigate:"
     echo "    curl http://localhost:${API_PORT}/health"
-    if command -v systemctl &>/dev/null && systemctl list-unit-files zyvor-fabricd.service &>/dev/null 2>&1; then
-        echo "    systemctl status zyvor-fabricd"
-        echo "    journalctl -u zyvor-fabricd -n 20"
+    if command -v systemctl &>/dev/null && systemctl list-unit-files sentrad.service &>/dev/null 2>&1; then
+        echo "    systemctl status sentrad"
+        echo "    journalctl -u sentrad -n 20"
     fi
     echo ""
     exit 1
@@ -169,7 +169,7 @@ elif [[ $WARN -gt 0 ]]; then
     echo ""
     exit 0
 else
-    echo "  All checks passed! zyvor-fabricd is fully operational."
+    echo "  All checks passed! sentrad is fully operational."
     echo ""
     exit 0
 fi

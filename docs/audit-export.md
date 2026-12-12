@@ -21,7 +21,7 @@ An export that matches more than `[audit] max_export_events` (default 100000) ev
 Who may call it: `admin` and the read-only `viewer` role (the auditor). The write-capable `user` role gets `403`. A token with a `tenant` claim only sees events tagged with its tenant or performed by itself; events written by the daemon carry no tenant tag, so they are visible to non-tenant tokens only.
 
 ```
-fabricctl audit export --from 2026-03-01 --to 2026-04-01 --actor alice --format csv --file march.csv
+sentractl audit export --from 2026-03-01 --to 2026-04-01 --actor alice --format csv --file march.csv
 ```
 
 ## Tamper evidence (hash chain)
@@ -50,7 +50,7 @@ Each new event then carries `seq` (1, 2, 3, ...), `prev_hash` (the previous even
 | `unreadable_record` | A stored event file cannot be read. |
 
 ```
-fabricctl audit verify        # prints the first broken link and exits 2 if the chain is broken
+sentractl audit verify        # prints the first broken link and exits 2 if the chain is broken
 ```
 
 Limits: the hashes are unkeyed. This detects edits, deletions and reordering by anyone who cannot also rewrite the whole store; someone who can rewrite every event and the head can rebuild a consistent chain. Copy exports off the host regularly (and keep the head `hash` somewhere else) to cover that case. Events dated inside the chain but written without a hash are judged by timestamp, so a large clock step can produce a false `unchained_inside_chain`.
@@ -68,7 +68,7 @@ retention_max_events = 1000000
 max_export_events = 100000
 ```
 
-- Nothing prunes on its own. Run it from cron: `fabricctl audit retention --max-age-days 365`.
+- Nothing prunes on its own. Run it from cron: `sentractl audit retention --max-age-days 365`.
 - `dry_run` defaults to `true` over HTTP. A dry run reports what would go (counts, date range, new anchor) and changes nothing.
 - A real run first writes an `AUDIT_RETENTION` event (counts, range, limits, who ran it). If that write fails nothing is deleted.
 - It prunes a prefix of the oldest events: older than the age limit, or beyond the count limit, whichever removes more. A future-dated event counts as age 0. It never prunes the newest event. Limits of 0 are rejected, and at least one limit is required.
@@ -76,8 +76,8 @@ max_export_events = 100000
 - A real run is refused with `409` (and the verify report) when the chain does not verify, so retention cannot be used to erase evidence of tampering. `force=true` overrides that, and is recorded in the event.
 
 ```
-fabricctl audit retention --dry-run --max-events 50000
-fabricctl audit retention --max-events 50000
+sentractl audit retention --dry-run --max-events 50000
+sentractl audit retention --max-events 50000
 ```
 
 ## Older events

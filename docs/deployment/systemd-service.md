@@ -1,10 +1,10 @@
 # Systemd Service Configuration
 
-zyvor-fabricd does not require systemd — it runs fine as a plain foreground
+sentrad does not require systemd — it runs fine as a plain foreground
 process or under any other supervisor, and the daemon itself creates its own
 runtime directories at startup. Running it under systemd is an **optional**,
 fully-supported path for operators who want one; packages ship
-`zyvor-fabricd.service` but no longer enable or start it automatically (no
+`sentrad.service` but no longer enable or start it automatically (no
 sysusers.d/tmpfiles.d/preset either — group and directory setup happens in
 the package's own pre/post-install scripts). This document covers that
 optional path: a production-ready unit file, resource limits, security
@@ -25,13 +25,13 @@ sandboxing, and journald integration.
 
 ## Unit File
 
-The shipped unit lives at `systemd/zyvor-fabricd.service` in the repo (or
-`/usr/lib/systemd/system/zyvor-fabricd.service` once packaged); the example
+The shipped unit lives at `systemd/sentrad.service` in the repo (or
+`/usr/lib/systemd/system/sentrad.service` once packaged); the example
 below is illustrative and close to it, with commentary added:
 
 ```ini
 [Unit]
-Description=zyvor-fabricd - Virtual Machine Management Daemon
+Description=sentrad - Virtual Machine Management Daemon
 Documentation=https://github.com/zyvorai/fabric
 # VM lifecycle is entirely FluxVM's job (driver.fluxvm_url) — nothing
 # here depends on systemd-machined or systemd-networkd, so there's nothing
@@ -45,7 +45,7 @@ StartLimitBurst=5
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/zyvor-fabricd
+ExecStart=/usr/bin/sentrad
 Restart=on-failure
 RestartSec=5s
 TimeoutStartSec=30s
@@ -57,19 +57,19 @@ WatchdogSec=120s
 # -------------------------------------------------------------------
 # Run as root for full KVM/network access, or as a dedicated user
 # with appropriate capabilities.
-# User=zyvor-fabricd
-# Group=zyvor-fabricd
+# User=sentrad
+# Group=sentrad
 
 # -------------------------------------------------------------------
 # Environment
 # -------------------------------------------------------------------
-Environment=ZYVOR_FABRICD_LOG_LEVEL=info
+Environment=SENTRAD_LOG_LEVEL=info
 
 # Load secrets from a dedicated environment file (mode 0600)
 # EnvironmentFile=-/etc/zyvor-fabricd/zyvor-fabricd.env
 # Example /etc/zyvor-fabricd/zyvor-fabricd.env:
-#   ZYVOR_FABRICD_JWT_SECRET=your-64-char-secret
-#   ZYVOR_FABRICD_ADMIN_PASSWORD=your-admin-password
+#   SENTRAD_JWT_SECRET=your-64-char-secret
+#   SENTRAD_ADMIN_PASSWORD=your-admin-password
 
 # -------------------------------------------------------------------
 # Resource Limits
@@ -141,10 +141,10 @@ LockPersonality=yes
 # -------------------------------------------------------------------
 StandardOutput=journal
 StandardError=journal
-SyslogIdentifier=zyvor-fabricd
+SyslogIdentifier=sentrad
 
 # Structured logging fields
-LogExtraFields=COMPONENT=zyvor-fabricd
+LogExtraFields=COMPONENT=sentrad
 
 [Install]
 WantedBy=multi-user.target
@@ -156,19 +156,19 @@ WantedBy=multi-user.target
 
 ```bash
 # Install the unit file
-sudo install -m 644 zyvor-fabricd.service /etc/systemd/system/
+sudo install -m 644 sentrad.service /etc/systemd/system/
 
 # Reload systemd to pick up the new unit
 sudo systemctl daemon-reload
 
 # Enable the service to start on boot
-sudo systemctl enable zyvor-fabricd
+sudo systemctl enable sentrad
 
 # Start the service
-sudo systemctl start zyvor-fabricd
+sudo systemctl start sentrad
 
 # Verify it is running
-sudo systemctl status zyvor-fabricd
+sudo systemctl status sentrad
 ```
 
 ---
@@ -188,8 +188,8 @@ LimitNOFILE=131072
 
 ### Memory
 
-The `MemoryMax` and `MemoryHigh` limits apply only to the zyvor-fabricd daemon
-process, not to the VMs it manages. VMs run as separate QEMU processes under the active VM driver backend and are not children of the zyvor-fabricd cgroup.
+The `MemoryMax` and `MemoryHigh` limits apply only to the sentrad daemon
+process, not to the VMs it manages. VMs run as separate QEMU processes under the active VM driver backend and are not children of the sentrad cgroup.
 
 ```ini
 # Daemon process memory limit
@@ -256,28 +256,28 @@ The `SystemCallFilter` restricts which system calls the daemon can make:
 
 ## Journald Integration
 
-zyvor-fabricd logs to stdout/stderr, which systemd captures into the journal.
+sentrad logs to stdout/stderr, which systemd captures into the journal.
 
 ### Viewing Logs
 
 ```bash
 # Follow logs in real time
-journalctl -u zyvor-fabricd -f
+journalctl -u sentrad -f
 
 # Show logs from the current boot
-journalctl -u zyvor-fabricd -b
+journalctl -u sentrad -b
 
 # Show only error-level messages
-journalctl -u zyvor-fabricd -p err
+journalctl -u sentrad -p err
 
 # Show logs from the last hour
-journalctl -u zyvor-fabricd --since "1 hour ago"
+journalctl -u sentrad --since "1 hour ago"
 
 # Show logs in JSON format for parsing
-journalctl -u zyvor-fabricd -o json-pretty
+journalctl -u sentrad -o json-pretty
 
 # Show logs with specific fields
-journalctl COMPONENT=zyvor-fabricd
+journalctl COMPONENT=sentrad
 ```
 
 ### Log Rotation
@@ -299,14 +299,14 @@ Compress=yes
 
 ### Forwarding to External Systems
 
-To forward zyvor-fabricd logs to an external logging system:
+To forward sentrad logs to an external logging system:
 
 ```bash
 # Forward to syslog
-journalctl -u zyvor-fabricd -f --output=syslog | logger -t zyvor-fabricd &
+journalctl -u sentrad -f --output=syslog | logger -t sentrad &
 
 # Forward to a file (for log shipping)
-journalctl -u zyvor-fabricd -f --output=short-iso >> /var/log/zyvor-fabricd/zyvor-fabricd.log &
+journalctl -u sentrad -f --output=short-iso >> /var/log/zyvor-fabricd/sentrad.log &
 ```
 
 ---
@@ -318,17 +318,17 @@ main unit file:
 
 ```bash
 # Create an override directory
-sudo mkdir -p /etc/systemd/system/zyvor-fabricd.service.d/
+sudo mkdir -p /etc/systemd/system/sentrad.service.d/
 
 # Add custom environment variables
-sudo tee /etc/systemd/system/zyvor-fabricd.service.d/environment.conf << 'EOF'
+sudo tee /etc/systemd/system/sentrad.service.d/environment.conf << 'EOF'
 [Service]
-Environment=ZYVOR_FABRICD_LOG_LEVEL=debug
-Environment=ZYVOR_FABRICD_JWT_SECRET=my-production-secret
+Environment=SENTRAD_LOG_LEVEL=debug
+Environment=SENTRAD_JWT_SECRET=my-production-secret
 EOF
 
 # Increase resource limits
-sudo tee /etc/systemd/system/zyvor-fabricd.service.d/limits.conf << 'EOF'
+sudo tee /etc/systemd/system/sentrad.service.d/limits.conf << 'EOF'
 [Service]
 LimitNOFILE=131072
 MemoryMax=4G
@@ -336,11 +336,11 @@ EOF
 
 # Reload and restart
 sudo systemctl daemon-reload
-sudo systemctl restart zyvor-fabricd
+sudo systemctl restart sentrad
 ```
 
 To view the effective configuration after overrides:
 
 ```bash
-sudo systemctl cat zyvor-fabricd
+sudo systemctl cat sentrad
 ```

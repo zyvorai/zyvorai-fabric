@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
-"""Minimal mock zyvor-fabricd API for local UX preview on macOS."""
+"""Minimal mock sentrad API for local UX preview on macOS."""
 
 from __future__ import annotations
 
@@ -146,5 +146,5 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     host, port = "127.0.0.1", 9095
-    print(f"Mock zyvor-fabricd API on http://{host}:{port} (UX preview)")
+    print(f"Mock sentrad API on http://{host}:{port} (UX preview)")
     ThreadingHTTPServer((host, port), Handler).serve_forever()

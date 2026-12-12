@@ -53,14 +53,14 @@ presentations/
 .deploy-last
 
 # Terraform provider local build
-terraform-provider/terraform-provider-zyvor-fabricd
+terraform-provider/terraform-provider-sentrad
 
 # Machina desktop
 integrations/machina/desktop/node_modules/
 integrations/machina/desktop/dist/
 integrations/machina/desktop/src-tauri/target/
 integrations/machina/desktop/src-tauri/gen/
-tools/fabric-doctor/bin/
+tools/sentra-doctor/bin/
 .backend_routes_list_tmp.txt
 
 # demo consent output: never commit a refresh token

@@ -8,7 +8,7 @@
 
 use anyhow::Result;
 use async_trait::async_trait;
-use zyvor_fabric_driver_core::{ConsoleDriver, ConsoleSession};
+use sentra_driver_core::{ConsoleDriver, ConsoleSession};
 
 use crate::FluxVmDriver;
 

@@ -16,7 +16,7 @@ How to monitor Sentra health, collect metrics, subscribe to real-time events, an
 
 ## Health Endpoint
 
-The `/health` endpoint provides a quick **liveness** check for the zyvor-fabricd
+The `/health` endpoint provides a quick **liveness** check for the sentrad
 service. It does not require authentication. Prefer **`GET /readyz`** for
 readiness: it checks the local VM store and FluxVM’s `/readyz` (state dir +
 dataplane when required) and returns HTTP 503 when not ready.
@@ -54,7 +54,7 @@ modules:
 
 # Target
 - targets:
-  - http://zyvor-fabricd-host:3000/health
+  - http://sentrad-host:3000/health
 ```
 
 **Load balancer health check:**
@@ -67,7 +67,7 @@ upstream Sentra {
 }
 
 location /health {
-    proxy_pass http://zyvor-fabricd;
+    proxy_pass http://sentrad;
     proxy_connect_timeout 2s;
     proxy_read_timeout 2s;
 }
@@ -463,7 +463,7 @@ The `/api/logs` endpoint provides access to the host system journal. This is use
 curl -s "http://localhost:3000/api/logs?lines=200" \
   -H "Authorization: Bearer $TOKEN" | jq
 
-# Filter for zyvor-fabricd service messages
+# Filter for sentrad service messages
 curl -s "http://localhost:3000/api/logs?grep=Sentra" \
   -H "Authorization: Bearer $TOKEN" | jq
 

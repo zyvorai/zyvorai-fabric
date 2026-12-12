@@ -22,17 +22,17 @@ Step-by-step operator walkthrough (Janus lab GPU **or** real NVIDIA):
 ### Shortest path (CLI)
 
 ```bash
-export FABRIC_URL=https://127.0.0.1:9095 ZYVOR_FABRIC_URL=$FABRIC_URL
-# Obtain ZYVOR_FABRIC_TOKEN via POST /api/auth/login (admin password file)
+export FABRIC_URL=https://127.0.0.1:9095 SENTRA_URL=$FABRIC_URL
+# Obtain SENTRA_TOKEN via POST /api/auth/login (admin password file)
 
-fabricctl ai gpus
-fabricctl ai node list
-fabricctl ai model add demo-qwen --source hf://Qwen/Qwen3-8B
-fabricctl ai profile add demo-24g --runtime vllm --gpu 1 --vram 24 --cpu 8 --memory 32
-fabricctl ai deploy demo-qwen --profile demo-24g --replicas 1
+sentractl ai gpus
+sentractl ai node list
+sentractl ai model add demo-qwen --source hf://Qwen/Qwen3-8B
+sentractl ai profile add demo-24g --runtime vllm --gpu 1 --vram 24 --cpu 8 --memory 32
+sentractl ai deploy demo-qwen --profile demo-24g --replicas 1
 # Leave preferred_site unset when only Janus GPUs exist (site=janus)
-fabricctl ai endpoint expose demo-qwen --openai-compatible
-fabricctl ai key create demo-key --endpoint demo-qwen-openai
+sentractl ai endpoint expose demo-qwen --openai-compatible
+sentractl ai key create demo-key --endpoint demo-qwen-openai
 # Then: POST $FABRIC_URL/api/ai/openai/demo-qwen-openai/v1/chat/completions
 ```
 
@@ -45,7 +45,7 @@ Open `/app/ai` after sign-in: **Models**, **Deployments**, **Endpoints**, **API 
 | Topic | Behavior |
 |---|---|
 | Runtimes | `vllm`, `tensorrt-llm`, `triton`, `llama.cpp`, `tei` launch by default; `FLUXVM_AI_DENY_RUNTIMES` blocks; `FLUXVM_AI_ALLOW_RUNTIMES` is a strict allowlist when set |
-| Janus MIG | Record-only slices via `fabricctl ai node mig-create` (no `nvidia-smi`) |
+| Janus MIG | Record-only slices via `sentractl ai node mig-create` (no `nvidia-smi`) |
 | PCI MIG | Requires `FLUXVM_AI_PCI_MIG=1`; optional `FLUXVM_AI_PCI_MIG_RECORD_ONLY=1` without driver |
 | Raft | `FLUXVM_AI_RAFT_ID` / `PEERS` / `TOKEN` — three processes; rate counters and audit tip on the leader |
 
@@ -146,20 +146,20 @@ ANY        /api/ai/openai/{endpoint}[/{path}]   # API-key or fabric-inference JW
 ## CLI
 
 ```bash
-fabricctl ai model add qwen3-8b --source hf://Qwen/Qwen3-8B
-fabricctl ai profile add edge-24g --gpu 1 --vram 24 --cpu 8 --memory 32
-fabricctl ai deploy qwen3-8b --profile edge-24g --replicas 2
-fabricctl ai endpoint expose qwen3-8b --openai-compatible --routing least_queue
-fabricctl ai deployment scale qwen3-8b --replicas 4
-fabricctl ai deployment autoscale qwen3-8b --enable --min 1 --max 4
-fabricctl ai deployment drain qwen3-8b
-fabricctl ai deployment rollout qwen3-8b --strategy canary --canary-percent 10
-fabricctl ai key create edge-key --endpoint qwen3-8b-openai
-fabricctl ai capacity
-fabricctl ai gpus
-fabricctl ai node list
-fabricctl ai node mig-create node-0 --parent-bdf janus:node-0:gpu-0 --profile 1g.10gb
-fabricctl ai node mig-delete node-0 janus:node-0:gpu-0--1g.10gb--0
+sentractl ai model add qwen3-8b --source hf://Qwen/Qwen3-8B
+sentractl ai profile add edge-24g --gpu 1 --vram 24 --cpu 8 --memory 32
+sentractl ai deploy qwen3-8b --profile edge-24g --replicas 2
+sentractl ai endpoint expose qwen3-8b --openai-compatible --routing least_queue
+sentractl ai deployment scale qwen3-8b --replicas 4
+sentractl ai deployment autoscale qwen3-8b --enable --min 1 --max 4
+sentractl ai deployment drain qwen3-8b
+sentractl ai deployment rollout qwen3-8b --strategy canary --canary-percent 10
+sentractl ai key create edge-key --endpoint qwen3-8b-openai
+sentractl ai capacity
+sentractl ai gpus
+sentractl ai node list
+sentractl ai node mig-create node-0 --parent-bdf janus:node-0:gpu-0 --profile 1g.10gb
+sentractl ai node mig-delete node-0 janus:node-0:gpu-0--1g.10gb--0
 ```
 
 ## OpenAI gateway
@@ -169,7 +169,7 @@ auth, an inference OIDC token, and request quotas:
 
 ```bash
 export OPENAI_BASE_URL=https://fabric.example:9095/api/ai/openai/qwen3-8b-openai
-export OPENAI_API_KEY=fvai_…   # from fabricctl ai key create
+export OPENAI_API_KEY=fvai_…   # from sentractl ai key create
 # or: Authorization: Bearer <OIDC JWT with aud=fabric-inference>
 curl -sk "$OPENAI_BASE_URL/v1/chat/completions" \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
@@ -234,7 +234,7 @@ chunks instead of one buffered completion.
 | 3 | Queue/TTFT autoscaler, drain, rolling/canary/blue-green rollout + rollback thresholds |
 | 4 | Endpoint API keys, checksum enforcement, residency/license on models, revision audit |
 | 5 | `site_local` / `cost_optimized` / `energy_optimized` routing, preferred/allowed sites |
-| 6 | Agent Runtime `kind: fabric` credentials + `ZYVOR_FABRIC_INFERENCE_BASE` shim |
+| 6 | Agent Runtime `kind: fabric` credentials + `SENTRA_INFERENCE_BASE` shim |
 | Harden | OpenAI API-key gateway, `/ai/capacity` + `/ai/events`, console keys/autoscale, golden-image bake script |
 | GitOps | Terraform `zyvor-fabricd_{model_artifact,inference_profile,inference_deployment,inference_endpoint,ai_site}` plus operator CRDs. The operator watches each installed AI kind and skips a missing CRD. Installed kinds post to the existing fabricd routes. |
 | Correctness | Exclusive GPU/VIP create, health replacement after three failures, Maglev-before-VIP delete, CIDR network/broadcast skipped, bounded reconcile retry. Still **Preview** |
@@ -336,7 +336,7 @@ Blue/green builds the full new replica set, then switches weights in one save. T
 
 Maturity for a **single cluster** is **Beta**. The control plane records revisioned rollouts, content-addressed model jobs (including format scanning and derived optimization artifacts), gateway limits, optional backend TLS, batch job records, reported GPU temperature and ECC filters, multi-GPU reservation, site policy, chargeback, and chaos recovery classes. Known runtimes launch by default; `FLUXVM_AI_DENY_RUNTIMES` blocks a name and `FLUXVM_AI_ALLOW_RUNTIMES` is an optional strict allowlist. `FLUXVM_AI_CONSENSUS=external` is only a label. Multi-site HA store stays **Preview**. This is not GA.
 
-Each `zyvor-fabricd` process is one Raft voter when `FLUXVM_AI_RAFT_ID`, `FLUXVM_AI_RAFT_PEERS` (at least three `id@host:port` entries, including this process), and `FLUXVM_AI_RAFT_TOKEN` are set. The log is `{state}/ai-raft/`. RequestVote and AppendEntries use `POST /api/ai/raft/{vote,append,snapshot}` with `x-raft-token`. The replicated record is the current leader id. AI placement runs only while this process is the committed leader of that membership. With those variables unset, placement stays as it is on a single process. This process never starts the other voters. A missing membership, or fewer than three committed voters, leaves leader-loss recovery degraded.
+Each `sentrad` process is one Raft voter when `FLUXVM_AI_RAFT_ID`, `FLUXVM_AI_RAFT_PEERS` (at least three `id@host:port` entries, including this process), and `FLUXVM_AI_RAFT_TOKEN` are set. The log is `{state}/ai-raft/`. RequestVote and AppendEntries use `POST /api/ai/raft/{vote,append,snapshot}` with `x-raft-token`. The replicated record is the current leader id. AI placement runs only while this process is the committed leader of that membership. With those variables unset, placement stays as it is on a single process. This process never starts the other voters. A missing membership, or fewer than three committed voters, leaves leader-loss recovery degraded.
 
 On Linux, a node heartbeat runs `nvidia-smi` when that binary is on `PATH` and writes `temperature.gpu`, `power.draw`, and `ecc.errors.uncorrected.volatile` onto a matching PCI BDF. A missing binary, a failed command, or a `janus:` id leaves the stored fields unchanged. `POST /api/ai/nodes/{id}/mig` creates Janus slice records without the driver. A PCI parent BDF requires `FLUXVM_AI_PCI_MIG=1` and runs `nvidia-smi mig` (or inventory-only when `FLUXVM_AI_PCI_MIG_RECORD_ONLY=1`). Without that flag, a PCI MIG create returns 400.
 
@@ -389,10 +389,10 @@ if scale-in is skipped because metrics are missing or stale, the decision is
 recorded on `deployment.status.message` and the replica count is left unchanged.
 
 ```bash
-fabricctl ai deployment autoscale qwen3-8b --enable --min 1 --max 4 \
+sentractl ai deployment autoscale qwen3-8b --enable --min 1 --max 4 \
   --scale-out-queue 20 --scale-out-seconds 30
-fabricctl ai deployment drain qwen3-8b --grace-seconds 30
-fabricctl ai deployment rollout qwen3-8b --strategy canary --canary-percent 10
+sentractl ai deployment drain qwen3-8b --grace-seconds 30
+sentractl ai deployment rollout qwen3-8b --strategy canary --canary-percent 10
 ```
 
 ## Reconciliation
@@ -464,10 +464,10 @@ Agents can call Fabric-managed inference without an external provider key:
 }
 ```
 
-Set `ZYVOR_FABRIC_INFERENCE_BASE=http://10.96.0.50:8000` in the guest harness
+Set `SENTRA_INFERENCE_BASE=http://10.96.0.50:8000` in the guest harness
 so OpenAI-compatible CLIs hit the Maglev VIP through the egress broker.
 Optional `FABRIC_AI_API_KEY` injects an endpoint key created via
-`fabricctl ai key create`.
+`sentractl ai key create`.
 
 ## Golden image runbook
 
@@ -535,13 +535,13 @@ and push that touches AI paths, the unit/smoke scripts, AI docs, or the operator
 admission webhook chart:
 
 1. **Unit tests** — `scripts/test-ai-workloads-unit.sh` runs
-   `cargo test -p zyvor-fabricd --lib api::ai::` (Janus inventory, MIG catalog,
+   `cargo test -p sentrad --lib api::ai::` (Janus inventory, MIG catalog,
    inference audience shape, admit policy, Raft lease counters, routing,
    rollouts, keys, limits).
 2. **Janus filters** — the same job also runs the focused filters
    `api::ai::janus::`, `api::ai::gpu_orch::`, and
    `api::ai::gateway::tests::gateway_serves_openai_paths`.
-3. **Dry-run smoke** — builds `zyvor-fabricd`, starts it with
+3. **Dry-run smoke** — builds `sentrad`, starts it with
    `FLUXVM_AI_DRY_RUN=1` and no Janus URL (synthetic bodies stay on), and runs
    `scripts/smoke-ai-workloads-phases.sh`. On failure it uploads `fabricd.log`.
 4. **Operator chart** — `helm template` with the webhook disabled (default) and

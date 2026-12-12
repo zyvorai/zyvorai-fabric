@@ -1,15 +1,15 @@
 groups:
-  - name: zyvor-fabricd
+  - name: sentrad
     interval: 30s
     rules:
       - alert: ZyvorFabricdDown
-        expr: up{job="zyvor-fabricd"} == 0
+        expr: up{job="sentrad"} == 0
         for: 1m
         labels:
           severity: critical
         annotations:
-          summary: "zyvor-fabricd is down"
-          description: "zyvor-fabricd has been down for more than 1 minute"
+          summary: "sentrad is down"
+          description: "sentrad has been down for more than 1 minute"
 
       - alert: HighVMCount
         expr: zyvor_fabricd_vms_total > 100

@@ -154,8 +154,8 @@ ok "FluxVM is ready"
 [ -d "$DIR/agent-runtime" ] || die "sources not found at $DIR (the Fabric deploy step must run first)"
 command -v cargo >/dev/null || die "cargo (Rust) is not installed for $(id -un); the Fabric deploy needs it too"
 ( cd "$DIR/agent-runtime" && cargo build --release 2>&1 | tail -3 )
-$SUDO install -m 0755 "$DIR/agent-runtime/target/release/zyvor-fabric-agent-runtime" /usr/bin/zyvor-fabric-agent-runtime
-$SUDO install -m 0644 "$DIR/systemd/zyvor-fabric-agent-runtime.service" /etc/systemd/system/zyvor-fabric-agent-runtime.service
+$SUDO install -m 0755 "$DIR/agent-runtime/target/release/sentra-agent-runtime" /usr/bin/sentra-agent-runtime
+$SUDO install -m 0644 "$DIR/systemd/sentra-agent-runtime.service" /etc/systemd/system/sentra-agent-runtime.service
 $SUDO install -d /etc/zyvor-fabricd /var/lib/zyvor-fabric-agent /var/lib/fluxvm/agent-snapshots
 ok "agent-runtime installed"
 
@@ -204,20 +204,20 @@ if $SUDO test -f "$CONF" && ! $SUDO grep -q '^\[agent_runtime\]' "$CONF"; then
 fi
 FENV=/etc/zyvor-fabricd/zyvor-fabricd.env
 $SUDO touch "$FENV"; $SUDO chmod 600 "$FENV"
-$SUDO sed -i '/^ZYVOR_FABRICD_AGENT_RUNTIME_TOKEN=/d' "$FENV"
-printf 'ZYVOR_FABRICD_AGENT_RUNTIME_TOKEN=%s\n' "$TOKEN" | $SUDO tee -a "$FENV" >/dev/null
+$SUDO sed -i '/^SENTRAD_AGENT_RUNTIME_TOKEN=/d' "$FENV"
+printf 'SENTRAD_AGENT_RUNTIME_TOKEN=%s\n' "$TOKEN" | $SUDO tee -a "$FENV" >/dev/null
 
 $SUDO systemctl daemon-reload
-$SUDO systemctl enable --now zyvor-fabric-agent-runtime >/dev/null 2>&1
-$SUDO systemctl restart zyvor-fabric-agent-runtime
+$SUDO systemctl enable --now sentra-agent-runtime >/dev/null 2>&1
+$SUDO systemctl restart sentra-agent-runtime
 # fabricd is optional (a Keep-only host has none): restart it only when it is installed
-if systemctl list-unit-files zyvor-fabricd.service 2>/dev/null | grep -q '^zyvor-fabricd.service'; then
-  $SUDO systemctl restart zyvor-fabricd
+if systemctl list-unit-files sentrad.service 2>/dev/null | grep -q '^sentrad.service'; then
+  $SUDO systemctl restart sentrad
 fi
 for i in $(seq 1 30); do
   curl -fsS -m 2 http://127.0.0.1:9096/healthz >/dev/null 2>&1 && break
   sleep 1
-  [ "$i" = 30 ] && die "agent-runtime did not come up: sudo journalctl -u zyvor-fabric-agent-runtime -n 50"
+  [ "$i" = 30 ] && die "agent-runtime did not come up: sudo journalctl -u sentra-agent-runtime -n 50"
 done
 ok "agent-runtime is running"
 

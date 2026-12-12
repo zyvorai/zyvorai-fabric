@@ -7,7 +7,7 @@ metadata:
   labels:
     {{- include "zyvor-fabric.labels" . | nindent 4 }}
     app.kubernetes.io/component: fabricd
-    app: zyvor-fabricd
+    app: sentrad
 spec:
   selector:
     matchLabels:
@@ -20,7 +20,7 @@ spec:
       labels:
         {{- include "zyvor-fabric.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: fabricd
-        app: zyvor-fabricd
+        app: sentrad
     spec:
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
@@ -29,7 +29,7 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       containers:
-      - name: zyvor-fabricd
+      - name: sentrad
         image: {{ include "zyvor-fabric.image" (dict "registry" .Values.global.imageRegistry "repository" .Values.fabricd.image.repository "tag" .Values.fabricd.image.tag) }}
         imagePullPolicy: {{ .Values.fabricd.image.pullPolicy }}
         ports:
@@ -37,31 +37,31 @@ spec:
           containerPort: 9095
           protocol: TCP
         env:
-        - name: ZYVOR_FABRICD_LISTEN
+        - name: SENTRAD_LISTEN
           value: {{ .Values.fabricd.listen | quote }}
-        - name: ZYVOR_FABRICD_CONFIG
+        - name: SENTRAD_CONFIG
           value: "/etc/zyvor-fabricd/zyvor-fabricd.toml"
-        - name: ZYVOR_FABRICD_ADMIN_PASSWORD
+        - name: SENTRAD_ADMIN_PASSWORD
           valueFrom:
             secretKeyRef:
               name: {{ $secretName }}
               key: admin-password
-        - name: ZYVOR_FABRICD_JWT_SECRET
+        - name: SENTRAD_JWT_SECRET
           valueFrom:
             secretKeyRef:
               name: {{ $secretName }}
               key: jwt-secret
-        - name: ZYVOR_FABRICD_ADMIN_USERNAME
+        - name: SENTRAD_ADMIN_USERNAME
           valueFrom:
             secretKeyRef:
               name: {{ $secretName }}
               key: admin-username
               optional: true
-        - name: ZYVOR_FABRICD_LOG_LEVEL
+        - name: SENTRAD_LOG_LEVEL
           value: {{ .Values.fabricd.logLevel | quote }}
-        - name: ZYVOR_FABRICD_DEPLOY_MODE
+        - name: SENTRAD_DEPLOY_MODE
           value: kubernetes
-        - name: ZYVOR_FABRICD_K8S_NAMESPACE
+        - name: SENTRAD_K8S_NAMESPACE
           valueFrom:
             fieldRef:
               fieldPath: metadata.namespace

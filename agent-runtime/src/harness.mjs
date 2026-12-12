@@ -29,7 +29,7 @@ const UPSTREAM = {
   openai: "https://api.openai.com",
   gemini: "https://generativelanguage.googleapis.com",
   // Phase 6: Fabric-managed OpenAI-compatible Maglev VIP (no external API key).
-  fabric: process.env.ZYVOR_FABRIC_INFERENCE_BASE || "",
+  fabric: process.env.SENTRA_INFERENCE_BASE || "",
   // The manifest `model_socket`: any OpenAI-compatible endpoint (Qwen, DeepSeek, GLM, vLLM, ...).
   socket: (process.env.ZYVOR_MODEL_BASE_URL || "").replace(/\/+$/, ""),
 };
@@ -197,7 +197,7 @@ function childEnv() {
     env.GEMINI_API_BASE_URL = `${shimOrigin}/gemini`;
     env.GOOGLE_GEMINI_BASE_URL = `${shimOrigin}/gemini`;
     // OpenAI-compatible CLIs can target Fabric inference via the fabric shim prefix.
-    if (process.env.ZYVOR_FABRIC_INFERENCE_BASE) {
+    if (process.env.SENTRA_INFERENCE_BASE) {
       env.OPENAI_BASE_URL = `${shimOrigin}/fabric`;
     }
     // A declared model socket wins: OpenAI-compatible CLIs talk to it through the shim, which
@@ -227,7 +227,7 @@ function startShim() {
         res.writeHead(404, { "content-type": "application/json" });
         res.end(JSON.stringify({
           error: provider === "fabric"
-            ? "set ZYVOR_FABRIC_INFERENCE_BASE to the Fabric InferenceEndpoint VIP"
+            ? "set SENTRA_INFERENCE_BASE to the Fabric InferenceEndpoint VIP"
             : "unknown provider prefix",
         }));
         return;

@@ -10,7 +10,7 @@ Service Fabric is not attached to bridge-less direct taps.
 | Layer | Owns | Surface |
 | --- | --- | --- |
 | **Fabric SDN** | Host isolation (label → nftables) | `/api/network-policies` · **Net Security → Policies** |
-| **VM edge (Network Fabric)** | Per-VM L3/L4 allowlists, Mbps/PPS, stats, LRU flows on TAP/netns. Current attach schema is 11 | `/api/vms/{name}/dataplane/*` · VM → **Dataplane** · `fabricctl dataplane` |
+| **VM edge (Network Fabric)** | Per-VM L3/L4 allowlists, Mbps/PPS, stats, LRU flows on TAP/netns. Current attach schema is 11 | `/api/vms/{name}/dataplane/*` · VM → **Dataplane** · `sentractl dataplane` |
 
 Kernel program and safety properties live in FluxVM:
 [Network Fabric architecture](https://github.com/zyvorai/fluxvm#network-fabric-architecture-how-it-works) ·
@@ -124,7 +124,7 @@ endpoints below; FluxVM must have north-south TC pinned for them to return data.
 | `GET/DELETE …/{name}/policy` | `/v1/network/services/{name}/policy` | Get / delete policy |
 | `GET …/{name}/l7/envoy` | `/v1/network/services/{name}/l7/envoy` | Envoy redirect contract |
 
-CLI: `fabricctl dataplane service …` (incl. `flows` / `export-telemetry` / `delta`). Console: **Edge Dataplane → Services**.
+CLI: `sentractl dataplane service …` (incl. `flows` / `export-telemetry` / `delta`). Console: **Edge Dataplane → Services**.
 
 Observe pack (explain, dry-run Guard, templates): [dataplane-observe-pack.md](../../dataplane-observe-pack.md).
 
@@ -205,40 +205,40 @@ Hands-on: [Tutorial 09](../../tutorials/09-edge-dataplane.md) ·
 
 ---
 
-## CLI (`fabricctl`)
+## CLI (`sentractl`)
 
-`fabricctl list` decodes the paginated `GET /api/vms` envelope (`{items, total, …}`),
+`sentractl list` decodes the paginated `GET /api/vms` envelope (`{items, total, …}`),
 not a bare JSON array. Root help is Cilium-style grouped with emoji markers
-(`fabricctl --help`); `--color auto|always|never` colorizes tables/status
+(`sentractl --help`); `--color auto|always|never` colorizes tables/status
 (honors `NO_COLOR`).
 
 ```bash
 # HTTPS labs (self-signed cert accepted when URL is https://)
-export ZYVOR_FABRIC_URL=https://127.0.0.1:9095
-export ZYVOR_FABRIC_TOKEN="$(curl -sk -X POST "$ZYVOR_FABRIC_URL/api/auth/login" \
+export SENTRA_URL=https://127.0.0.1:9095
+export SENTRA_TOKEN="$(curl -sk -X POST "$SENTRA_URL/api/auth/login" \
   -H 'Content-Type: application/json' \
   -d '{"username":"admin","password":"YOUR_PASSWORD"}' \
   | python3 -c 'import sys,json;print(json.load(sys.stdin)["token"])')"
 
-fabricctl status                # Sentra API + dataplane checklist
-fabricctl config                # effective --server / token / color
-fabricctl list -o json          # items[] from paginated /api/vms
-fabricctl dataplane status <name> -o json
-fabricctl dataplane policy get <name> -o json
-fabricctl dataplane policy set <name> --file /tmp/dp-policy.json
-fabricctl dataplane effective <name> -o json
-fabricctl dataplane stats <name> -o json
-fabricctl dataplane flows <name> --limit 20 -o json
-fabricctl dataplane health -o json
-fabricctl dataplane group list -o json
-fabricctl dataplane cnp list -o json
-fabricctl dataplane observe -o json
-fabricctl dataplane refresh-dns -o json
-fabricctl dataplane hubble --style color   # default: color on TTY, plain when piped
-fabricctl completion zsh > ~/.zfunc/_fabricctl
+sentractl status                # Sentra API + dataplane checklist
+sentractl config                # effective --server / token / color
+sentractl list -o json          # items[] from paginated /api/vms
+sentractl dataplane status <name> -o json
+sentractl dataplane policy get <name> -o json
+sentractl dataplane policy set <name> --file /tmp/dp-policy.json
+sentractl dataplane effective <name> -o json
+sentractl dataplane stats <name> -o json
+sentractl dataplane flows <name> --limit 20 -o json
+sentractl dataplane health -o json
+sentractl dataplane group list -o json
+sentractl dataplane cnp list -o json
+sentractl dataplane observe -o json
+sentractl dataplane refresh-dns -o json
+sentractl dataplane hubble --style color   # default: color on TTY, plain when piped
+sentractl completion zsh > ~/.zfunc/_fabricctl
 ```
 
-Aliases: `FABRIC_URL`, `FABRIC_TOKEN` (same as `ZYVOR_FABRIC_*`). Default URL remains `http://localhost:9095`
+Aliases: `FABRIC_URL`, `FABRIC_TOKEN` (same as `SENTRA_*`). Default URL remains `http://localhost:9095`
 for local Docker eval. Overrides: `--server`, `--token`.
 
 ---
@@ -250,8 +250,8 @@ for local Docker eval. Overrides: `--server`, `--token`.
 
 ```bash
 # Sentra API — network_tap enables Tap+netns
-curl -sk -X POST "$ZYVOR_FABRIC_URL/api/vms" \
-  -H "Authorization: Bearer $ZYVOR_FABRIC_TOKEN" \
+curl -sk -X POST "$SENTRA_URL/api/vms" \
+  -H "Authorization: Bearer $SENTRA_TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "lab-dp",
@@ -262,11 +262,11 @@ curl -sk -X POST "$ZYVOR_FABRIC_URL/api/vms" \
     "network_tap": true
   }'
 
-curl -sk -X POST "$ZYVOR_FABRIC_URL/api/vms/lab-dp/start" \
-  -H "Authorization: Bearer $ZYVOR_FABRIC_TOKEN"
+curl -sk -X POST "$SENTRA_URL/api/vms/lab-dp/start" \
+  -H "Authorization: Bearer $SENTRA_TOKEN"
 
 # Wait until state=running, then:
-fabricctl dataplane status lab-dp -o json
+sentractl dataplane status lab-dp -o json
 # expect: mode=ebpf, attached=true, schema_version=11
 ```
 
@@ -274,8 +274,8 @@ A bridge-less uplink (mutually exclusive with `network_tap` and user-mode NAT).
 Service Fabric is not attached to this tap:
 
 ```bash
-curl -sk -X POST "$ZYVOR_FABRIC_URL/api/vms" \
-  -H "Authorization: Bearer $ZYVOR_FABRIC_TOKEN" \
+curl -sk -X POST "$SENTRA_URL/api/vms" \
+  -H "Authorization: Bearer $SENTRA_TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "lab-direct",
@@ -307,8 +307,8 @@ iface). That is expected.
 | Direct tap has no Service Fabric | Expected. FluxVM does not attach Service Fabric to bridge-less direct taps |
 | `mode=legacy` | `[sandbox.dataplane] mode` in `/etc/fluxvm.toml` |
 | Policy POST 4xx on ports | Use `tcp/443`, not `443` |
-| `fabricctl` 401 | Set `ZYVOR_FABRIC_TOKEN` from `/api/auth/login` |
-| `fabricctl` TLS errors | Use `https://` URL (client accepts self-signed) |
+| `sentractl` 401 | Set `SENTRA_TOKEN` from `/api/auth/login` |
+| `sentractl` TLS errors | Use `https://` URL (client accepts self-signed) |
 | Metrics all zero on stopped VM | Expected when VM is in Fabric store but not registered in FluxVM (`200`, not `404`) |
 | Auth file ≠ auth.db after deploy | `FORCE_ADMIN_RESET=1 FABRIC_LAB_DEFAULTS=1 ./scripts/deploy remote …` |
 | Dashboard card stuck “Checking…” | First `/api/capabilities` before login is 401; refresh after sign-in |

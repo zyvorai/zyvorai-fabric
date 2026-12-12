@@ -1,11 +1,11 @@
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 # shellcheck shell=bash
-# zyvor-fabricd deploy library (self-contained under scripts/lib/).
+# sentrad deploy library (self-contained under scripts/lib/).
 
 _DEPLOY_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-DEPLOY_UI_PROJECT="zyvor-fabricd"
+DEPLOY_UI_PROJECT="sentrad"
 DEPLOY_UI_ICON="🖥️"
 DEPLOY_UI_ICON_UNINSTALL="🗑️"
 DEPLOY_UI_ICON_MAGIC="✨"

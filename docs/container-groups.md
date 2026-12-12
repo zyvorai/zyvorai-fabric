@@ -17,7 +17,7 @@ resolution).
 
 ## 1. Prerequisites
 
-- A Kubernetes cluster reachable from `zyvor-fabricd`, with `RuntimeClass
+- A Kubernetes cluster reachable from `sentrad`, with `RuntimeClass
   fluxvm` and the `containerd-shim-fluxvm-v2` + guest image installed on
   every node that should run Secure Containers Pods.
 
@@ -124,7 +124,7 @@ curl -s -X POST "$FABRIC_URL/api/container-groups/apply" \
   }'
 ```
 
-Or via `fabricctl` from a spec file:
+Or via `sentractl` from a spec file:
 
 ```yaml
 # web.yaml
@@ -139,7 +139,7 @@ containers:
 ```
 
 ```bash
-fabricctl container-group apply -f web.yaml
+sentractl container-group apply -f web.yaml
 ```
 
 A tenant-scoped, private-registry, health-checked, network-isolated group
@@ -173,9 +173,9 @@ any Pod gets created; see [quotas below](#quotas-and-billing).
 ## 5. Verify it landed
 
 ```bash
-fabricctl container-group list
-fabricctl container-group info web
-fabricctl container-group events   # audit trail: created/applied/deleted/quota_exceeded/placement_failed
+sentractl container-group list
+sentractl container-group info web
+sentractl container-group events   # audit trail: created/applied/deleted/quota_exceeded/placement_failed
 ```
 
 Or directly against Kubernetes, in whichever namespace step 2 resolved to
@@ -232,9 +232,9 @@ backup/restore works on the mounted directories directly rather than
 `qemu-img`:
 
 ```bash
-fabricctl container-group backup create web --retention-days 30
-fabricctl container-group backup list
-fabricctl container-group backup restore <backup-id>
+sentractl container-group backup create web --retention-days 30
+sentractl container-group backup list
+sentractl container-group backup restore <backup-id>
 ```
 
 Restore extracts the archive back onto the exact host paths it was taken

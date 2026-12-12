@@ -12,4 +12,4 @@ tracing.workspace = true
 serde.workspace = true
 futures = "0.3"
 security = { path = "../security" }
-zyvor-fabric-driver-core = { path = "../crates/driver-core" }
+sentra-driver-core = { path = "../crates/driver-core" }

@@ -24,7 +24,7 @@ Legacy bookmarks such as `/vms` redirect to `/app/vms`.
 http://127.0.0.1:9095
 ```
 
-The UI is served by `zyvor-fabricd` on the same port as the API. No separate web server is required.
+The UI is served by `sentrad` on the same port as the API. No separate web server is required.
 
 ### Remote Access
 
@@ -34,14 +34,14 @@ listen = "0.0.0.0:9095"
 cors_origins = ["http://your-server-ip:9095"]
 ```
 
-For HTTPS, generate a TLS certificate with `./zyvor-fabricd-ctl tls`.
+For HTTPS, generate a TLS certificate with `./sentrad-ctl tls`.
 
 ---
 
 ## Sign-in
 
 1. Open `/sign-in` (or click **Sign in** on the marketing site).
-2. Username `admin`; password from `./zyvor-fabricd-ctl password` or `/var/lib/zyvor-fabricd/.admin_password`.
+2. Username `admin`; password from `./sentrad-ctl password` or `/var/lib/zyvor-fabricd/.admin_password`.
 3. After login you land on `/app`.
 
 JWT sessions last `auth.token_expiration_hours` (default 24h). Expired sessions redirect to `/sign-in`.
@@ -82,7 +82,7 @@ Light Apple-style console using **SF Pro / system UI** fonts and high-contrast t
 
 Human UI is **web only**. Automation remains via:
 
-- CLI — `fabricctl`
+- CLI — `sentractl`
 - Kubernetes operator
 - Terraform provider
 

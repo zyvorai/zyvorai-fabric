@@ -29,7 +29,7 @@ cargo test --manifest-path agent-runtime/Cargo.toml policy -- --nocapture
 
 # Runtime control-plane e2e (proxy / Sentinel / DLP / phone approvals)
 cargo build --manifest-path agent-runtime/Cargo.toml --release
-BIN=agent-runtime/target/release/zyvor-fabric-agent-runtime \
+BIN=agent-runtime/target/release/sentra-agent-runtime \
   ./agent-runtime/scripts/e2e-no-fluxvm.sh
 ```
 
@@ -143,7 +143,7 @@ fabric/agent-runtime/   # policy, model_socket, cockpit API, export-token, demos
 ## Related code
 
 - FluxVM: https://github.com/zyvorai/fluxvm — Phase 6 `security_profile` (hypervisor only)
-- Fabric: agent-runtime + **`fabricctl keep` / `merionctl`** + `docs/merion/` (this product surface)
+- Fabric: agent-runtime + **`sentractl keep` / `merionctl`** + `docs/merion/` (this product surface)
 - Design precursor: `fabric/docs/design/confidential-agent-vms.md`
 
 There is no separate Merion git repository.

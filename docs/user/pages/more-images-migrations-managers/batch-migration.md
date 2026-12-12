@@ -29,7 +29,7 @@ Export with **Copy** or **Download** (`batch-migration.json`) for tools/pipeline
 
 Typical flow: Add entries → preview JSON → Download → feed your runner → watch [Pipeline](pipeline.md) / [Migration History](migration-history.md). For a single guided import that actually runs, use [Migration Wizard](../operations/migration-wizard.md).
 
-**Empty / fail:** Error banner, empty table, or failed toast — confirm you are signed in, `zyvor-fabricd` is healthy (`/readyz` on `http://127.0.0.1:<port>` or `https://<host>`), and any backend this page needs (FluxVM, storage, network) is reachable. See [Admin basics](../../admin-basics.md).
+**Empty / fail:** Error banner, empty table, or failed toast — confirm you are signed in, `sentrad` is healthy (`/readyz` on `http://127.0.0.1:<port>` or `https://<host>`), and any backend this page needs (FluxVM, storage, network) is reachable. See [Admin basics](../../admin-basics.md).
 
 **Success:** Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.
 

@@ -53,7 +53,7 @@ fn parse_addr(cidr: &str) -> Option<IpAddr> {
 /// netlink operation (there's no rtnetlink message for "run a DHCP
 /// exchange"), so this shells out like `apply_sriov`'s `ip link set vf`
 /// calls do. dhcpcd daemonizes itself once it has a lease (or gives up),
-/// same "own the child process" pattern `zyvor_fabric_dnsmasq_manager`
+/// same "own the child process" pattern `sentra_dnsmasq_manager`
 /// uses for the per-bridge DHCP *server* -- this is the DHCP *client*
 /// side, for the bridge device's own address, a separate concern.
 fn run_dhcp_client(iface: &str) -> Result<()> {

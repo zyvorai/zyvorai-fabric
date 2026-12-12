@@ -75,9 +75,9 @@ class PolicyControls(unittest.TestCase):
         self.assertIn("Guard", ui)
         self.assertIn("Invert", ui)
         self.assertIn("Block", ui)
-        api = (ROOT / "backend/zyvor-fabricd/src/api/vm_dataplane.rs").read_text()
+        api = (ROOT / "backend/sentrad/src/api/vm_dataplane.rs").read_text()
         self.assertIn("dataplane_policy_control", api)
-        routes = (ROOT / "backend/zyvor-fabricd/src/server.rs").read_text()
+        routes = (ROOT / "backend/sentrad/src/server.rs").read_text()
         self.assertIn("policy/control", routes)
 
 

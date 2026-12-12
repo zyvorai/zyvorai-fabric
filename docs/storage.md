@@ -29,8 +29,8 @@ path = "/var/lib/zyvor-fabricd/volumes"
 [storage]
 backend = "nfs"
 server = "nfs.example.com"
-export = "/exports/zyvor-fabricd"
-mount_point = "/mnt/zyvor-fabricd"
+export = "/exports/sentrad"
+mount_point = "/mnt/sentrad"
 
 # Ceph/RBD
 [storage]
@@ -105,27 +105,27 @@ curl -X POST http://localhost:9095/api/volumes/data-volume/restore \
 
 ## Ceph/RBD
 
-### CLI (`fabricctl`)
+### CLI (`sentractl`)
 
 ```bash
 # Create a Ceph storage pool
-fabricctl ceph create my-pool \
+sentractl ceph create my-pool \
   --monitors=10.0.0.1,10.0.0.2,10.0.0.3 \
   --pool=rbd \
   --user=admin \
   --keyring=/etc/ceph/ceph.client.admin.keyring
 
 # Health and stats
-fabricctl ceph health my-pool
-fabricctl ceph stats my-pool
+sentractl ceph health my-pool
+sentractl ceph stats my-pool
 
 # RBD image management
-fabricctl ceph images my-pool
-fabricctl ceph create-image my-pool vm-disk-01 --size=10240
-fabricctl ceph delete-image my-pool vm-disk-01
+sentractl ceph images my-pool
+sentractl ceph create-image my-pool vm-disk-01 --size=10240
+sentractl ceph delete-image my-pool vm-disk-01
 
 # Export as YAML
-fabricctl ceph pools -o yaml
+sentractl ceph pools -o yaml
 ```
 
 ### API

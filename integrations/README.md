@@ -1,10 +1,10 @@
 # Machina integration assets
 
-Configuration examples and contracts for the **macOS Machina** workbench connecting to Sentra (`zyvor-fabricd`).
+Configuration examples and contracts for the **macOS Machina** workbench connecting to Sentra (`sentrad`).
 
 | File | Purpose |
 |------|---------|
-| [machina/desktop/](machina/desktop/) | Tauri v2 workbench (React + `zyvor-fabric-sdk`) |
+| [machina/desktop/](machina/desktop/) | Tauri v2 workbench (React + `sentra-sdk`) |
 | [machina/client/](machina/client/) | `machina-fabric` CLI prototype (v0.1) |
 | [machina/clusters.example.yaml](machina/clusters.example.yaml) | Sample multi-cluster connection profile |
 | [../docs/integrations/machina.md](../docs/integrations/machina.md) | Full integration plan and API contract |

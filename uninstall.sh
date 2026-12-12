@@ -2,7 +2,7 @@
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 # ============================================================================
-# uninstall.sh — Remove zyvor-fabricd from the system
+# uninstall.sh — Remove sentrad from the system
 # ============================================================================
 # Usage:
 #   sudo ./uninstall.sh              # Remove binaries, services, config
@@ -44,24 +44,24 @@ fi
 
 echo ""
 echo "  ╔══════════════════════════════════════════════════╗"
-echo "  ║     🗑️  zyvor-fabricd Uninstall                       ║"
+echo "  ║     🗑️  sentrad Uninstall                       ║"
 echo "  ╚══════════════════════════════════════════════════╝"
 echo ""
 
 # Stop, disable, and remove the (optional) systemd units, if systemd is
-# even in use here — zyvor-fabricd doesn't require it.
+# even in use here — sentrad doesn't require it.
 if command -v systemctl &>/dev/null; then
     step "Stopping services"
-    if systemctl is-active zyvor-fabricd.service &>/dev/null; then
-        systemctl stop zyvor-fabricd.service 2>/dev/null || true
-        info "Stopped zyvor-fabricd.service"
+    if systemctl is-active sentrad.service &>/dev/null; then
+        systemctl stop sentrad.service 2>/dev/null || true
+        info "Stopped sentrad.service"
     fi
-    if systemctl is-enabled zyvor-fabricd.service &>/dev/null; then
-        systemctl disable zyvor-fabricd.service 2>/dev/null || true
+    if systemctl is-enabled sentrad.service &>/dev/null; then
+        systemctl disable sentrad.service 2>/dev/null || true
     fi
 
     step "Removing systemd units"
-    for unit in zyvor-fabricd.service vm@.service; do
+    for unit in sentrad.service vm@.service; do
         for dir in /usr/lib/systemd/system /etc/systemd/system; do
             if [[ -f "$dir/$unit" ]]; then
                 rm -f "$dir/$unit"
@@ -75,7 +75,7 @@ fi
 
 # Remove binaries
 step "Removing binaries"
-for bin in zyvor-fabricd fabricctl zyvorctl; do
+for bin in sentrad sentractl zyvorctl; do
     for dir in /usr/bin /usr/local/bin; do
         if [[ -f "$dir/$bin" ]]; then
             rm -f "$dir/$bin"
@@ -102,7 +102,7 @@ step "Removing configuration"
 rm -rf /etc/zyvor-fabricd 2>/dev/null && info "Removed /etc/zyvor-fabricd" || true
 rm -f /etc/modules-load.d/zyvor-fabricd.conf 2>/dev/null
 rm -f /etc/logrotate.d/zyvor-fabricd 2>/dev/null
-rm -f /etc/bash_completion.d/fabricctl /etc/bash_completion.d/zyvorctl 2>/dev/null
+rm -f /etc/bash_completion.d/sentractl /etc/bash_completion.d/zyvorctl 2>/dev/null
 
 # Remove data
 if $PURGE; then
@@ -119,7 +119,7 @@ fi
 
 echo ""
 echo "  ════════════════════════════════════════════════════"
-echo "  🎉 zyvor-fabricd uninstalled"
+echo "  🎉 sentrad uninstalled"
 echo "  ════════════════════════════════════════════════════"
 echo ""
 if $MERION_DATA; then

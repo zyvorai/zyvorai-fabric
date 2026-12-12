@@ -6,7 +6,7 @@ concepts on the **OpenStack wire protocol** so `openstack`, Terraform
 `openstack_*` resources, and Ansible `os_*` modules can drive Fabric.
 
 It does **not** replace FluxVM. It is a façade mounted on the same
-`zyvor-fabricd` process and listen port as the Sentra API and web UI.
+`sentrad` process and listen port as the Sentra API and web UI.
 
 **Hands-on walkthrough:** [Tutorial 08 — Drive Fabric with OpenStack Clients](tutorials/08-openstack-clients.md).
 
@@ -15,7 +15,7 @@ It does **not** replace FluxVM. It is a façade mounted on the same
 - `backend/openstack-compat/` — Keystone v3, Nova v2.1, Glance v2, Neutron
   v2.0, and Cinder v3 routers plus an in-memory `Cloud` store for day-one
   CLI/Terraform smoke tests.
-- `backend/zyvor-fabricd/src/api/openstack.rs` — thin mount helper.
+- `backend/sentrad/src/api/openstack.rs` — thin mount helper.
 - Nest in `server.rs`: `/identity`, `/compute`, `/image`, `/network`,
   `/volume` (alongside `/api`, `/scim/v2`, `/ws`).
 
@@ -61,7 +61,7 @@ See [scim-identity.md](scim-identity.md) for SCIM.
 
 Catalog endpoints must match the URL clients actually call. Resolution order:
 
-1. `ZYVOR_FABRICD_PUBLIC_URL` (env)
+1. `SENTRAD_PUBLIC_URL` (env)
 2. `daemon.public_url` in TOML
 3. Derived from `daemon.listen` + TLS (`https` when TLS is enabled; `0.0.0.0` /
    `::` become `127.0.0.1`)
@@ -73,17 +73,17 @@ public_url = "https://fabric.example.com:9095"
 ```
 
 ```bash
-export ZYVOR_FABRICD_LISTEN=0.0.0.0:9095
-export ZYVOR_FABRICD_PUBLIC_URL=https://fabric.example.com:9095
+export SENTRAD_LISTEN=0.0.0.0:9095
+export SENTRAD_PUBLIC_URL=https://fabric.example.com:9095
 ```
 
 Remote bare-metal deploy (`./scripts/deploy remote USER@HOST`) sets
 `public_url=https://HOST:9095` when binding `0.0.0.0`. For Kubernetes
-NodePort, set `ZYVOR_FABRICD_PUBLIC_URL=http://NODE_IP:30095` (or your
+NodePort, set `SENTRAD_PUBLIC_URL=http://NODE_IP:30095` (or your
 ingress URL).
 
 Listen port defaults to **9095**, not 8080. Override with `daemon.listen` or
-`ZYVOR_FABRICD_LISTEN`.
+`SENTRAD_LISTEN`.
 
 ## Talk to it
 

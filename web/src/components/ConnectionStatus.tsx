@@ -3,7 +3,7 @@
 
 import { Wifi, WifiOff } from 'lucide-react'
 import { useWebSocketContext } from '../contexts/WebSocketContext'
-import { ZYVOR_FABRIC_DAEMON, ZYVOR_FABRIC_HELP } from '../config/zyvorHelp'
+import { SENTRA_DAEMON, SENTRA_HELP } from '../config/zyvorHelp'
 
 export default function ConnectionStatus() {
   const { isConnected } = useWebSocketContext()
@@ -11,7 +11,7 @@ export default function ConnectionStatus() {
 
   const title = isLive
     ? 'Real-time VM updates connected (/api/events/stream)'
-    : `Real-time updates unavailable — check ${ZYVOR_FABRIC_HELP.name} (${ZYVOR_FABRIC_DAEMON}) and your session`
+    : `Real-time updates unavailable — check ${SENTRA_HELP.name} (${SENTRA_DAEMON}) and your session`
 
   const ariaLabel = isLive
     ? 'Live: real-time updates connected'

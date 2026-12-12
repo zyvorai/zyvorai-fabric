@@ -27,7 +27,7 @@ VM Migrations — disk-copy move between hosts (`/api/migrations`: offline / liv
 4. **Refresh** — manually reload the list; the page also polls automatically every 5 seconds.
 5. If there are no migrations at all, the page shows an empty state with a shortcut into the Start Migration dialog.
 
-**Empty / fail:** Error banner, empty table, or failed toast — confirm you are signed in, `zyvor-fabricd` is healthy (`/readyz`), and any backend this page needs (FluxVM, storage, network) is reachable. See [Admin basics](../../admin-basics.md).
+**Empty / fail:** Error banner, empty table, or failed toast — confirm you are signed in, `sentrad` is healthy (`/readyz`), and any backend this page needs (FluxVM, storage, network) is reachable. See [Admin basics](../../admin-basics.md).
 
 **Success:** Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.
 

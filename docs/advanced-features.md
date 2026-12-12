@@ -162,7 +162,7 @@ spec:
 
 ```bash
 kubectl apply -f operator/crd.yaml
-helm install zyvor-fabricd-operator operator/charts/zyvor-fabricd-operator
+helm install sentra-operator operator/charts/sentra-operator
 ```
 
 ### Usage
@@ -196,7 +196,7 @@ provider "Sentra" {
   token = var.zyvor_fabricd_token
 }
 
-resource "zyvor_fabric_vm" "web" {
+resource "sentra_vm" "web" {
   name   = "web-server"
   image  = "/var/lib/zyvor-fabricd/images/ubuntu-22.04.qcow2"
   cpus   = 4

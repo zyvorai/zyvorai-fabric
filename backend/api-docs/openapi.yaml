@@ -3,7 +3,7 @@
 openapi: 3.0.0
 info:
   title: Sentra API
-  description: Sentra control plane (zyvor-fabricd daemon) — REST and WebSocket API
+  description: Sentra control plane (sentrad daemon) — REST and WebSocket API
   version: 0.1.0
   license:
     name: Zyvor Production Licence v2.0

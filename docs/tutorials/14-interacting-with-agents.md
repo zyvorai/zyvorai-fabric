@@ -8,14 +8,14 @@ This tutorial walks each door with the agents that ship in the repo.
 **Level:** Beginner
 **Time:** 25 minutes
 **Prerequisites:** [Tutorial 13](13-deploy-agent-from-console.md) (console
-deploy) and a running `zyvor-fabric-agent-runtime`. A FluxVM template is
+deploy) and a running `sentra-agent-runtime`. A FluxVM template is
 required for a real sandbox. Without one, the same calls still work
 against the session stand-in described in
 [agent-runtime/README.md](../../agent-runtime/README.md#continuous-integration).
 
 ```bash
-export FABRIC_HOST="https://127.0.0.1:9095"    # zyvor-fabricd, console API
-export AGENT_URL="http://127.0.0.1:9096"       # zyvor-fabric-agent-runtime
+export FABRIC_HOST="https://127.0.0.1:9095"    # sentrad, console API
+export AGENT_URL="http://127.0.0.1:9096"       # sentra-agent-runtime
 export AGENT_TOKEN="the ZYVOR_AGENT_API_TOKEN value"
 ```
 

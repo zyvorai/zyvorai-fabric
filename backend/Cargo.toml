@@ -2,8 +2,8 @@
 resolver = "2"
 members = [
     "enterprise-identity",
-    "zyvor-fabricd",
-    "fabricctl",
+    "sentrad",
+    "sentractl",
     "vm-model",
     "state-store",
     "vnc-proxy",
@@ -52,7 +52,7 @@ members = [
     "net-monitor",
     "ova-tools",
     "secrets-manager",
-    "zyvor-fabric-sdk",
+    "sentra-sdk",
     "billing",
     "compliance",
     "openstack-compat",
@@ -62,7 +62,7 @@ members = [
 version = "0.5.1"
 edition = "2021"
 license = "LicenseRef-Zyvor-Production-2.0"
-authors = ["zyvor-fabricd contributors"]
+authors = ["sentrad contributors"]
 
 [workspace.dependencies]
 tokio = { version = "1.54", features = ["full"] }

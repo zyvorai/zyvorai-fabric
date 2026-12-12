@@ -29,7 +29,7 @@ This imports/converts a **disk image into a new VM**. Live host-to-host moves of
 
 After submit, watch progress on [Pipeline](../more-images-migrations-managers/pipeline.md) / [Job Monitor](../more-images-migrations-managers/job-monitor.md), then confirm the VM on [Virtual Machines](../core/vms.md). For format-only conversion without creating a VM, use [Disk Converter](../more-images-migrations-managers/disk-converter.md).
 
-**Empty / fail:** Error banner, empty table, or failed toast — confirm you are signed in, `zyvor-fabricd` is healthy (`/readyz` on `http://127.0.0.1:<port>` or `https://<host>`), and any backend this page needs (FluxVM, storage, network) is reachable. See [Admin basics](../../admin-basics.md).
+**Empty / fail:** Error banner, empty table, or failed toast — confirm you are signed in, `sentrad` is healthy (`/readyz` on `http://127.0.0.1:<port>` or `https://<host>`), and any backend this page needs (FluxVM, storage, network) is reachable. See [Admin basics](../../admin-basics.md).
 
 **Success:** Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.
 

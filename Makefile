@@ -13,7 +13,7 @@ DESTDIR    ?=
 BINDIR      = $(PREFIX)/bin
 SYSCONFDIR  = /etc
 DATADIR     = $(PREFIX)/share
-# systemd is optional (see systemd/zyvor-fabricd.service) — nothing under
+# systemd is optional (see systemd/sentrad.service) — nothing under
 # install-* requires, auto-enables, or auto-starts it. install-systemd only
 # drops the unit files in place for operators who choose to run under it.
 UNITDIR     = $(PREFIX)/lib/systemd/system
@@ -34,9 +34,9 @@ install: install-bin install-conf install-systemd install-web install-modules in
 
 install-bin:
 	install -d $(DESTDIR)$(BINDIR)
-	install -m 0755 backend/target/release/zyvor-fabricd  $(DESTDIR)$(BINDIR)/zyvor-fabricd
-	install -m 0755 backend/target/release/fabricctl      $(DESTDIR)$(BINDIR)/fabricctl
-	# fabricctl was named zyvorctl before the rename; drop a stale copy
+	install -m 0755 backend/target/release/sentrad  $(DESTDIR)$(BINDIR)/sentrad
+	install -m 0755 backend/target/release/sentractl      $(DESTDIR)$(BINDIR)/sentractl
+	# sentractl was named zyvorctl before the rename; drop a stale copy
 	rm -f  $(DESTDIR)$(BINDIR)/zyvorctl
 
 # Directories are also created defensively by the daemon itself at startup
@@ -52,12 +52,12 @@ install-conf:
 	install -d $(DESTDIR)/var/log/zyvor-fabricd
 	install -d $(DESTDIR)/run/zyvor-fabricd
 
-# Optional: unit files for operators who choose to run zyvor-fabricd under
+# Optional: unit files for operators who choose to run sentrad under
 # systemd. Installing them here does not enable, start, or otherwise wire
-# them up — that's a manual `systemctl enable --now zyvor-fabricd.service`.
+# them up — that's a manual `systemctl enable --now sentrad.service`.
 install-systemd:
 	install -d $(DESTDIR)$(UNITDIR)
-	install -m 0644 systemd/zyvor-fabricd.service $(DESTDIR)$(UNITDIR)/zyvor-fabricd.service
+	install -m 0644 systemd/sentrad.service $(DESTDIR)$(UNITDIR)/sentrad.service
 
 install-libexec:
 	install -d $(DESTDIR)$(LIBEXECDIR)
@@ -75,33 +75,33 @@ install-modules:
 	install -d $(DESTDIR)/etc/logrotate.d
 	install -m 0644 configs/logrotate.d/zyvor-fabricd $(DESTDIR)/etc/logrotate.d/zyvor-fabricd
 	install -d $(DESTDIR)/etc/bash_completion.d
-	install -m 0644 completions/fabricctl.bash $(DESTDIR)/etc/bash_completion.d/fabricctl
+	install -m 0644 completions/sentractl.bash $(DESTDIR)/etc/bash_completion.d/sentractl
 	rm -f  $(DESTDIR)/etc/bash_completion.d/zyvorctl
 
 uninstall:
-	rm -f  $(DESTDIR)$(BINDIR)/zyvor-fabricd
-	rm -f  $(DESTDIR)$(BINDIR)/fabricctl $(DESTDIR)$(BINDIR)/zyvorctl
-	rm -f  $(DESTDIR)$(UNITDIR)/zyvor-fabricd.service
+	rm -f  $(DESTDIR)$(BINDIR)/sentrad
+	rm -f  $(DESTDIR)$(BINDIR)/sentractl $(DESTDIR)$(BINDIR)/zyvorctl
+	rm -f  $(DESTDIR)$(UNITDIR)/sentrad.service
 	rm -f  $(DESTDIR)$(UNITDIR)/vm@.service
 	rm -f  $(DESTDIR)/etc/logrotate.d/zyvor-fabricd
-	rm -f  $(DESTDIR)/etc/bash_completion.d/fabricctl $(DESTDIR)/etc/bash_completion.d/zyvorctl
+	rm -f  $(DESTDIR)/etc/bash_completion.d/sentractl $(DESTDIR)/etc/bash_completion.d/zyvorctl
 	rm -rf $(DESTDIR)$(LIBEXECDIR)
 	rm -rf $(DESTDIR)$(DATADIR)/zyvor-fabricd
 	rm -rf $(DESTDIR)$(SYSCONFDIR)/zyvor-fabricd
 
 run:
-	cd backend && ZYVOR_FABRICD_LOG_LEVEL=info cargo run --bin zyvor-fabricd
+	cd backend && SENTRAD_LOG_LEVEL=info cargo run --bin sentrad
 
 run-debug:
-	cd backend && ZYVOR_FABRICD_LOG_LEVEL=debug cargo run --bin zyvor-fabricd
+	cd backend && SENTRAD_LOG_LEVEL=debug cargo run --bin sentrad
 
 dev:
-	@echo "Starting Sentra (zyvor-fabricd) in development mode..."
-	@cd backend && ZYVOR_FABRICD_LOG_LEVEL=debug cargo run --bin zyvor-fabricd &
+	@echo "Starting Sentra (sentrad) in development mode..."
+	@cd backend && SENTRAD_LOG_LEVEL=debug cargo run --bin sentrad &
 	@cd web && npm run dev
 
 cli:
-	cd backend && cargo run --bin fabricctl
+	cd backend && cargo run --bin sentractl
 
 test:
 	cd backend && cargo test
@@ -124,10 +124,10 @@ bench:
 	python3 benchmarks/harness.py --allow-offline --out /tmp/fabric-bench-offline.json
 
 doctor:
-	$(MAKE) -C tools/fabric-doctor build
+	$(MAKE) -C tools/sentra-doctor build
 
 doctor-check:
-	$(MAKE) -C tools/fabric-doctor check
+	$(MAKE) -C tools/sentra-doctor check
 
 clean:
 	cd backend && cargo clean
@@ -140,7 +140,7 @@ lint:
 	cd backend && cargo clippy
 
 rpm:
-	rpmbuild -ba zyvor-fabricd.spec --define "_topdir $(PWD)/rpmbuild" --define "_sourcedir $(PWD)"
+	rpmbuild -ba sentrad.spec --define "_topdir $(PWD)/rpmbuild" --define "_sourcedir $(PWD)"
 
 deb:
 	dpkg-buildpackage -us -uc -b
@@ -189,14 +189,14 @@ help:
 	@echo "  dev             - Run in development mode (debug + web dev server)"
 	@echo "  cli             - Run CLI"
 	@echo "  test            - Run tests"
-	@echo "  doctor          - Build fabric-doctor (Go preflight tool)"
-	@echo "  doctor-check    - Format/vet/test/build fabric-doctor"
+	@echo "  doctor          - Build sentra-doctor (Go preflight tool)"
+	@echo "  doctor-check    - Format/vet/test/build sentra-doctor"
 	@echo "  clean           - Clean build artifacts"
 	@echo "  fmt             - Format code"
 	@echo "  lint            - Lint code"
 	@echo "  rpm             - Build RPM package"
 	@echo "  deb             - Build Debian package"
-	@echo "  docker-build    - Build zyvor-fabricd and fluxvm images (see docs/DOCKER.md)"
+	@echo "  docker-build    - Build sentrad and fluxvm images (see docs/DOCKER.md)"
 	@echo "  docker-up       - Start with Docker/Podman Compose"
 	@echo "  docker-down     - Stop Docker/Podman Compose"
 	@echo "  k8s-deploy      - Apply k8s/base manifests (local kubectl)"

@@ -3,7 +3,7 @@
 listen = "127.0.0.1:9095"
 # External base URL for OpenStack catalog / clients (scheme://host:port).
 # When unset, derived from listen + TLS (0.0.0.0 → 127.0.0.1).
-# Override with ZYVOR_FABRICD_PUBLIC_URL.
+# Override with SENTRAD_PUBLIC_URL.
 # public_url = "https://fabric.example.com:9095"
 # CORS allowed origins (default: ["http://127.0.0.1:9095"])
 # cors_origins = ["http://127.0.0.1:9095", "https://myhost.example.com"]
@@ -43,21 +43,21 @@ bridge = "br0"
 # microvm_metrics_url = "http://127.0.0.1:9108/metrics"
 # microvm_metrics_url = "off"
 
-# Optional proxy to zyvor-fabric-agent-runtime (Agents/Sessions UI).
+# Optional proxy to sentra-agent-runtime (Agents/Sessions UI).
 # [agent_runtime]
 # base_url = "http://127.0.0.1:9096"
-# token = "..."   # or ZYVOR_FABRICD_AGENT_RUNTIME_TOKEN
+# token = "..."   # or SENTRAD_AGENT_RUNTIME_TOKEN
 
 [auth]
 # Enable JWT-based authentication (default: true)
 enabled = true
 # JWT signing secret: auto-generated and persisted to /var/lib/zyvor-fabricd/.jwt_secret
-# if not set here or via ZYVOR_FABRICD_JWT_SECRET env var.
+# if not set here or via SENTRAD_JWT_SECRET env var.
 # jwt_secret = "..."
 # SQLite user database path
 # db_path = "/var/lib/zyvor-fabricd/auth.db"
 # Token lifetime in hours (default: 24)
 # token_expiration_hours = 24
 # Admin password: auto-generated and written to /var/lib/zyvor-fabricd/.admin_password
-# if not set here or via ZYVOR_FABRICD_ADMIN_PASSWORD env var. Only used on first startup.
+# if not set here or via SENTRAD_ADMIN_PASSWORD env var. Only used on first startup.
 # default_admin_password = "..."

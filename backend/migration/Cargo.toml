@@ -10,8 +10,8 @@ anyhow.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tracing.workspace = true
-zyvor-fabric-driver-core = { path = "../crates/driver-core" }
-zyvor-fabric-fluxvm-client = { path = "../crates/fluxvm-client" } # ZYVOR_RUNTIME_BOUNDARY_V1
+sentra-driver-core = { path = "../crates/driver-core" }
+sentra-fluxvm-client = { path = "../crates/fluxvm-client" } # ZYVOR_RUNTIME_BOUNDARY_V1
 uuid.workspace = true
 
 [dev-dependencies]

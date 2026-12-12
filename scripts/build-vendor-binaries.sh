@@ -2,7 +2,7 @@
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 # scripts/build-vendor-binaries.sh — build & install the three guest-side
-# binaries zyvor-fabricd serves/injects but does not build itself:
+# binaries sentrad serves/injects but does not build itself:
 #
 #   guestkit-agent-cli   guestkit's own CLI, rebuilt with `--features agent`
 #                        so `guestkit agent-inject` works (the distro-installed
@@ -18,7 +18,7 @@
 #                        static binary so it runs on any guest libc.
 #
 # All three come from source trees OUTSIDE this repo (guestkit, FluxVM are
-# separate git repos) and are not part of zyvor-fabricd's own `cargo build`,
+# separate git repos) and are not part of sentrad's own `cargo build`,
 # so they can't live in deploy-remote.sh's normal build step. Run this
 # whenever guestkit or FluxVM's guest-agent source changes and you want
 # that reflected in the vendor binaries new VMs receive -- it is NOT run
@@ -98,7 +98,7 @@ if [ -f "\$FLUXVM_DIR/systemd/fluxvm-guest-agent.service" ]; then
 fi
 
 echo
-echo "  ℹ️  zyvor-fabricd itself does not need a restart -- it reads these"
+echo "  ℹ️  sentrad itself does not need a restart -- it reads these"
 echo "     binaries from disk on each golden-image build / cloud-init render,"
 echo "     it doesn't cache them in memory."
 EOS

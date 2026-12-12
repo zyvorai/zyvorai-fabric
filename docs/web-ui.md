@@ -35,7 +35,7 @@ Apple-hybrid React UI for Sentra: public marketing pages plus a light authentica
 - High-contrast tokens aligned with apple.com (`#1d1d1f` / `#333336` / `#6e6e73` on `#f5f5f7`)
 - Responsive console with collapsible mobile nav
 
-Human UI is **web only**. CLI (`fabricctl`), Kubernetes operator, and Terraform remain. Terminal UI (`zyvorctl-tui`) removed.
+Human UI is **web only**. CLI (`sentractl`), Kubernetes operator, and Terraform remain. Terminal UI (`zyvorctl-tui`) removed.
 
 ### Dataplane console (detail)
 
@@ -73,12 +73,12 @@ VMs are required for attach; user-mode NAT VMs will not show `attached=true`.
 cd web
 npm install
 npm run dev          # Vite on :5173 (or :3000), proxies API to :9095
-npm run build        # → web/dist (served by zyvor-fabricd)
+npm run build        # → web/dist (served by sentrad)
 ```
 
 ### Preview on macOS
 
-`zyvor-fabricd` is Linux-only. For UI work on Darwin:
+`sentrad` is Linux-only. For UI work on Darwin:
 
 ```bash
 python3 scripts/mock-api-preview.py   # mock API on :9095

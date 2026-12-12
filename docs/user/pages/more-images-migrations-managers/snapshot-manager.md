@@ -29,7 +29,7 @@ Sibling to Operations → [Snapshots](../operations/snapshots.md). Prefer Disk O
 
 Typical flow: select VM → Disk Only snapshot → make change → revert if needed (stop VM first) → delete old snaps. For fleet-wide timestamped snaps, [Bulk Operations](../operations/bulk-operations.md) also offers Snapshot.
 
-**Empty / fail:** Error banner, empty table, or failed toast — confirm you are signed in, `zyvor-fabricd` is healthy (`/readyz` on `http://127.0.0.1:<port>` or `https://<host>`), and any backend this page needs (FluxVM, storage, network) is reachable. See [Admin basics](../../admin-basics.md).
+**Empty / fail:** Error banner, empty table, or failed toast — confirm you are signed in, `sentrad` is healthy (`/readyz` on `http://127.0.0.1:<port>` or `https://<host>`), and any backend this page needs (FluxVM, storage, network) is reachable. See [Admin basics](../../admin-basics.md).
 
 **Success:** Live data loads without error; creates/updates appear in the list or detail view and any confirmation toast clears cleanly.
 

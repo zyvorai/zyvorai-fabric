@@ -9,14 +9,14 @@
 //! transport, then activates the receiver and restores network state.
 
 use anyhow::{bail, Context, Result};
-use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
-use uuid::Uuid;
-use zyvor_fabric_fluxvm_client::{
+use sentra_fluxvm_client::{
     BackendKind, CreateVmRequest, FluxVmClient, MigrationMode, MigrationPhase,
     MigrationReceiverInfo, MigrationReceiverRequest, MigrationStartRequest, MigrationStateStatus,
     MigrationStatus, RuntimeCapabilities, VmNetworkStateSnapshot, VmStatus,
 };
+use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
+use uuid::Uuid;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NativeMigrationOptions {
@@ -155,10 +155,7 @@ impl RuntimeMigrationManager {
         self.target_client()?.abort_migration_receiver(id).await
     }
 
-    pub async fn activate_receiver(
-        &self,
-        id: Uuid,
-    ) -> Result<zyvor_fabric_fluxvm_client::VmRecord> {
+    pub async fn activate_receiver(&self, id: Uuid) -> Result<sentra_fluxvm_client::VmRecord> {
         self.target_client()?.activate_migration_receiver(id).await
     }
 

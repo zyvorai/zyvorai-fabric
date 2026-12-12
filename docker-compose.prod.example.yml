@@ -4,33 +4,33 @@
 # Copy and customize before use:
 #   cp docker-compose.prod.example.yml docker-compose.prod.yml
 #   cp configs/zyvor-fabricd-prod.toml.example configs/zyvor-fabricd-prod.toml
-#   # Edit secrets (ZYVOR_FABRICD_ADMIN_PASSWORD, ZYVOR_FABRICD_JWT_SECRET)
+#   # Edit secrets (SENTRAD_ADMIN_PASSWORD, SENTRAD_JWT_SECRET)
 #   docker compose -f docker-compose.prod.yml up -d
 #
-# Assumes zyvor-fabricd and zyvor-fabric-fluxvm images are already built
+# Assumes sentrad and zyvor-fabric-fluxvm images are already built
 # and pushed to a registry you control (adapt scripts/build-container-images.sh
 # with PUSH=1 and a REGISTRY, or build+tag them yourself) -- pin a real TAG,
 # do not use :latest in production. See docs/DOCKER.md for host prerequisites
 # (nbd kernel module, /dev/kvm, rootful engine, cgroup v2) -- unchanged from
 # the eval profile, this file only hardens auth/TLS/secrets.
 #
-# Port is overridable the same way as the eval profile: ZYVOR_FABRICD_PORT=19095.
+# Port is overridable the same way as the eval profile: SENTRAD_PORT=19095.
 # ─────────────────────────────────────────────────────────────
 services:
-  zyvor-fabricd:
-    image: ${REGISTRY:?set REGISTRY}/zyvor-fabricd:${TAG:?set TAG e.g. v1.0.1}
-    container_name: zyvor-fabricd
+  sentrad:
+    image: ${REGISTRY:?set REGISTRY}/sentrad:${TAG:?set TAG e.g. v1.0.1}
+    container_name: sentrad
     network_mode: host
     depends_on:
       fluxvm:
         condition: service_started
     environment:
-      ZYVOR_FABRICD_ADMIN_PASSWORD: ${ZYVOR_FABRICD_ADMIN_PASSWORD:?set ZYVOR_FABRICD_ADMIN_PASSWORD}
-      ZYVOR_FABRICD_JWT_SECRET: ${ZYVOR_FABRICD_JWT_SECRET:?set ZYVOR_FABRICD_JWT_SECRET}
-      ZYVOR_FABRICD_LISTEN: "0.0.0.0:${ZYVOR_FABRICD_PORT:-9095}"
+      SENTRAD_ADMIN_PASSWORD: ${SENTRAD_ADMIN_PASSWORD:?set SENTRAD_ADMIN_PASSWORD}
+      SENTRAD_JWT_SECRET: ${SENTRAD_JWT_SECRET:?set SENTRAD_JWT_SECRET}
+      SENTRAD_LISTEN: "0.0.0.0:${SENTRAD_PORT:-9095}"
     volumes:
-      - zyvor-fabricd-data:/var/lib/zyvor-fabricd
-      - zyvor-fabricd-etc:/etc/zyvor-fabricd
+      - sentrad-data:/var/lib/zyvor-fabricd
+      - sentrad-etc:/etc/zyvor-fabricd
       # Overrides the eval config baked into the image -- see
       # configs/zyvor-fabricd-prod.toml.example.
       - ./configs/zyvor-fabricd-prod.toml:/etc/zyvor-fabricd/zyvor-fabricd.toml:ro
@@ -51,7 +51,7 @@ services:
         hard: -1
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "curl -sfk https://localhost:${ZYVOR_FABRICD_PORT:-9095}/health >/dev/null && curl -sfk https://localhost:${ZYVOR_FABRICD_PORT:-9095}/readyz >/dev/null"]
+      test: ["CMD-SHELL", "curl -sfk https://localhost:${SENTRAD_PORT:-9095}/health >/dev/null && curl -sfk https://localhost:${SENTRAD_PORT:-9095}/readyz >/dev/null"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -85,7 +85,7 @@ services:
     restart: unless-stopped
 
 volumes:
-  zyvor-fabricd-data:
-  zyvor-fabricd-etc:
+  sentrad-data:
+  sentrad-etc:
   fluxvm-data:
   fluxvm-run:

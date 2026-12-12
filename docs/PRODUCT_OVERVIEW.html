@@ -270,7 +270,7 @@ dashboard, Kubernetes operator, Terraform provider</li>
 <li><strong>Enterprise features</strong> — HA clustering, live
 migration, GPU passthrough, backup/restore, network policies</li>
 </ul>
-<pre><code>sudo systemctl enable --now zyvor-fabricd
+<pre><code>sudo systemctl enable --now sentrad
 # That&#39;s it. Platform is running.</code></pre>
 <hr />
 <h2 id="key-differentiators">Key Differentiators</h2>
@@ -333,7 +333,7 @@ backup</strong></li>
 snapshot</li>
 <li>Templates for rapid deployment</li>
 <li>Declarative config via YAML
-(<code>fabricctl apply -f config.yaml</code>)</li>
+(<code>sentractl apply -f config.yaml</code>)</li>
 <li>Multiple disk formats: qcow2, raw, vmdk, vdi</li>
 <li><strong>VM import</strong> from VMDK, VDI, VHD (auto-convert to
 qcow2)</li>
@@ -432,9 +432,9 @@ automatically after deploy/reinstall (API, auth, VM CRUD, backups)</li>
 <li><strong>Deep health check</strong> — API, disk space, DB integrity,
 credentials, timers, memory, KVM</li>
 <li><strong>TLS certificate generation</strong> — self-signed certs with
-SAN via <code>fabricctl tls</code></li>
+SAN via <code>sentractl tls</code></li>
 <li><strong>Shell completions</strong> — Bash tab completion for
-<code>fabricctl</code> and <code>fabricctl</code></li>
+<code>sentractl</code> and <code>sentractl</code></li>
 <li>Resource quotas, pools, and datacenter abstractions</li>
 <li><strong>Database schema migrations</strong> with version
 tracking</li>
@@ -459,17 +459,17 @@ cutover</li>
 </ul>
 <hr />
 <h2 id="management-interfaces">Management Interfaces</h2>
-<h3 id="cli-fabricctl">CLI (<code>fabricctl</code>)</h3>
+<h3 id="cli-sentractl">CLI (<code>sentractl</code>)</h3>
 <p>Scriptable command-line tool with JSON/YAML/table output:</p>
 <div class="sourceCode" id="cb2"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">fabricctl</span> list <span class="at">-o</span> json</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">fabricctl</span> create myvm <span class="at">--image</span><span class="op">=</span>ubuntu.qcow2 <span class="at">--cpus</span><span class="op">=</span>4 <span class="at">--memory</span><span class="op">=</span>4G</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">fabricctl</span> start myvm</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">fabricctl</span> apply <span class="at">-f</span> infrastructure.yaml</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">fabricctl</span> policy list</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ex">fabricctl</span> ceph health my-pool</span></code></pre></div>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sentractl</span> list <span class="at">-o</span> json</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">sentractl</span> create myvm <span class="at">--image</span><span class="op">=</span>ubuntu.qcow2 <span class="at">--cpus</span><span class="op">=</span>4 <span class="at">--memory</span><span class="op">=</span>4G</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">sentractl</span> start myvm</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">sentractl</span> apply <span class="at">-f</span> infrastructure.yaml</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">sentractl</span> policy list</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ex">sentractl</span> ceph health my-pool</span></code></pre></div>
 <h3 id="terminal-ui-removed">Terminal UI (removed)</h3>
-<p>The former <code>fabricctl</code> has been removed. Use the web console under <code>/app</code> or <code>fabricctl</code>.</p>
+<p>The former <code>sentractl</code> has been removed. Use the web console under <code>/app</code> or <code>sentractl</code>.</p>
 <p> Per-VM actions: <code>s</code> start, <code>t</code>
 stop, <code>r</code> restart, <code>b</code> backup, <code>d</code>
 delete.</p>
@@ -492,7 +492,7 @@ class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb3-1"><a href="
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">memory</span><span class="kw">:</span><span class="at"> </span><span class="dv">4096</span></span></code></pre></div>
 <h3 id="terraform-provider">Terraform Provider</h3>
 <p>Declarative VM provisioning with full plan/apply workflow:</p>
-<pre class="hcl"><code>resource &quot;zyvor_fabric_vm&quot; &quot;web&quot; {
+<pre class="hcl"><code>resource &quot;sentra_vm&quot; &quot;web&quot; {
   name   = &quot;web-server&quot;
   image  = &quot;ubuntu-22.04.qcow2&quot;
   cpus   = 4
@@ -501,14 +501,14 @@ class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb3-1"><a href="
 <hr />
 <h2 id="architecture">Architecture</h2>
 <pre><code>                    +-----------+    +-----------+    +----------+
-                    |   fabricctl   |    | fabricctl |    |  Web UI  |
+                    |   sentractl   |    | sentractl |    |  Web UI  |
                     |   (CLI)   |    |            |    | (React)  |
                     +-----+-----+    +-----+-----+    +----+-----+
                           |                |               |
                 +---------+----------+     |      +--------+
                 |         |          |     |      |
            +----v----+   |   +------v-----v------v-------+
-           |   K8s   |   |   |       zyvor-fabricd daemon      |
+           |   K8s   |   |   |       sentrad daemon      |
            |Operator |   |   |   REST API + WebSocket      |
            +---------+   |   +---+----+----+----+----+----+
                           |       |    |    |    |    |
@@ -533,7 +533,7 @@ cluster</p>
 <h3 id="kubernetes-managed">Kubernetes-Managed</h3>
 <p>Sentra nodes managed by the Kubernetes operator. VMs defined as
 CRDs alongside containerized workloads.</p>
-<p><strong>Requirements:</strong> Kubernetes cluster with zyvor-fabricd
+<p><strong>Requirements:</strong> Kubernetes cluster with sentrad
 operator deployed</p>
 <hr />
 <h2 id="technology-stack">Technology Stack</h2>
@@ -565,55 +565,55 @@ operator deployed</p>
 <h3 id="one-command-deployment">One-Command Deployment</h3>
 <div class="sourceCode" id="cb6"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Deploy everything (auto-sudo — no manual sudo needed)</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> deploy</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> deploy</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># That&#39;s it. Sentra is running.</span></span></code></pre></div>
 <h3 id="step-by-step">Step-by-Step</h3>
 <div class="sourceCode" id="cb7"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Install dependencies (auto-sudo)</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> deps</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> deps</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Build</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> build</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> build</span>
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Run tests</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> test</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> test</span>
 <span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Install and start (auto-sudo)</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> install</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> start</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> install</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> start</span>
 <span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Read admin password</span></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> password</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> password</span>
 <span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Run interactive demo</span></span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> demo</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> demo</span>
 <span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Create your first VM</span></span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="ex">fabricctl</span> create myvm <span class="at">--image</span><span class="op">=</span>/path/to/image.qcow2 <span class="at">--cpus</span><span class="op">=</span>4 <span class="at">--memory</span><span class="op">=</span>4096</span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="ex">fabricctl</span> start myvm</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="ex">sentractl</span> create myvm <span class="at">--image</span><span class="op">=</span>/path/to/image.qcow2 <span class="at">--cpus</span><span class="op">=</span>4 <span class="at">--memory</span><span class="op">=</span>4096</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="ex">sentractl</span> start myvm</span>
 <span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Open web dashboard</span></span>
 <span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="ex">open</span> http://localhost:9095</span></code></pre></div>
 <h3 id="management-commands">Management Commands</h3>
 <div class="sourceCode" id="cb8"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> status      <span class="co"># Check service status</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> verify      <span class="co"># Post-install smoke test (API, auth, VM CRUD, backups)</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> health      <span class="co"># Deep health check (disk, DB, timers, resources)</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> logs        <span class="co"># Follow logs</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> restart     <span class="co"># Restart service (auto-sudo)</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> reinstall   <span class="co"># Rebuild + reinstall + auto-verify (auto-sudo)</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> upgrade     <span class="co"># Git pull + reinstall (auto-sudo)</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> uninstall   <span class="co"># Remove everything (auto-sudo)</span></span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> doctor      <span class="co"># System readiness check</span></span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> tls         <span class="co"># Generate self-signed TLS certificate</span></span></code></pre></div>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> status      <span class="co"># Check service status</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> verify      <span class="co"># Post-install smoke test (API, auth, VM CRUD, backups)</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> health      <span class="co"># Deep health check (disk, DB, timers, resources)</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> logs        <span class="co"># Follow logs</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> restart     <span class="co"># Restart service (auto-sudo)</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> reinstall   <span class="co"># Rebuild + reinstall + auto-verify (auto-sudo)</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> upgrade     <span class="co"># Git pull + reinstall (auto-sudo)</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> uninstall   <span class="co"># Remove everything (auto-sudo)</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> doctor      <span class="co"># System readiness check</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> tls         <span class="co"># Generate self-signed TLS certificate</span></span></code></pre></div>
 <h3 id="backup-commands">Backup Commands</h3>
 <div class="sourceCode" id="cb9"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> backup now      <span class="co"># Run backup immediately</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> backup enable   <span class="co"># Enable daily backup timer (2:00 AM)</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> backup disable  <span class="co"># Disable backup timer</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> backup status   <span class="co"># Show timer state + storage info</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="ex">./fabricctl</span> backup logs     <span class="co"># Follow backup logs</span></span></code></pre></div>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> backup now      <span class="co"># Run backup immediately</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> backup enable   <span class="co"># Enable daily backup timer (2:00 AM)</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> backup disable  <span class="co"># Disable backup timer</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> backup status   <span class="co"># Show timer state + storage info</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="ex">./sentractl</span> backup logs     <span class="co"># Follow backup logs</span></span></code></pre></div>
 <hr />
 <p><em>For technical details, see the <a
 href="architecture.md">Architecture Guide</a>, <a href="api.md">API

@@ -20,7 +20,7 @@
 - VM templates
 - VM state persistence
 - VM driver: [FluxVM](https://github.com/zyvorai/fluxvm), a disposable-VM engine with no systemd dependency (QEMU / Cloud Hypervisor / Firecracker / FluxVM hypervisor)
-- **VM edge dataplane (FluxVM Network Fabric schema v4)** — proxied at `/api/vms/{name}/dataplane/*` and `/api/dataplane/{groups,cnp,health,ipcache,…}`; VM **Dataplane** tab (Status / Policy / Effective / Stats / Flows); console **Edge Dataplane**; Dashboard **VM dataplane** capability; `fabricctl dataplane` with groups/CNP/health. Orthogonal to Fabric SDN `/network-policies`. See [fluxvm-dataplane.md](docs/guides/vm-drivers/fluxvm-dataplane.md) and [user dataplane](docs/user/pages/infrastructure/dataplane.md).
+- **VM edge dataplane (FluxVM Network Fabric schema v4)** — proxied at `/api/vms/{name}/dataplane/*` and `/api/dataplane/{groups,cnp,health,ipcache,…}`; VM **Dataplane** tab (Status / Policy / Effective / Stats / Flows); console **Edge Dataplane**; Dashboard **VM dataplane** capability; `sentractl dataplane` with groups/CNP/health. Orthogonal to Fabric SDN `/network-policies`. See [fluxvm-dataplane.md](docs/guides/vm-drivers/fluxvm-dataplane.md) and [user dataplane](docs/user/pages/infrastructure/dataplane.md).
 - CPU and memory configuration (`--cpus`, `--ram`)
 - Direct kernel boot (`--linux`, `--initrd`)
 - TAP and user mode networking (`--network-tap`, `--network-user-mode`)
@@ -35,14 +35,14 @@
 
 ## User Interfaces
 
-### CLI (fabricctl)
+### CLI (sentractl)
 
-- Cilium-style grouped help with emoji section markers (`fabricctl --help`) plus 15+ subcommand groups (policy, firewall, service, qos, dns, vpn, mirror, nat, monitor, ceph, net, dataplane, …)
-- `fabricctl dataplane status|policy|stats|flows|effective|health|group|cnp|observe|hubble|…` — FluxVM Network Fabric edge (not SDN network-policies)
+- Cilium-style grouped help with emoji section markers (`sentractl --help`) plus 15+ subcommand groups (policy, firewall, service, qos, dns, vpn, mirror, nat, monitor, ceph, net, dataplane, …)
+- `sentractl dataplane status|policy|stats|flows|effective|health|group|cnp|observe|hubble|…` — FluxVM Network Fabric edge (not SDN network-policies)
 - Meta: `status` (API/dataplane checklist), `config`, `completion` (bash/zsh/fish)
 - Output formats: table, JSON, YAML (`-o json|yaml|table`); `--color auto|always|never` (TTY-aware, honors `NO_COLOR`)
-- Declarative config import: `fabricctl apply -f config.yaml`
-- Config export: `fabricctl export <resource> -o yaml`
+- Declarative config import: `sentractl apply -f config.yaml`
+- Config export: `sentractl export <resource> -o yaml`
 - Ceph management: pool create, health, stats, RBD image CRUD
 - Colorized tables/status and Hubble flow output
 
@@ -110,7 +110,7 @@ The former terminal UI (`zyvorctl-tui`) has been removed.
 
 - JWT-based authentication with auto-generated signing secret (persisted to `/var/lib/zyvor-fabricd/.jwt_secret`, mode `0600`)
 - Auto-generated admin password on first startup (written to `/var/lib/zyvor-fabricd/.admin_password`, mode `0600`)
-- Configurable via `ZYVOR_FABRICD_JWT_SECRET` and `ZYVOR_FABRICD_ADMIN_PASSWORD` environment variables
+- Configurable via `SENTRAD_JWT_SECRET` and `SENTRAD_ADMIN_PASSWORD` environment variables
 - User management with SQLite backend
 - Password hashing (bcrypt with DEFAULT_COST)
 - Token generation, validation, and configurable expiration
@@ -344,7 +344,7 @@ The former terminal UI (`zyvorctl-tui`) has been removed.
 ### OpenStack Compatibility (experimental)
 
 Same daemon port as Fabric (default **9095**). Catalog uses `daemon.public_url` /
-`ZYVOR_FABRICD_PUBLIC_URL`. See `docs/openstack-compat.md` and
+`SENTRAD_PUBLIC_URL`. See `docs/openstack-compat.md` and
 **Tutorial 08** (`docs/tutorials/08-openstack-clients.md`).
 
 - `POST /identity/v3/auth/tokens` -- Keystone token
@@ -379,7 +379,7 @@ Same daemon port as Fabric (default **9095**). Catalog uses `daemon.public_url` 
 - GitHub Actions CI/CD
 - Automated builds, formatting checks, linting
 - Makefile for common tasks (`k8s-deploy`, `helm-lint`, …)
-- Docker and Podman support -- `zyvor-fabricd` + FluxVM companion, see `docs/DOCKER.md`
+- Docker and Podman support -- `sentrad` + FluxVM companion, see `docs/DOCKER.md`
 - Kubernetes manifests under `k8s/base/` and chart under `charts/zyvor-fabric/`
 
 ## Merion (agent-runtime)

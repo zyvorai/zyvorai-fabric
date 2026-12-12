@@ -10,11 +10,11 @@ use axum::{
     response::IntoResponse,
 };
 use futures::{sink::SinkExt, stream::StreamExt};
+use sentra_driver_core::VmDriver;
 use serde::Deserialize;
 use std::sync::Arc;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::UnixStream;
-use zyvor_fabric_driver_core::VmDriver;
 
 #[derive(Debug, Deserialize)]
 pub struct VncQuery {

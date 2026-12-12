@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 use anyhow::Result;
+use sentra_driver_core::VmDriver;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Arc;
-use zyvor_fabric_driver_core::VmDriver;
 
 // ZYVOR_RUNTIME_BOUNDARY_V1
 pub mod runtime;
@@ -176,7 +176,7 @@ impl MigrationManager {
     ///
     /// The source (local) VM's pause-for-final-sync goes through the
     /// active FluxVM `VmDriver`. Starting the VM on the *target* node shells
-    /// `ssh <target> fabricctl start <vm>` — a local `Arc<dyn VmDriver>` only
+    /// `ssh <target> sentractl start <vm>` — a local `Arc<dyn VmDriver>` only
     /// talks to this host's FluxVM, not a remote one.
     async fn live_sync(&self, _config: &MigrationConfig) -> Result<()> {
         anyhow::bail!(

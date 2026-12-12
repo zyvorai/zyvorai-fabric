@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
-# Build the two local images docker-compose.yml expects: zyvor-fabricd's own
+# Build the two local images docker-compose.yml expects: sentrad's own
 # (a plain single-context build) and fluxvm's (which needs the sibling
 # guestkit repo as a second BuildKit build context -- not something a
 # docker-compose.yml `build:` block can express portably across Docker
@@ -43,8 +43,8 @@ if [[ "${BUILDER}" == "podman" ]]; then
   build_args+=(--format docker)
 fi
 
-echo "=== Building zyvor-fabricd:${TAG} ==="
-"${BUILDER}" build "${build_args[@]}" -t "zyvor-fabricd:${TAG}" "${ROOT}"
+echo "=== Building sentrad:${TAG} ==="
+"${BUILDER}" build "${build_args[@]}" -t "sentrad:${TAG}" "${ROOT}"
 
 echo "=== Building zyvor-fabric-fluxvm:${TAG} (context: ${FLUXVM_DIR}, +guestkit: ${GUESTKIT_DIR}) ==="
 "${BUILDER}" build "${build_args[@]}" \
@@ -55,7 +55,7 @@ echo "=== Building zyvor-fabric-fluxvm:${TAG} (context: ${FLUXVM_DIR}, +guestkit
 
 echo ""
 echo "=== Built ==="
-echo "  zyvor-fabricd:${TAG}"
+echo "  sentrad:${TAG}"
 echo "  zyvor-fabric-fluxvm:${TAG}"
 echo ""
 echo "Run: docker compose up -d   (or: podman compose up -d)"

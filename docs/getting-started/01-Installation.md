@@ -81,16 +81,16 @@ git clone <repository-url>
 cd zyvor-fabric
 
 # One-command deployment
-./zyvor-fabricd-ctl deploy
+./sentrad-ctl deploy
 ```
 
 This command will:
 - Install any missing system dependencies
 - Build the Rust workspace (54 crates)
-- Install binaries (`Sentra`, `fabricctl`) to `/usr/local/bin/`
+- Install binaries (`Sentra`, `sentractl`) to `/usr/local/bin/`
 - Install the systemd service unit
 - Create configuration directories
-- Start the zyvor-fabricd service
+- Start the sentrad service
 - Run a post-install verification
 
 ---
@@ -139,7 +139,7 @@ sudo modprobe kvm_amd     # AMD
 ```bash
 git clone <repository-url>
 cd zyvor-fabric
-./zyvor-fabricd-ctl deploy
+./sentrad-ctl deploy
 ```
 
 ---
@@ -195,10 +195,10 @@ All tests must pass with zero warnings before deployment.
 
 ```bash
 # Install the daemon
-sudo cp backend/target/release/zyvor-fabricd /usr/local/bin/
+sudo cp backend/target/release/sentrad /usr/local/bin/
 
 # Install the CLI
-sudo cp backend/target/release/fabricctl /usr/local/bin/
+sudo cp backend/target/release/sentractl /usr/local/bin/
 
 # Create config directory
 sudo mkdir -p /etc/zyvor-fabricd
@@ -213,11 +213,11 @@ sudo mkdir -p /var/lib/zyvor-fabricd/cloud-init
 
 Sentra doesn't require systemd — you can run the binary directly, or
 under any other supervisor. If you'd rather run it under systemd, create
-the service unit file (the repo also ships one at `systemd/zyvor-fabricd.service`
+the service unit file (the repo also ships one at `systemd/sentrad.service`
 you can install as-is instead of typing this out):
 
 ```bash
-sudo tee /etc/systemd/system/zyvor-fabricd.service > /dev/null << 'EOF'
+sudo tee /etc/systemd/system/sentrad.service > /dev/null << 'EOF'
 [Unit]
 Description=Sentra VM Management Daemon
 After=network-online.target
@@ -225,7 +225,7 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-ExecStart=/usr/local/bin/zyvor-fabricd
+ExecStart=/usr/local/bin/sentrad
 Restart=on-failure
 RestartSec=5
 
@@ -238,7 +238,7 @@ Enable and start:
 
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl enable --now zyvor-fabricd
+sudo systemctl enable --now sentrad
 ```
 
 ---
@@ -250,7 +250,7 @@ sudo systemctl enable --now zyvor-fabricd
 If you're running it under systemd (step 6 above):
 
 ```bash
-sudo systemctl status zyvor-fabricd
+sudo systemctl status sentrad
 ```
 
 You should see `active (running)`. If you're running it directly or under
@@ -269,8 +269,8 @@ A successful response returns a JSON object with an empty VM list.
 On first start, Sentra generates a random admin password:
 
 ```bash
-# Using zyvor-fabricd-ctl
-./zyvor-fabricd-ctl password
+# Using sentrad-ctl
+./sentrad-ctl password
 
 # Or read directly
 sudo cat /var/lib/zyvor-fabricd/.admin_password
@@ -279,7 +279,7 @@ sudo cat /var/lib/zyvor-fabricd/.admin_password
 ### 4. Run the Smoke Test
 
 ```bash
-./zyvor-fabricd-ctl verify
+./sentrad-ctl verify
 ```
 
 This runs automated checks against the API, authentication, VM CRUD operations, and backup functionality.
@@ -287,7 +287,7 @@ This runs automated checks against the API, authentication, VM CRUD operations, 
 ### 5. Run the Health Check
 
 ```bash
-./zyvor-fabricd-ctl health
+./sentrad-ctl health
 ```
 
 This performs a deep check of API availability, disk space, database integrity, credential files, the scheduled backup/cleanup task, memory, and KVM support.
@@ -337,11 +337,11 @@ listen = "127.0.0.1:19095"
 public_url = "https://127.0.0.1:19095"
 EOF
 
-sudo systemctl restart zyvor-fabricd
+sudo systemctl restart sentrad
 ```
 
-Or: `export ZYVOR_FABRICD_LISTEN=127.0.0.1:19095` and
-`export ZYVOR_FABRICD_PUBLIC_URL=https://127.0.0.1:19095`.
+Or: `export SENTRAD_LISTEN=127.0.0.1:19095` and
+`export SENTRAD_PUBLIC_URL=https://127.0.0.1:19095`.
 
 ---
 

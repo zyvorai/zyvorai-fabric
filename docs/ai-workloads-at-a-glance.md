@@ -10,7 +10,7 @@ OpenAI-compatible inference on the same daemon — no separate AI control plane.
 |---|---|
 | **Maturity** | Single-cluster **Beta** · multi-site HA store stays Preview · **not GA** |
 | **Console** | `/app/ai` — Models, Deployments, Endpoints, API keys, Nodes |
-| **CLI** | `fabricctl ai model \| profile \| deploy \| endpoint \| key \| gpus \| node \| capacity` |
+| **CLI** | `sentractl ai model \| profile \| deploy \| endpoint \| key \| gpus \| node \| capacity` |
 | **Gateway** | `/api/ai/openai/{endpoint}/v1/chat/completions` |
 | **Lab without NVIDIA** | Set `FLUXVM_AI_JANUS_URL` — [Zyvor Janus](https://github.com/zyvorai/janus) is the virtual upstream |
 | **Real GPUs** | FluxVM inventory + VFIO VM + runtime image (`FLUXVM_AI_IMAGE`) |
@@ -18,11 +18,11 @@ OpenAI-compatible inference on the same daemon — no separate AI control plane.
 | **MIG** | Janus records always · PCI via `FLUXVM_AI_PCI_MIG=1` |
 
 ```bash
-fabricctl ai model add demo-qwen --source hf://Qwen/Qwen3-8B
-fabricctl ai profile add demo-24g --runtime vllm --gpu 1 --vram 24 --cpu 8 --memory 32
-fabricctl ai deploy demo-qwen --profile demo-24g --replicas 1
-fabricctl ai endpoint expose demo-qwen --openai-compatible
-fabricctl ai key create demo-key --endpoint demo-qwen-openai
+sentractl ai model add demo-qwen --source hf://Qwen/Qwen3-8B
+sentractl ai profile add demo-24g --runtime vllm --gpu 1 --vram 24 --cpu 8 --memory 32
+sentractl ai deploy demo-qwen --profile demo-24g --replicas 1
+sentractl ai endpoint expose demo-qwen --openai-compatible
+sentractl ai key create demo-key --endpoint demo-qwen-openai
 # → POST $FABRIC_URL/api/ai/openai/demo-qwen-openai/v1/chat/completions
 ```
 

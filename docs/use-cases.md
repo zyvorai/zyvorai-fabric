@@ -9,10 +9,10 @@ Pick the row that sounds like your problem. Each links to the page that gets you
 | Merion an API key out of the agent's reach | **Merion credentials**: secrets from a file or Vault, injected by the host; optionally handed to FluxVM's broker as a grant | [Merion credentials](merion/README.md) |
 | Run a private cloud on Linux servers you own | **Fabric**: VMs, networking, storage and security from one daemon | [Quickstart](../README.md#quickstart) |
 | Manage VMs from Kubernetes | The Fabric operator and its `VirtualMachine` CRDs | [Kubernetes](KUBERNETES.md) |
-| Drive the same cloud from Terraform or the CLI | The same REST API behind `fabricctl`, the console, the operator and Terraform | [API](api.md) |
+| Drive the same cloud from Terraform or the CLI | The same REST API behind `sentractl`, the console, the operator and Terraform | [API](api.md) |
 | Serve models next to your VMs | OpenAI-compatible inference on the same daemon (single-cluster Beta) | [AI Workloads](ai-workloads.md) |
 | Run agents on Macs | **Solvor**, the native Mac client for Merion | [Solvor](../integrations/macos-merion) |
-| See what a VM really costs in memory | `fabricctl memory <vm>` shows PSS; `fabricctl balloon` (Beta) reclaims guest memory | [Boundary doc](FLUXVM-FABRIC-BOUNDARY.md) |
+| See what a VM really costs in memory | `sentractl memory <vm>` shows PSS; `sentractl balloon` (Beta) reclaims guest memory | [Boundary doc](FLUXVM-FABRIC-BOUNDARY.md) |
 
 ## What each piece rests on
 

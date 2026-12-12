@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
-# CI smoke: build zyvor-fabricd, start on localhost, run audit-ux-apis.sh
+# CI smoke: build sentrad, start on localhost, run audit-ux-apis.sh
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$SCRIPT_DIR/.." && pwd)"
 BACKEND="$REPO/backend"
-WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/zyvor-fabricd-ci.XXXXXX")"
-BIN="$BACKEND/target/release/zyvor-fabricd"
+WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/sentrad-ci.XXXXXX")"
+BIN="$BACKEND/target/release/sentrad"
 API_HOST="http://127.0.0.1:19095"
 API_PORT="19095"
-ADMIN_PASS="${ZYVOR_FABRICD_ADMIN_PASSWORD:-ci-audit-password}"
-JWT_SECRET="${ZYVOR_FABRICD_JWT_SECRET:-ci-audit-jwt-secret-for-github-actions}"
+ADMIN_PASS="${SENTRAD_ADMIN_PASSWORD:-ci-audit-password}"
+JWT_SECRET="${SENTRAD_JWT_SECRET:-ci-audit-jwt-secret-for-github-actions}"
 
 cleanup() {
   if [[ -n "${DAEMON_PID:-}" ]] && kill -0 "$DAEMON_PID" 2>/dev/null; then
@@ -50,14 +50,14 @@ default_admin_password = "$ADMIN_PASS"
 enabled = false
 EOF
 
-echo "==> Building zyvor-fabricd (release)..."
-(cd "$BACKEND" && cargo build --release -p zyvor-fabricd)
+echo "==> Building sentrad (release)..."
+(cd "$BACKEND" && cargo build --release -p sentrad)
 
-echo "==> Starting zyvor-fabricd (config: $WORKDIR/zyvor-fabricd.toml)..."
-export ZYVOR_FABRICD_CONFIG="$WORKDIR/zyvor-fabricd.toml"
-export ZYVOR_FABRICD_ADMIN_PASSWORD="$ADMIN_PASS"
-export ZYVOR_FABRICD_JWT_SECRET="$JWT_SECRET"
-"$BIN" >"$WORKDIR/zyvor-fabricd.log" 2>&1 &
+echo "==> Starting sentrad (config: $WORKDIR/zyvor-fabricd.toml)..."
+export SENTRAD_CONFIG="$WORKDIR/zyvor-fabricd.toml"
+export SENTRAD_ADMIN_PASSWORD="$ADMIN_PASS"
+export SENTRAD_JWT_SECRET="$JWT_SECRET"
+"$BIN" >"$WORKDIR/sentrad.log" 2>&1 &
 DAEMON_PID=$!
 
 ready=0
@@ -67,16 +67,16 @@ for _ in $(seq 1 60); do
     break
   fi
   if ! kill -0 "$DAEMON_PID" 2>/dev/null; then
-    echo "zyvor-fabricd exited early:" >&2
-    cat "$WORKDIR/zyvor-fabricd.log" >&2 || true
+    echo "sentrad exited early:" >&2
+    cat "$WORKDIR/sentrad.log" >&2 || true
     exit 1
   fi
   sleep 0.5
 done
 
 if [[ "$ready" -ne 1 ]]; then
-  echo "zyvor-fabricd failed to become ready:" >&2
-  cat "$WORKDIR/zyvor-fabricd.log" >&2 || true
+  echo "sentrad failed to become ready:" >&2
+  cat "$WORKDIR/sentrad.log" >&2 || true
   exit 1
 fi
 

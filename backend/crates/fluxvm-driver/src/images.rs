@@ -9,7 +9,7 @@
 
 use anyhow::{bail, Result};
 use async_trait::async_trait;
-use zyvor_fabric_driver_core::{ImageDriver, ImageInfo};
+use sentra_driver_core::{ImageDriver, ImageInfo};
 
 use crate::FluxVmDriver;
 

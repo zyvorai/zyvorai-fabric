@@ -6,7 +6,7 @@ metadata:
   labels:
     {{- include "zyvor-fabric.labels" . | nindent 4 }}
     app.kubernetes.io/component: fabricd
-    app: zyvor-fabricd
+    app: sentrad
 spec:
   type: {{ .Values.fabricd.service.type }}
   ports:

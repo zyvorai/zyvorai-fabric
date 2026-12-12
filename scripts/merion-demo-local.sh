@@ -28,7 +28,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 BUILD=0
-if [[ -n "${MERION_RUNTIME_BIN:-}" ]]; then BIN="$MERION_RUNTIME_BIN"; else BIN="$ROOT/agent-runtime/target/debug/zyvor-fabric-agent-runtime"; BUILD=1; fi
+if [[ -n "${MERION_RUNTIME_BIN:-}" ]]; then BIN="$MERION_RUNTIME_BIN"; else BIN="$ROOT/agent-runtime/target/debug/sentra-agent-runtime"; BUILD=1; fi
 SIM_PORT="${MERION_SIM_PORT:-17788}"
 API_PORT="${MERION_LOCAL_PORT:-19096}"
 EGRESS_PORT="${MERION_LOCAL_EGRESS_PORT:-18082}"

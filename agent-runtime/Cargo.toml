@@ -1,5 +1,5 @@
 [package]
-name = "zyvor-fabric-agent-runtime"
+name = "sentra-agent-runtime"
 version = "0.5.1"
 edition = "2021"
 license = "LicenseRef-Zyvor-Production-2.0"

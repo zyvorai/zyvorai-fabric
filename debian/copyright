@@ -1,10 +1,10 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: zyvor-fabricd
-Upstream-Contact: zyvor-fabricd contributors <zyvor-fabricd@example.com>
-Source: https://github.com/zyvor-fabricd/zyvor-fabricd
+Upstream-Name: sentrad
+Upstream-Contact: Sentra contributors
+Source: https://github.com/zyvorai/sentra
 
 Files: *
-Copyright: 2026 zyvor-fabricd contributors
+Copyright: 2026 sentrad contributors
 License: LicenseRef-Zyvor-Production-2.0
 
 License: LicenseRef-Zyvor-Production-2.0

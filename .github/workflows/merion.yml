@@ -143,7 +143,7 @@ jobs:
       - name: Runtime control-plane e2e (proxy / Sentinel / DLP / approvals)
         run: |
           cargo build --manifest-path agent-runtime/Cargo.toml --release
-          BIN=agent-runtime/target/release/zyvor-fabric-agent-runtime \
+          BIN=agent-runtime/target/release/sentra-agent-runtime \
             bash agent-runtime/scripts/e2e-no-fluxvm.sh
       - name: merionctl CLI surface
         run: |
@@ -169,7 +169,7 @@ jobs:
           cat <<'EOF'
           Locally (full Merion e2e, no KVM):
             ./scripts/merion-e2e.sh
-            BIN=agent-runtime/target/release/zyvor-fabric-agent-runtime \
+            BIN=agent-runtime/target/release/sentra-agent-runtime \
               ./agent-runtime/scripts/e2e-no-fluxvm.sh
 
           Against a live FluxVM lab:

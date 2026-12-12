@@ -22,7 +22,7 @@ bridged (`network_tap`) VM
 3. Create security groups and attach by name/labels
 4. Apply a CNP document and inspect effective merge
 5. Use observe, identities, ipcache, and refresh-dns
-6. Drive the same flows from the console and `fabricctl`
+6. Drive the same flows from the console and `sentractl`
 
 ---
 
@@ -34,7 +34,7 @@ TOKEN=$(curl -sk "$FABRIC_HOST/api/auth/login" \
   -H "Content-Type: application/json" \
   -d '{"username":"admin","password":"YOUR_PASSWORD"}' | jq -r '.token')
 AUTH=(-H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json")
-export ZYVOR_FABRIC_URL="$FABRIC_HOST" ZYVOR_FABRIC_TOKEN="$TOKEN"
+export SENTRA_URL="$FABRIC_HOST" SENTRA_TOKEN="$TOKEN"
 
 curl -sk "$FABRIC_HOST/readyz" | jq '{ok, store, fluxvm_ok: .fluxvm.ok}'
 
@@ -197,10 +197,10 @@ curl -sk "$FABRIC_HOST/api/vms/$VM/dataplane/flows?limit=20" "${AUTH[@]}" | jq '
 3. **Infrastructure → Edge Dataplane** (`/app/edge-dataplane`)
 
 ```bash
-fabricctl dataplane health -o json
-fabricctl dataplane group list -o json
-fabricctl dataplane effective "$VM" -o json
-fabricctl dataplane observe -o json
+sentractl dataplane health -o json
+sentractl dataplane group list -o json
+sentractl dataplane effective "$VM" -o json
+sentractl dataplane observe -o json
 ```
 
 ---

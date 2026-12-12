@@ -37,7 +37,7 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 </thead>
 <tbody><tr>
 <td><strong>9095</strong></td>
-<td><code>zyvor-fabricd</code> — API + production web UI (same origin)</td>
+<td><code>sentrad</code> — API + production web UI (same origin)</td>
 </tr>
 <tr>
 <td><strong>7788</strong></td>
@@ -67,22 +67,22 @@ hr{border:none;border-top:1px solid #e5e7eb;margin:1.2em 0}
 </tr>
 </thead>
 <tbody><tr>
-<td><code>ZYVOR_FABRICD_JWT_SECRET</code></td>
+<td><code>SENTRAD_JWT_SECRET</code></td>
 <td>Random, once</td>
 <td><code>/var/lib/zyvor-fabricd/.jwt_secret</code> (mode 0600)</td>
 </tr>
 <tr>
-<td><code>ZYVOR_FABRICD_ADMIN_PASSWORD</code></td>
+<td><code>SENTRAD_ADMIN_PASSWORD</code></td>
 <td>Random, once — never defaults to <code>admin</code></td>
 <td><code>/var/lib/zyvor-fabricd/.admin_password</code></td>
 </tr>
 </tbody></table>
 <p>Retrieve or manage the password with the ctl:</p>
-<pre><code class="language-bash">./zyvor-fabricd-ctl password          # show
+<pre><code class="language-bash">./sentrad-ctl password          # show
 sudo cat /var/lib/zyvor-fabricd/.admin_password
-./zyvor-fabricd-ctl password --lab-reset [PASSWORD]   # reseed (lab only)
+./sentrad-ctl password --lab-reset [PASSWORD]   # reseed (lab only)
 </code></pre>
-<p>Set <code>ZYVOR_FABRICD_ADMIN_PASSWORD</code> (or <code>FABRIC_ADMIN_PASSWORD</code>) <strong>before first start</strong> if you want a known value from day one — once persisted, the file wins even if the env var is later unset.</p>
+<p>Set <code>SENTRAD_ADMIN_PASSWORD</code> (or <code>FABRIC_ADMIN_PASSWORD</code>) <strong>before first start</strong> if you want a known value from day one — once persisted, the file wins even if the env var is later unset.</p>
 <h2>Deploy (local and remote)</h2>
 <p>From a Fabric checkout:</p>
 <table>
@@ -94,7 +94,7 @@ sudo cat /var/lib/zyvor-fabricd/.admin_password
 </thead>
 <tbody><tr>
 <td>Local full deploy</td>
-<td><code>./zyvor-fabricd-ctl deploy</code> (deps → build → install → start)</td>
+<td><code>./sentrad-ctl deploy</code> (deps → build → install → start)</td>
 </tr>
 <tr>
 <td>Bare-metal remote</td>
@@ -109,10 +109,10 @@ sudo cat /var/lib/zyvor-fabricd/.admin_password
 <td><code>./scripts/deploy k8s USER@HOST</code></td>
 </tr>
 </tbody></table>
-<p>Remote bare-metal install opens <code>0.0.0.0:9095</code> (HTTPS with a self-signed cert by default). Admin password is generated on deploy unless you set <code>FABRIC_ADMIN_PASSWORD</code> / <code>ZYVOR_FABRICD_ADMIN_PASSWORD</code>, or <code>FABRIC_LAB_DEFAULTS=1</code> for a convenient lab default. Force reseed: <code>FORCE_ADMIN_RESET=1 ./scripts/deploy remote USER@HOST --quick</code>.</p>
+<p>Remote bare-metal install opens <code>0.0.0.0:9095</code> (HTTPS with a self-signed cert by default). Admin password is generated on deploy unless you set <code>FABRIC_ADMIN_PASSWORD</code> / <code>SENTRAD_ADMIN_PASSWORD</code>, or <code>FABRIC_LAB_DEFAULTS=1</code> for a convenient lab default. Force reseed: <code>FORCE_ADMIN_RESET=1 ./scripts/deploy remote USER@HOST --quick</code>.</p>
 <p>Useful ctl commands after install: <code>status</code>, <code>logs</code>, <code>verify</code>, <code>doctor</code>, <code>restart</code>.</p>
 <h2>TLS</h2>
-<pre><code class="language-bash">./zyvor-fabricd-ctl tls    # generate self-signed server cert (auto-sudo)
+<pre><code class="language-bash">./sentrad-ctl tls    # generate self-signed server cert (auto-sudo)
 </code></pre>
 <p>Enable the paths the ctl prints in <code>/etc/zyvor-fabricd/zyvor-fabricd.toml</code> (typically under <code>/etc/zyvor-fabricd/tls/</code>). Browsers will warn on self-signed certs in lab — replace with a real cert for production. For local HTTP-only testing, <code>http://127.0.0.1:9095</code> is fine when TLS is off.</p>
 <h2>FluxVM dependency</h2>
@@ -126,7 +126,7 @@ sudo cat /var/lib/zyvor-fabricd/.admin_password
 <h2>Install sketch</h2>
 <ol>
 <li>Deploy locally or <code>./scripts/deploy remote USER@HOST</code>.</li>
-<li>Confirm <code>./zyvor-fabricd-ctl status</code> and <code>/readyz</code>.</li>
+<li>Confirm <code>./sentrad-ctl status</code> and <code>/readyz</code>.</li>
 <li>Retrieve admin password → open <code>https://&lt;host&gt;:9095/sign-in</code> → <code>/app</code>.</li>
 <li>Follow <a href="getting-started.md">Getting Started</a>.</li>
 </ol>

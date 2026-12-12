@@ -143,7 +143,7 @@ List all VMs with pagination.
 }
 ```
 
-`fabricctl list` decodes this paginated envelope (`items`, not a bare array).
+`sentractl list` decodes this paginated envelope (`items`, not a bare array).
 
 ```bash
 curl -s "http://localhost:9095/api/vms?tenant=acme" \
@@ -411,9 +411,9 @@ Skip codes: `already_running`, `stopping`, `paused` (resume it instead), `prefli
 ```bash
 curl -s -X POST "http://localhost:3000/api/vms/autostart/reconcile?dry_run=true" \
   -H "Authorization: Bearer $TOKEN" | jq
-fabricctl autostart reconcile --dry-run
-fabricctl autostart reconcile            # starts a run and polls until it finishes (--wait, default)
-fabricctl autostart reconcile --no-wait  # prints the run id and returns
+sentractl autostart reconcile --dry-run
+sentractl autostart reconcile            # starts a run and polls until it finishes (--wait, default)
+sentractl autostart reconcile --no-wait  # prints the run id and returns
 ```
 
 ### GET /api/vms/autostart/reconcile
@@ -484,8 +484,8 @@ Run the policy now regardless of schedule: create one snapshot, then prune. `dry
 Audit actions: `SNAPSHOT_POLICY_SET`, `SNAPSHOT_POLICY_DELETE`, `SNAPSHOT_POLICY_RUN`, `SNAPSHOT_PRUNE` (status `FAILURE` when the delete failed), `SNAPSHOT_TAGS_SET`.
 
 ```bash
-fabricctl snapshot-policy set vm1 --cron "0 3 * * *" --keep-last 7
-fabricctl snapshot-policy run vm1 --dry-run
+sentractl snapshot-policy set vm1 --cron "0 3 * * *" --keep-last 7
+sentractl snapshot-policy run vm1 --dry-run
 ```
 
 ### GET /api/cpu/inventory, PUT /api/hosts/:id/cpu-inventory, GET /api/vms/:name/cpu-compat
@@ -493,9 +493,9 @@ fabricctl snapshot-policy run vm1 --dry-run
 CPU inventory and the "can this VM run on that host" check. Details in `docs/api.md` (CPU inventory and compatibility). Auth level: Viewer+ to read, Operator+ to record a host CPU.
 
 ```bash
-fabricctl cpu-report host-a --from-local
-fabricctl cpu-inventory
-fabricctl cpu-compat web-1 --host host-b
+sentractl cpu-report host-a --from-local
+sentractl cpu-inventory
+sentractl cpu-compat web-1 --host host-b
 ```
 
 ### GET /api/vms/:name/history, /history/:rev, /history/diff, /history/since-good, POST /history/:rev/mark-good
@@ -503,10 +503,10 @@ fabricctl cpu-compat web-1 --host host-b
 VM configuration history, field-level diff and "what changed since last known good". Details in `docs/config-history.md`. Auth level: Viewer+ to read, Operator+ to mark a revision good.
 
 ```bash
-fabricctl vm history web-1
-fabricctl vm diff web-1 --from 2 --to 5
-fabricctl vm since-good web-1
-fabricctl vm mark-good web-1 3 --note "verified"
+sentractl vm history web-1
+sentractl vm diff web-1 --from 2 --to 5
+sentractl vm since-good web-1
+sentractl vm mark-good web-1 3 --note "verified"
 ```
 
 ### POST /api/vms/bulk
@@ -514,8 +514,8 @@ fabricctl vm mark-good web-1 3 --note "verified"
 Bulk start, stop, snapshot, tag-add or tag-remove by selector, as a dry-run plan with a plan hash, then applied with that hash. Details in `docs/api.md` (Bulk VM operations). Auth level: Operator+.
 
 ```bash
-fabricctl vm-bulk --action stop --select-tag web --label tier=a
-fabricctl vm-bulk --action stop --select-tag web --label tier=a --apply --plan-hash <hash>
+sentractl vm-bulk --action stop --select-tag web --label tier=a
+sentractl vm-bulk --action stop --select-tag web --label tier=a --apply --plan-hash <hash>
 ```
 
 ### POST /api/hosts/:id/drain-plan
@@ -523,7 +523,7 @@ fabricctl vm-bulk --action stop --select-tag web --label tier=a --apply --plan-h
 Read-only dry-run plan for draining a host. See `docs/api.md` (Host drain plan) for the rules and response. Auth level: Viewer+.
 
 ```bash
-fabricctl drain-plan host-a
+sentractl drain-plan host-a
 ```
 
 ### GET /api/snapshots/health
@@ -531,7 +531,7 @@ fabricctl drain-plan host-a
 Fleet snapshot health: RPO status, broken chains and space forecast per VM, worst first. Optional `default_rpo_secs`. Auth level: Viewer+.
 
 ```bash
-fabricctl snapshot-health --default-rpo-secs 86400
+sentractl snapshot-health --default-rpo-secs 86400
 ```
 
 ### GET /api/snapshots/hygiene
@@ -539,7 +539,7 @@ fabricctl snapshot-health --default-rpo-secs 86400
 Read-only snapshot hygiene report (stale snapshots, chain depth, reclaimable bytes). Query: `max_age_hours` (default 72), `max_chain` (default 3, at most 32).
 
 ```bash
-fabricctl snapshot-hygiene --max-age-hours 72 --max-chain 3
+sentractl snapshot-hygiene --max-age-hours 72 --max-chain 3
 ```
 
 ### GET, PUT, DELETE /api/vms/:name/ownership
@@ -547,9 +547,9 @@ fabricctl snapshot-hygiene --max-age-hours 72 --max-chain 3
 Owner, contact, purpose, notes and lease end of a VM; `POST /api/vms/:name/ownership/extend` takes `{"days": 30}`; `GET /api/ownership/report?within_days=14` lists expired, expiring and unowned VMs.
 
 ```bash
-fabricctl ownership set web-01 --owner alice --contact alice@example.com --expires 2026-12-31T00:00:00Z
-fabricctl ownership extend web-01 --days 30
-fabricctl ownership report --within-days 14
+sentractl ownership set web-01 --owner alice --contact alice@example.com --expires 2026-12-31T00:00:00Z
+sentractl ownership extend web-01 --days 30
+sentractl ownership report --within-days 14
 ```
 
 ### GET /api/reclaim/report
@@ -557,7 +557,7 @@ fabricctl ownership report --within-days 14
 Read-only list of idle VMs, expired leases and stale snapshot bytes. Query: `stopped_days` (default 30), `snapshot_age_hours` (default 72).
 
 ```bash
-fabricctl reclaim --stopped-days 60
+sentractl reclaim --stopped-days 60
 ```
 
 ### PUT /api/vms/:name/snapshots/:id/tags
@@ -567,9 +567,9 @@ Replace a snapshot's tags. Body: `{"tags": ["keep", "golden"]}`. Each tag is 1 t
 **Auth level:** Operator+. Audited as `SNAPSHOT_TAGS_SET`.
 
 ```bash
-fabricctl snapshot-tags vm1 <snapshot-id> --keep      # add keep, leave other tags
-fabricctl snapshot-tags vm1 <snapshot-id> --no-keep   # remove keep
-fabricctl snapshot-tags vm1 <snapshot-id> --tag golden --tag keep   # replace all tags
+sentractl snapshot-tags vm1 <snapshot-id> --keep      # add keep, leave other tags
+sentractl snapshot-tags vm1 <snapshot-id> --no-keep   # remove keep
+sentractl snapshot-tags vm1 <snapshot-id> --tag golden --tag keep   # replace all tags
 ```
 
 ### DELETE /api/vms/:name/snapshots/:id
@@ -1426,10 +1426,10 @@ curl -sk https://127.0.0.1:9095/api/vms/NAME/dataplane/status \
   -H "Authorization: Bearer $TOKEN" | jq
 curl -sk https://127.0.0.1:9095/api/dataplane/services/status \
   -H "Authorization: Bearer $TOKEN" | jq
-fabricctl dataplane service list
-fabricctl dataplane service apply --file docs/examples/service-fabric-v3/ha-draining-service.json
-fabricctl dataplane service delta payments --after-seq 0
-fabricctl dataplane service flows
+sentractl dataplane service list
+sentractl dataplane service apply --file docs/examples/service-fabric-v3/ha-draining-service.json
+sentractl dataplane service delta payments --after-seq 0
+sentractl dataplane service flows
 ```
 
 Tutorials: [09-edge-dataplane.md](../../tutorials/09-edge-dataplane.md).
@@ -2469,7 +2469,7 @@ Set up TOTP 2FA for the current user. Returns a TOTP secret and provisioning URI
 ```json
 {
   "secret": "JBSWY3DPEHPK3PXP",
-  "provisioning_uri": "otpauth://totp/zyvor-fabricd:admin?secret=JBSWY3DPEHPK3PXP&issuer=zyvor-fabricd",
+  "provisioning_uri": "otpauth://totp/sentrad:admin?secret=JBSWY3DPEHPK3PXP&issuer=sentrad",
   "qr_code": "data:image/png;base64,..."
 }
 ```
@@ -2740,7 +2740,7 @@ Get system-wide journal logs from the host.
     {
       "timestamp": "2026-04-12T10:00:00Z",
       "priority": 6,
-      "unit": "zyvor-fabricd.service",
+      "unit": "sentrad.service",
       "message": "Listening on 0.0.0.0:3000"
     }
   ],

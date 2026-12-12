@@ -11,7 +11,7 @@
 #
 # Optional:
 #   MERION_E2E_FLUXVM=1  also probe a live FluxVM at ZYVOR_AGENT_FLUXVM_URL
-#   MERION_E2E_BIN=…     path to zyvor-fabric-agent-runtime
+#   MERION_E2E_BIN=…     path to sentra-agent-runtime
 #
 # Pre-rename names still work: KEEP_<X> is used when MERION_<X> is unset.
 [ -n "${MERION_API+x}" ] || [ -z "${KEEP_API:-}" ] || export MERION_API="$KEEP_API"
@@ -35,7 +35,7 @@ cd "$ROOT"
 
 KEEPCTL="$ROOT/scripts/merionctl"
 SIGN_EX="$ROOT/agent-runtime/examples/merion_sign_policy.rs"
-BIN="${MERION_E2E_BIN:-$ROOT/agent-runtime/target/debug/zyvor-fabric-agent-runtime}"
+BIN="${MERION_E2E_BIN:-$ROOT/agent-runtime/target/debug/sentra-agent-runtime}"
 SIGN_BIN="${MERION_SIGN_BIN:-$ROOT/agent-runtime/target/debug/examples/merion_sign_policy}"
 API="http://127.0.0.1:19097"
 STUB_PORT=17797

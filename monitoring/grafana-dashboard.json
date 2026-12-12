@@ -1,6 +1,6 @@
 {
   "dashboard": {
-    "title": "zyvor-fabricd Dashboard",
+    "title": "sentrad Dashboard",
     "panels": [
       {
         "title": "Total VMs",

@@ -2,7 +2,7 @@
 
 Issue #17. Numbers marked **Target** are design goals. Numbers marked **Measured** come from `benchmarks/` on the hardware named in the baseline file. FluxVM-dependent figures must be labeled as such.
 
-## Control plane (zyvor-fabricd)
+## Control plane (sentrad)
 
 | SLO | Target | Window | Measured |
 |-----|--------|--------|----------|

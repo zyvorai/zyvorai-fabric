@@ -101,13 +101,13 @@ class Engine(unittest.TestCase):
         self.assertTrue((ROOT / "backend/crates/driver-core/src/policy_control.rs").exists())
         self.assertTrue((ROOT / "web/src/lib/policyControls.ts").exists())
         self.assertFalse((ROOT / "backend/crates/driver-core/src/policy_engine.rs").exists())
-        srv = (ROOT / "backend/zyvor-fabricd/src/server.rs").read_text()
+        srv = (ROOT / "backend/sentrad/src/server.rs").read_text()
         for path in ("policy/control", "dataplane/explain", "dataplane/dry-run", "dataplane/templates"):
             self.assertIn(path, srv)
         ui = (ROOT / "web/src/components/CiliumFlowControls.tsx").read_text()
         self.assertIn("Dry-run Guard", ui)
         self.assertIn("Explain", ui)
-        cli = (ROOT / "backend/fabricctl/src/cli.rs").read_text()
+        cli = (ROOT / "backend/sentractl/src/cli.rs").read_text()
         self.assertIn("DataplaneCmd::Explain", cli)
         self.assertIn("DataplaneCmd::DryRun", cli)
 

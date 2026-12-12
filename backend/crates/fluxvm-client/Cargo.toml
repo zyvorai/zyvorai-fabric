@@ -1,5 +1,5 @@
 [package]
-name = "zyvor-fabric-fluxvm-client"
+name = "sentra-fluxvm-client"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

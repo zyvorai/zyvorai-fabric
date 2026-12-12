@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-// Capacity what-if maths. Mirrors backend/zyvor-fabricd/src/api/capacity_whatif.rs
+// Capacity what-if maths. Mirrors backend/sentrad/src/api/capacity_whatif.rs
 // (fit_vms); both are tested against src/lib/fixtures/capacity-whatif.json.
 
 export interface WhatIfHost { name: string; vcpus: number; memory_mb: number; disk_gb: number | null }

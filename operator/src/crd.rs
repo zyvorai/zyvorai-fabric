@@ -522,7 +522,10 @@ mod container_group_tests {
         )
         .unwrap();
         let ingress = spec.network_policy.unwrap().ingress.unwrap();
-        assert_eq!(ingress[0].from_container_groups, vec!["frontend".to_string()]);
+        assert_eq!(
+            ingress[0].from_container_groups,
+            vec!["frontend".to_string()]
+        );
         assert_eq!(ingress[0].ports, vec![8080]);
     }
 
