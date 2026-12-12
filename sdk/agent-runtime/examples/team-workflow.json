@@ -1,0 +1,29 @@
+{
+  "concurrency": 3,
+  "agentLimits": { "reviewer": 1 },
+  "steps": [
+    {
+      "id": "review",
+      "agent": "reviewer",
+      "priority": 10,
+      "input": { "revision": "abc123", "focus": "compatibility" }
+    },
+    {
+      "id": "docs",
+      "agent": "reviewer",
+      "input": { "revision": "abc123", "focus": "documentation" }
+    },
+    {
+      "id": "tests",
+      "agent": "tester",
+      "input": { "revision": "abc123" }
+    },
+    {
+      "id": "report",
+      "agent": "writer",
+      "needs": ["review", "docs", "tests"],
+      "collect": ["review", "docs"],
+      "input": { "format": "markdown" }
+    }
+  ]
+}
