@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sentra social card</title>
+<!--
+  One source for every Sentra card. Layout is 1200 wide; height 630 (share/hero) or 675 (16:9 social, content centred).
+  ?theme=dark|light   Build: ./docs/social/build-social-card.sh and ./docs/social/build-hero-dark.sh
+-->
+<style>
+  :root {
+    --bg:#07070b; --ink:#f5f5f7; --soft:#a1a1a6; --mute:#6e6e73; --card:rgba(24,24,30,.82); --line:rgba(255,255,255,.12);
+    --blue:#0a84ff; --green:#30d158; --red:#ff453a; --amber:#ff9f0a;
+    --addbg:rgba(48,209,88,.14); --delbg:rgba(255,69,58,.14); --code:#d7d7dc;
+    --shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06) inset;
+    --g1:#ff5a15; --g2:#ff2d78; --g3:#7a5cff;
+    --wash1:rgba(255,90,21,.20); --wash2:rgba(122,92,255,.26); --wash3:rgba(255,45,120,.16);
+    --sans:'SF Pro Display','Helvetica Neue',Helvetica,Arial,sans-serif; --mono:'SF Mono',Menlo,Consolas,monospace;
+  }
+  html.light {
+    --bg:#fbfbfd; --ink:#1d1d1f; --soft:#515154; --mute:#86868b; --card:rgba(255,255,255,.92); --line:rgba(0,0,0,.10);
+    --blue:#0071e3; --green:#1f9d46; --red:#d70015; --amber:#b25000;
+    --addbg:rgba(31,157,70,.12); --delbg:rgba(215,0,21,.10); --code:#1d1d1f;
+    --shadow:0 30px 70px rgba(40,40,80,.18), 0 0 0 1px rgba(0,0,0,.05);
+    --wash1:rgba(255,90,21,.14); --wash2:rgba(122,92,255,.16); --wash3:rgba(255,45,120,.10);
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; }
+  body { width:1200px; min-height:630px; height:var(--h,630px); overflow:hidden; background:var(--bg); color:var(--ink); font-family:var(--sans); position:relative;
+    display:flex; align-items:center; }
+  .wash { position:absolute; inset:0;
+    background:radial-gradient(640px 420px at 88% 8%, var(--wash2), transparent 62%),
+               radial-gradient(560px 380px at 70% 104%, var(--wash1), transparent 62%),
+               radial-gradient(420px 320px at 4% 110%, var(--wash3), transparent 60%); }
+  .grid { position:absolute; inset:0; opacity:.5;
+    background-image:linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:60px 60px; mask-image:radial-gradient(520px 400px at 82% 50%, #000, transparent 75%); -webkit-mask-image:radial-gradient(520px 400px at 82% 50%, #000, transparent 75%); }
+  .copy { position:absolute; left:64px; top:50%; transform:translateY(-50%); width:520px; z-index:3; }
+  .brand { display:flex; align-items:center; gap:14px; }
+  .brand svg { width:56px; height:56px; filter:drop-shadow(0 10px 24px rgba(255,45,120,.35)); }
+  .brand b { font-size:34px; font-weight:800; letter-spacing:-.03em; }
+  .brand span { font-family:var(--mono); font-size:12.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); margin-left:4px; padding-top:6px; }
+  h1 { margin:34px 0 0; font-size:70px; line-height:1.0; font-weight:800; letter-spacing:-.045em; }
+  h1 em { font-style:normal; background:linear-gradient(95deg,var(--g1),var(--g2) 52%,var(--g3)); -webkit-background-clip:text; background-clip:text; color:transparent; padding-bottom:6px; }
+  .sub { margin:22px 0 0; font-size:20.5px; line-height:1.45; color:var(--soft); width:490px; }
+  .pills { margin-top:26px; display:flex; flex-wrap:wrap; gap:10px; width:520px; }
+  .pills span { font-size:14.5px; font-weight:600; padding:7px 14px; border-radius:20px; border:1px solid var(--line); color:var(--ink); background:var(--card); }
+  .foot { position:absolute; left:64px; bottom:34px; font-family:var(--mono); font-size:14px; color:var(--mute); z-index:3; }
+  .foot b { color:var(--ink); font-weight:700; }
+
+  .stage { position:absolute; left:610px; top:50%; width:560px; height:520px; transform:translateY(-50%); z-index:2; }
+  .card { position:absolute; border-radius:22px; background:var(--card); box-shadow:var(--shadow); border:1px solid var(--line); backdrop-filter:blur(14px); }
+  .run { left:0; top:0; width:290px; padding:20px 22px 18px; transform:rotate(-2.2deg); }
+  .hd { display:flex; align-items:center; justify-content:space-between; font-size:13px; color:var(--mute); font-family:var(--mono); letter-spacing:.08em; text-transform:uppercase; }
+  .hd b { color:var(--ink); font-weight:700; }
+  .live { display:inline-flex; align-items:center; gap:6px; color:var(--blue); }
+  .live i { width:7px; height:7px; border-radius:50%; background:var(--blue); box-shadow:0 0 10px var(--blue); }
+  .steps { margin:16px 0 0; padding:0; list-style:none; position:relative; }
+  .steps:before { content:""; position:absolute; left:6px; top:8px; bottom:8px; width:2px; background:var(--line); }
+  .steps li { position:relative; padding:0 0 15px 28px; font-size:16px; font-weight:600; display:flex; justify-content:space-between; gap:8px; }
+  .steps li:last-child { padding-bottom:0; }
+  .steps li:before { content:""; position:absolute; left:0; top:4px; width:14px; height:14px; border-radius:50%; background:var(--green); border:3px solid var(--bg); box-shadow:0 0 0 1.5px var(--green); }
+  .steps li.now:before { background:var(--amber); box-shadow:0 0 0 1.5px var(--amber), 0 0 14px var(--amber); }
+  .steps small { font-family:var(--mono); font-size:12.5px; font-weight:500; color:var(--mute); padding-top:3px; }
+  .cost { margin-top:16px; padding-top:14px; border-top:1px solid var(--line); display:flex; justify-content:space-between; font-family:var(--mono); font-size:13px; color:var(--mute); }
+  .cost b { color:var(--ink); }
+
+  .appr { left:196px; top:176px; width:364px; padding:22px 24px 22px; transform:rotate(1.4deg); }
+  .appr .who { display:flex; align-items:center; gap:10px; font-size:13.5px; color:var(--mute); }
+  .appr .who b { color:var(--ink); }
+  .badge { font-family:var(--mono); font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; padding:3px 9px; border-radius:10px; color:var(--amber); border:1px solid var(--amber); }
+  .appr h3 { margin:12px 0 0; font-size:25px; letter-spacing:-.02em; line-height:1.15; }
+  .diff { margin-top:16px; max-width:100%; border-radius:12px; overflow:hidden; border:1px solid var(--line); font-family:var(--mono); font-size:13.5px; line-height:1.55; color:var(--code); }
+  .diff .f { padding:7px 12px; background:rgba(127,127,140,.14); color:var(--mute); font-size:12.5px; }
+  .diff div { padding:1px 12px; white-space:pre; }
+  .diff .a { background:var(--addbg); } .diff .a:before { content:"+ "; color:var(--green); }
+  .diff .d { background:var(--delbg); } .diff .d:before { content:"- "; color:var(--red); }
+  .diff .c:before { content:"  "; }
+  .btns { margin-top:18px; display:flex; gap:12px; }
+  .btn { flex:1; text-align:center; font-size:17px; font-weight:700; padding:12px 0; border-radius:14px; border:1px solid var(--line); }
+  .btn.ok { background:var(--blue); border-color:var(--blue); color:#fff; box-shadow:0 10px 28px rgba(10,132,255,.4); }
+
+  .chip { position:absolute; z-index:4; display:flex; align-items:center; gap:9px; font-size:14.5px; font-weight:650; padding:9px 15px; border-radius:22px; background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow); }
+  .chip i { width:9px; height:9px; border-radius:50%; background:var(--green); box-shadow:0 0 10px var(--green); }
+  .c1 { left:0; top:372px; } .c2 { left:196px; top:480px; }
+  .c2 i { background:var(--blue); box-shadow:0 0 10px var(--blue); }
+</style>
+</head>
+<body>
+<div class="wash"></div><div class="grid"></div>
+
+<div class="copy">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff5a15"/><stop offset=".55" stop-color="#ff2d78"/><stop offset="1" stop-color="#7a5cff"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#g)"/><path d="M21.5 11c0-2.2-2.4-3.5-5.5-3.5S10.5 8.8 10.5 11c0 5.6 11 3 11 9.5 0 2.2-2.4 4-5.5 4s-5.5-1.5-5.5-3.7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.5" cy="11" r="2.1" fill="#fff"/><circle cx="10.5" cy="20.8" r="2.1" fill="#fff"/></svg>
+    <b>Sentra</b><span>by Zyvor</span>
+  </div>
+  <h1>Agents propose.<br><em>You approve.</em></h1>
+  <p class="sub">Run coding agents in sealed sandboxes on your own servers. Every step recorded. Nothing applied until you say so.</p>
+  <div class="pills"><span>Sealed microVMs</span><span>Signed audit trail</span><span>Claude · Codex · Gemini</span></div>
+</div>
+
+<div class="stage">
+  <div class="card run">
+    <div class="hd"><b>code-fixer</b><span class="live"><i></i>Running</span></div>
+    <ul class="steps">
+      <li>Read the repo <small>4s</small></li>
+      <li>Edit 3 files <small>21s</small></li>
+      <li>Run the tests <small>38s</small></li>
+      <li class="now">Waiting for you <small>now</small></li>
+    </ul>
+    <div class="cost"><span>Cost <b>$0.42</b></span></div>
+  </div>
+
+  <div class="card appr">
+    <div class="who"><b>code-fixer</b> wants to change files <span class="badge">Needs you</span></div>
+    <h3>Apply 3 file changes?</h3>
+    <div class="diff">
+      <div class="f">src/invoice/total.ts</div>
+      <div class="d">const total = sum(items)</div>
+      <div class="a">const total = round(sum(items))</div>
+      <div class="c">export { total }</div>
+    </div>
+    <div class="btns"><span class="btn">Deny</span><span class="btn ok">Approve</span></div>
+  </div>
+
+  <div class="chip c1"><i></i>Egress: GitHub only</div>
+  <div class="chip c2"><i></i>Secrets stay on the host</div>
+</div>
+
+<div class="foot"><b>github.com/zyvorai/sentra</b></div>
+
+<script>
+  var q = new URLSearchParams(location.search);
+  if (q.get('theme') === 'light') document.documentElement.classList.add('light');
+  if (q.get('h')) document.documentElement.style.setProperty('--h', q.get('h') + 'px');
+</script>
+</body>
+</html>
