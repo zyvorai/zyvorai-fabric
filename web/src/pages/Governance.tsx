@@ -54,7 +54,7 @@ function Review({ session, report, admin }: { session: SessionView; report: Repo
         </select>
       </div>
       <p>Includes visible decisions and up to 250 recent audit entries across sessions.</p>
-      <ol className="gov-events">{visible.map((event, i) => <li key={i}>
+      <ol className="gov-events" tabIndex={0} aria-label="Recent governance events">{visible.map((event, i) => <li key={i}>
         <strong>{event.state} · {event.label}</strong>
         <div>{new Date(event.at).toLocaleString()} · {event.source}</div>
       </li>)}</ol>
