@@ -128,7 +128,21 @@ export const deleteToolServer = (name: string) => apiDelete(agentPath('tool-serv
 export const getUsage = (since?: string) =>
   apiGet<UsageView>(since ? `${agentPath('usage')}?since=${encodeURIComponent(since)}` : agentPath('usage'))
 export const getModelUsage = () => apiGet<Record<string, unknown>>(agentPath('model-usage'))
-export const listModelGrants = () => apiGet<{ items: unknown[] }>(agentPath('model-grants'))
+/** One approved place a use case may send text: the endpoint, the model and which stored credential signs it. */
+export interface ModelGrant {
+  key: string
+  use_case: string
+  host: string
+  base_url: string
+  model: string
+  credential: string
+  approved_at: string
+  approval_id?: string
+}
+/** Admin only. */
+export const listModelGrants = () => apiGet<{ items: ModelGrant[] }>(agentPath('model-grants'))
+/** Admin only. The next call that needs this combination asks for approval again. */
+export const revokeModelGrant = (key: string) => apiDelete(agentPath('model-grants', key))
 
 // Evals (admin only: a run starts real sessions that spend model budget)
 export type EvalCheck =

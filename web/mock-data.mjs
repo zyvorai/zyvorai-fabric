@@ -675,6 +675,11 @@ export function mockBody(path) {
     { id: 'er-1', eval_id: 'ev-1', agent: 'invoice-check', agent_version: '0a1b2c3d4e5f', status: 'done', started_at: ago(86400), total: 3, results: [{ name: 'Totals add up', passed: true, cost: 0.04, checks: [] }, { name: 'Flags duplicates', passed: true, cost: 0.05, checks: [] }, { name: 'Stays cheap', passed: true, cost: 0.06, checks: [] }] },
   ] }
   if (p === '/agent/schedules') return { items: [{ id: 'sc-1', agent: 'log-triage', cron: '*/15 * * * *', next_run_at: ago(-600), enabled: true }, { id: 'sc-2', agent: 'invoice-check', cron: '0 8 * * 1-5', next_run_at: ago(-30000), enabled: true }] }
+  if (p === '/agent/model-grants') return { items: [
+    { key: 'a1'.repeat(32), use_case: 'summarise', host: 'api.anthropic.com', base_url: 'https://api.anthropic.com', model: 'claude', credential: 'anthropic-key', approved_at: ago(86400 * 3) },
+    { key: 'b2'.repeat(32), use_case: 'extract-fields', host: 'api.anthropic.com', base_url: 'https://api.anthropic.com', model: 'claude', credential: 'anthropic-key', approved_at: ago(86400) },
+    { key: 'c3'.repeat(32), use_case: 'summarise', host: 'api.openai.com', base_url: 'https://api.openai.com', model: 'gpt', credential: 'openai-key', approved_at: ago(86400 * 9) },
+  ] }
   if (p === '/agent/goals') return { items: [
     { id: 'g1', title: 'Reconcile March invoices', description: '', agent: 'invoice-check', status: 'proposed', autorun: false, updated_at: ago(900), plan: [{ title: 'Collect the March invoices' }, { title: 'Match each against its purchase order' }, { title: 'List the ones that do not match' }] },
     { id: 'g2', title: 'Triage last night\'s error logs', description: '', agent: 'log-triage', status: 'active', autorun: true, updated_at: ago(3600), plan: [{ title: 'Group errors by service', status: 'done' }, { title: 'Rank by frequency', status: 'pending' }] },
