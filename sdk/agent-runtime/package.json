@@ -12,6 +12,10 @@
       "types": "./src/index.d.ts",
       "default": "./src/index.js"
     },
+    "./team": {
+      "types": "./src/team.d.ts",
+      "default": "./src/team.js"
+    },
     "./phone": {
       "default": "./src/phone.js"
     },
