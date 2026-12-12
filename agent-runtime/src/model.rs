@@ -118,6 +118,9 @@ pub struct AgentManifest {
     /// registry and on governance, and written to the audit log when a session starts.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<String>,
+    /// Checks on what brokered responses carry back to the agent (see `guardrails`). Off when absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub guardrails: Option<crate::guardrails::Guardrails>,
     /// When set, the runtime may hibernate a session that has been waiting for
     /// steering input without activity for this many seconds.
     #[serde(default)]
@@ -1452,6 +1455,7 @@ mod home_volume_tests {
             ttl_seconds: None,
             max_concurrent_sessions: Some(1),
             owner: None,
+            guardrails: None,
             idle_hibernate_seconds: None,
             warm_pool_size: 0,
             runtime: Default::default(),
