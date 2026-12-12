@@ -3,6 +3,7 @@
 
 import type { LucideIcon } from 'lucide-react'
 import {
+  KeyRound, Target, Home, Server, Monitor, Layers, Building2, Star, Network, Shield, HardDrive, Database, Cpu,
   MessageSquare, Target, Home, Server, Monitor, Layers, Building2, Star, Network, Shield, HardDrive, Database, Cpu,
   HeartPulse, Container, GitBranch, Zap, RefreshCw, Activity, ArrowRightLeft, CheckCircle, Clock,
   FileText, Power, Calendar, TrendingUp, Camera, Save, PackageCheck, Archive, Package, Bell, Terminal,
@@ -244,6 +245,7 @@ const AGENT_GROUPS: NavGroup[] = [
     items: [
       { label: 'Agent audit', path: '/app/agent-audit', icon: FileText },
       { label: 'Usage & budgets', path: '/app/usage', icon: DollarSign },
+      { label: 'Model access', path: '/app/model-access', icon: KeyRound },
       { label: 'Infrastructure audit', path: '/app/audit', icon: FileText },
       { label: 'Access control', path: '/app/access-control', icon: Users },
       { label: 'Quotas', path: '/app/quotas', icon: Shield },
