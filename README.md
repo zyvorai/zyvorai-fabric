@@ -57,6 +57,7 @@
 |---|---|
 | **Launch** | Brief a coding agent with a repo, branch, task, egress allowlist and budget |
 | **Runs** | Watch live, replay, see cost per step, and compare two runs side by side |
+| **[Agent insights](web/AGENT_INSIGHTS.md)** | Compare version performance, investigate failed sessions and estimate spend from priced model calls |
 | **Approvals** | Review diffs, approve or deny, with an audit trail on every decision |
 | **Goals and Conversations** | Give an agent an outcome, approve its plan, and read the chats people have had with agents |
 | **Registry** | Agents and versions, each with its reach (sealed, scoped or wide) and per-version results; make any version live or roll back, held back by the eval gate when it regresses |
