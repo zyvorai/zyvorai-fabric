@@ -181,3 +181,13 @@ export const deleteEval = (id: string) => apiDelete(agentPath('evals', id))
 export const runEval = (id: string) => apiPost<EvalRun>(agentPath('evals', id, 'run'))
 export const listEvalRuns = (evalId?: string) =>
   apiGet<{ items: EvalRun[] }>(evalId ? `${agentPath('eval-runs')}?eval_id=${encodeURIComponent(evalId)}` : agentPath('eval-runs'))
+
+// Agent versions: every deployed version, and moving the live pointer (a promote, or a rollback to an older one).
+import type { AgentRecord } from './agents'
+export interface AgentVersions {
+  live: string
+  items: AgentRecord[]
+}
+export const listAgentVersions = (name: string) => apiGet<AgentVersions>(agentPath('agents', name, 'versions'))
+export const promoteAgentVersion = (name: string, version: string) =>
+  apiPost<AgentRecord>(agentPath('agents', name, 'promote'), { version })

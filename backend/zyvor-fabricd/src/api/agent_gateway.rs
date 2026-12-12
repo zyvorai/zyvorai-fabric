@@ -87,6 +87,17 @@ fn rule(upstream: String, access: Access) -> Rule {
 }
 
 /// Map a console request (`GET goals/{id}`) to the runtime route it may reach, or `None`.
+/// An agent name as the runtime accepts it: ASCII letters, digits, `.`, `_` and `-`, at most 80.
+fn is_agent_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 80
+        && name != "."
+        && name != ".."
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
+}
+
 pub(crate) fn classify(method: &Method, rest: &str) -> Option<Rule> {
     let segs: Vec<&str> = rest.split('/').collect();
     if segs.iter().any(|s| s.is_empty()) {
@@ -204,6 +215,14 @@ pub(crate) fn classify(method: &Method, rest: &str) -> Option<Rule> {
             Some(rule(format!("/v1/evals/{id}/run"), Access::Admin))
         }
         (["eval-runs"], "GET") => Some(rule("/v1/eval-runs".into(), Access::Admin)),
+        // Agent versions: anyone signed in can see them; moving the live pointer (a promote or a
+        // rollback) changes what every new session runs, so it is admin only.
+        (["agents", name, "versions"], "GET") if is_agent_name(name) => {
+            Some(rule(format!("/v1/agents/{name}/versions"), Access::Read))
+        }
+        (["agents", name, "promote"], "POST") if is_agent_name(name) => {
+            Some(rule(format!("/v1/agents/{name}/promote"), Access::Admin))
+        }
         // Usage: a person's own counts, or any person's for an admin.
         (["usage"], "GET") => Some(Rule {
             per_user: true,
@@ -393,6 +412,20 @@ mod tests {
         assert!(classify(&Method::POST, "evals/not-an-id/run").is_none());
         assert!(classify(&Method::PUT, "evals").is_none());
         assert!(classify(&Method::GET, &format!("evals/{ID}/run")).is_none());
+    }
+
+    #[test]
+    fn agent_versions_are_readable_and_promote_is_admin_only() {
+        let v = classify(&Method::GET, "agents/code-fixer/versions").unwrap();
+        assert_eq!(v.upstream, "/v1/agents/code-fixer/versions");
+        assert_eq!(v.access, Access::Read);
+        let p = classify(&Method::POST, "agents/code-fixer/promote").unwrap();
+        assert_eq!(p.upstream, "/v1/agents/code-fixer/promote");
+        assert_eq!(p.access, Access::Admin);
+        assert!(classify(&Method::GET, "agents/code-fixer/promote").is_none());
+        assert!(classify(&Method::POST, "agents/code-fixer/versions").is_none());
+        assert!(classify(&Method::GET, "agents/../versions").is_none());
+        assert!(classify(&Method::POST, "agents/a%2fb/promote").is_none());
     }
 
     #[test]
