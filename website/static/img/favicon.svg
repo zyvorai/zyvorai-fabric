@@ -1,17 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Zyvor favicon">
-  <defs>
-    <linearGradient id="bg" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ff5a15"/>
-      <stop offset="1" stop-color="#cc420a"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
-  <path
-    d="M18.5,20.5 45.5,20.5 18.5,43.5 45.5,43.5"
-    fill="none"
-    stroke="#ffffff"
-    stroke-width="8.3"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff5a15"/><stop offset=".55" stop-color="#ff2d78"/><stop offset="1" stop-color="#7a5cff"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#g)"/><path d="M21.5 11c0-2.2-2.4-3.5-5.5-3.5S10.5 8.8 10.5 11c0 5.6 11 3 11 9.5 0 2.2-2.4 4-5.5 4s-5.5-1.5-5.5-3.7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.5" cy="11" r="2.1" fill="#fff"/><circle cx="10.5" cy="20.8" r="2.1" fill="#fff"/></svg>

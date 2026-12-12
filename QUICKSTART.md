@@ -11,7 +11,7 @@
 
 ```bash
 # Clone the repository
-git clone https://github.com/zyvorai/zyvorai-fabric.git fabric
+git clone https://github.com/zyvorai/sentra.git fabric
 cd fabric
 
 # Build backend (Rust)

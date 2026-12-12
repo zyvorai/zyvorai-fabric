@@ -1,11 +1,11 @@
 <div align="center">
 
-# Zyvor Fabric
+# Sentra
 
-[![CI](https://img.shields.io/github/actions/workflow/status/zyvorai/zyvorai-fabric/ci.yml?branch=main&style=flat-square&labelColor=1d1d1f&label=CI)](https://github.com/zyvorai/zyvorai-fabric/actions/workflows/ci.yml)
-[![Merion](https://img.shields.io/github/actions/workflow/status/zyvorai/zyvorai-fabric/merion.yml?branch=main&style=flat-square&labelColor=1d1d1f&label=Merion)](https://github.com/zyvorai/zyvorai-fabric/actions/workflows/merion.yml)
-[![Agent Runtime](https://img.shields.io/github/actions/workflow/status/zyvorai/zyvorai-fabric/agent-runtime.yml?branch=main&style=flat-square&labelColor=1d1d1f&label=Agent%20Runtime)](https://github.com/zyvorai/zyvorai-fabric/actions/workflows/agent-runtime.yml)
-[![AI Workloads](https://img.shields.io/github/actions/workflow/status/zyvorai/zyvorai-fabric/ai-workloads.yml?branch=main&style=flat-square&labelColor=1d1d1f&label=AI%20Workloads)](https://github.com/zyvorai/zyvorai-fabric/actions/workflows/ai-workloads.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/zyvorai/sentra/ci.yml?branch=main&style=flat-square&labelColor=1d1d1f&label=CI)](https://github.com/zyvorai/sentra/actions/workflows/ci.yml)
+[![Merion](https://img.shields.io/github/actions/workflow/status/zyvorai/sentra/merion.yml?branch=main&style=flat-square&labelColor=1d1d1f&label=Merion)](https://github.com/zyvorai/sentra/actions/workflows/merion.yml)
+[![Agent Runtime](https://img.shields.io/github/actions/workflow/status/zyvorai/sentra/agent-runtime.yml?branch=main&style=flat-square&labelColor=1d1d1f&label=Agent%20Runtime)](https://github.com/zyvorai/sentra/actions/workflows/agent-runtime.yml)
+[![AI Workloads](https://img.shields.io/github/actions/workflow/status/zyvorai/sentra/ai-workloads.yml?branch=main&style=flat-square&labelColor=1d1d1f&label=AI%20Workloads)](https://github.com/zyvorai/sentra/actions/workflows/ai-workloads.yml)
 [![License: Zyvor Production](https://img.shields.io/badge/license-Zyvor%20Production-0071e3?style=flat-square&labelColor=1d1d1f)](LICENSE)
 [![Rust](https://img.shields.io/badge/rust-backend-0071e3?style=flat-square&labelColor=1d1d1f&logo=rust&logoColor=white)](backend/)
 [![React](https://img.shields.io/badge/react-19.3-0071e3?style=flat-square&labelColor=1d1d1f&logo=react&logoColor=white)](web/)
@@ -17,32 +17,56 @@
 [![30-day PoC](https://img.shields.io/badge/30--day_PoC-000000?style=for-the-badge)](https://zyvor.dev/poc?utm_source=github&utm_medium=fabric&utm_campaign=readme_hero)
 [![Deploy](https://img.shields.io/badge/Deploy_in_about_5_minutes-7d7aff?style=for-the-badge)](#quickstart)
 
-<img src="docs/social/fabric-hero-dark.jpg" alt="Zyvor Fabric - One daemon. Four front doors." width="100%">
+<img src="docs/social/sentra-hero-dark.jpg" alt="Sentra: agents propose, people approve." width="100%">
 
-<p align="center">
-  <img src="docs/assets/demos/merion-live-speculate.gif" alt="Merion with a real FluxVM microVM: an agent proposes a file change, a person approves it, and only then is it applied in the guest. A second proposal is denied and the file stays." width="820">
-</p>
-<p align="center"><sub><b>An agent proposes. A person decides.</b> A real run: the Merion runtime and a real FluxVM microVM on KVM, on a shared lab host. The waits are trimmed; the printed times (75 s to speculate, 118 s to apply) are what that loaded host took, not a benchmark. <a href="docs/assets/demos/README.md">How these are made</a></sub></p>
+<h3>Run AI agents on your own infrastructure.<br>They propose. You approve.</h3>
 
-<h3>The private cloud that fits in one daemon.</h3>
-
-**VMs. Networking. Storage. Security. AI.** One ~15 MB Rust daemon, deployed in about 5 minutes on any Linux server with KVM. Driven the same way from the CLI, the web console, Kubernetes and Terraform.
+**Sentra** launches coding agents in sealed sandboxes on your own Linux servers, records every step, and applies a change only after a person approves it. Secrets stay on the host. The VMs, networks and storage the agents run on are managed by the same daemon.
 
 [**Get started**](#quickstart) · [**Meet Merion**](docs/merion/README.md) · [**Documentation**](docs/index.md) · [**Talk to Zyvor**](https://zyvor.dev)
 
 </div>
 
-<p align="center"><img src="docs/assets/merion/launch-hero.png" alt="Merion: your agent gets a real computer, you keep the keys. A sealed cell, approvals signed on your phone, nothing applied until you say so." width="900"></p>
+<p align="center"><img src="docs/assets/merion/launch-hero.png" alt="Your agent gets a real computer, you keep the keys. A sealed cell, approvals signed on your phone, nothing applied until you say so." width="900"></p>
 
 <br>
 
 <div align="center">
 
-## 780+ endpoints. 4 front doors. 1 API.
+# Hand it off.
+## Review what changed.
 
-**54** Rust crates  ·  **90+** console pages  ·  **31** security audit rounds, **0** outstanding  ·  Zyvor Production Licence v2.0
+</div>
 
-<sub>Counted from source. <a href="docs/PRODUCT_OVERVIEW.md">Methodology</a></sub>
+Sentra is the console for the agents you run. Everything an agent does shows up in one place, and nothing it wants to change takes effect until you decide.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/assets/sentra/overview-dark.png" alt="Sentra overview: agents running, approvals waiting, success rate and a prompt to start a task."><br><sub><b>Overview.</b> What is running, what needs you, what failed.</sub></td>
+<td width="50%"><img src="docs/assets/sentra/approvals-light.png" alt="Approvals inbox: a pending change with Review, Deny and Approve."><br><sub><b>Approvals.</b> The longest wait first, with the diff one click away.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/assets/sentra/runs-dark.png" alt="Runs list with status, cost and duration per run."><br><sub><b>Runs.</b> Every session with its timeline, cost and replay.</sub></td>
+<td width="50%"><img src="docs/assets/sentra/evals-light.png" alt="Evals: an agent run against known cases, with a score per version."><br><sub><b>Evals.</b> Run an agent against known cases and compare versions.</sub></td>
+</tr>
+</table>
+
+<h4>What is in the console</h4>
+
+| Area | What you do there |
+|---|---|
+| **Launch** | Brief a coding agent (Claude, Codex or Gemini) with a repo, branch, task and budget. Sentra checks the brief first. |
+| **Runs** | Watch a session live, replay it, see model calls, tool calls, egress and cost per step. |
+| **Approvals** | Approve or deny what agents want to change, with the diff. Audit trail on every decision. |
+| **Registry** | Agents and versions, each with its reach (sealed, scoped or wide) and per-version results. |
+| **Tools, Triggers, Memory** | The tool servers and skills agents can use, what starts them (schedules, webhooks), and what they remember. |
+| **Evals** | Known cases with checks, run against any agent version, compared over time. |
+| **Usage and budgets** | Spend per agent and model against the limits you set. |
+| **Infrastructure** | VMs, networks, storage, backups and monitoring: the platform underneath, unchanged. |
+
+<div align="center">
+
+<sub>Formerly Zyvor Fabric. Binaries, config paths and environment variables keep the <code>zyvor-fabricd</code> names. See <a href="docs/NAMING.md">NAMING</a>.</sub>
 
 </div>
 
@@ -50,7 +74,7 @@
 
 <div align="center">
 
-# One daemon.
+# Underneath: one daemon.
 ## Four front doors.
 
 </div>
@@ -98,7 +122,7 @@ A web console of 90+ pages and <code>fabricctl</code>, both first-class against 
 
 ![Capabilities at a glance: Compute, Network, Secure, AI](docs/ux/readme-capabilities.jpg)
 
-> **Naming:** the product is **Zyvor Fabric**; the daemon, unit and paths stay `zyvor-fabricd`. Canonical repo: [zyvorai/zyvorai-fabric](https://github.com/zyvorai/zyvorai-fabric). See [docs/NAMING.md](docs/NAMING.md).
+> **Naming:** the product is **Zyvor Fabric**; the daemon, unit and paths stay `zyvor-fabricd`. Canonical repo: [zyvorai/sentra](https://github.com/zyvorai/sentra). See [docs/NAMING.md](docs/NAMING.md).
 
 <a id="ai-workloads-beta"></a>
 
@@ -185,7 +209,7 @@ Requires a Linux server with KVM and systemd: Fedora, RHEL, Rocky, AlmaLinux, Ce
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt-get install -y nodejs
 #   Fedora / RHEL family: curl -fsSL https://rpm.nodesource.com/setup_22.x | sudo bash - && sudo dnf install -y nodejs
 
-git clone https://github.com/zyvorai/zyvorai-fabric.git fabric && cd fabric
+git clone https://github.com/zyvorai/sentra.git fabric && cd fabric
 sudo ./setup.sh                                      # installs packages and Rust, builds, installs and starts zyvor-fabricd
 sudo cat /var/lib/zyvor-fabricd/.admin_password      # first sign-in as admin
 # the CLI needs a token (this step uses jq, which setup.sh installs); creating VMs for real also needs FluxVM on this host (port 7788)
@@ -326,6 +350,6 @@ Report vulnerabilities per [SECURITY.md](SECURITY.md).
 [![30-day PoC](https://img.shields.io/badge/Start_a_30--day_PoC-000000?style=for-the-badge)](https://zyvor.dev/poc?utm_source=github&utm_medium=fabric&utm_campaign=readme_footer)
 [![Pricing](https://img.shields.io/badge/Pricing-1d1d1f?style=for-the-badge)](https://zyvor.dev/pricing?utm_source=github&utm_medium=fabric&utm_campaign=readme_footer)
 [![Contact sales](https://img.shields.io/badge/Contact_sales-2997ff?style=for-the-badge)](mailto:sales@zyvor.dev?subject=Zyvor%20Fabric)
-[![Star on GitHub](https://img.shields.io/github/stars/zyvorai/zyvorai-fabric?style=for-the-badge&logo=github&label=Star&color=2997ff)](https://github.com/zyvorai/zyvorai-fabric)
+[![Star on GitHub](https://img.shields.io/github/stars/zyvorai/sentra?style=for-the-badge&logo=github&label=Star&color=2997ff)](https://github.com/zyvorai/sentra)
 
 </div>

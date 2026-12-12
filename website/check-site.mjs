@@ -11,7 +11,7 @@ import { extname, join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import puppeteer from 'puppeteer'
 
-const BASE = '/zyvorai-fabric' // docusaurus baseUrl
+const BASE = '/sentra' // docusaurus baseUrl
 const PORT = 3120
 const PAGES = ['/start', '/', '/docs/getting-started/Quick-Start', '/docs/tutorials/', '/docs/reference/api', '/merion', '/support']
 const SIZES = { desktop: [1440, 900], phone: [390, 844] }
