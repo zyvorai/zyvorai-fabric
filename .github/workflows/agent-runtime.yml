@@ -7,6 +7,7 @@ on:
     paths:
       - "agent-runtime/**"
       - "sdk/agent-runtime/**"
+      - "sdk/agent-runtime-python/**"
       - "examples/agent-runtime/**"
       - ".github/workflows/agent-runtime.yml"
   pull_request:
@@ -14,6 +15,7 @@ on:
     paths:
       - "agent-runtime/**"
       - "sdk/agent-runtime/**"
+      - "sdk/agent-runtime-python/**"
       - "examples/agent-runtime/**"
       - ".github/workflows/agent-runtime.yml"
 
@@ -33,6 +35,12 @@ jobs:
         run: cargo clippy --manifest-path agent-runtime/Cargo.toml --all-targets -- -D warnings
       - name: Test
         run: cargo test --manifest-path agent-runtime/Cargo.toml
+
+  python-client:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m unittest discover -s sdk/agent-runtime-python
 
   sdk:
     runs-on: ubuntu-latest
