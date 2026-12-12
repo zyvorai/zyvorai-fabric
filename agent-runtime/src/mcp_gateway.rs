@@ -61,6 +61,75 @@ pub struct McpServer {
     /// Calls per session per minute (any relayed method). No limit when absent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_calls_per_minute: Option<u32>,
+    /// Per-tool rules on top of `tools`. A listed tool with no matching rule is allowed.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rules: Vec<ToolRule>,
+    /// When true the rules never block: a call a rule would have refused goes through and is journaled as
+    /// `would_deny` / `would_require_justification`, so a policy can be tried on real traffic first.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub dry_run: bool,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum RuleAction {
+    /// Refuse the call (403).
+    Deny,
+    /// Refuse unless `params._meta.justification` gives a reason of 10 to 300 characters; the reason is journaled.
+    RequireJustification,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct ToolRule {
+    /// A tool name, or a prefix ending in `*` (`delete_*`).
+    pub tool: String,
+    pub action: RuleAction,
+}
+
+impl ToolRule {
+    fn matches(&self, tool: &str) -> bool {
+        match self.tool.strip_suffix('*') {
+            Some(prefix) => tool.starts_with(prefix),
+            None => self.tool == tool,
+        }
+    }
+}
+
+const MAX_RULES: usize = 64;
+const JUSTIFICATION_MIN: usize = 10;
+const JUSTIFICATION_MAX: usize = 300;
+
+/// What the rules make of one `tools/call`.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Verdict {
+    Allow,
+    Deny(String),
+    /// A rule asked for a reason and this call gave one.
+    Justified(String),
+    NeedsJustification(String),
+}
+
+/// Pure: judge a `tools/call` of `tool` against the server's rules. Deny beats require_justification.
+pub fn judge(server: &McpServer, tool: &str, body: &Value) -> Verdict {
+    let matching: Vec<&ToolRule> = server.rules.iter().filter(|r| r.matches(tool)).collect();
+    if matching.iter().any(|r| r.action == RuleAction::Deny) {
+        return Verdict::Deny(format!("tool {tool} is denied by policy"));
+    }
+    if matching.is_empty() {
+        return Verdict::Allow;
+    }
+    let reason = body
+        .pointer("/params/_meta/justification")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|r| (JUSTIFICATION_MIN..=JUSTIFICATION_MAX).contains(&r.chars().count()));
+    match reason {
+        Some(r) => Verdict::Justified(r.to_string()),
+        None => Verdict::NeedsJustification(format!(
+            "tool {tool} needs a reason: add params._meta.justification ({JUSTIFICATION_MIN} to {JUSTIFICATION_MAX} characters)"
+        )),
+    }
 }
 
 /// An MCP server registration is a URL plus a few lists; larger bodies are refused before parsing.
@@ -101,6 +170,11 @@ impl McpServer {
         }
         if s.tools.len() > MAX_TOOLS || s.tools.iter().any(|t| t.trim().is_empty()) {
             return Err(format!("tools: at most {MAX_TOOLS}, none empty"));
+        }
+        if s.rules.len() > MAX_RULES || s.rules.iter().any(|r| r.tool.trim().is_empty()) {
+            return Err(format!(
+                "rules: at most {MAX_RULES}, none with an empty tool"
+            ));
         }
         if s.max_calls_per_minute
             .is_some_and(|n| n == 0 || n > MAX_RATE)
@@ -226,6 +300,37 @@ pub async fn relay(
             return deny(StatusCode::FORBIDDEN, reason);
         }
     };
+    if let (Some(t), "tools/call") = (tool.as_deref(), method.as_str()) {
+        let refusal = match judge(&server, t, &body) {
+            Verdict::Allow => None,
+            Verdict::Justified(reason) => {
+                journal(
+                    AuditPhase::Approved,
+                    json!({ "tool": t, "policy": "require_justification", "justification": reason }),
+                )
+                .await;
+                None
+            }
+            Verdict::Deny(reason) => Some(("would_deny", reason)),
+            Verdict::NeedsJustification(reason) => Some(("would_require_justification", reason)),
+        };
+        if let Some((would, reason)) = refusal {
+            if server.dry_run {
+                journal(
+                    AuditPhase::Planned,
+                    json!({ "dry_run": true, "would": would, "tool": t, "reason": reason }),
+                )
+                .await;
+            } else {
+                journal(
+                    AuditPhase::Denied,
+                    json!({ "tool": t, "policy": would.trim_start_matches("would_"), "reason": reason }),
+                )
+                .await;
+                return deny(StatusCode::FORBIDDEN, reason);
+            }
+        }
+    }
     if !within_rate(
         session.id,
         &server.name,
@@ -275,6 +380,46 @@ pub(crate) async fn list_servers(State(state): State<Arc<AppState>>) -> Json<Val
     Json(json!({ "servers": state.store.list_mcp_servers().await }))
 }
 
+/// `GET /v1/mcp/servers/{name}/dry-run`: calls the server's rules would have refused while `dry_run` was on,
+/// newest first, with a count per tool.
+pub(crate) async fn dry_run_report(
+    State(state): State<Arc<AppState>>,
+    Path(name): Path<String>,
+) -> ApiResult<Json<Value>> {
+    if state.store.get_mcp_server(&name).await.is_none() {
+        return Err(ApiError::not_found("no such MCP server"));
+    }
+    let entries = state
+        .store
+        .audit
+        .list(None, usize::MAX)
+        .await
+        .map_err(ApiError::internal)?;
+    let hits: Vec<_> = entries
+        .iter()
+        .rev()
+        .filter(|e| {
+            e.action == "mcp.call"
+                && e.subject.as_deref() == Some(name.as_str())
+                && e.detail.get("dry_run") == Some(&json!(true))
+        })
+        .collect();
+    let mut by_tool = std::collections::BTreeMap::<String, u64>::new();
+    for e in &hits {
+        let tool = e.detail.get("tool").and_then(Value::as_str).unwrap_or("?");
+        *by_tool.entry(tool.to_string()).or_insert(0) += 1;
+    }
+    Ok(Json(json!({
+        "server": name,
+        "would_have_blocked": hits.len(),
+        "by_tool": by_tool,
+        "items": hits.iter().take(200).map(|e| json!({
+            "at": e.at, "session_id": e.session_id,
+            "tool": e.detail.get("tool"), "would": e.detail.get("would"),
+        })).collect::<Vec<_>>(),
+    })))
+}
+
 pub(crate) async fn get_server(
     State(state): State<Arc<AppState>>,
     Path(name): Path<String>,
@@ -307,7 +452,8 @@ pub(crate) async fn put_server(
             "merion.mcp_server.set",
             Some(server.name.clone()),
             json!({ "url": server.url, "tools": server.tools, "credential": server.credential,
-                    "max_calls_per_minute": server.max_calls_per_minute }),
+                    "max_calls_per_minute": server.max_calls_per_minute,
+                    "rules": server.rules, "dry_run": server.dry_run }),
         )
         .await;
     Ok(Json(json!(server)))
@@ -349,6 +495,92 @@ mod tests {
             r#"{"url":"https://mcp.example/rpc","tools":["read_file","list_dir"],"max_calls_per_minute":2}"#,
         )
         .unwrap()
+    }
+
+    fn ruled(rules: &str) -> McpServer {
+        McpServer::parse(
+            "files",
+            &format!(r#"{{"url":"https://mcp.example/rpc","tools":["read_file","delete_file","delete_dir"],"rules":{rules}}}"#),
+        )
+        .unwrap()
+    }
+
+    fn call(tool: &str, justification: Option<&str>) -> Value {
+        let mut params = json!({ "name": tool });
+        if let Some(j) = justification {
+            params["_meta"] = json!({ "justification": j });
+        }
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":params})
+    }
+
+    #[test]
+    fn deny_rules_match_by_name_or_prefix_and_beat_justification() {
+        let s = ruled(
+            r#"[{"tool":"delete_*","action":"deny"},{"tool":"delete_file","action":"require_justification"}]"#,
+        );
+        assert!(matches!(
+            judge(
+                &s,
+                "delete_file",
+                &call("delete_file", Some("cleaning up old logs"))
+            ),
+            Verdict::Deny(_)
+        ));
+        assert!(matches!(
+            judge(&s, "delete_dir", &call("delete_dir", None)),
+            Verdict::Deny(_)
+        ));
+        assert_eq!(
+            judge(&s, "read_file", &call("read_file", None)),
+            Verdict::Allow
+        );
+    }
+
+    #[test]
+    fn a_justification_rule_wants_a_reason_of_sensible_length() {
+        let s = ruled(r#"[{"tool":"delete_file","action":"require_justification"}]"#);
+        assert!(matches!(
+            judge(&s, "delete_file", &call("delete_file", None)),
+            Verdict::NeedsJustification(_)
+        ));
+        assert!(matches!(
+            judge(&s, "delete_file", &call("delete_file", Some("too short"))),
+            Verdict::NeedsJustification(_)
+        ));
+        assert!(matches!(
+            judge(
+                &s,
+                "delete_file",
+                &call("delete_file", Some(&"x".repeat(301)))
+            ),
+            Verdict::NeedsJustification(_)
+        ));
+        assert_eq!(
+            judge(
+                &s,
+                "delete_file",
+                &call("delete_file", Some("  removing the stale export  "))
+            ),
+            Verdict::Justified("removing the stale export".into())
+        );
+    }
+
+    #[test]
+    fn rules_are_validated_and_optional() {
+        assert!(server().rules.is_empty() && !server().dry_run);
+        assert!(McpServer::parse(
+            "a",
+            r#"{"url":"https://a.example","rules":[{"tool":" ","action":"deny"}]}"#
+        )
+        .is_err());
+        assert!(McpServer::parse(
+            "a",
+            r#"{"url":"https://a.example","rules":[{"tool":"x","action":"allow"}]}"#
+        )
+        .is_err());
+        let s = ruled(r#"[{"tool":"x","action":"deny"}]"#);
+        let again: McpServer = serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
+        assert_eq!(s, again);
     }
 
     #[test]
