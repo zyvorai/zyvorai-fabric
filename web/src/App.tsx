@@ -33,6 +33,7 @@ const Registry = lazy(() => import('./pages/Registry'))
 const Tools = lazy(() => import('./pages/Tools'))
 const Triggers = lazy(() => import('./pages/Triggers'))
 const Memory = lazy(() => import('./pages/Memory'))
+const Knowledge = lazy(() => import("./pages/Knowledge"))
 const Goals = lazy(() => import('./pages/Goals'))
 const Threads = lazy(() => import('./pages/Threads'))
 const Studio = lazy(() => import('./pages/Studio'))
@@ -193,6 +194,7 @@ function ConsoleRoutes() {
             <Route path="tools" element={<Tools />} />
             <Route path="triggers" element={<Triggers />} />
             <Route path="memory" element={<Memory />} />
+            <Route path="knowledge" element={<Knowledge />} />
             <Route path="goals" element={<Goals />} />
             <Route path="threads" element={<Threads />} />
             <Route path="studio" element={<Studio />} />

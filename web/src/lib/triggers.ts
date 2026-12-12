@@ -100,7 +100,12 @@ const isProposed = (e: MemoryEntry) => ['proposed', 'pending'].includes((e.statu
 const isKept = (e: MemoryEntry) => !isProposed(e) && !['rejected', 'deleted'].includes((e.status ?? '').toLowerCase())
 
 /** What the agent suggests remembering, apart from what is already kept. Rejected entries are hidden. */
-export function splitMemory(entries: MemoryEntry[]): MemorySplit {
+export function splitMemory(items: MemoryEntry[], proposals: MemoryEntry[] = []): MemorySplit {
+  const all = new Map(items.map(item => [item.id, item]))
+  for (const entry of proposals) {
+    if (!all.has(entry.id)) all.set(entry.id, { ...entry, status: entry.status ?? 'proposed' })
+  }
+  const entries = [...all.values()]
   const byNewest = (a: MemoryEntry, b: MemoryEntry) => (Date.parse(b.created_at ?? '') || 0) - (Date.parse(a.created_at ?? '') || 0)
   return {
     proposed: entries.filter(isProposed).sort(byNewest),
