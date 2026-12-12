@@ -1199,6 +1199,7 @@ pub(crate) async fn create_session(
                 json!({
                     "sandbox_id": sandbox_id,
                     "agent_version": agent.version.clone(),
+                    "agent_owner": agent.manifest.owner.clone(),
                     "request_id": request_id.clone(),
                     "start_policy": start_policy,
                     "start_mode": start_mode,
