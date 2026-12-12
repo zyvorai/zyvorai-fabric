@@ -3,8 +3,7 @@
 
 import type { LucideIcon } from 'lucide-react'
 import {
-  KeyRound,
-  MessageSquare, Target, Home, Server, Monitor, Layers, Building2, Star, Network, Shield, HardDrive, Database, Cpu,
+  KeyRound, MessageSquare, Target, Home, Server, Monitor, Layers, Building2, Star, Network, Shield, HardDrive, Database, Cpu,
   HeartPulse, Container, GitBranch, Zap, RefreshCw, Activity, ArrowRightLeft, CheckCircle, Clock,
   FileText, Power, Calendar, TrendingUp, Camera, Save, PackageCheck, Archive, Package, Bell, Terminal,
   BarChart3, AlertTriangle, Bug, HelpCircle, Radio, Lock, Key, Users, Settings, Globe, DollarSign,
