@@ -17,6 +17,10 @@ export interface AgentManifest {
   max_concurrent_sessions?: number
   /** Who answers for this agent (a person or team). */
   owner?: string
+  /** Circuit breaker on brokered requests per session. */
+  sequence?: { max_writes?: number; max_tool_calls?: number }
+  /** Checks on what responses carry back to the agent. */
+  guardrails?: { injection?: 'off' | 'flag' | 'block'; pii?: 'off' | 'flag' | 'redact' }
   idle_hibernate_seconds?: number
   warm_pool_size?: number
   /** Per-user home disk — sessions must pass user_id (multi-tenant Merion). */

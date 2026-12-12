@@ -51,10 +51,24 @@ function Configure({ item, agents, onClose, onCreated }: {
           onChange={e => update({ ...settings, ttl: Number(e.target.value) })} /></label>
         <label>Concurrent sessions<input className="sn-input" type="number" min={1} max={16} value={settings.limit || ''}
           onChange={e => update({ ...settings, limit: Number(e.target.value) })} /></label>
+        <label>Owner (person or team, optional)<input className="sn-input" maxLength={120} value={settings.owner}
+          onChange={e => update({ ...settings, owner: e.target.value })} /></label>
+        <label>Most requests per session (0 for no limit)<input className="sn-input" type="number" min={0} max={100000} value={settings.maxToolCalls}
+          onChange={e => update({ ...settings, maxToolCalls: Number(e.target.value) })} /></label>
+        <label>Prompt-injection check on responses
+          <select className="sn-input" value={settings.injection}
+            onChange={e => update({ ...settings, injection: e.target.value as typeof settings.injection })}>
+            <option value="off">Off</option><option value="flag">Record only</option><option value="block">Block the response</option>
+          </select></label>
+        <label>Personal data in responses
+          <select className="sn-input" value={settings.pii}
+            onChange={e => update({ ...settings, pii: e.target.value as typeof settings.pii })}>
+            <option value="off">Off</option><option value="flag">Record only</option><option value="redact">Redact before the agent sees it</option>
+          </select></label>
       </fieldset>
       <div>
         <h3>Requested access</h3>
-        <p>Node runtime · No credentials · No allowed hosts · Private networks off · No warm pool</p>
+        <p>Node runtime · No credentials · No allowed hosts · Private networks off · No warm pool{settings.maxToolCalls > 0 ? ` · At most ${settings.maxToolCalls} requests per session` : ''}{settings.injection !== 'off' ? ` · Injection check: ${settings.injection}` : ''}{settings.pii !== 'off' ? ` · Personal data: ${settings.pii}` : ''}</p>
         <h3>Sample task</h3>
         <pre>{item.sample}</pre>
         <details><summary>Inspect {item.id}.mjs</summary><pre>{item.source}</pre></details>

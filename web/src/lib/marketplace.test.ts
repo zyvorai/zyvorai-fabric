@@ -36,3 +36,17 @@ it('validates deployment limits, names and template before POST', () => {
     expect(problem({ ...settingsFor(catalog[0]), ...change }, [])).toBeTruthy()
   }
 })
+
+it('sends the owner, request limit and guardrails only when they are set', () => {
+  const plain = deployment(catalog[0], settingsFor(catalog[0]), []).manifest
+  expect(plain).not.toHaveProperty('owner')
+  expect(plain).not.toHaveProperty('sequence')
+  expect(plain).not.toHaveProperty('guardrails')
+  const set = { ...settingsFor(catalog[0]), owner: ' finance ', maxToolCalls: 50, injection: 'block' as const, pii: 'redact' as const }
+  expect(deployment(catalog[0], set, []).manifest).toMatchObject({
+    owner: 'finance', sequence: { max_tool_calls: 50 }, guardrails: { injection: 'block', pii: 'redact' },
+  })
+  for (const change of [{ maxToolCalls: -1 }, { maxToolCalls: 1.5 }, { owner: 'x'.repeat(121) }]) {
+    expect(problem({ ...settingsFor(catalog[0]), ...change }, [])).toBeTruthy()
+  }
+})
