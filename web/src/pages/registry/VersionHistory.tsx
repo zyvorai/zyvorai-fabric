@@ -18,7 +18,8 @@ import { toastFailure } from '../../utils/toastError'
 import { Notice, Pill } from '../../components/ui'
 
 /** Every deployed version of one agent, newest first. An admin can make any of them live (a rollback is
- *  making an older one live); the latest eval of each version is shown, and a clear drop asks for a second click. */
+ *  making an older one live); the latest eval of each version is shown, and a version the evals do not back asks for a second click.
+ *  The runtime enforces the same rule (`require_eval`), so a direct API call cannot skip it by accident. */
 export default function VersionHistory({ entry, onChanged }: { entry: RegistryEntry; onChanged: () => void }) {
   const toast = useToastContext()
   const name = entry.agent.name
@@ -27,6 +28,7 @@ export default function VersionHistory({ entry, onChanged }: { entry: RegistryEn
   const [error, setError] = useState<string | null>(null)
   const [confirm, setConfirm] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
+  const [gateWhy, setGateWhy] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     const [v, r] = await Promise.allSettled([listAgentVersions(name), listEvalRuns()])
@@ -46,16 +48,24 @@ export default function VersionHistory({ entry, onChanged }: { entry: RegistryEn
   const rates = useMemo(() => latestRatePerVersion(runs, name), [runs, name])
   const stats = useMemo(() => new Map(entry.versions.map((v) => [v.version, v])), [entry.versions])
 
-  const promote = async (version: string) => {
+  /** `enforce` asks the runtime to refuse a version the evals do not back; the override click sends it off. */
+  const promote = async (version: string, enforce: boolean) => {
     setBusy(version)
     try {
-      await promoteAgentVersion(name, version)
+      await promoteAgentVersion(name, version, enforce)
       toast.success(`Version ${version.slice(0, 8)} is live`)
       setConfirm(null)
+      setGateWhy(null)
       await load()
       onChanged()
     } catch (e) {
-      toastFailure(toast, 'Could not change the live version', e)
+      const why = formatUserError(e)
+      if (enforce && why.includes('eval gate')) {
+        setConfirm(version)
+        setGateWhy(why.replace(/^.*eval gate:\s*/, ''))
+      } else {
+        toastFailure(toast, 'Could not change the live version', e)
+      }
     } finally {
       setBusy(null)
     }
@@ -85,15 +95,22 @@ export default function VersionHistory({ entry, onChanged }: { entry: RegistryEn
                   type="button"
                   className="zf-btn zf-btn-ghost zf-btn-sm"
                   disabled={busy !== null}
-                  onClick={() =>
-                    verdict?.kind === 'regression' && confirm !== v.version ? setConfirm(v.version) : void promote(v.version)
-                  }
+                  onClick={() => {
+                    if (confirm === v.version) void promote(v.version, false)
+                    else if (verdict?.kind === 'regression') setConfirm(v.version)
+                    else void promote(v.version, true)
+                  }}
                 >
                   {confirm === v.version ? 'Make live anyway' : 'Make live'}
                 </button>
               )}
             </div>
-            {verdict?.kind === 'regression' && confirm === v.version ? (
+            {confirm === v.version && gateWhy ? (
+              <p className="sn-card-warn" role="alert">
+                The runtime held this back: {gateWhy}.
+              </p>
+            ) : null}
+            {!gateWhy && verdict?.kind === 'regression' && confirm === v.version ? (
               <p className="sn-card-warn" role="alert">
                 Its latest eval passes {verdict.drop} points less often than the live version ({verdict.rate}% against{' '}
                 {verdict.liveRate}%).
