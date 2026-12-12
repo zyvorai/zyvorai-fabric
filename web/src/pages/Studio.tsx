@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { Download, Plus, Play, Upload } from 'lucide-react'
 import { createSession, getSession, listAgents } from '../api/agents'
 import { useAuth } from '../contexts/AuthContext'
@@ -46,8 +46,11 @@ function Graph({ plan, jobs, selected, select }: {
 
 export default function Studio() {
   const { user } = useAuth()
+  const { state } = useLocation()
   const [agents, setAgents] = useState<string[]>([])
-  const [plan, setPlan] = useState<Plan>(templates['Review in parallel'])
+  const [plan, setPlan] = useState<Plan>(() => typeof state?.deployment === 'string' && typeof state?.sample === 'string'
+    ? { concurrency: 1, steps: [{ id: 'task', agent: state.deployment, input: state.sample, needs: [] }] }
+    : templates['Review in parallel'])
   const [selected, select] = useState(plan.steps[0].id)
   const [error, setError] = useState('')
   const [registry, setRegistry] = useState('Loading deployments…')
