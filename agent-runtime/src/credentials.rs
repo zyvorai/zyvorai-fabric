@@ -2827,7 +2827,11 @@ mod tests {
                 "line-one\nline-two".to_string(),
                 "control character",
             ),
-            ("nul", "abc\u{0}def".to_string(), "control character"),
+            (
+                "nul",
+                "hunter2\u{0}swordfish".to_string(),
+                "control character",
+            ),
         ] {
             let path = write_secret(&dir, name, &content, 0o600);
             let err = resolve(&file_vault(&path, serde_json::json!({})))
@@ -2836,7 +2840,7 @@ mod tests {
                 .to_string();
             assert!(err.contains(want), "{name}: {err}");
             assert!(
-                !err.contains("line-one") && !err.contains("abc"),
+                !err.contains("line-one") && !err.contains("hunter2"),
                 "{name} leaked: {err}"
             );
         }
