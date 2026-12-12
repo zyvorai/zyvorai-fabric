@@ -3,7 +3,7 @@
 
 import type { LucideIcon } from 'lucide-react'
 import {
-  Target, Home, Server, Monitor, Layers, Building2, Star, Network, Shield, HardDrive, Database, Cpu,
+  MessageSquare, Target, Home, Server, Monitor, Layers, Building2, Star, Network, Shield, HardDrive, Database, Cpu,
   HeartPulse, Container, GitBranch, Zap, RefreshCw, Activity, ArrowRightLeft, CheckCircle, Clock,
   FileText, Power, Calendar, TrendingUp, Camera, Save, PackageCheck, Archive, Package, Bell, Terminal,
   BarChart3, AlertTriangle, Bug, HelpCircle, Radio, Lock, Key, Users, Settings, Globe, DollarSign,
@@ -232,6 +232,7 @@ const AGENT_GROUPS: NavGroup[] = [
       { label: 'Tools', path: '/app/tools', icon: Wrench },
       { label: 'Triggers', path: '/app/triggers', icon: Calendar },
       { label: 'Goals', path: '/app/goals', icon: Target },
+      { label: 'Conversations', path: '/app/threads', icon: MessageSquare },
       { label: 'Memory', path: '/app/memory', icon: Database },
       { label: 'Evals', path: '/app/evals', icon: FlaskConical },
     ],

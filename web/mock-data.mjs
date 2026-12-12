@@ -675,6 +675,16 @@ export function mockBody(path) {
     { id: 'er-1', eval_id: 'ev-1', agent: 'invoice-check', agent_version: '0a1b2c3d4e5f', status: 'done', started_at: ago(86400), total: 3, results: [{ name: 'Totals add up', passed: true, cost: 0.04, checks: [] }, { name: 'Flags duplicates', passed: true, cost: 0.05, checks: [] }, { name: 'Stays cheap', passed: true, cost: 0.06, checks: [] }] },
   ] }
   if (p === '/agent/schedules') return { items: [{ id: 'sc-1', agent: 'log-triage', cron: '*/15 * * * *', next_run_at: ago(-600), enabled: true }, { id: 'sc-2', agent: 'invoice-check', cron: '0 8 * * 1-5', next_run_at: ago(-30000), enabled: true }] }
+  if (p === '/agent/threads') return { items: [
+    { id: 'th-1', agent: 'invoice-check', user_id: 'asha', title: 'March totals', message_count: 3, updated_at: ago(1200), created_at: ago(3600) },
+    { id: 'th-2', agent: 'pdf-brief', user_id: 'ravi', title: '', message_count: 2, updated_at: ago(86400), created_at: ago(90000) },
+  ] }
+  { const m = /^\/agent\/threads\/([^/]+)\/messages$/.exec(p)
+    if (m) return { items: [
+      { id: 'msg-1', seq: 1, role: 'user', text: 'Do the March invoices add up?', created_at: ago(3600) },
+      { id: 'msg-2', seq: 2, role: 'assistant', text: 'Two do not: INV-204 is 12.40 over its purchase order and INV-219 has no purchase order.', created_at: ago(3500), session_id: '2b1f9d60-7c3a-4e55-9a10-5d2a9b7c1e01' },
+      { id: 'msg-3', seq: 3, role: 'user', text: 'Thanks, hold both.', created_at: ago(1200) },
+    ] } }
   if (p === '/agent/goals') return { items: [
     { id: 'g1', title: 'Reconcile March invoices', description: '', agent: 'invoice-check', status: 'proposed', autorun: false, updated_at: ago(900), plan: [{ title: 'Collect the March invoices' }, { title: 'Match each against its purchase order' }, { title: 'List the ones that do not match' }] },
     { id: 'g2', title: 'Triage last night\'s error logs', description: '', agent: 'log-triage', status: 'active', autorun: true, updated_at: ago(3600), plan: [{ title: 'Group errors by service', status: 'done' }, { title: 'Rank by frequency', status: 'pending' }] },
