@@ -25,6 +25,7 @@ const Runs = lazy(() => import('./pages/Runs'))
 const RunDetail = lazy(() => import('./pages/RunDetail'))
 const Approvals = lazy(() => import('./pages/Approvals'))
 const AgentAudit = lazy(() => import('./pages/AgentAudit'))
+const Governance = lazy(() => import('./pages/Governance'))
 const Usage = lazy(() => import('./pages/Usage'))
 const ModelAccess = lazy(() => import('./pages/ModelAccess'))
 const Registry = lazy(() => import('./pages/Registry'))
@@ -34,6 +35,7 @@ const Memory = lazy(() => import('./pages/Memory'))
 const Goals = lazy(() => import('./pages/Goals'))
 const Threads = lazy(() => import('./pages/Threads'))
 const Studio = lazy(() => import('./pages/Studio'))
+const Marketplace = lazy(() => import('./pages/Marketplace'))
 const RunCompare = lazy(() => import('./pages/RunCompare'))
 const Evals = lazy(() => import('./pages/Evals'))
 const Launch = lazy(() => import('./pages/Launch'))
@@ -170,6 +172,7 @@ function ConsoleRoutes() {
             <Route path="runs/:id" element={<RunDetail />} />
             <Route path="approvals" element={<Approvals />} />
             <Route path="agent-audit" element={<AgentAudit />} />
+            <Route path="governance" element={<Governance />} />
             <Route path="usage" element={<Usage />} />
             <Route path="model-access" element={<ModelAccess />} />
             <Route path="vms" element={<VMList />} />
@@ -191,6 +194,7 @@ function ConsoleRoutes() {
             <Route path="goals" element={<Goals />} />
             <Route path="threads" element={<Threads />} />
             <Route path="studio" element={<Studio />} />
+            <Route path="marketplace" element={<Marketplace />} />
             <Route path="evals" element={<Evals />} />
             <Route path="launch" element={<Launch />} />
             <Route path="sessions" element={<Sessions />} />
