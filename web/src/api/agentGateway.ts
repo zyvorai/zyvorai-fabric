@@ -263,3 +263,7 @@ export async function setEvalNightly(id: string, nightly: boolean): Promise<Eval
   if (!res.ok) throw new Error(`eval update failed (${res.status})`)
   return parseJsonResponse<EvalSet>(res)
 }
+
+/** Admin: the signed evidence pack for a period (RFC 3339 `from` and `to`). Verify it with `POST /api/recordings/verify`. */
+export const getEvidencePack = (from: string, to: string) =>
+  apiGet<unknown>(`${agentPath('evidence')}?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
