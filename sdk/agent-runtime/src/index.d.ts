@@ -131,6 +131,43 @@ export declare class Session {
   result(): Promise<unknown>;
 }
 
+export type EvalCheck =
+  | { kind: "completed" }
+  | { kind: "contains" | "not_contains"; text: string }
+  | { kind: "matches"; pattern: string }
+  | { kind: "json_equals"; pointer: string; value: unknown }
+  | { kind: "max_cost"; usd: number };
+
+export interface EvalDefinition {
+  name: string;
+  agent: string;
+  cases: Array<{ name: string; input?: unknown; checks: EvalCheck[] }>;
+}
+
+export interface EvalSet extends EvalDefinition {
+  id: string;
+  created_at: string;
+}
+
+export interface EvalRun {
+  id: string;
+  eval_id: string;
+  agent: string;
+  agent_version: string;
+  status: "running" | "done";
+  started_at: string;
+  finished_at: string | null;
+  total: number;
+  results: Array<{
+    name: string;
+    passed: boolean;
+    session_id: string | null;
+    cost: number;
+    checks: Array<{ check: EvalCheck; passed: boolean; detail?: string }>;
+    error?: string;
+  }>;
+}
+
 export declare class Fabric {
   constructor(options?: FabricOptions);
   agent(name: string): { run(input?: unknown, options?: { ttl_seconds?: number; request_id?: string; user_id?: string; start_policy?: "prefer-warm" | "require-warm" | "cold-only" }): Promise<Session> };
@@ -160,6 +197,14 @@ export declare class Fabric {
     }>;
   };
   /** Decisions require an operator token or a user token with the approve scope. */
+  evals: {
+    list(): Promise<EvalSet[]>;
+    create(definition: EvalDefinition): Promise<EvalSet>;
+    /** Starts sessions against the currently deployed version and returns immediately. */
+    run(id: string): Promise<EvalRun>;
+    runs(options?: { evalId?: string }): Promise<EvalRun[]>;
+    delete(id: string): Promise<void>;
+  };
   approvals: {
     list(): Promise<MerionApproval[]>;
     decide(id: string, decision: "approved" | "denied", options?: {

@@ -147,3 +147,31 @@ fabric-agent pack bundle ./my-pack                    # <name>.merionpack.json f
 
 Signing uses Node's built-in Ed25519, byte-compatible with `merion_sign_policy`, so no Rust toolchain
 is needed. `--dry-run` prints the plan without contacting the runtime.
+
+## Evaluate a deployed agent
+
+Each case starts a real session and can incur model costs. Create a set once,
+then reuse its ID across deployments. The run records the live agent version.
+
+```ts
+import { Fabric } from "@zyvor/fabric-agent";
+
+const client = new Fabric({ token: process.env.FABRIC_AGENT_TOKEN });
+const set = await client.evals.create({
+  name: "echo smoke",
+  agent: "echo-agent",
+  cases: [{
+    name: "greeting",
+    input: { text: "hello" },
+    checks: [{ kind: "completed" }, { kind: "max_cost", usd: 0.05 }],
+  }],
+});
+const started = await client.evals.run(set.id);
+// Check again later until the matching run has status "done".
+const history = await client.evals.runs({ evalId: set.id });
+console.log(history.find(run => run.id === started.id)?.results);
+```
+
+Use `client.evals.list()` to find saved sets, `client.evals.runs()` for all
+run history and `client.evals.delete(set.id)` to remove a set. A finished
+run can still contain failed cases. Check each result's `passed` flag.
